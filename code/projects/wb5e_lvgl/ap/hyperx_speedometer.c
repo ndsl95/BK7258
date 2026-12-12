@@ -17,6 +17,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include <string.h>
 
 #define DEG2RAD 0.01745329251994329577f
 
@@ -28,10 +29,22 @@
 #define A_MIN   150.0f
 #define KMH_MAX 160
 #define ANG_PER_KMH 1.5f
+#define TURN_BLINK_MS 350u
 
 static lv_obj_t *root;
 static lv_obj_t *dial;
 static lv_obj_t *digits[3];
+static lv_obj_t *gear_label;
+static int display_percent = -2; /* -2 voltage mode, -1 missing SOC */
+#ifndef DASHBOARD_STARRY
+static lv_obj_t *status_panel;
+#endif
+static lv_obj_t *light_icons, *power_row, *voltage, *current;
+static lv_timer_t *turn_timer;
+static uint32_t turn_tick_start, turn_delay_ms;
+static bool startup, turn_left, turn_right, turn_on;
+static hyperx_beam_t beam_mode;
+static float live_speed;
 static int speed = 68;
 static float speed_f = 68.0f;
 static int shown_kmh = -1;
@@ -42,6 +55,8 @@ static int8_t d_cur[3] = {-1, -1, -1};
 static int16_t d_x[3] = {-32768, -32768, -32768};
 static bool d_vis[3] = {false, false, false};
 
+static void draw_speed(float kmh);
+
 #if UI_MODE == 2
 static lv_obj_t *sector_obj[HX_SECTOR_COUNT];
 static bool sector_on[HX_SECTOR_COUNT];
@@ -49,9 +64,154 @@ static bool sector_on[HX_SECTOR_COUNT];
 
 static void deleted(lv_event_t *event)
 {
-    (void)event;
+    lv_anim_delete(lv_event_get_target_obj(event), NULL);
+    if (turn_timer) lv_timer_delete(turn_timer);
+    turn_timer = NULL;
     root = NULL;
     dial = NULL;
+}
+
+static void icon_line(lv_layer_t *layer, int x, int y, int xx, int yy,
+                      int width, uint32_t color)
+{
+    lv_draw_line_dsc_t line;
+    lv_draw_line_dsc_init(&line);
+    line.p1.x = x;
+    line.p1.y = y;
+    line.p2.x = xx;
+    line.p2.y = yy;
+    line.width = width;
+    line.color = lv_color_hex(color);
+    lv_draw_line(layer, &line);
+}
+
+static void draw_turn(lv_layer_t *layer, int x, int y, int dir, bool lit)
+{
+    const uint32_t color = lit ? 0x42E87E : 0x30363B;
+    lv_draw_triangle_dsc_t tip;
+    lv_draw_triangle_dsc_init(&tip);
+    tip.color = lv_color_hex(color);
+    tip.p[0].x = x + dir * 12;
+    tip.p[0].y = y;
+    tip.p[1].x = x;
+    tip.p[1].y = y - 9;
+    tip.p[2].x = x;
+    tip.p[2].y = y + 9;
+    lv_draw_triangle(layer, &tip);
+    icon_line(layer, x - dir * 11, y, x + dir, y, 8, color);
+}
+
+static void draw_lights(lv_event_t *event)
+{
+    lv_area_t area;
+    lv_obj_get_coords(lv_event_get_target_obj(event), &area);
+    lv_layer_t *layer = lv_event_get_layer(event);
+    const int y = area.y1 + 17;
+    draw_turn(layer, area.x1 + 19, y, -1, turn_left && turn_on);
+    draw_turn(layer, area.x1 + 137, y, 1, turn_right && turn_on);
+
+    /* One telltale position: down-sloping low beams or level high beams. */
+    const bool low = beam_mode == HYPERX_BEAM_LOW;
+    const uint32_t color = low ? 0x42E87E :
+                           beam_mode == HYPERX_BEAM_HIGH ? 0x47A8FF : 0x30363B;
+    const int x = area.x1 + 61;
+    lv_draw_arc_dsc_t lens;
+    lv_draw_arc_dsc_init(&lens);
+    lens.center.x = x;
+    lens.center.y = y;
+    lens.radius = 11;
+    lens.width = 2;
+    lens.start_angle = 270;
+    lens.end_angle = 450;
+    lens.color = lv_color_hex(color);
+    lv_draw_arc(layer, &lens);
+    icon_line(layer, x, y - 10, x, y + 10, 2, color);
+    for (int dy = -6; dy <= 6; dy += 6)
+        icon_line(layer, x - 5, y + dy, x - 18, y + dy + (low ? 5 : 0), 2, color);
+}
+
+static void arm_turn_timer(uint32_t delay)
+{
+    if (!turn_timer) return;
+    turn_tick_start = lv_tick_get();
+    turn_delay_ms = delay;
+    lv_timer_set_period(turn_timer, delay);
+    lv_timer_reset(turn_timer);
+    lv_timer_resume(turn_timer);
+}
+
+static void turn_tick(lv_timer_t *timer)
+{
+    turn_tick_start = lv_tick_get();
+    if (turn_delay_ms != TURN_BLINK_MS) {
+        turn_delay_ms = TURN_BLINK_MS;
+        lv_timer_set_period(timer, TURN_BLINK_MS);
+    }
+    turn_on = !turn_on;
+    lv_obj_invalidate(light_icons);
+}
+
+static void set_meter_text(lv_obj_t *label, bool valid, int value, char unit)
+{
+    char text[24];
+    if (valid) {
+        unsigned magnitude = (unsigned)(value < 0 ? -value : value);
+        snprintf(text, sizeof(text), "%s%u.%u %c", value < 0 ? "-" : "",
+                 magnitude / 10, magnitude % 10, unit);
+    } else {
+        snprintf(text, sizeof(text), "--.- %c", unit);
+    }
+    if (strcmp(lv_label_get_text(label), text) != 0) lv_label_set_text(label, text);
+}
+
+static lv_obj_t *meter_label(const char *text, int x, int y, int width,
+                             const lv_font_t *font, uint32_t color)
+{
+    lv_obj_t *label = lv_label_create(power_row);
+    lv_obj_set_pos(label, x, y);
+    lv_obj_set_width(label, width);
+    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(label, font, 0);
+    lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
+    lv_label_set_text(label, text);
+    return label;
+}
+
+static void startup_step(void *obj, int32_t ms)
+{
+    (void)obj;
+    if (ms <= 180) draw_speed(0);
+    else if (ms <= 720) draw_speed(KMH_MAX * (ms - 180) / 540.0f);
+    else if (ms <= 1080) draw_speed(KMH_MAX * (1080 - ms) / 360.0f);
+    else {
+        draw_speed(0);
+#ifndef DASHBOARD_STARRY
+        lv_obj_remove_flag(status_panel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_bg_opa(status_panel, (ms - 1080) * LV_OPA_COVER / 220, 0);
+#endif
+    }
+}
+
+bool hyperx_speedometer_starting(void)
+{
+    return startup;
+}
+
+static void startup_complete(lv_anim_t *anim)
+{
+    (void)anim;
+    startup = false;
+#ifndef DASHBOARD_STARRY
+    lv_obj_set_style_bg_opa(status_panel, LV_OPA_COVER, 0);
+    lv_obj_remove_flag(status_panel, LV_OBJ_FLAG_HIDDEN);
+#endif
+    lv_obj_remove_flag(light_icons, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(power_row, LV_OBJ_FLAG_HIDDEN);
+    if (turn_left || turn_right) {
+        turn_on = true;
+        arm_turn_timer(TURN_BLINK_MS);
+    }
+    draw_speed(live_speed);
 }
 
 /* ---------------- 指针 ---------------- */
@@ -182,12 +342,20 @@ static void draw_dial(lv_event_t *event)
 
 #if !UI_NO_POINTER
     const float radians = degrees * DEG2RAD;
+#ifdef DASHBOARD_STARRY
+    pointer_line(layer, cx, cy, radians, 96, 152, 14, 0xffa427, 35);
+    pointer_line(layer, cx, cy, radians, 96, 152, 9, 0xffad26, 75);
+    pointer_line(layer, cx, cy, radians, 96, 152, 6, 0xffb732, 160);
+    pointer_line(layer, cx, cy, radians, 96, 153, 4, 0xffda65, 255);
+    pointer_line(layer, cx, cy, radians, 96, 153, 2, 0xffffec, 255);
+#else
     pointer_line(layer, cx, cy, radians, 96, 152, 1, 0xF51A24, 220);
     pointer_line(layer, cx, cy, radians, 115, 151, 14, 0xFF0000, 20);
     pointer_line(layer, cx, cy, radians, 114, 152, 10, 0xFF0000, 45);
     pointer_line(layer, cx, cy, radians, 113, 152, 7, 0xFF1020, 180);
     pointer_line(layer, cx, cy, radians, 113, 151, 4, 0xFF3838, 255);
     pointer_line(layer, cx, cy, radians, 114, 150, 2, 0xFFF9F6, 255);
+#endif
 #else
     (void)cx;
     (void)cy;
@@ -202,7 +370,7 @@ static void update_digits(int kmh)
 
     char text[4];
     snprintf(text, sizeof(text), "%d", kmh);
-    const int count = (kmh >= 100) ? 3 : ((kmh >= 10) ? 2 : 1);
+    const int count = kmh < 0 ? 0 : (kmh >= 100) ? 3 : ((kmh >= 10) ? 2 : 1);
     int width = (count - 1) * 2;
     for (int i = 0; i < count; i++) width += hyperx_digits[text[i] - '0']->header.w;
 
@@ -282,22 +450,153 @@ void hyperx_speedometer_create(lv_obj_t *parent)
 
     for (int i = 0; i < 3; i++) digits[i] = lv_image_create(root);
 
+#ifdef DASHBOARD_STARRY
+    /* The artwork has no logo to cover. Draw the telltales directly on it. */
+    light_icons = lv_obj_create(root);
+    lv_obj_remove_style_all(light_icons);
+    lv_obj_set_pos(light_icons, CX - 78, 113);
+#else
+    /* The logo is part of the backplate; this inset replaces just that area. */
+    status_panel = lv_obj_create(root);
+    lv_obj_remove_style_all(status_panel);
+    lv_obj_set_pos(status_panel, CX - 78, 113);
+    lv_obj_set_size(status_panel, 156, 35);
+    lv_obj_set_style_radius(status_panel, 12, 0);
+    lv_obj_set_style_bg_color(status_panel, lv_color_hex(0x101215), 0);
+    lv_obj_remove_flag(status_panel, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(status_panel, LV_OBJ_FLAG_HIDDEN);
+
+    light_icons = lv_obj_create(status_panel);
+    lv_obj_remove_style_all(light_icons);
+    lv_obj_set_pos(light_icons, 0, 0);
+#endif
+    lv_obj_set_size(light_icons, 156, 35);
+    lv_obj_remove_flag(light_icons, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(light_icons, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_event_cb(light_icons, draw_lights, LV_EVENT_DRAW_MAIN, NULL);
+
+#ifdef DASHBOARD_STARRY
+    const uint32_t meter_color = 0xfff1c5;
+    gear_label = lv_label_create(light_icons);
+    lv_obj_remove_style_all(gear_label);
+    lv_obj_set_size(gear_label, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_style_text_color(gear_label, lv_color_hex(meter_color), 0);
+    lv_obj_align(gear_label, LV_ALIGN_CENTER, 20, 0);
+#else
+    lv_obj_t *badge = lv_obj_create(light_icons);
+    lv_obj_remove_style_all(badge);
+    lv_obj_remove_flag(badge, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_pos(badge, 84, 5);
+    lv_obj_set_size(badge, 29, 25);
+    lv_obj_set_style_radius(badge, 6, 0);
+    lv_obj_set_style_bg_opa(badge, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(badge, 1, 0);
+    lv_obj_set_style_bg_color(badge, lv_color_hex(0x251416), 0);
+    lv_obj_set_style_border_color(badge, lv_color_hex(0xf04451), 0);
+    const uint32_t meter_color = 0xF3F4F6;
+    gear_label = lv_label_create(badge);
+    lv_obj_set_style_text_color(gear_label, lv_color_white(), 0);
+    lv_obj_center(gear_label);
+#endif
+    lv_obj_set_style_text_font(gear_label, &lv_font_montserrat_20, 0);
+    lv_label_set_text_static(gear_label, "--");
+
+    power_row = lv_obj_create(root);
+    lv_obj_remove_style_all(power_row);
+    lv_obj_set_pos(power_row, CX - 93, 278);
+    lv_obj_set_size(power_row, 186, 26);
+    lv_obj_remove_flag(power_row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(power_row, LV_OBJ_FLAG_HIDDEN);
+    voltage = meter_label("--.- V", 0, 0, 92, &lv_font_montserrat_20, meter_color);
+    current = meter_label("--.- A", 83, 0, 103, &lv_font_montserrat_20, meter_color);
+
+    startup = true;
+    turn_left = turn_right = turn_on = false;
+    beam_mode = HYPERX_BEAM_OFF;
+    turn_timer = lv_timer_create(turn_tick, TURN_BLINK_MS, NULL);
+    if (turn_timer) lv_timer_pause(turn_timer);
+    live_speed = 0;
     drawn_deg = A_MIN;
     shown_kmh = -1;
-    speed = 68;
-    speed_f = 68.0f;
     for (int i = 0; i < 3; i++) {
         d_cur[i] = -1;
         d_x[i] = -32768;
         d_vis[i] = false;
     }
-    hyperx_speedometer_set_speed(68);
+    draw_speed(0);
+
+    lv_anim_t anim;
+    lv_anim_init(&anim);
+    lv_anim_set_var(&anim, root);
+    lv_anim_set_values(&anim, 0, 1300);
+    lv_anim_set_duration(&anim, 1300);
+    lv_anim_set_exec_cb(&anim, startup_step);
+    lv_anim_set_completed_cb(&anim, startup_complete);
+    lv_anim_start(&anim);
 }
 
-void hyperx_speedometer_set_speed_f(float kmh)
+void hyperx_speedometer_pause_animations(bool pause)
 {
     if (!root) return;
-    if (kmh < 0.0f) kmh = 0.0f;
+
+    lv_anim_t *sweep = lv_anim_get(root, startup_step);
+    if (sweep) {
+        if (pause) lv_anim_pause(sweep);
+        else lv_anim_resume(sweep);
+    }
+    if (turn_timer) {
+        if (pause && !lv_timer_get_paused(turn_timer)) {
+            uint32_t elapsed = lv_tick_elaps(turn_tick_start);
+            turn_delay_ms = elapsed < turn_delay_ms ? turn_delay_ms - elapsed : 1;
+            lv_timer_pause(turn_timer);
+        } else if (!pause && !startup && (turn_left || turn_right)) {
+            arm_turn_timer(turn_delay_ms);
+        }
+    }
+}
+
+void hyperx_speedometer_set_lights(bool left, hyperx_beam_t beam, bool right)
+{
+    if (!root || (turn_left == left && turn_right == right && beam_mode == beam)) return;
+    const bool new_turn = (left && !turn_left) || (right && !turn_right);
+    turn_left = left;
+    turn_right = right;
+    beam_mode = beam;
+    if (!startup && new_turn) {
+        turn_on = true;
+        arm_turn_timer(TURN_BLINK_MS);
+    } else if (!left && !right) {
+        turn_on = false;
+        if (turn_timer) lv_timer_pause(turn_timer);
+    }
+    lv_obj_invalidate(light_icons);
+}
+
+void hyperx_speedometer_set_status(uint8_t gear, int soc)
+{
+    const char *text = gear < 4 ? (const char *[]){"P","1","2","3"}[gear] : "--";
+    if (strcmp(lv_label_get_text(gear_label), text)) lv_label_set_text_static(gear_label, text);
+    display_percent = soc;
+}
+
+void hyperx_speedometer_set_power(bool voltage_valid, uint16_t decivolts,
+                                 bool current_valid, int16_t deciamps)
+{
+    if (!root) return;
+    if (display_percent == -2) set_meter_text(voltage, voltage_valid, decivolts, 'V');
+    else {
+        char text[12] = "-- %";
+        if (display_percent >= 0) snprintf(text, sizeof(text), "%d %%", display_percent);
+        if (strcmp(lv_label_get_text(voltage), text)) lv_label_set_text(voltage, text);
+    }
+    set_meter_text(current, current_valid, deciamps, 'A');
+}
+
+static void draw_speed(float kmh)
+{
+    if (!root) return;
+    bool unavailable = kmh < 0.0f;
+    if (unavailable) kmh = 0.0f;
     if (kmh > (float)KMH_MAX) kmh = (float)KMH_MAX;
 
     const float deg = A_MIN + ANG_PER_KMH * kmh;
@@ -307,7 +606,7 @@ void hyperx_speedometer_set_speed_f(float kmh)
     speed_f = kmh;
     speed = kmh_i;
 #if !UI_NO_DIGITS
-    update_digits(kmh_i);
+    update_digits(unavailable ? -2 : kmh_i);
 #endif
     lv_obj_invalidate(dial);
 #else
@@ -327,12 +626,19 @@ void hyperx_speedometer_set_speed_f(float kmh)
     speed_f = kmh;
     speed = kmh_i;
 #if !UI_NO_DIGITS
-    update_digits(kmh_i);
+    update_digits(unavailable ? -2 : kmh_i);
 #endif
 #if UI_MODE == 2 && !UI_NO_BAND
     update_sectors(kmh_i);
 #endif
 #endif
+}
+
+void hyperx_speedometer_set_speed_f(float kmh)
+{
+    if (!root || !isfinite(kmh)) return;
+    live_speed = kmh;
+    if (!startup) draw_speed(kmh);
 }
 
 void hyperx_speedometer_set_speed(int kmh)

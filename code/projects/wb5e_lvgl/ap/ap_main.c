@@ -4,7 +4,7 @@
 #include <modules/pm.h>
 #include <driver/pwr_clk.h>
 #include <driver/gpio.h>
-#include <driver/i2c.h>
+#include <driver/aon_rtc.h>
 #include "gpio_driver.h"
 #include "cli.h"
 #include "media_service.h"
@@ -13,30 +13,62 @@
 #include "lcd_panel_devices.h"
 #include "lvgl.h"
 #include "lv_vendor.h"
+#include "cst816_touch.h"
+#ifdef DASHBOARD_PCB1_2
+#include "dashboard_slide_cache.h"
+#include "wheel_test.h"
+#endif
+#ifdef DASHBOARD_BMS_NOR
+#include "bms_nor_backdrop.h"
+#include "dashboard_font_nor_assets.h"
+#include "hyperx_assets.h"
+#endif
 #include <math.h>
+#include <string.h>
+#include <stdlib.h>
 
 #define TAG "wb5e_lvgl"
 
 #define LOGI(...) BK_LOGI(TAG, ##__VA_ARGS__)
 #define LOGE(...) BK_LOGE(TAG, ##__VA_ARGS__)
 
-/* 屏幕：ST77916 360x360 QSPI
- * PCLK=P22 DATA0=P24 RST=P3 DATA1=P25 CS=P23 BLC=P2 DATA2=P26 DATA3=P27
- */
-#define LCD_RESET_PIN   (GPIO_3)
-#define LCD_BL_PIN      (GPIO_2)
-
-/* 触摸：CST816D (I2C0) */
-#define TP_I2C_ID       I2C_ID_0
-#define TP_ADDR         0x15
-#define TP_RST_PIN      GPIO_4
+/* ST77916 接线，按板子选：
+ *   PCB1_2：QSPI1 = P2/P3/P4-P7，RST P8，背光 P24。
+ *   PCB1 RevA：QSPI0 = P22 SCK / P23 CS / P24-P27 D0-D3，
+ *                            LCD_RST_N = P8（模组 pad 17），LCD_BL_PWM_N = P6（pad 19，低有效）。
+ *   旧 WB5E 台架载板：        QSPI1 = P2/P3/P4-P7，RST P12，背光 P0。
+ * 旧板编译时加 -DLCD_BOARD_OLD_CARRIER。 */
+#if defined(DASHBOARD_PCB1_2)
+#define LCD_QSPI_ID     (1)
+#define LCD_RESET_PIN   (GPIO_8)
+#define LCD_BL_PIN      (GPIO_24)
+static lcd_device_t pcb1_2_panel;
+static lcd_qspi_t pcb1_2_qspi;
+#elif defined(LCD_BOARD_OLD_CARRIER)
+#define LCD_QSPI_ID     (1)
+#define LCD_RESET_PIN   (GPIO_12)  /* WB5E pad 24 */
+#define LCD_BL_PIN      (GPIO_0)   /* WB5E pad 15, active low */
+#else
+#define LCD_QSPI_ID     (0)
+#define LCD_RESET_PIN   (GPIO_8)   /* PCB1: LCD_RST_N, WB5E pad 17 */
+#define LCD_BL_PIN      (GPIO_6)   /* PCB1: LCD_BL_PWM_N, WB5E pad 19, active low */
+#endif
 
 static bk_display_qspi_ctlr_config_t qspi_ctlr_config = {
     .lcd_device = &lcd_device_st77916,
-    .qspi_id = 0,
+    .qspi_id = LCD_QSPI_ID,
     .reset_pin = LCD_RESET_PIN,
     .te_pin = 0,
 };
+
+extern void wb5e_qspi_stats(uint32_t *frames, uint32_t *total_ms, uint32_t *max_ms);
+
+static uint32_t display_frames_sent(void)
+{
+    uint32_t frames, total_ms, max_ms;
+    wb5e_qspi_stats(&frames, &total_ms, &max_ms);
+    return frames;
+}
 
 static void lcd_backlight_on(void)
 {
@@ -45,20 +77,365 @@ static void lcd_backlight_on(void)
     bk_gpio_set_output_low(LCD_BL_PIN);
 }
 
-/* ================= HyperX 仪表盘 UI（从 S3 工程原样移植） ================= */
+/* ================= HyperX 仪表盘 UI ================= */
 #include "hyperx_speedometer.h"
 
-static void demo_anim_cb(void *var, int32_t v)
+#include "dashboard_model.h"
+#include "bms_page.h"
+#include "bms_bluetooth_page.h"
+#include "display_pref.h"
+
+enum {
+    DASH_HOME = 1,
+    DASH_BMS,
+    DASH_BLUETOOTH,
+    DASH_CONTROLLER,
+    DASH_DIAG,
+    DASH_SETTINGS,
+    DASH_PAGE_COUNT = DASH_SETTINGS,
+    DASH_SWIPE_MIN_PX = 40,
+    DASH_SLIDE_MS = 180,
+#ifdef DASHBOARD_PCB1_2
+    DASH_PAGE_QUEUE_DEPTH = 8,
+#else
+    DASH_PAGE_QUEUE_DEPTH = 2,
+#endif
+};
+
+static bms_sample_t battery;
+static bool battery_bound;
+static fd_sample_t motor;
+static bool motor_bound;
+static lv_obj_t *dashboard_pages[DASH_PAGE_COUNT];
+static lv_obj_t *dashboard_sliding_to;
+static beken_queue_t page_commands;
+static unsigned dashboard_samples_shown;
+static bool dashboard_home_paused;
+static uint32_t slide_started_ms, slide_first_frame;
+static uint32_t slide_requested_ms;
+static bool measure_slide;
+
+typedef struct {
+    unsigned page;
+    const char *source;
+    int step; /* +1 = left swipe, -1 = right swipe, 0 = direct page */
+    uint32_t requested_ms;
+    bool wheel, long_press;
+} dashboard_page_request_t;
+
+static void queue_page(dashboard_page_request_t request)
 {
-    (void)var;
-    hyperx_speedometer_set_speed_f((float)v / 10.0f);   /* 0.1 km/h 分辨率 */
+    if (!page_commands || rtos_push_to_queue(&page_commands, &request, BEKEN_NO_WAIT) != BK_OK) {
+        LOGE("Dashboard page queue unavailable or full\r\n");
+    }
+}
+
+static void request_page(unsigned page, const char *source)
+{
+    queue_page((dashboard_page_request_t){ .page = page, .source = source });
+}
+
+static void request_swipe(int step, const char *source)
+{
+    queue_page((dashboard_page_request_t){ .source = source, .step = step, .requested_ms = rtos_get_time() });
+}
+
+#ifdef DASHBOARD_PCB1_2
+static void dashboard_wheel_step(int step)
+{
+    queue_page((dashboard_page_request_t){.source = "wheel", .wheel = true, .step = step, .requested_ms = rtos_get_time()});
+}
+
+static void dashboard_wheel_press(unsigned duration)
+{
+    queue_page((dashboard_page_request_t){.source = "wheel", .wheel = true, .long_press = duration >= 700});
+}
+#endif
+
+static unsigned active_dashboard_page(void)
+{
+    lv_obj_t *active = lv_screen_active();
+    for (unsigned page = DASH_HOME; page <= DASH_PAGE_COUNT; ++page) {
+        if (active == dashboard_pages[page - 1]) return page;
+    }
+    return 0;
+}
+
+static void dashboard_swipe(lv_indev_t *indev, const lv_indev_data_t *sample, bool cancelled)
+{
+    static lv_obj_t *origin;
+    static lv_point_t start;
+    lv_obj_t *active = lv_screen_active();
+
+    if (sample->state == LV_INDEV_STATE_PRESSED) {
+        if (!origin) {
+            origin = active;
+            start = sample->point;
+        }
+        return;
+    }
+    bool same_page = origin && origin == active;
+    origin = NULL;
+    if (cancelled) {
+        lv_indev_reset(indev, NULL); /* Lost contact cannot confirm a button. */
+        return;
+    }
+    if (!same_page) return;
+
+    /* Use the same axis orientation as LVGL's pointer processing. */
+    int x = sample->point.x - start.x, y = sample->point.y - start.y;
+    int dx = x, dy = y;
+    switch (lv_display_get_rotation(lv_indev_get_display(indev))) {
+    case LV_DISPLAY_ROTATION_90:  dx = -y; dy = x;  break;
+    case LV_DISPLAY_ROTATION_180: dx = -x; dy = -y; break;
+    case LV_DISPLAY_ROTATION_270: dx = y;  dy = -x; break;
+    default: break;
+    }
+
+    /* Require a clear horizontal stroke. Switch only on finger release. */
+    if (abs(dx) < DASH_SWIPE_MIN_PX || abs(dx) * 2 < abs(dy) * 3) return;
+    lv_indev_reset(indev, NULL); /* A horizontal swipe cannot also click. */
+    LOGI("DASH_SWIPE direction=%s dx=%d dy=%d\r\n", dx < 0 ? "left" : "right", dx, dy);
+    request_swipe(dx < 0 ? 1 : -1, "swipe");
+}
+
+static void dashboard_pause_home(bool pause)
+{
+    if (dashboard_home_paused == pause) return;
+    dashboard_home_paused = pause;
+    hyperx_speedometer_pause_animations(pause);
+    bms_bluetooth_home_icon_pause(pause);
+    dashboard_model_pause(pause);
+}
+
+static void dashboard_screen_loaded(lv_event_t *event)
+{
+    lv_obj_t *screen = lv_event_get_target_obj(event);
+    const bool slid = screen == dashboard_sliding_to;
+    if (slid) {
+        dashboard_sliding_to = NULL;
+#ifdef DASHBOARD_BMS_NOR
+        bms_nor_prefetch_pause(false);
+#endif
+    }
+    if (screen == dashboard_pages[DASH_HOME - 1]) {
+        dashboard_pause_home(false);
+#if LV_USE_SYSMON && LV_USE_PERF_MONITOR
+        lv_sysmon_show_performance(lv_display_get_default());
+#endif
+    }
+    if (slid) LOGI("DASH_SLIDE_DONE page=%u samples=%u elapsed_ms=%u frames=%u\r\n",
+                  active_dashboard_page(), dashboard_samples_shown,
+                  (unsigned)(rtos_get_time() - slide_started_ms),
+                  (unsigned)(display_frames_sent() - slide_first_frame));
+}
+
+static lv_obj_t *ensure_page(unsigned page)
+{
+    lv_obj_t **screen = &dashboard_pages[page - 1];
+    if (*screen) return *screen;
+    if (page == DASH_BMS) {
+        *screen = bms_page_create(&battery);
+    } else if (page == DASH_DIAG) {
+        *screen = dashboard_diag_create();
+    } else if (page == DASH_SETTINGS) {
+        *screen = dashboard_settings_create(request_page);
+    } else if (page == DASH_CONTROLLER) {
+        *screen = controller_page_create(request_page);
+    } else if (page == DASH_BLUETOOTH) {
+        *screen = bms_bluetooth_page_create(request_page);
+    }
+    if (*screen) lv_obj_add_event_cb(*screen, dashboard_screen_loaded, LV_EVENT_SCREEN_LOADED, NULL);
+    return *screen;
+}
+
+#ifdef DASHBOARD_PCB1_2
+static void prepare_neighbor(lv_timer_t *timer)
+{
+    static unsigned index;
+    static const unsigned order[] = {DASH_BMS, DASH_CONTROLLER, DASH_BLUETOOTH};
+    (void)timer;
+    if (dashboard_sliding_to || active_dashboard_page() != DASH_HOME || hyperx_speedometer_starting()) return;
+#ifdef DASHBOARD_BMS_NOR
+    if (bms_nor_prefetch_pending()) return;
+#endif
+    unsigned page = order[index];
+    index = (index + 1) % 3;
+    lv_obj_t *screen = ensure_page(page);
+    if (screen) {
+        if (page == DASH_BLUETOOTH || page == DASH_CONTROLLER) bms_bluetooth_page_enter(page == DASH_CONTROLLER);
+        dashboard_slide_cache_prepare(screen, page);
+    }
+}
+#endif
+
+static void present_page_request(void)
+{
+    static dashboard_page_request_t request;
+    static bool waiting_for_bms;
+    if (dashboard_sliding_to || !page_commands) return;
+    if (!waiting_for_bms && rtos_pop_from_queue(&page_commands, &request, BEKEN_NO_WAIT) != BK_OK) return;
+    unsigned page = request.page;
+    if (request.wheel) {
+        unsigned active = active_dashboard_page();
+        if ((active == DASH_BLUETOOTH || active == DASH_CONTROLLER) &&
+            bms_bluetooth_wheel(active == DASH_CONTROLLER, request.step, request.long_press)) return;
+        if (active == DASH_SETTINGS && dashboard_settings_wheel(request.step, request.long_press)) return;
+        if (active == DASH_DIAG && !request.step) page = DASH_HOME;
+    }
+    if (request.step) {
+        int current = active_dashboard_page();
+        if (!current) return;
+        page = DASH_HOME + (current - DASH_HOME + request.step + DASH_PAGE_COUNT) % DASH_PAGE_COUNT;
+    }
+    if (page < DASH_HOME || page > DASH_PAGE_COUNT) return;
+#ifdef DASHBOARD_BMS_NOR
+    if (page == DASH_BMS && bms_nor_prefetch_pending()) {
+        if (!waiting_for_bms) LOGI("DASH_WAIT_BMS source=%s\r\n", request.source);
+        waiting_for_bms = true;
+        return;
+    }
+#endif
+    waiting_for_bms = false;
+    lv_obj_t *next = ensure_page(page);
+    if (!next) return;
+    if (lv_screen_active() != next) {
+        if (page == DASH_SETTINGS) dashboard_settings_enter();
+        if (page == DASH_SETTINGS || page == DASH_DIAG) dashboard_utility_update(&motor, &battery);
+        dashboard_pause_home(true);
+#if LV_USE_SYSMON && LV_USE_PERF_MONITOR
+        lv_sysmon_hide_performance(lv_display_get_default());
+#endif
+        if (page == DASH_BLUETOOTH || page == DASH_CONTROLLER) bms_bluetooth_page_enter(page == DASH_CONTROLLER);
+        if (request.step) {
+            dashboard_sliding_to = next;
+#ifdef DASHBOARD_BMS_NOR
+            bms_nor_prefetch_pause(true);
+#endif
+            bool cached = false;
+#ifdef DASHBOARD_PCB1_2
+            lv_obj_t *from = lv_screen_active();
+#if LV_USE_SYSMON && LV_USE_PERF_MONITOR
+            /* Flush the hidden performance label before copying the home frame. */
+            if (from == dashboard_pages[DASH_HOME - 1]) lv_refr_now(lv_display_get_default());
+#endif
+            cached = dashboard_slide_cache_start(from, next, request.step, DASH_SLIDE_MS);
+            slide_requested_ms = request.requested_ms;
+            measure_slide = cached;
+#endif
+            slide_started_ms = rtos_get_time();
+            slide_first_frame = display_frames_sent();
+            LOGI("DASH_SLIDE_START page=%u samples=%u direction=%s source=%s path=%s\r\n",
+                 page, dashboard_samples_shown, request.step > 0 ? "left" : "right", request.source,
+                 cached ? "cache" : "live");
+            if (!cached) {
+                lv_screen_load_anim(next, request.step > 0 ? LV_SCR_LOAD_ANIM_MOVE_LEFT : LV_SCR_LOAD_ANIM_MOVE_RIGHT,
+                                    DASH_SLIDE_MS, 0, false);
+            }
+        } else {
+            lv_screen_load(next);
+        }
+    }
+    LOGI("DASH_PAGE page=%u ap_core=%d source=%s\r\n", page, rtos_get_core_id() - CPU_ID_OFFSET,
+         request.source);
+}
+
+static void dashboard_present(lv_timer_t *timer)
+{
+    (void)timer;
+#ifdef DASHBOARD_PCB1_2
+    static bool backlight_enabled;
+    if (!backlight_enabled && display_frames_sent()) {
+        lcd_backlight_on();
+        backlight_enabled = true;
+        LOGI("FIRST_HOME_FRAME sent, backlight=P24\r\n");
+    }
+#endif
+#ifdef DASHBOARD_PCB1_2
+    if (dashboard_sliding_to && dashboard_slide_cache_take_finished()) {
+        lv_screen_load(dashboard_sliding_to);
+    } else
+#endif
+    {
+        present_page_request();
+    }
+    /* Only the slide itself is rendered here. BLE keeps running and
+       its mailbox retains the latest snapshot until the slide ends. */
+    if (dashboard_sliding_to) return;
+
+    static bool telemetry_pending;
+    bms_ble_snapshot_t ble;
+    if (bms_ble_take(&ble)) {
+        bms_bluetooth_update(false, &ble);
+        telemetry_pending = true;
+        battery_bound = ble.has_binding;
+        if (memcmp(&battery, &ble.sample, sizeof(battery))) {
+            battery = ble.sample;
+            bms_page_update(&battery);
+#ifdef DASHBOARD_PCB1_2
+            dashboard_slide_cache_invalidate_bms();
+#endif
+        }
+    }
+    if (fd_ble_take(&ble)) {
+        bms_bluetooth_update(true, &ble);
+        telemetry_pending = true;
+        motor_bound = ble.has_binding;
+        motor = ble.motor;
+    }
+    static bool last_soc;
+    static uint32_t utility_at;
+    uint32_t now = rtos_get_time();
+    if (now - utility_at >= 150) {
+        utility_at = now;
+        dashboard_utility_update(&motor, &battery);
+    }
+    bool show_soc = display_soc();
+    if (last_soc != show_soc) {
+        last_soc = show_soc;
+        telemetry_pending = true;
+    }
+    if (dashboard_home_paused) return;
+    /* The demo producer sleeps indefinitely on a static dashboard.
+       BLE must refresh and expire readings even with no new demo sample. */
+    static dashboard_sample_t sample;
+    if (!dashboard_model_take(&sample) && !telemetry_pending) return;
+    telemetry_pending = false;
+    if (motor_bound) {
+        /* XE PRO estimate, 90/100-18 wheel and 4.7:1 overall reduction. */
+        int rpm = motor.rpm;
+        if (rpm < 0) rpm = -rpm;
+        hyperx_speedometer_set_speed_f(motor.motion_valid ? rpm * (2.001823f * 0.06f / 4.7f) : -1.0f);
+    } else hyperx_speedometer_set_speed_f(sample.deci_kmh / 10.0f);
+    hyperx_speedometer_set_lights(sample.turn & 1,
+        !sample.beam_on ? HYPERX_BEAM_OFF : sample.high_beam ? HYPERX_BEAM_HIGH : HYPERX_BEAM_LOW,
+        sample.turn & 2);
+    hyperx_speedometer_set_status(motor_bound && motor.motion_valid ? motor.gear : 255,
+                                  show_soc ? (battery.count ? (int)battery.soc : -1) : -2);
+    if (battery_bound) {
+        hyperx_speedometer_set_power(battery.count != 0, (battery.pack_mv + 50) / 100,
+                                     battery.count != 0, battery.deciamps);
+    } else if (motor_bound) {
+        hyperx_speedometer_set_power(motor.voltage_valid, motor.decivolts, false, 0);
+    } else {
+        hyperx_speedometer_set_power(sample.power_valid, sample.decivolts,
+                                     sample.power_valid, sample.deciamps);
+    }
+    ++dashboard_samples_shown;
 }
 
 static uint32_t s_frames = 0;
 
-void wb5e_fps_tick(void)
+void wb5e_fps_tick(frame_buffer_t *frame)
 {
     s_frames++;
+#ifdef DASHBOARD_PCB1_2
+    if (measure_slide && dashboard_slide_cache_moving()) {
+        extern void wb5e_measure_slide(frame_buffer_t *, uint32_t);
+        wb5e_measure_slide(frame, slide_requested_ms);
+        measure_slide = false;
+    }
+#endif
 }
 
 static uint32_t s_flush_ms_sum = 0, s_flush_cnt = 0;
@@ -69,7 +446,9 @@ void wb5e_flush_stat(uint32_t ms)
     s_flush_cnt++;
 }
 
-extern void wb5e_qspi_stats(uint32_t *frames, uint32_t *total_ms, uint32_t *max_ms);
+#if LV_USE_PERF_MONITOR
+extern void wb5e_profile_dump(void);
+extern void wb5e_qspi_probe_dump(void);
 
 static void fps_timer_cb(lv_timer_t *t)
 {
@@ -80,107 +459,170 @@ static void fps_timer_cb(lv_timer_t *t)
     if (last_tick) {
         uint32_t elapsed = now - last_tick;
         uint32_t n = sent - last_sent;
-        LOGI("DISPLAY render=%u.%u fps sent=%u.%u fps dma_avg=%u us dma_max=%u ms\r\n",
+        LOGI("DISPLAY ap_core=%d render=%u.%u fps sent=%u.%u fps dma_avg=%u us dma_max=%u ms\r\n",
+             rtos_get_core_id() - CPU_ID_OFFSET,
              (unsigned)((s_frames - last_render) * 1000 / elapsed),
              (unsigned)((s_frames - last_render) * 10000 / elapsed % 10),
              (unsigned)(n * 1000 / elapsed), (unsigned)(n * 10000 / elapsed % 10),
              (unsigned)(n ? (total_ms - last_ms) * 1000 / n : 0), (unsigned)max_ms);
     }
     last_tick = now; last_render = s_frames; last_sent = sent; last_ms = total_ms;
+    wb5e_profile_dump();
+    wb5e_qspi_probe_dump();
+}
+#endif
+
+static void dashboard_frames_cmd(char *out, int out_len, int argc, char **argv)
+{
+    /* A one-shot reading for bench checks, without a persistent LVGL overlay. */
+#if LV_USE_PERF_MONITOR
+    const unsigned monitor = 1;
+#else
+    const unsigned monitor = 0;
+#endif
+    LOGI("DASH_FRAMES sent=%u perf_monitor=%u\r\n", (unsigned)display_frames_sent(), monitor);
 }
 
 static void build_ui(void)
 {
     lv_obj_t *scr = lv_screen_active();
+    dashboard_pages[DASH_HOME - 1] = scr;
+    lv_obj_add_event_cb(scr, dashboard_screen_loaded, LV_EVENT_SCREEN_LOADED, NULL);
     lv_obj_set_style_bg_color(scr, lv_color_hex(0x050609), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
     hyperx_speedometer_create(scr);
+    bms_bluetooth_home_icon_create(scr);
 
-    /* 演示扫表：0 -> 160 -> 0，5 秒 */
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_exec_cb(&a, demo_anim_cb);
-    lv_anim_set_values(&a, 0, 1600);
-    lv_anim_set_duration(&a, 5000);
-    lv_anim_set_playback_duration(&a, 5000);
-    lv_anim_set_delay(&a, 500);
-    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_set_path_cb(&a, lv_anim_path_linear);
-    lv_anim_start(&a);
-
+    lv_timer_create(dashboard_present, 4, NULL);
+#ifdef DASHBOARD_PCB1_2
+    lv_timer_create(prepare_neighbor, 250, NULL);
+#endif
+#if LV_USE_PERF_MONITOR
     lv_timer_create(fps_timer_cb, 2000, NULL);
-    LOGI("hyperx ui built: tile-encode recovery r1, animation ON\r\n");
-}
-
-/* ================= 触摸 ================= */
-static void tp_init(void)
-{
-    gpio_dev_unmap(TP_RST_PIN);
-    bk_gpio_enable_output(TP_RST_PIN);
-    bk_gpio_set_output_low(TP_RST_PIN);
-    rtos_delay_milliseconds(20);
-    bk_gpio_set_output_high(TP_RST_PIN);
-    rtos_delay_milliseconds(60);
-
-    gpio_dev_unmap(GPIO_20);
-    gpio_dev_unmap(GPIO_21);
-    bk_gpio_enable_input(GPIO_20);
-    bk_gpio_enable_input(GPIO_21);
-    bk_gpio_pull_up(GPIO_20);
-    bk_gpio_pull_up(GPIO_21);
-
-    i2c_config_t cfg = {0};
-    cfg.baud_rate = 100000;
-    cfg.addr_mode = I2C_ADDR_MODE_7BIT;
-    cfg.slave_addr = TP_ADDR;
-    LOGI("tp i2c init ret=%d\r\n", bk_i2c_init(TP_I2C_ID, &cfg));
-}
-
-static bool tp_read_regs(uint8_t reg, uint8_t *buf, uint8_t len)
-{
-    i2c_mem_param_t p = {0};
-    p.dev_addr = TP_ADDR;
-    p.mem_addr = reg;
-    p.mem_addr_size = I2C_MEM_ADDR_SIZE_8BIT;
-    p.data = buf;
-    p.data_size = len;
-    p.timeout_ms = 50;
-    return bk_i2c_memory_read(TP_I2C_ID, &p) == BK_OK;
-}
-
-/* LVGL 9 的 indev 回调签名 */
-static void tp_indev_cb(lv_indev_t *indev, lv_indev_data_t *data)
-{
-    uint8_t b[6] = {0};
-    if (!tp_read_regs(0x02, b, 5)) {
-        data->state = LV_INDEV_STATE_RELEASED;
-        return;
-    }
-    uint8_t fingers = b[0] & 0x0F;
-    if (fingers) {
-        data->point.x = ((b[1] & 0x0F) << 8) | b[2];
-        data->point.y = ((b[3] & 0x0F) << 8) | b[4];
-        data->state = LV_INDEV_STATE_PRESSED;
-    } else {
-        data->state = LV_INDEV_STATE_RELEASED;
-    }
+#endif
+    LOGI("hyperx ui built: one-shot startup, then dashboard\r\n");
 }
 
 /* ================= 启动 ================= */
+static void touch_status_cmd(char *out, int out_len, int argc, char **argv)
+{
+    cst816_touch_log_status();
+}
+
+static void frame_sync_cmd(char *out, int out_len, int argc, char **argv)
+{
+    extern volatile uint32_t wb5e_sync_dirty;
+    if (argc != 2 || (os_strcmp(argv[1], "0") && os_strcmp(argv[1], "1"))) return;
+    lv_vendor_disp_lock();
+    wb5e_sync_dirty = argv[1][0] - '0';
+    lv_vendor_disp_unlock();
+    LOGI("FRAME_SYNC dirty=%u\r\n", wb5e_sync_dirty);
+}
+static void frame_verify_cmd(char *out, int out_len, int argc, char **argv)
+{
+    extern void wb5e_sync_verify_start(void);
+    lv_vendor_disp_lock();
+    wb5e_sync_verify_start();
+    lv_vendor_disp_unlock();
+    LOGI("SYNC_VERIFY starting 320 complete-frame comparisons\r\n");
+}
+static void demo_speed_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc != 2) return;
+    uint32_t speed = !os_strcmp(argv[1], "1") ? 1 : !os_strcmp(argv[1], "2") ? 2 :
+        !os_strcmp(argv[1], "4") ? 4 : !os_strcmp(argv[1], "8") ? 8 : !os_strcmp(argv[1], "16") ? 16 : 0;
+    if (!speed) return;
+    if (!dashboard_model_demo_speed(speed)) LOGE("Dashboard command queue unavailable or full\r\n");
+}
+
+static void dashboard_test_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc != 2 || argv[1][0] < '0' || argv[1][0] > '4' || argv[1][1]) return;
+    if (!dashboard_model_scenario(argv[1][0] - '0')) LOGE("Dashboard command queue unavailable or full\r\n");
+}
+
+static void dashboard_page_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc != 2 || argv[1][0] < '1' || argv[1][0] > '0' + DASH_PAGE_COUNT || argv[1][1]) return;
+    request_page(argv[1][0] - '0', "cli");
+}
+
+static void dashboard_swipe_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc != 2) return;
+    if (!os_strcmp(argv[1], "left")) request_swipe(1, "cli_swipe");
+    else if (!os_strcmp(argv[1], "right")) request_swipe(-1, "cli_swipe");
+}
+
+#ifdef DASHBOARD_PCB1_2
+/* Exercise the same queue and focus handling as the physical encoder.
+ * dash_swipe intentionally bypasses widget focus. */
+static void dashboard_wheel_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc != 2) return;
+    if (!os_strcmp(argv[1], "next")) dashboard_wheel_step(1);
+    else if (!os_strcmp(argv[1], "prev")) dashboard_wheel_step(-1);
+    else if (!os_strcmp(argv[1], "press")) dashboard_wheel_press(100);
+    else if (!os_strcmp(argv[1], "hold")) dashboard_wheel_press(800);
+}
+#endif
+
+static void fd_scan_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc == 1 && !fd_ble_request(BMS_BLE_SCAN, NULL)) LOGE("FD scan queue unavailable\r\n");
+}
+
+static void ant_scan_cmd(char *out, int out_len, int argc, char **argv)
+{
+    if (argc == 1 && !bms_ble_request(BMS_BLE_SCAN, NULL)) LOGE("ANT scan queue unavailable\r\n");
+}
+
+static const struct cli_command qspi_probe_commands[] = {
+    {"dash_frames", "dash_frames", dashboard_frames_cmd},
+#ifdef DASHBOARD_PCB1_2
+    {"dash_wheel", "dash_wheel prev|next|press|hold", dashboard_wheel_cmd},
+#endif
+    {"fd_scan", "fd_scan", fd_scan_cmd},
+    {"ant_scan", "ant_scan", ant_scan_cmd},
+    {"touch_status", "touch_status", touch_status_cmd},
+    {"dash_page", "dash_page 1(dashboard)|2(BMS)|3(Bluetooth settings)|4(FarDriver)|5(temperature)|6(settings)", dashboard_page_cmd},
+    {"dash_swipe", "dash_swipe left|right", dashboard_swipe_cmd},
+    {"demo_speed", "demo_speed 1|2|4|8|16", demo_speed_cmd},
+    {"dash_test", "dash_test 0(clear)|1(left low)|2(right high)|3(hazard)|4(random)", dashboard_test_cmd},
+    {"frame_sync", "frame_sync 0|1", frame_sync_cmd},
+    {"frame_verify", "frame_verify", frame_verify_cmd},
+};
 extern void bk_psram_frame_buffer_init(void);
 
 static void wb5e_start(void)
 {
     lv_vnd_config_t cfg = {0};
 
+#ifdef DASHBOARD_PCB1_2
+    pcb1_2_panel = lcd_device_st77916;
+    pcb1_2_qspi = *lcd_device_st77916.qspi;
+    pcb1_2_qspi.clk = LCD_QSPI_80M;
+    pcb1_2_panel.qspi = &pcb1_2_qspi;
+    qspi_ctlr_config.lcd_device = &pcb1_2_panel;
+    gpio_dev_unmap(LCD_BL_PIN);
+    bk_gpio_disable_output(LCD_BL_PIN);
+    cfg.rotation = ROTATE_NONE;
+    LOGI("PCB1_2 LCD QSPI1 %u MHz, reset=P8, backlight=P24, rotation=0\r\n",
+         (unsigned)pcb1_2_qspi.clk);
+#else
+    cfg.rotation = ROTATE_90;
+#endif
     bk_psram_frame_buffer_init();
+
+#ifdef DASHBOARD_BMS_NOR
+    if (!dashboard_font_assets_preload()) return;
+#endif
 
     cfg.width  = qspi_ctlr_config.lcd_device->width;
     cfg.height = qspi_ctlr_config.lcd_device->height;
     cfg.render_mode = RENDER_PARTIAL_MODE;
-    cfg.rotation = ROTATE_90;
 
     for (int i = 0; i < CONFIG_LVGL_FRAME_BUFFER_NUM; i++) {
         cfg.frame_buffer[i] = frame_buffer_display_malloc(cfg.width * cfg.height * sizeof(bk_color_t));
@@ -199,16 +641,55 @@ static void wb5e_start(void)
         LOGE("display open failed\r\n");
         return;
     }
+#ifndef DASHBOARD_PCB1_2
     lcd_backlight_on();
+#endif
     LOGI("display opened\r\n");
 
-    LOGI("touch polling disabled during display recovery\r\n");
+#ifdef DASHBOARD_BMS_NOR
+    if (!hyperx_assets_preload()) {
+        lv_vendor_disp_lock();
+        lv_obj_t *notice = lv_label_create(lv_screen_active());
+        lv_label_set_text(notice, "Dashboard images unavailable");
+        lv_obj_center(notice);
+        lv_vendor_disp_unlock();
+        lv_vendor_start();
+        lcd_backlight_on();
+        return;
+    }
+#endif
+
+#ifdef DASHBOARD_STARRY
+    LOGI("DASH_THEME starry pages=6 icons=controller,bms lamps=overlay gear=text\r\n");
+#endif
+    dashboard_ntc_start();
+    if (!dashboard_model_start()) LOGE("Dashboard compute task failed to start\r\n");
+    if (!bms_ble_start()) {
+        LOGE("BMS Bluetooth task failed to start\r\n");
+        bms_bluetooth_unavailable();
+    }
+    if (rtos_init_queue(&page_commands, "dash_page", sizeof(dashboard_page_request_t),
+                        DASH_PAGE_QUEUE_DEPTH) != BK_OK) {
+        LOGE("Dashboard page queue init failed\r\n");
+    }
 
     lv_vendor_disp_lock();
     build_ui();
+#ifdef DASHBOARD_PCB1_2
+    if (!dashboard_slide_cache_init(lv_display_get_default())) LOGE("Could not allocate slide snapshots\r\n");
+#endif
+    cst816_touch_start(lv_display_get_default(), dashboard_swipe);
     lv_vendor_disp_unlock();
 
+#ifdef DASHBOARD_BMS_NOR
+    bms_nor_prefetch_start();
+#endif
     lv_vendor_start();
+#ifdef DASHBOARD_PCB1_2
+    wheel_set_press_callback(dashboard_wheel_press);
+    if (page_commands && wheel_input_start(dashboard_wheel_step) != BK_OK) LOGE("wheel start failed\r\n");
+#endif
+    cli_register_commands(qspi_probe_commands, sizeof(qspi_probe_commands)/sizeof(qspi_probe_commands[0]));
     LOGI("lvgl started\r\n");
 }
 

@@ -5,6 +5,7 @@
 #include <modules/pm.h>
 #include <driver/pwr_clk.h>
 #include "bk_api_ipc_test.h"
+#include "temperature_cli.h"
 
 extern void rtos_set_user_app_entry(beken_thread_function_t entry);
 extern void bk_set_jtag_mode(uint32_t cpu_id, uint32_t group_id);
@@ -43,6 +44,7 @@ static void start_wifi_auto_connect(void)
 void user_app_main(void) {
     // start smp(cpu1, cpu2)
     bk_pm_module_vote_boot_cp1_ctrl(PM_BOOT_CP1_MODULE_NAME_APP,PM_POWER_MODULE_STATE_ON);
+    BK_LOG_ON_ERR(temperature_cli_register());
     if (WIFI_SSID[0] != '\0') {
         start_wifi_auto_connect();
     }

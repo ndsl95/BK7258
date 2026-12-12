@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星月夜 · BK7258 圆屏预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff0ca;background:#080f1a;font:15px "Microsoft YaHei",sans-serif}
+main{max-width:1184px;margin:auto;padding:28px 16px}header,fieldset,label{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+header{justify-content:space-between;margin:0 6px 24px}h1{font-size:24px;letter-spacing:3px;margin:0 0 6px}
+small,fieldset{color:#b5c6d7}fieldset{margin:0;padding:12px 16px;border:1px solid #384555;border-radius:12px;font-size:14px}
+label{gap:6px;cursor:pointer}input{accent-color:#f5c775}output{color:#f9d68b;min-width:74px;font-variant-numeric:tabular-nums}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 12px}
+figure{margin:0;text-align:center}canvas{display:block;margin:auto;width:min(360px,100%);border-radius:50%;box-shadow:0 8px 24px #0006}
+figcaption{margin-top:10px;letter-spacing:2px;color:#d0d8e4}p{text-align:center;color:#afbed1;margin:24px 0 0;font-size:13px}
+</style><main><header><div><h1>星月夜</h1><small>BK7258　·　1.8 英寸圆屏　·　360 × 360</small></div>
+<fieldset><label>车速 <input type="range" min="0" max="160" value="68" id="speed"><output></output></label>
+<label><input type="checkbox" id="soc">显示 SOC</label><label><input type="checkbox" id="fd" checked>控制器在线</label><label><input type="checkbox" id="live" checked>BMS 在线</label></fieldset></header>
+<section></section><p>六页独立样例，数据仅供预览。左侧芯片代表控制器，右侧电池组代表 BMS，可分别模拟连接，页面内按钮无实际操作。</p>
+</main><script>
+/* RENDERER */
+const views=['仪表','电芯详情','保护板连接','远驱连接','温度与故障','显示设置'].map(name=>{
+  const fig=document.createElement('figure'),b=canvas(),caption=document.createElement('figcaption');
+  caption.textContent=name;fig.append(b,caption);document.querySelector('section').append(fig);return b
+});
+function update(event){
+  const speed=Number(document.querySelector('#speed').value),soc=document.querySelector('#soc').checked,live=document.querySelector('#live').checked;
+  document.querySelector('output').value=speed+' km/h';
+  views.forEach((b,i)=>{
+    if(i&&event?.target.id==='speed')return;
+    b.getContext('2d').drawImage(size(render(i,speed,soc,live,document.querySelector('#fd').checked)),0,0)
+  })
+}
+init(/* DATA */).then(()=>{update();document.querySelector('fieldset').oninput=update;window.ready=true})
+</script></html>
