@@ -1,10 +1,16 @@
 #!/bin/bash
 # 编译 WB5E 工程并导出固件到 H:\BK7258\firmware
-# 用法: bash build.sh [wb5e_lvgl|wb5e_demo]   (默认 wb5e_lvgl)
+# 用法: bash build.sh [wb5e_lvgl|wb5e_lvgl_pcb1_2|wb5e_lvgl_pcb1_2_bms_nor|bk7258_bms_nor_install]
 set -euo pipefail
 PROJ=${1:-wb5e_lvgl}
 TASK_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 SDK_ROOT=${BK7258_SDK_ROOT:-/root/bk7258}
+firmware_output=$(realpath -m -- "${BK7258_FIRMWARE_OUTPUT:-$TASK_ROOT/firmware/all-app_$PROJ.bin}")
+source_proj=$PROJ
+if [[ "$PROJ" == wb5e_lvgl_pcb1_2 || "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+    source_proj=wb5e_lvgl
+fi
+project_dir="$SDK_ROOT/projects/$PROJ"
 # The source under code/ is authoritative. Only replace changed files so
 # incremental builds remain valid and local SDK-only files are preserved.
 sync_file() {
@@ -14,19 +20,93 @@ sync_file() {
         cp -- "$source_file" "$target_file"
     fi
 }
-if [[ "$PROJ" == wb5e_lvgl ]]; then
+if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor || "$PROJ" == bk7258_bms_nor_install ]]; then
+    python3 "$TASK_ROOT/code/scripts/pack_bms_backdrop.py" \
+        "$TASK_ROOT/code/projects/wb5e_lvgl/ap/bms_backdrop.inc" \
+        "$TASK_ROOT/firmware/bms_backdrop_assets.bin" "$project_dir/ap/bms_nor_pack.h"
+    hyperx_pack_args=()
+    if [[ "$PROJ" == bk7258_bms_nor_install ]]; then
+        hyperx_pack_args+=(--installer-bytes "$project_dir/ap/hyperx_nor_bytes.inc")
+        font_pack_args=(--installer-bytes "$project_dir/ap/font_nor_bytes.inc")
+    else
+        font_pack_args=(--font-sources "$project_dir/ap")
+    fi
+    python3 "$TASK_ROOT/code/scripts/pack_hyperx_assets.py" \
+        "$TASK_ROOT/code/projects/wb5e_lvgl/ap/hyperx_assets.c" \
+        "$TASK_ROOT/firmware/hyperx_dashboard_assets.bin" "$project_dir/ap/hyperx_nor_pack.h" \
+        "${hyperx_pack_args[@]}"
+    python3 "$TASK_ROOT/code/scripts/pack_dashboard_font_bitmaps.py" \
+        "$TASK_ROOT/code/projects/wb5e_lvgl/ap/bms_bluetooth_font.c" \
+        "$SDK_ROOT/ap/components/lvgl/lvgl_v9/src/font" \
+        "$TASK_ROOT/firmware/dashboard_font_bitmaps.bin" "$project_dir/ap/font_nor_pack.h" \
+        "${font_pack_args[@]}"
+fi
+if [[ "$PROJ" == bk7258_bms_nor_install ]]; then
+    for dir in ap/config/bk7258_ap cp/config/bk7258 partitions/bk7258; do
+        mkdir -p -- "$project_dir/$dir"
+        rsync -a -- "$SDK_ROOT/projects/app/$dir/" "$project_dir/$dir/"
+    done
+    sync_file "$TASK_ROOT/code/projects/wb5e_lvgl/partitions/bk7258/auto_partitions.csv" \
+        "$project_dir/partitions/bk7258/auto_partitions.csv"
+    rsync -a -- "$TASK_ROOT/code/projects/$PROJ/" "$project_dir/"
+    for file in CMakeLists.txt cp_main.c; do
+        sync_file "$TASK_ROOT/code/projects/bk7258_peripheral_test/cp/$file" "$project_dir/cp/$file"
+    done
+    for file in bms_backdrop.inc bms_spi_nor.c bms_spi_nor.h; do
+        sync_file "$TASK_ROOT/code/projects/wb5e_lvgl/ap/$file" "$project_dir/ap/$file"
+    done
+fi
+if [[ "$source_proj" == wb5e_lvgl ]]; then
     while IFS= read -r -d '' source_file; do
-        relative_file=${source_file#"$TASK_ROOT/code/projects/$PROJ/"}
-        sync_file "$source_file" "$SDK_ROOT/projects/$PROJ/$relative_file"
-    done < <(find "$TASK_ROOT/code/projects/$PROJ" -type f -print0)
+        relative_file=${source_file#"$TASK_ROOT/code/projects/$source_proj/"}
+        if [[ "$PROJ" != "$source_proj" && "$relative_file" == cp/wifi_local.h ]]; then
+            continue
+        fi
+        sync_file "$source_file" "$project_dir/$relative_file"
+    done < <(find "$TASK_ROOT/code/projects/$source_proj" -type f -print0)
+    if [[ "$PROJ" != "$source_proj" ]]; then
+        for file in wheel_test.c wheel_test.h; do
+            sync_file "$TASK_ROOT/code/projects/bk7258_screen_test/ap/$file" "$project_dir/ap/$file"
+        done
+        printf 'set(dashboard_pcb1_2 ON)\n' > "$project_dir/ap/pcb1_2.cmake"
+        if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+            printf 'set(dashboard_bms_nor ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+        fi
+        # The SDK default GPIO table omits QSPI1 IO1. Use the known PCB1_2 screen-test mapping.
+        gpio_config="$project_dir/ap/config/bk7258_ap/usr_gpio_cfg.h"
+        if ! grep -Eq '^[[:space:]]*[{]GPIO_5,' "$gpio_config"; then
+            awk '
+                /^[[:space:]]*[{]GPIO_6,/ {
+                    print "    {GPIO_5, GPIO_SECOND_FUNC_ENABLE, GPIO_DEV_QSPI1_IO1, GPIO_IO_DISABLE, GPIO_PULL_DISABLE, GPIO_INT_DISABLE, GPIO_INT_TYPE_LOW_LEVEL, GPIO_LOW_POWER_DISCARD_IO_STATUS, GPIO_DRIVER_CAPACITY_0, GPIO_INIT_ENABLE, GPIO_TIME_SHARING_MULTIPLEX_ENABLE}," "\\"
+                }
+                { print }
+            ' "$gpio_config" > "$gpio_config.tmp"
+            grep -Fq 'GPIO_5, GPIO_SECOND_FUNC_ENABLE, GPIO_DEV_QSPI1_IO1' "$gpio_config.tmp"
+            mv -- "$gpio_config.tmp" "$gpio_config"
+        fi
+    fi
     sync_file "$TASK_ROOT/code/patches/lcd_qspi_st77916.c" "$SDK_ROOT/ap/components/bk_peripheral/src/lcd/qspi/lcd_qspi_st77916.c"
     sync_file "$TASK_ROOT/code/patches/lv_port_disp_v9.c" "$SDK_ROOT/ap/components/lvgl/lvgl_v9/porting/lv_port_disp.c"
     sync_file "$TASK_ROOT/code/patches/lv_conf_v9.h" "$SDK_ROOT/ap/components/lvgl/lvgl_v9/lv_conf.h"
     sync_file "$TASK_ROOT/code/patches/bk_display_qspi_ctlr.c" "$SDK_ROOT/ap/components/bk_display/src/qspi/bk_display_qspi_ctlr.c"
+    sync_file "$TASK_ROOT/code/patches/lcd_qspi_driver.c" "$SDK_ROOT/ap/middleware/driver/lcd/lcd_qspi_driver.c"
+    sync_file "$TASK_ROOT/code/patches/lv_dma2d_copy.c" "$SDK_ROOT/ap/components/lvgl/common/copy_method/lv_dma2d_copy.c"
+    vendor_src="$SDK_ROOT/ap/components/lvgl/common/lv_vendor.c"
+    vendor_patch="$TASK_ROOT/code/patches/lv_vendor_core0.patch"
+    if ! patch --dry-run --silent --force --reverse "$vendor_src" "$vendor_patch" >/dev/null 2>&1; then
+        patch --batch --forward "$vendor_src" "$vendor_patch"
+    fi
+    grep -Fq 'rtos_core0_create_thread(&g_disp_thread_handle,' "$vendor_src"
+fi
+if [[ "${BK7258_THEME:-}" == starry ]]; then
+    python3 "$TASK_ROOT/code/scripts/pack_starry.py" "$PROJ" "$project_dir/ap"
+    if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+        printf 'set(dashboard_starry ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+    fi
 fi
 cd -- "$SDK_ROOT"
 echo ">>> building PROJECT=$PROJ"
 make bk7258 PROJECT=$PROJ
-mkdir -p -- "$TASK_ROOT/firmware"
-cp "build/bk7258/$PROJ/package/all-app.bin" "$TASK_ROOT/firmware/all-app_$PROJ.bin"
-echo ">>> OK: H:/BK7258/firmware/all-app_$PROJ.bin"
+mkdir -p -- "$(dirname -- "$firmware_output")"
+cp -- "build/bk7258/$PROJ/package/all-app.bin" "$firmware_output"
+echo ">>> OK: $firmware_output"

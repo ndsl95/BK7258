@@ -51,6 +51,14 @@ static void lcd_qspi_display_complete_handler(frame_buffer_t *frame, flush_compl
 
 /* One writer (QSPI task), readers only sample monotonically increasing counters. */
 static volatile uint32_t wb5e_sent, wb5e_dma_ms, wb5e_dma_max;
+static frame_buffer_t *first_motion_frame;
+static uint32_t motion_requested_ms;
+
+void wb5e_measure_slide(frame_buffer_t *frame, uint32_t requested_ms)
+{
+    motion_requested_ms = requested_ms;
+    __atomic_store_n(&first_motion_frame, frame, __ATOMIC_RELEASE);
+}
 void wb5e_qspi_stats(uint32_t *frames, uint32_t *total_ms, uint32_t *max_ms)
 {
     *frames = wb5e_sent; *total_ms = wb5e_dma_ms; *max_ms = wb5e_dma_max;
@@ -76,7 +84,12 @@ static void lcd_qspi_display_task_entry(beken_thread_arg_t arg)
                     }
                     context->display_frame = (frame_buffer_t *)msg.param0;
                     context->display_frame_cb = (flush_complete_t)msg.param1;
-                    bk_lcd_qspi_frame_display(context->qspi_id, context->device, (uint32_t *)context->display_frame->frame, context->display_frame->size);
+                    uint32_t frame_started = rtos_get_time();
+                    if (bk_lcd_qspi_frame_display(context->qspi_id, context->device, (uint32_t *)context->display_frame->frame, context->display_frame->size) != BK_OK) {
+                        LOGE("WB5E frame start failed: retaining frame ownership\n");
+                        context->disp_task_running = false;
+                        break;
+                    }
                     if (context->device->qspi->refresh_method == LCD_QSPI_REFRESH_BY_LINE) {
                         bk_lcd_qspi_wait_display_complete(context->qspi_id, context->device);
                         while(1) {
@@ -95,12 +108,16 @@ static void lcd_qspi_display_task_entry(beken_thread_arg_t arg)
                             bk_lcd_qspi_wait_display_complete(context->qspi_id, context->device);
                         }
                     } else {
-                        uint32_t started = rtos_get_time();
+                        uint32_t started = frame_started;
                         if (bk_lcd_qspi_wait_display_complete(context->qspi_id, context->device) == BK_OK) {
                             uint32_t ms = rtos_get_time() - started;
                             wb5e_dma_ms += ms;
                             if (ms > wb5e_dma_max) wb5e_dma_max = ms;
                             ++wb5e_sent;
+                            if (__atomic_load_n(&first_motion_frame, __ATOMIC_ACQUIRE) == context->display_frame) {
+                                __atomic_store_n(&first_motion_frame, NULL, __ATOMIC_RELEASE);
+                                LOGI("DASH_FIRST_MOTION latency_ms=%u\r\n", (unsigned)(rtos_get_time() - motion_requested_ms));
+                            }
                             lcd_qspi_display_complete_handler(context->display_frame, context->display_frame_cb);
                             context->display_frame = NULL;
                             context->display_frame_cb = NULL;

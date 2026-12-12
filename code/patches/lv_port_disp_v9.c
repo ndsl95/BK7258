@@ -17,6 +17,10 @@
 
 #include <driver/lcd_types.h>
 #include "lv_copy_method.h"
+#include <driver/aon_rtc.h>
+#if LV_USE_PERF_MONITOR
+#include "../src/display/lv_display_private.h"
+#endif
 
 #define TAG "LVGL_DISP"
 
@@ -59,8 +63,50 @@ extern media_debug_t *media_debug;
 static void *rotate_buffer = NULL;
 static frame_buffer_t *disp_buf = NULL;
 static frame_buffer_t *copy_buf = NULL;
+static const lv_obj_t *composed_screen;
 static bool lv_new_frame_flag = true;
 static beken_semaphore_t lv_disp_sem = NULL;
+volatile uint32_t wb5e_sync_dirty = 1;
+static lv_area_t sync_area;
+static bool sync_initialized;
+static uint32_t sync_verify_left, sync_verify_pass, sync_verify_fail;
+void wb5e_sync_verify_start(void)
+{
+    sync_verify_left = 320;
+    sync_verify_pass = sync_verify_fail = 0;
+}
+extern void wb5e_dma2d_sync_area(void *src, void *dst, uint32_t frame_width,
+                               uint32_t frame_height, uint32_t x, uint32_t y,
+                               uint32_t width, uint32_t height);
+
+/* Wall time on the LVGL task, accumulated between reports. QSPI runs in
+ * another task, so its DMA time overlaps these measurements. */
+static uint32_t prof_us[8], prof_frames, prof_tiles, prof_pixels;
+static uint32_t prof_sync_pixels;
+static uint32_t prof_refresh_start, prof_refresh_flush, prof_flush_total;
+static uint32_t prof_now(void) { return (uint32_t)bk_aon_rtc_get_us(); }
+static void prof_event(lv_event_t *e)
+{
+    if (lv_event_get_code(e) == LV_EVENT_REFR_START) {
+        prof_refresh_start = prof_now();
+        prof_refresh_flush = prof_flush_total;
+    } else {
+        prof_us[0] += prof_now() - prof_refresh_start -
+                      (prof_flush_total - prof_refresh_flush);
+    }
+}
+void wb5e_profile_dump(void)
+{
+    uint32_t n = prof_frames;
+    if (!n) return;
+    LOGI("PIPE n=%u draw=%u copywait=%u acquire=%u rotate=%u encode=%u tilecopy=%u submit=%u recycle=%u us/frame tiles=%u pixels=%u sync_pixels=%u\r\n",
+         n, prof_us[0]/n, prof_us[1]/n, prof_us[2]/n, prof_us[3]/n,
+         prof_us[4]/n, prof_us[5]/n, prof_us[6]/n, prof_us[7]/n,
+         prof_tiles/n, prof_pixels/n, prof_sync_pixels/n);
+    os_memset(prof_us, 0, sizeof(prof_us));
+    prof_frames = prof_tiles = prof_pixels = 0;
+    prof_sync_pixels = 0;
+}
 
 
 void lv_port_disp_init(void)
@@ -81,8 +127,18 @@ void lv_port_disp_init(void)
     #endif
 
     lv_display_set_flush_cb(disp, disp_flush);
+    lv_display_add_event_cb(disp, prof_event, LV_EVENT_REFR_START, NULL);
+    lv_display_add_event_cb(disp, prof_event, LV_EVENT_REFR_READY, NULL);
 
     lv_display_set_rotation(disp, vendor_config.rotation);
+
+#if LV_USE_PERF_MONITOR
+    /* The 360 px round panel masks the corners of the LVGL canvas. */
+    if (vendor_config.width == 360 && vendor_config.height == 360 && disp->perf_label) {
+        lv_obj_set_style_pad_ver(disp->perf_label, 1, 0);
+        lv_obj_align(disp->perf_label, LV_ALIGN_BOTTOM_MID, 0, -25);
+    }
+#endif
 
 #if 0
     /* Example 1
@@ -149,7 +205,25 @@ void lv_port_disp_frame_buffer_reset(void)
 {
     disp_buf = NULL;
     copy_buf = NULL;
+    composed_screen = NULL;
     lv_new_frame_flag = true;
+    sync_initialized = false;
+}
+
+/* Called by the LVGL task between refreshes. The LCD can finish reading
+ * the same immutable frame while the CPU takes its own RGB565 copy. */
+bool wb5e_copy_composed_rgb565(const lv_obj_t *screen, uint16_t *out, uint32_t size)
+{
+    if (vendor_config.render_mode != RENDER_PARTIAL_MODE || vendor_config.rotation != ROTATE_NONE ||
+        !lv_new_frame_flag || !disp_buf || composed_screen != screen || disp_buf->size != size) {
+        return false;
+    }
+
+    const uint16_t *encoded = (const uint16_t *)disp_buf->frame;
+    for (uint32_t i = 0; i < size / sizeof(*out); ++i) {
+        out[i] = (uint16_t)~__builtin_bswap16(encoded[i]);
+    }
+    return true;
 }
 
 /**********************
@@ -231,6 +305,9 @@ static bk_err_t lvgl_frame_buffer_free_cb(void *frame)
 
 static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_area_t * area, uint8_t * px_map)
 {
+    uint32_t stamp = prof_now();
+    ++prof_tiles;
+    prof_pixels += lv_area_get_width(area) * lv_area_get_height(area);
     lv_coord_t lv_hor = 0;
     lv_coord_t lv_ver = 0;
 
@@ -255,7 +332,26 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
             lv_dma_memcpy_wait_transfer_finish();
         #endif
 
+        prof_us[1] += prof_now() - stamp;
+        stamp = prof_now();
+
+        /* Independent CPU comparison of the complete hardware-copied frames,
+         * before either is modified. Diagnostic only; exclude it from FPS A/B. */
+        if (lv_new_frame_flag && sync_initialized && sync_verify_left && disp_buf && copy_buf) {
+            if (os_memcmp(disp_buf->frame, copy_buf->frame, lv_hor * lv_ver * sizeof(bk_color_t))) {
+                ++sync_verify_fail;
+                wb5e_sync_dirty = 0;
+                os_memcpy(copy_buf->frame, disp_buf->frame, lv_hor * lv_ver * sizeof(bk_color_t));
+                LOGE("SYNC_VERIFY mismatch, restored full synchronization\r\n");
+            } else {
+                ++sync_verify_pass;
+            }
+            if (--sync_verify_left == 0) LOGI("SYNC_VERIFY pass=%u fail=%u\r\n", sync_verify_pass, sync_verify_fail);
+        }
+
         if (lv_new_frame_flag) {
+            sync_area.x1 = sync_area.y1 = 0x7fff;
+            sync_area.x2 = sync_area.y2 = -1;
             if (disp_buf == NULL) {
                 do {
                     disp_buf = lv_vendor_get_ready_frame_buffer();
@@ -276,6 +372,9 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
         }
     }
 
+    prof_us[2] += prof_now() - stamp;
+    stamp = prof_now();
+    lv_area_t rotated_area;
     if (vendor_config.rotation != ROTATE_NONE) {
         lv_color_format_t cf = lv_display_get_color_format(disp_drv);
         uint32_t w_stride = lv_draw_buf_width_to_stride(width, cf);
@@ -288,7 +387,7 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
         }
         color_ptr = rotate_buffer;
 
-        lv_area_t rotated_area = *area;
+        rotated_area = *area;
         lv_display_rotate_area(disp_drv, &rotated_area);
         area = &rotated_area;
 
@@ -300,6 +399,12 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
         color_ptr = (bk_color_t *)px_map;
     }
 
+    sync_area.x1 = LV_MIN(sync_area.x1, area->x1);
+    sync_area.y1 = LV_MIN(sync_area.y1, area->y1);
+    sync_area.x2 = LV_MAX(sync_area.x2, area->x2);
+    sync_area.y2 = LV_MAX(sync_area.y2, area->y2);
+    prof_us[3] += prof_now() - stamp;
+    stamp = prof_now();
     /* WB5E: encode only the completed tile, never the in-flight frame.
      * For ROTATE_NONE, write directly to the CPU-owned destination below. */
     if (vendor_config.rotation != ROTATE_NONE) {
@@ -319,6 +424,8 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
         }
     }
 
+    prof_us[4] += prof_now() - stamp;
+    stamp = prof_now();
     if (vendor_config.rotation == ROTATE_NONE) {
         /* Tile was copied and encoded above. */
     } else if (vendor_config.draw_buf_2_2) {
@@ -332,9 +439,12 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
         }
     }
 
+    prof_us[5] += prof_now() - stamp;
+    stamp = prof_now();
     if (lv_disp_flush_is_last(disp_drv)) {
-        extern void wb5e_fps_tick(void);
-        wb5e_fps_tick();
+        ++prof_frames;
+        extern void wb5e_fps_tick(frame_buffer_t *);
+        wb5e_fps_tick(disp_buf);
         media_debug->lvgl_draw++;
         #if (!CONFIG_LV_USE_DEMO_BENCHMARK)
             if (vendor_config.draw_buf_2_2) {
@@ -343,7 +453,10 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
         #endif
 
         bk_display_flush(vendor_config.handle, disp_buf, lvgl_frame_buffer_free_cb);
+        composed_screen = lv_display_get_screen_active(disp_drv);
         lv_new_frame_flag = true;
+        prof_us[6] += prof_now() - stamp;
+        stamp = prof_now();
 
         if (CONFIG_LVGL_FRAME_BUFFER_NUM > 1) {
             if (copy_buf == NULL) {
@@ -356,11 +469,26 @@ static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_are
             }
 
             #if CONFIG_LV_FRAME_DMA2D_COPY
-                lv_dma2d_memcpy_last_frame(disp_buf->frame, copy_buf->frame, lv_hor, lv_ver, 0, 0);
+                if (wb5e_sync_dirty && sync_initialized) {
+                    /* Expand to four-pixel alignment, retaining complete rows'
+                     * stride. Panel transmission remains a full 360x360 frame. */
+                    uint32_t x = LV_MAX(0, sync_area.x1) & ~3u;
+                    uint32_t right = LV_MIN(lv_hor - 1, sync_area.x2 | 3);
+                    uint32_t top = LV_MAX(0, sync_area.y1);
+                    uint32_t bottom = LV_MIN(lv_ver - 1, sync_area.y2);
+                    wb5e_dma2d_sync_area(disp_buf->frame, copy_buf->frame,
+                        lv_hor, lv_ver, x, top, right-x+1, bottom-top+1);
+                    prof_sync_pixels += (right-x+1) * (bottom-top+1);
+                } else {
+                    lv_dma2d_memcpy_last_frame(disp_buf->frame, copy_buf->frame, lv_hor, lv_ver, 0, 0);
+                    prof_sync_pixels += lv_hor * lv_ver;
+                }
+                sync_initialized = true;
             #else
                 lv_dma_memcpy_last_frame(disp_buf->frame, copy_buf->frame, lv_hor, lv_ver);
             #endif
         }
+        prof_us[7] += prof_now() - stamp;
     }
 }
 
@@ -403,6 +531,7 @@ static void lv_disp_flush_for_full_mode(lv_display_t * disp_drv, const lv_area_t
  *'lv_display_flush_ready()' has to be called when it's finished.*/
 static void disp_flush(lv_display_t * disp_drv, const lv_area_t * area, uint8_t * px_map)
 {
+    uint32_t started = prof_now();
     if (disp_flush_enabled) {
         if (vendor_config.render_mode == RENDER_PARTIAL_MODE) {
             lv_disp_flush_for_partial_mode(disp_drv, area, px_map);
@@ -414,6 +543,7 @@ static void disp_flush(lv_display_t * disp_drv, const lv_area_t * area, uint8_t 
     }
 
     lv_disp_flush_ready(disp_drv);
+    prof_flush_total += prof_now() - started;
 }
 
 #else /*Enable this file at the top*/

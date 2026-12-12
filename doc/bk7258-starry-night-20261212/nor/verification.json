@@ -1,0 +1,14 @@
+[
+  {
+    "file": "hyperx_dashboard_assets",
+    "size": 543552,
+    "crc32": "888c0895",
+    "prefixes": 1062
+  },
+  {
+    "file": "bms_backdrop_assets",
+    "size": 130656,
+    "crc32": "7d3e28ef",
+    "prefixes": 256
+  }
+]
