@@ -16,6 +16,8 @@
 
 ## 从源码构建
 
+默认构建为离线演示版。公开源码不含 ANT 和远驱的通信及绑定实现。构建日志中的 `device links: OFF` 表示这两项已关闭。第 3、4 页的搜索按钮不可用，首页演示读数不能用于行车。
+
 使用独立的 [Beken SDK](https://gitee.com/bekencorp/bk_avdk_smp.git) 工作目录，已验证基线为 `bdbce61eee63ee122da54dc97cb975fc49f01ee1`。准备完整子模块、BK7258 工具链、Python 3、rsync 和 Bash。构建脚本会把工程及补丁同步到 SDK，先保存 SDK 中的自行修改。
 
 在 Linux 或 WSL 的仓库根目录运行，将 SDK 路径改为本机目录。下列命令只生成文件。
@@ -55,4 +57,4 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ## 首次启动检查
 
-转动滚轮走完六页，检查文字与底图。未绑定时确认演示正常，再试一次第 6 页保存和重启。缺字先查共用字库，星月夜底图异常先核对两处图像校验和应用版本。设备搜索与绑定见[图解](../showcase/guide.md)。
+转动滚轮走完六页，检查文字与底图。确认首页演示正常，再试一次第 6 页保存和重启。缺字先查共用字库，星月夜底图异常先核对两处图像校验和应用版本。各版本操作见[图解](../showcase/guide.md)。

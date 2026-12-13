@@ -64,6 +64,16 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
         fi
         sync_file "$source_file" "$project_dir/$relative_file"
     done < <(find "$TASK_ROOT/code/projects/$source_proj" -type f -print0)
+    # Always reset the selection when reusing an SDK after a private build.
+    links=OFF
+    if [[ -n "${BK7258_PROTOCOL_DIR:-}" ]]; then
+        for file in bms_ble.c ant_status.c ant_status.h fardriver.c fardriver.h binding_store.c binding_store.h; do
+            sync_file "$BK7258_PROTOCOL_DIR/$file" "$project_dir/ap/device_links/$file"
+        done
+        links=ON
+    fi
+    printf 'set(dashboard_device_links %s)\n' "$links" > "$project_dir/ap/device_links.cmake"
+    echo ">>> device links: $links"
     if [[ "$PROJ" != "$source_proj" ]]; then
         for file in wheel_test.c wheel_test.h; do
             sync_file "$TASK_ROOT/code/projects/bk7258_screen_test/ap/$file" "$project_dir/ap/$file"
