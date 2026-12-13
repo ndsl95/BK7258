@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BK7258 1.8" 圆形摩托仪表外壳 — 交互式动态装配与配件选型工作台</title>
+<style>
+  :root {
+    --bg: #090e17;
+    --panel: #111927;
+    --panel-2: #162134;
+    --border: #23334d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #12213b 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 17, 27, 0.85);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: var(--emerald);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .brand p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: #365078; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(52,211,153,0.14));
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+  }
+  main {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 22px 24px 48px;
+  }
+  .view { display: none; animation: fadeIn 0.25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.9fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(22,33,52,0.88), rgba(15,23,38,0.96));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+  .svg-stage {
+    background: radial-gradient(circle at 50% 45%, #122036 0%, #0a101b 78%);
+    border: 1px solid #1e2d45;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .svg-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(9, 14, 23, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn.primary {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--cyan);
+    color: #e0f2fe;
+  }
+  .btn.active-step {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: var(--emerald);
+    color: #d1fae5;
+  }
+  .slider-wrap {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .mono { font-family: var(--mono); }
+
+  /* Step list & info panel */
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-item {
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 38, 0.72);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .step-item:hover { border-color: #3b5680; }
+  .step-item.active {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.10);
+    box-shadow: inset 3px 0 0 var(--cyan);
+  }
+  .step-item h4 {
+    margin: 0 0 3px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .step-item p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .part-inspector {
+    margin-top: 14px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(14, 29, 49, 0.75);
+  }
+  .part-inspector h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--cyan);
+  }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .kv {
+    background: rgba(9, 14, 23, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .kv span { display: block; font-size: 11px; color: var(--muted); }
+  .kv strong { font-size: 13px; font-family: var(--mono); color: #f8fafc; }
+
+  .warn-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fde68a;
+  }
+  .ok-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    background: rgba(52, 211, 153, 0.11);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #a7f3d0;
+  }
+  .danger-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    background: rgba(251, 113, 133, 0.14);
+    border: 1px solid rgba(251, 113, 133, 0.48);
+    color: #fecdd3;
+  }
+
+  /* Exploded SVG layer hover & transitions */
+  .exp-layer {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.25s ease;
+    cursor: pointer;
+  }
+  .exp-layer:hover { filter: brightness(1.18); }
+  .exp-layer.dimmed { opacity: 0.26; }
+  .exp-layer.highlighted { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.7)); }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.92); opacity: 0.9; }
+    70% { transform: scale(1.22); opacity: 0.15; }
+    100% { transform: scale(0.92); opacity: 0.9; }
+  }
+  .pulse { transform-box: fill-box; transform-origin: center; animation: pulseRing 1.6s infinite ease-in-out; }
+
+  /* Radial port tags */
+  .port-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(12, 19, 32, 0.72);
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: all 0.18s;
+  }
+  .port-row:hover, .port-row.active {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px;
+  }
+
+  /* BOM Table */
+  .bom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .bom-table th, .bom-table td {
+    text-align: left;
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .bom-table th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(9, 14, 23, 0.6);
+  }
+  .bom-table tr.checked td {
+    opacity: 0.52;
+    text-decoration: line-through;
+  }
+  .bom-table tr.checked td.no-strike { text-decoration: none; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+  .pill-green { background: rgba(52,211,153,0.16); color: #6ee7b7; }
+  .pill-amber { background: rgba(251,191,36,0.16); color: #fde68a; }
+  .pill-violet { background: rgba(167,139,250,0.16); color: #ddd6fe; }
+  .progress-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: #1a263b;
+    overflow: hidden;
+    width: 220px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sim-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .sim-metrics { grid-template-columns: 1fr; }
+  }
+  .metric-card {
+    background: rgba(9, 14, 23, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .metric-card small { color: var(--muted); font-size: 11.5px; display: block; }
+  .metric-card strong { font-size: 18px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>
+      BK7258 1.8" 摩托仪表外壳 · 动态装配与选型工作台
+      <span class="badge">RevD/E · 零胶水 · 0.00 mm³ 干涉</span>
+    </h1>
+    <p>适用 PCB1_2 (Ø48.0 mm) + W180TE010I-18Z(CTP-A1) (Ø53.0 mm) · 总尺寸 61.69 × 62.82 × 27.75 mm</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="exploded">1. 动态爆炸与 6 步装机</button>
+    <button class="tab-btn" data-tab="section">2. Z 轴剖面 &amp; 1/4"-20 牙长仿真</button>
+    <button class="tab-btn" data-tab="radial">3. 360° 开孔与孔位蓝图</button>
+    <button class="tab-btn" data-tab="bom">4. 五金配件采购核对单</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== VIEW 1: EXPLODED ANIMATED ASSEMBLY ==================== -->
+  <section id="view-exploded" class="view active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">动态立体爆炸装配图（点击任意零件查看规格）</h2>
+            <p class="card-sub">拖动滑块自由展开/合模，或点击「播放 6 步装机动画」按防呆顺序逐层装配</p>
+          </div>
+          <span class="mono" id="explode-pct-badge" style="color:var(--cyan);font-size:13px;">展开度: 78%</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="svg-exploded" viewBox="0 0 760 660" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gBezel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+              <linearGradient id="gMid" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#273449"/>
+              </linearGradient>
+              <linearGradient id="gRear" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                <stop offset="50%" stop-color="#0f172a" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.72"/>
+              </linearGradient>
+              <linearGradient id="gPcb" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#15803d"/>
+                <stop offset="100%" stop-color="#064e3b"/>
+              </linearGradient>
+              <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="45%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#64748b"/>
+              </linearGradient>
+              <linearGradient id="gBall" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="45%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#020617"/>
+              </linearGradient>
+              <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#18263b" stroke-width="0.8"/>
+              </pattern>
+            </defs>
+
+            <!-- Blueprint grid & center axis -->
+            <rect width="760" height="660" fill="url(#gridPat)" opacity="0.65"/>
+            <line x1="340" y1="22" x2="340" y2="642" stroke="#38bdf8" stroke-width="1" stroke-dasharray="6 5" opacity="0.38"/>
+            <text x="348" y="34" fill="#38bdf8" font-size="11" font-family="Consolas,monospace" opacity="0.75">+Z 正面屏幕</text>
+            <text x="348" y="646" fill="#38bdf8" font-size="11" font-family="Consolas,monospace" opacity="0.75">-Z 底部球头支架</text>
+
+            <!-- Layer 10 (Bottom-most): External 7mm 1/4"-20 Ball Head Stud -->
+            <g class="exp-layer" id="layer-ball" data-part="ball" data-base-y="432" data-exp-y="168">
+              <!-- stainless 7mm thread -->
+              <rect x="331" y="-12" width="18" height="22" rx="2" fill="url(#gSteel)" stroke="#475569" stroke-width="1"/>
+              <path d="M331,-7 h18 M331,-2 h18 M331,3 h18 M331,8 h18" stroke="#334155" stroke-width="1.2"/>
+              <!-- Ø25 detachable knurled flange -->
+              <ellipse cx="340" cy="14" rx="44" ry="12" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+              <ellipse cx="340" cy="10" rx="44" ry="11" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+              <!-- neck + Ø15/17 ball -->
+              <rect x="329" y="16" width="22" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+              <circle cx="340" cy="48" r="19" fill="url(#gBall)" stroke="#64748b" stroke-width="1.4"/>
+              <!-- callout -->
+              <line x1="388" y1="18" x2="480" y2="18" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="15" fill="#fde68a" font-size="12" font-weight="700">外置 1/4"-20 球头螺丝 (7mm 不锈钢牙)</text>
+              <text x="488" y="30" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">Ø25 法兰盘 + Ø15/17 球头 · 吃牙 4.8mm</text>
+            </g>
+
+            <!-- Layer 9: Internal Captive 1/4"-20 Hex Nut + EVA Insulating Pad -->
+            <g class="exp-layer" id="layer-q20nut" data-part="q20nut" data-base-y="395" data-exp-y="112">
+              <!-- Rear 4x M2.5 nuts floating under lugs -->
+              <polygon points="212,24 220,20 228,24 228,31 220,35 212,31" fill="url(#gSteel)" stroke="#334155"/>
+              <polygon points="452,24 460,20 468,24 468,31 460,35 452,31" fill="url(#gSteel)" stroke="#334155"/>
+              <!-- Center 1/4"-20 Stainless Hex Nut -->
+              <polygon points="319,-2 340,-10 361,-2 361,11 340,19 319,11" fill="url(#gSteel)" stroke="#475569" stroke-width="1.3"/>
+              <ellipse cx="340" cy="4" rx="10" ry="4.5" fill="#0f172a" stroke="#64748b"/>
+              <!-- EVA insulating pad above nut -->
+              <rect x="316" y="-18" width="48" height="6" rx="2" fill="#f59e0b" fill-opacity="0.78" stroke="#fde68a" stroke-width="1"/>
+              <!-- callout -->
+              <line x1="366" y1="3" x2="480" y2="3" stroke="#34d399" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="1" fill="#6ee7b7" font-size="12" font-weight="700">内置 1/4"-20 六角螺母 + EVA 绝缘垫</text>
+              <text x="488" y="16" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">对边 11.11×5.56mm + 4×M2.5 锁紧螺母</text>
+            </g>
+
+            <!-- Layer 8: 03 Rear Cover -->
+            <g class="exp-layer" id="layer-rear" data-part="rear" data-base-y="366" data-exp-y="68">
+              <!-- Center boss Ø21 -->
+              <path d="M304,24 L304,46 A36,11 0 0,0 376,46 L376,24 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.3"/>
+              <ellipse cx="340" cy="46" rx="36" ry="10" fill="#0f172a" stroke="#64748b"/>
+              <ellipse cx="340" cy="46" rx="11" ry="3.5" fill="#020617" stroke="#38bdf8" stroke-width="1"/>
+              <!-- Main Rear Cover body -->
+              <path d="M214,0 L214,22 A126,38 0 0,0 466,22 L466,0 Z" fill="url(#gRear)" stroke="#475569" stroke-width="1.3"/>
+              <ellipse cx="340" cy="0" rx="126" ry="36" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+              <!-- Inner flat cavity + captive hex pocket -->
+              <ellipse cx="340" cy="0" rx="104" ry="29" fill="#0d1524" stroke="#334155"/>
+              <polygon points="322,-4 340,-10 358,-4 358,5 340,11 322,5" fill="#090e17" stroke="#34d399" stroke-width="1.3" stroke-dasharray="3 2"/>
+              <!-- Lugs -->
+              <ellipse cx="218" cy="4" rx="16" ry="7" fill="#334155" stroke="#64748b"/>
+              <ellipse cx="462" cy="4" rx="16" ry="7" fill="#334155" stroke="#64748b"/>
+              <!-- callout -->
+              <line x1="478" y1="8" x2="516" y2="8" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="522" y="6" fill="#e2e8f0" font-size="12" font-weight="700">03 后盖 (10.99 cm³)</text>
+              <text x="522" y="21" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">2.2mm 防拉脱底壁 · 4×M2.5 槽</text>
+            </g>
+
+            <!-- Layer 7: Lower PCB O-rings + 3x M2.5x6 Screws -->
+            <g class="exp-layer" id="layer-pcbfast" data-part="pcbfast" data-base-y="328" data-exp-y="22">
+              <!-- 3 lower O-rings + screws at H1/H2/H3 projected positions -->
+              <g transform="translate(274,10)">
+                <ellipse cx="0" cy="-6" rx="9" ry="3.5" fill="none" stroke="#fb7185" stroke-width="3"/>
+                <rect x="-4" y="0" width="8" height="12" rx="1.5" fill="url(#gSteel)"/>
+                <ellipse cx="0" cy="14" rx="7" ry="3" fill="#cbd5e1" stroke="#475569"/>
+              </g>
+              <g transform="translate(292,-16)">
+                <ellipse cx="0" cy="-6" rx="9" ry="3.5" fill="none" stroke="#fb7185" stroke-width="3"/>
+                <rect x="-4" y="0" width="8" height="12" rx="1.5" fill="url(#gSteel)"/>
+                <ellipse cx="0" cy="14" rx="7" ry="3" fill="#cbd5e1" stroke="#475569"/>
+              </g>
+              <g transform="translate(414,4)">
+                <ellipse cx="0" cy="-6" rx="9" ry="3.5" fill="none" stroke="#fb7185" stroke-width="3"/>
+                <rect x="-4" y="0" width="8" height="12" rx="1.5" fill="url(#gSteel)"/>
+                <ellipse cx="0" cy="14" rx="7" ry="3" fill="#cbd5e1" stroke="#475569"/>
+              </g>
+              <line x1="426" y1="6" x2="480" y2="6" stroke="#fb7185" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="4" fill="#fda4af" font-size="12" font-weight="700">下层硅胶 O 圈 ×3 + M2.5×6 螺丝 ×3</text>
+              <text x="488" y="19" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">ID2.5×CS1.0 · 严禁超长顶碰屏幕</text>
+            </g>
+
+            <!-- Layer 6: PCB1_2 -->
+            <g class="exp-layer" id="layer-pcb" data-part="pcb" data-base-y="302" data-exp-y="-18">
+              <!-- U1 BK7258 module underneath L1 -->
+              <rect x="308" y="6" width="64" height="18" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+              <text x="340" y="18" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="700" font-family="Consolas,monospace">BK7258 U1</text>
+              <!-- SW1 thumbwheel on left -->
+              <ellipse cx="222" cy="4" rx="16" ry="8" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3"/>
+              <!-- PCB disc Ø48 -->
+              <ellipse cx="340" cy="0" rx="102" ry="29" fill="url(#gPcb)" stroke="#4ade80" stroke-width="1.5"/>
+              <!-- J5 FPC connector on L2 -->
+              <rect x="314" y="-16" width="52" height="10" rx="2" fill="#e2e8f0" stroke="#475569"/>
+              <!-- J6 USB-C on right -->
+              <rect x="424" y="-5" width="22" height="11" rx="3" fill="#cbd5e1" stroke="#475569"/>
+              <!-- H1, H2, H3 holes -->
+              <circle cx="274" cy="10" r="4.5" fill="#090e17" stroke="#fbbf24" stroke-width="1.5"/>
+              <circle cx="292" cy="-16" r="4.5" fill="#090e17" stroke="#fbbf24" stroke-width="1.5"/>
+              <circle cx="414" cy="4" r="4.5" fill="#090e17" stroke="#fbbf24" stroke-width="1.5"/>
+              <!-- callout -->
+              <line x1="448" y1="0" x2="480" y2="0" stroke="#4ade80" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="-2" fill="#86efac" font-size="12" font-weight="700">PCB1_2 主板 (Ø48.0 × 1.6 mm)</text>
+              <text x="488" y="13" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">实测三孔 H1/H2/H3 悬浮减震安装</text>
+            </g>
+
+            <!-- Layer 5: Upper PCB O-rings (3x) -->
+            <g class="exp-layer" id="layer-pcbor" data-part="pcbor" data-base-y="282" data-exp-y="-52">
+              <ellipse cx="274" cy="10" rx="9" ry="3.5" fill="none" stroke="#fb7185" stroke-width="3.2"/>
+              <ellipse cx="292" cy="-16" rx="9" ry="3.5" fill="none" stroke="#fb7185" stroke-width="3.2"/>
+              <ellipse cx="414" cy="4" rx="9" ry="3.5" fill="none" stroke="#fb7185" stroke-width="3.2"/>
+              <line x1="426" y1="2" x2="480" y2="2" stroke="#fb7185" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="0" fill="#fda4af" font-size="12" font-weight="700">上层主板硅胶 O 圈 ×3</text>
+              <text x="488" y="15" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">嵌入中框柱底 Ø4.8×0.25mm 定位窝</text>
+            </g>
+
+            <!-- Layer 4: 02 Middle Frame + 3x Captive M2.5 Hex Nuts -->
+            <g class="exp-layer" id="layer-mid" data-part="mid" data-base-y="248" data-exp-y="-92">
+              <!-- Outer cylinder wall -->
+              <path d="M214,-16 L214,22 A126,37 0 0,0 466,22 L466,-16 Z" fill="url(#gMid)" stroke="#64748b" stroke-width="1.4"/>
+              <!-- SW1 shrouded window -->
+              <rect x="210" y="0" width="14" height="16" rx="4" fill="#090e17" stroke="#38bdf8" stroke-width="1.2"/>
+              <!-- J6 USB-C cutout -->
+              <rect x="456" y="0" width="12" height="14" rx="3" fill="#090e17" stroke="#38bdf8" stroke-width="1.2"/>
+              <!-- Bottom SH1.0 ports -->
+              <rect x="302" y="18" width="18" height="9" rx="2" fill="#090e17" stroke="#475569"/>
+              <rect x="334" y="21" width="16" height="9" rx="2" fill="#090e17" stroke="#475569"/>
+              <rect x="366" y="18" width="20" height="9" rx="2" fill="#090e17" stroke="#475569"/>
+              <!-- Top rim + glass seat + 6 o'clock IC chin notch -->
+              <ellipse cx="340" cy="-16" rx="126" ry="36" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <ellipse cx="340" cy="-16" rx="103" ry="29" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+              <!-- 6 o'clock IC chin cutout indicator -->
+              <path d="M306,12 L374,12 L368,20 L312,20 Z" fill="#090e17" stroke="#fbbf24" stroke-width="1.2"/>
+              <!-- 3x Captive M2.5 hex nuts dropped from top -->
+              <polygon points="268,-10 274,-14 280,-10 280,-4 274,0 268,-4" fill="url(#gSteel)" stroke="#38bdf8" stroke-width="1"/>
+              <polygon points="286,-30 292,-34 298,-30 298,-24 292,-20 286,-24" fill="url(#gSteel)" stroke="#38bdf8" stroke-width="1"/>
+              <polygon points="408,-14 414,-18 420,-14 420,-8 414,-4 408,-8" fill="url(#gSteel)" stroke="#38bdf8" stroke-width="1"/>
+              <!-- Lugs -->
+              <ellipse cx="218" cy="-12" rx="16" ry="7" fill="#475569" stroke="#94a3b8"/>
+              <ellipse cx="462" cy="-12" rx="16" ry="7" fill="#475569" stroke="#94a3b8"/>
+              <!-- callout -->
+              <line x1="478" y1="-8" x2="516" y2="-8" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="522" y="-10" fill="#e2e8f0" font-size="12" font-weight="700">02 中框 (11.33 cm³) + 3×M2.5 螺母</text>
+              <text x="522" y="5" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">6 点钟 IC 下巴槽 · 8 处开孔 · SW1 护耳</text>
+            </g>
+
+            <!-- Layer 3: Lower LCD O-ring -->
+            <g class="exp-layer" id="layer-lcdor1" data-part="lcdor1" data-base-y="218" data-exp-y="-128">
+              <path d="M 304,24 A 110,31 0 1,1 376,24" fill="none" stroke="#a78bfa" stroke-width="4.2" stroke-linecap="round"/>
+              <line x1="452" y1="-4" x2="480" y2="-4" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="-6" fill="#ddd6fe" font-size="12" font-weight="700">屏幕下减震硅胶圈 (300° 缺口)</text>
+              <text x="488" y="9" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">ID49~50 × CS1.0 mm (避让 IC 下巴)</text>
+            </g>
+
+            <!-- Layer 2: W180TE010I-18Z 1.8" Stepped Round LCD -->
+            <g class="exp-layer" id="layer-lcd" data-part="lcd" data-base-y="202" data-exp-y="-154">
+              <!-- Lower LCM + 6 o'clock IC Chin -->
+              <ellipse cx="340" cy="8" rx="98" ry="26" fill="#334155" stroke="#64748b"/>
+              <rect x="314" y="22" width="52" height="14" rx="2" fill="#f59e0b" fill-opacity="0.85" stroke="#fde68a"/>
+              <text x="340" y="32" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="700">IC下巴</text>
+              <!-- Upper Ø53.0 2.5D Cover Glass -->
+              <ellipse cx="340" cy="0" rx="112" ry="31" fill="url(#gGlass)" stroke="#38bdf8" stroke-width="1.6"/>
+              <ellipse cx="340" cy="0" rx="93" ry="24" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.7"/>
+              <text x="340" y="4" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700" font-family="Consolas,monospace">1.8" Ø53.0mm 2.5D CTP</text>
+              <line x1="454" y1="0" x2="480" y2="0" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="-2" fill="#7dd3fc" font-size="12" font-weight="700">W180TE010I-18Z 圆形触控屏</text>
+              <text x="488" y="13" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">总厚 3.70mm · 双面硅胶柔性夹持</text>
+            </g>
+
+            <!-- Layer 1: Upper LCD O-ring -->
+            <g class="exp-layer" id="layer-lcdor2" data-part="lcdor2" data-base-y="186" data-exp-y="-176">
+              <ellipse cx="340" cy="0" rx="108" ry="30" fill="none" stroke="#a78bfa" stroke-width="4"/>
+              <line x1="450" y1="0" x2="480" y2="0" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="488" y="4" fill="#ddd6fe" font-size="12" font-weight="700">屏幕上减震硅胶圈 (ID49~50 × 1.0)</text>
+            </g>
+
+            <!-- Layer 0: 01 Front Bezel -->
+            <g class="exp-layer" id="layer-bezel" data-part="bezel" data-base-y="168" data-exp-y="-196">
+              <path d="M214,0 L214,13 A126,36 0 0,0 466,13 L466,0 Z" fill="url(#gBezel)" stroke="#64748b" stroke-width="1.3"/>
+              <ellipse cx="340" cy="0" rx="126" ry="36" fill="url(#gBezel)" stroke="#94a3b8" stroke-width="1.5"/>
+              <ellipse cx="340" cy="0" rx="95" ry="26" fill="#090e17" stroke="#38bdf8" stroke-width="1.2"/>
+              <!-- Lugs + counterbores -->
+              <ellipse cx="218" cy="3" rx="16" ry="7" fill="#475569" stroke="#94a3b8"/>
+              <ellipse cx="218" cy="3" rx="8" ry="3.5" fill="#090e17" stroke="#cbd5e1"/>
+              <ellipse cx="462" cy="3" rx="16" ry="7" fill="#475569" stroke="#94a3b8"/>
+              <ellipse cx="462" cy="3" rx="8" ry="3.5" fill="#090e17" stroke="#cbd5e1"/>
+              <line x1="478" y1="0" x2="516" y2="0" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="522" y="-2" fill="#e2e8f0" font-size="12" font-weight="700">01 前压圈 (4.33 cm³)</text>
+              <text x="522" y="13" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">Ø46.6mm 视窗 · 4× M2.5 沉头孔</text>
+            </g>
+
+            <!-- Layer -1: 4x M2.5x20 Long Socket Head Cap Screws -->
+            <g class="exp-layer" id="layer-bolts" data-part="bolts" data-base-y="138" data-exp-y="-226">
+              <!-- Left screw -->
+              <g transform="translate(218,0)">
+                <rect x="-7" y="-12" width="14" height="9" rx="2" fill="url(#gSteel)" stroke="#475569"/>
+                <rect x="-3.5" y="-3" width="7" height="32" rx="1" fill="url(#gSteel)" stroke="#64748b"/>
+              </g>
+              <!-- Right screw -->
+              <g transform="translate(462,0)">
+                <rect x="-7" y="-12" width="14" height="9" rx="2" fill="url(#gSteel)" stroke="#475569"/>
+                <rect x="-3.5" y="-3" width="7" height="32" rx="1" fill="url(#gSteel)" stroke="#64748b"/>
+              </g>
+              <line x1="472" y1="-4" x2="516" y2="-4" stroke="#34d399" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="522" y="-6" fill="#6ee7b7" font-size="12" font-weight="700">4× M2.5 × 20 mm 内六角长螺丝</text>
+              <text x="522" y="9" fill="#94a3b8" font-size="10.5" font-family="Consolas,monospace">304 不锈钢 · 正面穿入对角锁紧</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="controls-bar">
+          <button class="btn primary" id="btn-play-steps">▶ 播放 6 步装机动画</button>
+          <button class="btn" id="btn-collapse">合模 0%</button>
+          <button class="btn" id="btn-expand">全展开 100%</button>
+          <div class="slider-wrap">
+            <span>合模</span>
+            <input type="range" id="explode-slider" min="0" max="100" value="78" />
+            <span>爆炸</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: 6 Steps + Part Inspector -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">标准 6 步防呆装机顺序</h2>
+            <p class="card-sub">点击任意步骤定位对应层级与注意事项</p>
+          </div>
+          <button class="btn" id="btn-show-all">显示全部</button>
+        </div>
+        <div class="step-list" id="step-list">
+          <div class="step-item" data-step="1">
+            <h4><span>Step 1 · 预装 8 颗内置螺母</span><span class="pill pill-green">零胶水</span></h4>
+            <p>中框顶放 3× M2.5 螺母；后盖背放 4× M2.5 螺母；后盖内槽放 1× 1/4"-20 螺母并贴 1~1.5 mm 绝缘 EVA 垫。</p>
+          </div>
+          <div class="step-item" data-step="2">
+            <h4><span>Step 2 · 主板三明治悬浮安装</span><span class="pill pill-cyan">抗震核心</span></h4>
+            <p>中框柱底放 3 个 O 圈 → 放入 PCB1_2 → PCB 背面再放 3 个 O 圈 → 拧入 3× M2.5×6 螺丝至微压变形 0.2 mm。</p>
+          </div>
+          <div class="step-item" data-step="3">
+            <h4><span>Step 3 · 接排线落位 1.8" LCD</span><span class="pill pill-violet">下巴对齐</span></h4>
+            <p>放入屏幕下硅胶 O 圈 → 扣紧 J5 FPC 排线 → 屏幕 6 点钟方形 IC 下巴对准中框底部 27 mm 避让槽平稳放入。</p>
+          </div>
+          <div class="step-item" data-step="4">
+            <h4><span>Step 4 · 扣合前压圈与上 O 圈</span><span class="pill pill-violet">柔性夹持</span></h4>
+            <p>前压圈内槽装入上硅胶 O 圈，对准 4 个外耳角度扣入中框止口，将 2.5D 盖板玻璃柔性悬浮压紧。</p>
+          </div>
+          <div class="step-item" data-step="5">
+            <h4><span>Step 5 · 扣合后盖并交叉锁紧</span><span class="pill pill-cyan">M2.5×20</span></h4>
+            <p>对准 SW1 下护耳与 USB-C 口扣合后盖；正面穿入 4× M2.5×20 长螺丝，对角分两次均匀拧紧。</p>
+          </div>
+          <div class="step-item" data-step="6">
+            <h4><span>Step 6 · 拧入 7mm 球头支架</span><span class="pill pill-amber">防拉脱</span></h4>
+            <p>拧入 7 mm 不锈钢牙 UNC 1/4"-20 球头螺丝（带 Ø25 法兰盘，可选垫 ≤1 mm 橡胶薄垫），吃满 4.8 mm 金属螺纹！</p>
+          </div>
+        </div>
+
+        <div class="part-inspector" id="part-inspector">
+          <h3 id="pi-title">选中查看：外置 1/4"-20 球头螺丝 (7mm 不锈钢牙)</h3>
+          <p id="pi-desc" style="margin:0;font-size:12.5px;color:#cbd5e1;">与后盖内置 1/4"-20 不锈钢六角螺母机械锁死，2.20 mm 实心止挡壁 + 4 条加强筋彻底杜绝高震动拉脱。</p>
+          <div class="kv-grid" id="pi-kvs">
+            <div class="kv"><span>推荐规格</span><strong>UNC 1/4"-20 × 7 mm</strong></div>
+            <div class="kv"><span>法兰与球径</span><strong>Ø25 法兰 + Ø15/17 球头</strong></div>
+            <div class="kv"><span>螺母吃牙深度</span><strong>4.80 mm (3.8 扣满牙)</strong></div>
+            <div class="kv"><span>距 BK7258 净空</span><strong>+3.50 mm (绝对安全)</strong></div>
+          </div>
+          <div class="ok-box" id="pi-tip">💡 提示：点击左侧任意 3D 爆炸图层，均可查看该零件的精确毫米尺寸与装配要点。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: TRUE-SCALE Z-SECTION & 1/4"-20 SIMULATOR ==================== -->
+  <section id="view-section" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Z 轴等比例剖面 &amp; 底部 1/4"-20 牙长防撞实时仿真</h2>
+            <p class="card-sub">严格对应 bk7258_enclosure.py 真实毫米坐标（Z = +12.15 mm 至 -15.60 mm）</p>
+          </div>
+          <span class="badge" id="sim-status-badge">安全 · 完美吃牙</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="svg-section" viewBox="0 0 760 560" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gSteelSec" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="45%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#64748b"/>
+              </linearGradient>
+            </defs>
+            <!-- Scale: 14 px = 1.0 mm, Z = 0.00 (PCB L2) at y = 210 -->
+            <rect x="0" y="0" width="760" height="560" fill="#09101c"/>
+            <!-- Grid lines at exact Z -->
+            <g stroke="#1b2b44" stroke-width="1" stroke-dasharray="3 4">
+              <line x1="78" y1="40"  x2="650" y2="40"/>
+              <line x1="78" y1="107" x2="650" y2="107"/>
+              <line x1="78" y1="137" x2="650" y2="137"/>
+              <line x1="78" y1="210" x2="650" y2="210"/>
+              <line x1="78" y1="281" x2="650" y2="281"/>
+              <line x1="78" y1="316" x2="650" y2="316"/>
+              <line x1="78" y1="398" x2="650" y2="398"/>
+              <line x1="78" y1="428" x2="650" y2="428"/>
+            </g>
+            <g font-family="Consolas,monospace" font-size="11" fill="#94a3b8" text-anchor="end">
+              <text x="72" y="44">Z +12.15</text>
+              <text x="72" y="111">Z +7.35</text>
+              <text x="72" y="141">Z +5.20</text>
+              <text x="72" y="214" fill="#4ade80" font-weight="700">Z  0.00</text>
+              <text x="72" y="285" fill="#fbbf24" font-weight="700">Z -5.10</text>
+              <text x="72" y="320" fill="#38bdf8" font-weight="700">Z -7.60</text>
+              <text x="72" y="401">Z -13.40</text>
+              <text x="72" y="432" fill="#f8fafc" font-weight="700">Z -15.60</text>
+            </g>
+
+            <!-- Center axis at X = 350 (scale horizontally: 7.5 px = 1 mm -> Ø59.2 = 444 px, X=128..572) -->
+            <line x1="350" y1="22" x2="350" y2="545" stroke="#38bdf8" stroke-width="1" stroke-dasharray="6 4" opacity="0.4"/>
+
+            <!-- 1) Front Bezel (left & right walls: R=23.3..29.6 -> dx=175..222) -->
+            <path d="M128,40 L175,40 L175,79 L149,79 L149,107 L128,107 Z" fill="#334155" stroke="#94a3b8" stroke-width="1.3"/>
+            <path d="M572,40 L525,40 L525,79 L551,79 L551,107 L572,107 Z" fill="#334155" stroke="#94a3b8" stroke-width="1.3"/>
+
+            <!-- 2) Middle Frame (Z=+7.35..-6.00 -> y=107..294; cavity R=24.35 -> dx=183) -->
+            <path d="M128,107 L167,107 L167,294 L128,294 Z" fill="#475569" stroke="#94a3b8" stroke-width="1.3"/>
+            <path d="M572,107 L533,107 L533,294 L572,294 Z" fill="#475569" stroke="#94a3b8" stroke-width="1.3"/>
+            <!-- PCB floating standoff on left & right (Z=+5.00..+0.80 -> y=140..199) -->
+            <rect x="167" y="140" width="46" height="59" rx="3" fill="#64748b" stroke="#cbd5e1" stroke-width="1.1"/>
+            <!-- Captive M2.5 nut inside standoff top -->
+            <rect x="178" y="140" width="24" height="28" fill="#e2e8f0" stroke="#334155"/>
+            <circle cx="190" cy="204" r="5" fill="#fb7185"/>
+            <circle cx="190" cy="238" r="5" fill="#fb7185"/>
+            <rect x="186" y="158" width="8" height="88" rx="1" fill="#cbd5e1" stroke="#475569"/>
+
+            <!-- 3) LCD Glass (Z=+9.05..+7.51 -> y=83..105, R=26.5 -> dx=199) & LCM (Z=+7.51..+5.35 -> y=105..135, R=24 -> dx=180) -->
+            <rect x="151" y="83" width="398" height="22" rx="3" fill="#0ea5e9" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="170" y="105" width="360" height="30" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+            <text x="350" y="98" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="700">Ø53.0 × 1.54 mm 2.5D 盖板玻璃</text>
+            <text x="350" y="124" text-anchor="middle" fill="#cbd5e1" font-size="11">Ø47.99 × 2.16 mm LCM 模组</text>
+            <!-- Upper & Lower LCD Silicone O-Rings -->
+            <circle cx="160" cy="79" r="5" fill="#a78bfa"/>
+            <circle cx="540" cy="79" r="5" fill="#a78bfa"/>
+            <circle cx="158" cy="107" r="5" fill="#a78bfa"/>
+            <circle cx="542" cy="107" r="5" fill="#a78bfa"/>
+
+            <!-- 4) PCB1_2 (Z=0.00..-1.60 -> y=210..232, R=24.0 -> dx=180) -->
+            <rect x="170" y="210" width="360" height="22" rx="2" fill="#15803d" stroke="#4ade80" stroke-width="1.4"/>
+            <text x="350" y="225" text-anchor="middle" fill="#dcfce7" font-size="11" font-weight="700">PCB1_2 主板 (Ø48.0 × 1.6 mm)</text>
+
+            <!-- 5) U1 BK7258 Shield (Z=-1.60..-5.10 -> y=232..281, width 20.2mm -> 152px) -->
+            <rect id="sim-u1" x="274" y="232" width="152" height="49" rx="3" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.4"/>
+            <text x="350" y="261" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700" font-family="Consolas,monospace">U1: BK7258 屏蔽罩</text>
+
+            <!-- 6) Rear Cover (Z=-6.00..-10.20 -> y=294..353; Boss Ø21 -> dx=79, Z=-10.20..-15.60 -> y=353..428) -->
+            <!-- Left half of rear cover (up to hole Ø6.8 -> dx=25.5; hex pocket S=11.45 -> dx=43, y=316..398) -->
+            <path d="M128,294 L167,294 L167,316 L307,316 L307,398 L324,398 L324,428 L271,428 L271,353 L128,353 Z"
+                  fill="#29364a" stroke="#94a3b8" stroke-width="1.4"/>
+            <!-- Right half of rear cover -->
+            <path d="M572,294 L533,294 L533,316 L393,316 L393,398 L376,398 L376,428 L429,428 L429,353 L572,353 Z"
+                  fill="#29364a" stroke="#94a3b8" stroke-width="1.4"/>
+
+            <!-- 7) Internal Captive 1/4"-20 Stainless Hex Nut (S=11.11 -> dx=41.5, h=5.56 -> 78px, y=320..398) -->
+            <rect x="309" y="320" width="16" height="78" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+            <rect x="375" y="320" width="16" height="78" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+            <rect x="325" y="320" width="50" height="78" fill="#1e293b" fill-opacity="0.55" stroke="#64748b" stroke-dasharray="3 3"/>
+
+            <!-- Thin EVA insulating pad above nut (1.2 mm -> 17px, y=301..316) -->
+            <rect x="302" y="302" width="96" height="14" rx="2" fill="#f59e0b" fill-opacity="0.55" stroke="#fde68a" stroke-width="1"/>
+            <text x="350" y="313" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="700">1mm EVA 绝缘防异响垫</text>
+
+            <!-- 8) DYNAMIC: Optional Outer Rubber Washer (starts at y=428 downward) -->
+            <g id="sim-washer-grp">
+              <rect id="sim-washer-l" x="275" y="428" width="49" height="0" fill="#fb7185" fill-opacity="0.75" stroke="#fda4af"/>
+              <rect id="sim-washer-r" x="376" y="428" width="49" height="0" fill="#fb7185" fill-opacity="0.75" stroke="#fda4af"/>
+            </g>
+
+            <!-- 9) DYNAMIC: 1/4"-20 Ball Head Flange + Stainless Stud (Ø6.35 -> 48px, x=326..374) -->
+            <g id="sim-stud-grp">
+              <!-- Ø25 Flange disc (dx=94 -> x=256..444) -->
+              <rect id="sim-flange" x="256" y="428" width="188" height="22" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <text id="sim-flange-txt" x="350" y="443" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">Ø25 mm 球头法兰盘</text>
+              <!-- Ball neck & partial ball -->
+              <rect id="sim-neck" x="322" y="450" width="56" height="26" fill="#1e293b" stroke="#64748b"/>
+              <circle id="sim-ball" cx="350" cy="500" r="32" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+              <!-- Stainless 1/4"-20 Thread Shaft (dynamically sized!) -->
+              <rect id="sim-shaft" x="326" y="330" width="48" height="98" rx="3" fill="url(#gSteelSec)" fill-opacity="0.94" stroke="#0f172a" stroke-width="1.4"/>
+              <g id="sim-threads" stroke="#334155" stroke-width="1.3"></g>
+            </g>
+
+            <!-- 10) Live Clearance Dimension Bracket (Right side, x=595) -->
+            <g id="sim-dim-grp" font-family="Consolas,monospace" font-size="11.5">
+              <!-- U1 bottom line to stud tip line -->
+              <line id="sim-tip-guide" x1="374" y1="330" x2="610" y2="330" stroke="#34d399" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <line id="sim-clr-line" x1="600" y1="281" x2="600" y2="330" stroke="#34d399" stroke-width="2.2"/>
+              <text id="sim-clr-label" x="610" y="309" fill="#34d399" font-weight="700">净空 +3.50mm</text>
+
+              <!-- 2.2mm Stop wall callout -->
+              <line x1="429" y1="398" x2="585" y2="398" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+              <line x1="429" y1="428" x2="585" y2="428" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+              <text x="590" y="416" fill="#fde68a" font-size="11">2.2mm 防拉脱止挡壁</text>
+            </g>
+
+            <!-- Collision Alert Badge (shown only if tip < 281) -->
+            <g id="sim-crash-alert" style="display:none;">
+              <rect x="242" y="246" width="216" height="32" rx="6" fill="#e11d48" stroke="#ffe4e6" stroke-width="1.6"/>
+              <text x="350" y="267" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">⚠️ 警告：螺杆顶撞 BK7258！</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right Controls for Thread Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1/4"-20 球头牙长 &amp; 垫片仿真参数</h2>
+            <p class="card-sub">实时验证不同牙长球头与橡胶垫片组合是否安全吃牙</p>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <button class="btn active-step" onclick="applyPreset(7.0, 0.0, this)">✅ 7mm 球头直拧（推荐）</button>
+          <button class="btn" onclick="applyPreset(7.0, 1.0, this)">✅ 7mm + 1mm 橡胶薄垫</button>
+          <button class="btn" onclick="applyPreset(8.0, 0.0, this)">✅ 8mm 满牙齐平</button>
+          <button class="btn" onclick="applyPreset(12.0, 0.0, this)">❌ 12mm 加长直拧（撞板）</button>
+          <button class="btn" onclick="applyPreset(12.0, 4.0, this)">✅ 12mm + 4mm 垫片</button>
+        </div>
+
+        <div class="controls-bar" style="flex-direction:column;align-items:stretch;">
+          <div class="slider-wrap">
+            <span style="min-width:128px;color:#e2e8f0;">球头有效牙长</span>
+            <input type="range" id="sim-len" min="5.0" max="14.0" step="0.5" value="7.0" />
+            <strong class="mono" id="sim-len-val" style="min-width:56px;text-align:right;color:var(--cyan);">7.0 mm</strong>
+          </div>
+          <div class="slider-wrap">
+            <span style="min-width:128px;color:#e2e8f0;">外侧垫片 / 圆螺母</span>
+            <input type="range" id="sim-wash" min="0.0" max="5.0" step="0.5" value="0.0" />
+            <strong class="mono" id="sim-wash-val" style="min-width:56px;text-align:right;color:var(--rose);">0.0 mm</strong>
+          </div>
+        </div>
+
+        <div class="sim-metrics">
+          <div class="metric-card">
+            <small>六角螺母实际吃牙</small>
+            <strong id="m-engage" style="color:var(--emerald);">4.80 mm</strong>
+            <small id="m-turns" class="mono">约 3.8 扣满牙</small>
+          </div>
+          <div class="metric-card">
+            <small>距 BK7258 净空</small>
+            <strong id="m-clear" style="color:var(--emerald);">+3.50 mm</strong>
+            <small class="mono">基准 U1 = -5.10 mm</small>
+          </div>
+          <div class="metric-card">
+            <small>螺杆顶端 Z 坐标</small>
+            <strong id="m-tipz" style="color:var(--cyan);">-8.60 mm</strong>
+            <small class="mono">内底面 = -7.60 mm</small>
+          </div>
+        </div>
+
+        <div id="sim-verdict" class="ok-box">
+          ✅ <strong>最佳匹配！</strong> 7.0 mm 不锈钢牙穿过 2.2 mm 防拉脱底壁后，在内置 1/4"-20 不锈钢六角螺母中吃牙 4.80 mm（3.8 扣满牙），螺杆完全藏于螺母内，距主板 BK7258 屏蔽罩仍有 3.50 mm 安全净空。
+        </div>
+
+        <div class="part-inspector" style="margin-top:16px;">
+          <h3>Z 轴关键防呆红线</h3>
+          <ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#cbd5e1;">
+            <li><strong>主板螺丝（3× M2.5）</strong>：必须用 <code>M2.5 × 6 mm</code>，因为中框悬浮柱顶面 <code>Z = +5.00 mm</code> 距离 LCD 背面仅 <code>0.20 mm</code>。</li>
+            <li><strong>底部 1/4"-20 止挡壁</strong>：<code>2.20 mm</code> 实心壁 + 4 条加强筋，把轴向拉力直接压在 <code>Ø21 mm</code> 凸台上，物理防拉脱。</li>
+            <li><strong>屏幕双 O 圈悬浮</strong>：上槽 <code>Z = +9.35</code>、下槽 <code>Z = +7.35</code>，合模对角均匀拧紧 <code>M2.5 × 20</code> 长螺丝即可柔和压紧。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: 360 RADIAL BLUEPRINT ==================== -->
+  <section id="view-radial" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">360° 周圈开孔、外耳与 PCB1_2 三孔俯视蓝图（正面视图）</h2>
+            <p class="card-sub">点击或悬停任意孔位/端口，高亮查看精准角度、实测坐标与防呆设计</p>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--muted);">主体 Ø59.2 mm · PCB Ø48.0 mm</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="svg-radial" viewBox="0 0 640 600" xmlns="http://www.w3.org/2000/svg">
+            <rect width="640" height="600" fill="#09101c"/>
+            <!-- Center (320, 300), scale = 7.2 px / mm -->
+            <g stroke="#1b2b44" stroke-width="1">
+              <line x1="40" y1="300" x2="600" y2="300" stroke-dasharray="5 5"/>
+              <line x1="320" y1="30" x2="320" y2="570" stroke-dasharray="5 5"/>
+              <circle cx="320" cy="300" r="213.1" fill="#172234" stroke="#64748b" stroke-width="2"/> <!-- BODY_R 29.6 * 7.2 = 213.1 -->
+              <circle cx="320" cy="300" r="190.8" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3"/> <!-- LCD Ø53 R=26.5 -->
+              <circle cx="320" cy="300" r="172.8" fill="#0d261a" stroke="#4ade80" stroke-width="1.6"/> <!-- PCB Ø48 R=24.0 -->
+            </g>
+
+            <!-- 6 o'clock LCD IC Chin pocket (|X|<=13.5 -> 97.2px, R=26.65 -> 191.9px) -->
+            <path d="M 222.8,444 A 191.9,191.9 0 0,0 417.2,444 L 417.2,468 L 222.8,468 Z"
+                  fill="#fbbf24" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 2"/>
+            <text x="320" y="460" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">6 点钟 27mm LCD IC 下巴避让槽</text>
+
+            <!-- Clock & Axis Labels -->
+            <g font-family="Consolas,monospace" font-size="11.5" fill="#94a3b8" text-anchor="middle">
+              <text x="320" y="22">+Y 12点钟 (天线 / J5 排线)</text>
+              <text x="320" y="586">-Y 6点钟 (SH1.0 / IC 下巴)</text>
+              <text x="68"  y="292">-X 9点 (SW1)</text>
+              <text x="572" y="292">+X 3点 (USB-C)</text>
+            </g>
+
+            <!-- Dynamic Lug / PCB Hole / Port Markers injected by JS -->
+            <g id="radial-markers"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">周圈 8 处开孔 &amp; 关键孔位索引</h2>
+            <p class="card-sub">点击条目即可在左侧蓝图脉冲高亮定位</p>
+          </div>
+        </div>
+        <div id="radial-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        <div class="part-inspector" id="radial-detail" style="margin-top:12px;">
+          <h3 id="rd-title">点击任意端口或孔位查看详参</h3>
+          <p id="rd-desc" style="margin:0;font-size:12.5px;color:#cbd5e1;">所有 4 个外壳锁紧外耳（72°/115°/214°/336°）均精确避开 8 处侧面功能开孔；PCB H1/H2/H3 已同步最新 PCB1_2 实测坐标。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: INTERACTIVE HARDWARE BOM ==================== -->
+  <section id="view-bom" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">全套五金紧固件与减震配件采购核对清单（自动保存勾选进度）</h2>
+          <p class="card-sub">全机统一仅需 M2.5（7 颗）与美制 1/4"-20（1 颗）两种螺母 · 零胶水 · 零热熔套</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="mono" id="bom-progress-text" style="font-size:12.5px;color:var(--emerald);">已备齐 0 / 11 项</span>
+          <div class="progress-bar"><div class="progress-fill" id="bom-progress-fill"></div></div>
+          <button class="btn" id="bom-reset">重置勾选</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="bom-table">
+          <thead>
+            <tr>
+              <th style="width:44px;">已购</th>
+              <th>分类</th>
+              <th>配件名称与精准规格</th>
+              <th style="width:70px;">用量</th>
+              <th>材质与选型要点</th>
+              <th style="width:120px;">搜索词</th>
+            </tr>
+          </thead>
+          <tbody id="bom-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== TAB SWITCHING ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ==================== VIEW 1: EXPLODED ASSEMBLY ====================
+const PART_META = {
+  bolts: {
+    title: '4× M2.5 × 20 mm 内六角长螺丝（外壳合模）',
+    desc: '从前压圈正面沉头孔穿入，贯穿中框与后盖，与后盖背面 4 颗 M2.5 螺母机械锁死，彻底取代易松脱的自攻螺丝。',
+    kvs: [['标准规格', 'M2.5 × 20 mm DIN 912'], ['分布角度', '72°/115°/214°/336°'], ['材质建议', '304 不锈钢'], ['防松建议', '配尼龙防松螺母或 243 蓝胶']],
+    tip: '💡 请按对角交叉顺序分两次均匀拧紧，保证屏幕上下硅胶 O 型圈压缩一致。'
+  },
+  bezel: {
+    title: '01 前压圈 (01_front_bezel.stl)',
+    desc: '带 Ø46.6 mm 倒角视窗、4× Ø5.3×2.7 mm 沉头孔、上硅胶圈槽及 0.85 mm 凹凸止口，将 2.5D 玻璃柔性压紧。',
+    kvs: [['体积', '4.33 cm³'], ['Z 范围', '+6.50 ~ +12.15 mm'], ['视窗口径', 'Ø46.60 mm'], ['3D 干涉', '0.00 mm³']],
+    tip: '💡 装机前别忘了把上硅胶 O 型圈（ID49~50×1.0）嵌进前压圈内侧圆槽。'
+  },
+  lcdor2: {
+    title: '屏幕上减震硅胶 O 型圈',
+    desc: '位于前压圈下压面 Z=+9.35 mm 圆槽（R=24.4~25.8 mm）内，避免硬塑料直接顶压 2.5D 盖板玻璃边缘。',
+    kvs: [['推荐规格', 'ID 49~50 × CS 1.0 mm'], ['替代方案', '0.5mm PORON 泡棉圈'], ['硬度建议', '50A 偏软硅胶'], ['数量', '1 个（上侧）']],
+    tip: '💡 上下双硅胶圈构成柔性三明治结构，有效过滤摩托车高频细碎震动。'
+  },
+  lcd: {
+    title: 'W180TE010I-18Z(CTP-A1) 1.8" 圆形电容触控屏',
+    desc: '双阶结构：上层 Ø53.0×1.54 mm 2.5D 钢化触控盖板玻璃，下层 Ø47.99×2.16 mm LCM 本体及 6 点钟方形 IC 下巴。',
+    kvs: [['盖板直径', 'Ø53.00 × 1.54 mm'], ['LCM 直径', 'Ø47.99 × 2.16 mm'], ['IC 下巴延伸', 'Y = -25.86 mm'], ['防护评估', '自带 2.5D 钢化玻璃']],
+    tip: '💡 屏幕自带 2.5D 钢化玻璃，无需额外再贴厚亚克力板，日常贴一张防眩光软膜即可。'
+  },
+  lcdor1: {
+    title: '屏幕下减震硅胶 O 型圈（300° 缺口槽）',
+    desc: '位于中框顶部 Z=+7.35 mm 圆弧槽（R=24.9~26.2 mm），6 点钟处已做缺口以完全避开 LCD 方形 IC 下巴与排线折弯区。',
+    kvs: [['推荐规格', 'ID 49~50 × CS 1.0 mm'], ['槽位范围', '300° 圆弧避让下巴'], ['数量', '1 个（下侧）'], ['作用', '缓冲屏幕背面冲击']],
+    tip: '💡 可将标准 O 型圈剪开一小段直接按进 300° 槽内，或用 0.5mm 泡棉条贴合。'
+  },
+  mid: {
+    title: '02 中框 (02_middle_frame.stl) + 3× M2.5 内置螺母',
+    desc: '核心承力件：集成 6 点钟 27 mm LCD 下巴槽、3 根内置 M2.5 螺母悬浮柱、周圈 8 处精准开孔、SW1 遮焊点护耳与 RST 防误触内凹槽。',
+    kvs: [['体积', '11.33 cm³'], ['Z 范围', '-6.00 ~ +7.35 mm'], ['内置螺母', '3× M2.5 DIN 934'], ['最小壁厚', '≥ 1.50 mm']],
+    tip: '⚠️ 务必在装屏幕之前先把 3 颗 M2.5 螺母放入中框顶部六角槽！'
+  },
+  pcbor: {
+    title: '上层主板悬浮硅胶 O 型圈 ×3',
+    desc: '嵌入中框 3 根主板柱底端 Ø4.8 × 0.25 mm 限位窝内，让 PCB1_2 与中框之间形成 0.8 mm 弹性隔震间隙。',
+    kvs: [['精准规格', 'ID 2.5 × CS 1.0 mm'], ['外径', 'Ø4.5 mm (槽 Ø4.8)'], ['用量', '3 个（PCB 正面）'], ['材质', '50A~60A 硅胶/氟胶']],
+    tip: '💡 防止长期长途骑行震裂 PCB 上的贴片电感、大电容或 BGA 焊点。'
+  },
+  pcb: {
+    title: 'PCB1_2 主板 (BK7258 仪表四层板)',
+    desc: '外径 Ø48.0 × 1.6 mm，三处定位孔 H1/H2/H3 已按实板最新坐标精准对位，L1 背面搭载 BK7258、SW1、J6、D4、RST。',
+    kvs: [['外形尺寸', 'Ø48.0 × 1.60 mm'], ['H1 / H2', '(-15.88,-13.21) / (-12.83,+17.02)'], ['H3（已修正）', '(+19.304, -9.906)'], ['U1 底面', 'Z = -5.10 mm']],
+    tip: '💡 SW1 滚轮焊点已被中框上护耳与后盖下护耳完整遮蔽，外部仅露出滚轮操作边缘。'
+  },
+  pcbfast: {
+    title: '下层主板硅胶 O 圈 ×3 + M2.5 × 6 mm 螺丝 ×3',
+    desc: '从 PCB 背面穿入，配合上层 O 圈实现三明治悬浮夹持。螺丝拧至硅胶圈微压 0.2 mm 即可，保留弹性行程。',
+    kvs: [['螺丝规格', 'M2.5 × 6 mm (304)'], ['下层 O 圈', 'ID 2.5 × CS 1.0 mm ×3'], ['禁用规格', '严禁直拧 M2.5×8 以上'], ['孔底安全距', '距 LCD 留 0.20 mm']],
+    tip: '⚠️ 若手头只有 M2.5 × 8 mm 螺丝，必须额外垫 1.5~2.0 mm 垫片，防止螺杆顶穿螺母顶坏屏幕！'
+  },
+  rear: {
+    title: '03 后盖 (03_rear_cover.stl)',
+    desc: '内腔全平洁净（已移除冗余内柱），底部集成防拉脱内置 1/4"-20 六角槽、2.20 mm 实心止挡壁、Ø21 加强凸台与 4 条径向加强筋。',
+    kvs: [['体积', '10.99 cm³'], ['Z 范围', '-15.60 ~ -4.95 mm'], ['底壁止挡厚', '2.20 mm 实心抗拉'], ['外耳螺母槽', '4× M2.5 (S=5.25)']],
+    tip: '💡 底部 SW1 位置为全实心包覆护盖，完全遮挡滚轮底部焊点与引脚。'
+  },
+  q20nut: {
+    title: '内置 1/4"-20 不锈钢六角螺母 + EVA 绝缘垫',
+    desc: '从后盖内侧置入 S=11.45×5.80 mm 六角槽，无需胶水无需热熔，靠 2.20 mm 实心底壁机械死锁；顶部贴 1~1.5 mm EVA 垫防异响与绝缘。',
+    kvs: [['螺母规格', '美制 UNC 1/4"-20 六角'], ['对边 × 厚度', '11.11 mm (7/16") × 5.56 mm'], ['绝缘垫片', '15×15×1.0~1.5 mm EVA'], ['外壳螺母', '另配 4× M2.5 六角/防松']],
+    tip: '💡 纯机械防拉脱，即使长期越野颠簸也绝不会像热熔黄铜套那样被拉出来。'
+  },
+  ball: {
+    title: '外置 1/4"-20 球头螺丝 (7 mm 不锈钢牙 + Ø25 法兰盘)',
+    desc: '推荐选用带可拆卸 Ø25 mm 滚花法兰盘的 7 mm 不锈钢牙球头螺丝（球径按支架选 Ø15 或 Ø17 mm），直拧吃牙 4.80 mm 且绝对不碰主板。',
+    kvs: [['推荐牙长', '7.0 mm (304 不锈钢牙)'], ['法兰盘直径', 'Ø25 mm（覆盖 Ø21 凸台）'], ['吃牙深度', '4.80 mm（约 3.8 扣）'], ['距 U1 净空', '+3.50 mm（可选垫 ≤1mm 胶垫）']],
+    tip: '✅ 选 7 mm 牙长最省心；如果买 12 mm 加长牙，则必须在外侧垫满 4 mm 橡胶垫/锁紧圆螺母。'
+  }
+};
+
+const STEP_LAYERS = {
+  1: ['mid', 'rear', 'q20nut'],
+  2: ['mid', 'pcbor', 'pcb', 'pcbfast'],
+  3: ['mid', 'lcdor1', 'lcd'],
+  4: ['lcdor2', 'bezel'],
+  5: ['rear', 'bezel', 'bolts'],
+  6: ['rear', 'q20nut', 'ball']
+};
+
+const slider = document.getElementById('explode-slider');
+const pctBadge = document.getElementById('explode-pct-badge');
+const expLayers = Array.from(document.querySelectorAll('.exp-layer'));
+
+function updateExplode(val) {
+  const t = val / 100;
+  pctBadge.textContent = `展开度: ${Math.round(val)}%`;
+  expLayers.forEach(g => {
+    const baseY = parseFloat(g.dataset.baseY);
+    const expY = parseFloat(g.dataset.expY);
+    const y = baseY + expY * t;
+    g.style.transform = `translateY(${y.toFixed(1)}px)`;
+  });
+}
+
+function selectPart(key) {
+  const m = PART_META[key];
+  if (!m) return;
+  document.getElementById('pi-title').textContent = '选中查看：' + m.title;
+  document.getElementById('pi-desc').textContent = m.desc;
+  document.getElementById('pi-kvs').innerHTML = m.kvs.map(([k,v]) => `<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  const tipEl = document.getElementById('pi-tip');
+  tipEl.textContent = m.tip;
+  tipEl.className = m.tip.startsWith('⚠️') ? 'warn-box' : 'ok-box';
+  expLayers.forEach(g => {
+    g.classList.remove('dimmed', 'highlighted');
+    if (g.dataset.part === key) g.classList.add('highlighted');
+  });
+}
+
+expLayers.forEach(g => g.addEventListener('click', () => {
+  stopPlay();
+  document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+  selectPart(g.dataset.part);
+}));
+
+slider.addEventListener('input', e => updateExplode(parseFloat(e.target.value)));
+document.getElementById('btn-collapse').addEventListener('click', () => { stopPlay(); slider.value = 0; updateExplode(0); });
+document.getElementById('btn-expand').addEventListener('click', () => { stopPlay(); slider.value = 100; updateExplode(100); });
+document.getElementById('btn-show-all').addEventListener('click', () => {
+  stopPlay();
+  document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+  expLayers.forEach(g => g.classList.remove('dimmed', 'highlighted'));
+});
+
+function highlightStep(stepNum) {
+  document.querySelectorAll('.step-item').forEach(s => {
+    s.classList.toggle('active', Number(s.dataset.step) === stepNum);
+  });
+  const active = STEP_LAYERS[stepNum] || [];
+  expLayers.forEach(g => {
+    const isHit = active.includes(g.dataset.part);
+    g.classList.toggle('highlighted', isHit);
+    g.classList.toggle('dimmed', !isHit);
+  });
+  // Select primary part of this step
+  const primaryMap = { 1: 'q20nut', 2: 'pcbfast', 3: 'lcd', 4: 'bezel', 5: 'bolts', 6: 'ball' };
+  selectPart(primaryMap[stepNum]);
+  // Re-apply step dimming/highlight after selectPart
+  expLayers.forEach(g => {
+    const isHit = active.includes(g.dataset.part);
+    g.classList.toggle('highlighted', isHit);
+    g.classList.toggle('dimmed', !isHit);
+  });
+  // Gently close explosion progressively from Step 1 (88%) to Step 6 (18%)
+  const targetVal = Math.max(15, 92 - (stepNum - 1) * 15);
+  slider.value = targetVal;
+  updateExplode(targetVal);
+}
+
+document.querySelectorAll('.step-item').forEach(item => {
+  item.addEventListener('click', () => {
+    stopPlay();
+    highlightStep(Number(item.dataset.step));
+  });
+});
+
+let playTimer = null;
+let curStep = 0;
+const playBtn = document.getElementById('btn-play-steps');
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  playBtn.textContent = '▶ 播放 6 步装机动画';
+}
+playBtn.addEventListener('click', () => {
+  if (playTimer) { stopPlay(); return; }
+  playBtn.textContent = '⏸ 暂停装机动画';
+  curStep = 1;
+  highlightStep(curStep);
+  playTimer = setInterval(() => {
+    curStep++;
+    if (curStep > 6) {
+      stopPlay();
+      slider.value = 0;
+      updateExplode(0);
+      expLayers.forEach(g => g.classList.remove('dimmed', 'highlighted'));
+      return;
+    }
+    highlightStep(curStep);
+  }, 2400);
+});
+
+updateExplode(78);
+
+// ==================== VIEW 2: 1/4"-20 THREAD DEPTH SIMULATOR ====================
+const simLen = document.getElementById('sim-len');
+const simWash = document.getElementById('sim-wash');
+
+function updateThreadSim() {
+  const L = parseFloat(simLen.value);       // mm thread length
+  const W = parseFloat(simWash.value);      // mm outer washer/jam-nut thickness
+  document.getElementById('sim-len-val').textContent = L.toFixed(1) + ' mm';
+  document.getElementById('sim-wash-val').textContent = W.toFixed(1) + ' mm';
+
+  const Z_MOUNT = -15.60;
+  const Z_NUT_BOT = -13.40; // 2.20 mm stop wall
+  const Z_NUT_TOP = -7.84;  // 5.56 mm nut thickness
+  const Z_U1_BOT = -5.10;   // BK7258 shield bottom
+
+  const effPenetration = Math.max(0, L - W); // penetration into boss from Z = -15.60
+  const tipZ = Z_MOUNT + effPenetration;
+  const engage = Math.max(0, Math.min(5.56, effPenetration - 2.20));
+  const turns = engage / 1.27; // UNC 1/4"-20 = 1.27 mm pitch
+  const clearance = Z_U1_BOT - tipZ; // positive = safe gap
+
+  // SVG Y mapping: y = 210 - Z * 14
+  const yMount = 428.4;
+  const washPx = W * 14;
+  const yFlange = yMount + washPx;
+  const yTip = 210 - tipZ * 14;
+
+  // Update outer washer
+  const wL = document.getElementById('sim-washer-l');
+  const wR = document.getElementById('sim-washer-r');
+  wL.setAttribute('height', washPx.toFixed(1));
+  wR.setAttribute('height', washPx.toFixed(1));
+
+  // Update flange + ball vertical position
+  document.getElementById('sim-flange').setAttribute('y', yFlange.toFixed(1));
+  document.getElementById('sim-flange-txt').setAttribute('y', (yFlange + 15).toFixed(1));
+  document.getElementById('sim-neck').setAttribute('y', (yFlange + 22).toFixed(1));
+  document.getElementById('sim-ball').setAttribute('cy', (yFlange + 72).toFixed(1));
+
+  // Update stainless stud shaft (from yTip down to yFlange)
+  const shaft = document.getElementById('sim-shaft');
+  const shaftH = Math.max(6, yFlange - yTip);
+  shaft.setAttribute('y', yTip.toFixed(1));
+  shaft.setAttribute('height', shaftH.toFixed(1));
+
+  // Draw crisp thread lines every 1.27mm (~17.8px)
+  const tGrp = document.getElementById('sim-threads');
+  let tLines = '';
+  for (let ty = yTip + 8; ty < yFlange - 4; ty += 12) {
+    tLines += `<line x1="326" y1="${ty.toFixed(1)}" x2="374" y2="${(ty + 3).toFixed(1)}"/>`;
+  }
+  tGrp.innerHTML = tLines;
+
+  // Clearance callout & status colors
+  const guide = document.getElementById('sim-tip-guide');
+  const clrLine = document.getElementById('sim-clr-line');
+  const clrLbl = document.getElementById('sim-clr-label');
+  const crash = document.getElementById('sim-crash-alert');
+  const u1 = document.getElementById('sim-u1');
+
+  guide.setAttribute('y1', yTip.toFixed(1));
+  guide.setAttribute('y2', yTip.toFixed(1));
+  clrLine.setAttribute('y1', Math.min(281.4, yTip).toFixed(1));
+  clrLine.setAttribute('y2', Math.max(281.4, yTip).toFixed(1));
+  clrLbl.setAttribute('y', ((281.4 + yTip) / 2 + 4).toFixed(1));
+
+  let state = 'ok';
+  let color = '#34d399';
+  let badge = '安全 · 完美吃牙';
+  let verdictClass = 'ok-box';
+  let verdictHtml = '';
+
+  if (clearance <= 0.2) {
+    state = 'crash';
+    color = '#fb7185';
+    badge = '❌ 危险 · 撞击 BK7258';
+    verdictClass = 'danger-box';
+    verdictHtml = `❌ <strong>禁止直拧！</strong> 螺杆顶端已到达 <code>Z = ${tipZ.toFixed(2)} mm</code>，穿透 <code>BK7258</code> 屏蔽罩（<code>-5.10 mm</code>）约 <strong>${Math.abs(clearance).toFixed(2)} mm</strong>！请至少在外侧垫入 <strong>${Math.max(1, (L - 8.0)).toFixed(1)} mm</strong> 垫片/锁紧圆螺母。`;
+  } else if (clearance < 1.5) {
+    state = 'tight';
+    color = '#fbbf24';
+    badge = '⚠️ 净空偏紧';
+    verdictClass = 'warn-box';
+    verdictHtml = `⚠️ <strong>净空偏紧（仅剩 +${clearance.toFixed(2)} mm）</strong>：虽然未碰板，但可能压迫 1~1.5 mm 绝缘 EVA 垫，建议外侧再加 1~2 mm 橡胶减震垫。`;
+  } else if (engage < 3.0) {
+    state = 'shallow';
+    color = '#fbbf24';
+    badge = '⚠️ 吃牙偏浅';
+    verdictClass = 'warn-box';
+    verdictHtml = `⚠️ <strong>吃牙偏浅（仅 ${engage.toFixed(2)} mm / ${turns.toFixed(1)} 扣）</strong>：摩托车高频震动建议至少保证 ≥ 3.2 mm（≥ 2.5 扣）有效金属吃牙，请减薄外垫片或换稍长牙。`;
+  } else {
+    verdictHtml = `✅ <strong>完美匹配！</strong> 穿过 2.20 mm 实心止挡壁后，在内置 1/4"-20 不锈钢六角螺母中有效吃牙 <strong>${engage.toFixed(2)} mm（${turns.toFixed(1)} 扣满牙）</strong>，距 <code>BK7258</code> 屏蔽罩仍余 <strong>+${clearance.toFixed(2)} mm</strong> 安全净空。`;
+  }
+
+  guide.setAttribute('stroke', color);
+  clrLine.setAttribute('stroke', color);
+  clrLbl.setAttribute('fill', color);
+  clrLbl.textContent = clearance >= 0 ? `净空 +${clearance.toFixed(2)}mm` : `干涉 ${clearance.toFixed(2)}mm`;
+  crash.style.display = state === 'crash' ? 'block' : 'none';
+  u1.setAttribute('stroke', state === 'crash' ? '#fb7185' : '#e2e8f0');
+  u1.setAttribute('fill', state === 'crash' ? '#fda4af' : '#94a3b8');
+
+  document.getElementById('m-engage').textContent = engage.toFixed(2) + ' mm';
+  document.getElementById('m-engage').style.color = engage < 3.0 ? '#fbbf24' : '#34d399';
+  document.getElementById('m-turns').textContent = `约 ${turns.toFixed(1)} 扣满牙`;
+  document.getElementById('m-clear').textContent = (clearance >= 0 ? '+' : '') + clearance.toFixed(2) + ' mm';
+  document.getElementById('m-clear').style.color = color;
+  document.getElementById('m-tipz').textContent = tipZ.toFixed(2) + ' mm';
+  const badgeEl = document.getElementById('sim-status-badge');
+  badgeEl.textContent = badge;
+  badgeEl.style.color = color;
+  badgeEl.style.borderColor = color;
+  const vEl = document.getElementById('sim-verdict');
+  vEl.className = verdictClass;
+  vEl.innerHTML = verdictHtml;
+}
+
+window.applyPreset = function(len, wash, btn) {
+  simLen.value = len;
+  simWash.value = wash;
+  document.querySelectorAll('.preset-row .btn').forEach(b => b.classList.remove('active-step'));
+  if (btn) btn.classList.add('active-step');
+  updateThreadSim();
+};
+
+simLen.addEventListener('input', updateThreadSim);
+simWash.addEventListener('input', updateThreadSim);
+updateThreadSim();
+
+// ==================== VIEW 3: 360° RADIAL BLUEPRINT ====================
+const CX = 320, CY = 300, S = 7.2;
+const RADIAL_ITEMS = [
+  { id: 'sw1',  name: 'SW1 侧装拨轮',      tag: '180° · 9点钟',   color: '#38bdf8', r: 29.6, ang: 180,   detail: '内部隐蔽容腔 16.0×4.7 mm + 外部收窄喉口 12.8×4.2 mm + 四周 1.8 mm × 45° 贯通式拇指大倒角（横跨中框与后盖，护耳完全遮蔽 PCB 边缘与全部焊点）。' },
+  { id: 'j6',   name: 'J6 USB-C 接口',     tag: '0° · 3点钟',     color: '#38bdf8', r: 29.6, ang: 0,     detail: '双阶梯沉槽：内口 10.2×4.4 mm + 外扩胶头槽 14.6×8.4 mm（Z = -3.25 mm），兼容常见加粗 Type-C 数据线。' },
+  { id: 'u9',   name: 'U9 VEML7700 光感',  tag: '41.1° · 右上',   color: '#fbbf24', r: 29.6, ang: 41.1,  detail: '侧开立贴环境光传感器：外壁双 Ø1.5 mm 导光圆孔（孔距 3.0 mm，中间保留 1.5 mm 实心桥筋），Z = +1.75 mm。' },
+  { id: 'd4',   name: 'D4 状态 LED 孔',    tag: '-37.3° · 右下',  color: '#fbbf24', r: 29.6, ang: -37.3, detail: '边缘 LED 精细透光圆孔：Ø1.5 mm，Z = -2.05 mm，防漏光且美观。' },
+  { id: 'j2',   name: 'J2 SH1.0-3P',       tag: '240° · 左下底',  color: '#a78bfa', r: 29.6, ang: 240,   detail: '径向阶梯孔：内 8.6×3.4 mm / 外 10.4×4.0 mm（Z = +1.55 mm），顶部距 LCD 保留 1.7 mm 实心桥壁。' },
+  { id: 'j1',   name: 'J1 SH1.0-2P',       tag: '270° · 6点钟',   color: '#a78bfa', r: 29.6, ang: 272.2, detail: '位于底部偏右 X = +1.14 mm；内 7.0×3.4 mm / 外 8.8×4.0 mm（Z = +1.55 mm）。' },
+  { id: 'cn2',  name: 'CN2 SH1.0-4P',      tag: '302° · 右下底',  color: '#a78bfa', r: 29.6, ang: 302,   detail: '径向阶梯孔：内 9.6×3.4 mm / 外 11.4×4.0 mm（Z = +1.55 mm）。' },
+  { id: 'rst',  name: 'RST 复位微动开关',  tag: '302.9° · L1面',  color: '#fb7185', r: 26.8, ang: 302.9, detail: '内壁设 2.25 mm 深防误触内凹避让槽（6.6×3.4 mm），外壳永远不会误压开关；外壁留 Ø1.5 mm 卡针复位孔（Z = -2.70 mm）。' },
+  { id: 'lugs', name: '4× 外壳 M2.5 外耳', tag: '72°/115°/214°/336°', color: '#34d399', multi: [72, 115, 214, 336].map(a => ({ r: 30.2, ang: a })), detail: '分度圆 R = 30.20 mm，耳朵外径 Ø9.0 mm；前压圈沉头穿入 4× M2.5×20 长螺丝，后盖内置 4× M2.5 六角螺母槽，100% 避开所有开孔与止口。' },
+  { id: 'pcb3', name: 'PCB 三点悬浮柱 H1/H2/H3', tag: '实测 PCB1_2', color: '#4ade80', coords: [[-15.875, -13.208, 'H1'], [-12.827, 17.018, 'H2'], [19.304, -9.906, 'H3']], detail: '精确同步 live PCB1_2 实测坐标：H1(-15.88,-13.21)、H2(-12.83,+17.02)、H3(+19.30,-9.91)，全部采用顶置 M2.5 六角螺母 + 双面硅胶 O 型圈悬浮减震。' }
+];
+
+const markersGrp = document.getElementById('radial-markers');
+const radialList = document.getElementById('radial-list');
+
+function polarXY(r, angDeg) {
+  const rad = angDeg * Math.PI / 180;
+  return [CX + r * S * Math.cos(rad), CY - r * S * Math.sin(rad)];
+}
+
+function renderRadial(activeId) {
+  let svg = '';
+  RADIAL_ITEMS.forEach(item => {
+    const isAct = item.id === activeId;
+    if (item.multi) {
+      item.multi.forEach((pt, idx) => {
+        const [x, y] = polarXY(pt.r, pt.ang);
+        svg += `<g style="cursor:pointer" onclick="selectRadial('${item.id}')">`;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4.5*S).toFixed(1)}" fill="#26354d" stroke="${item.color}" stroke-width="${isAct?2.6:1.4}"/>`;
+        if (isAct) svg += `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="none" stroke="${item.color}" stroke-width="2"/>`;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#09101c" stroke="${item.color}" stroke-width="1.5"/>`;
+        svg += `<text x="${x.toFixed(1)}" y="${(y - 16).toFixed(1)}" text-anchor="middle" fill="${item.color}" font-size="10.5" font-weight="700" font-family="Consolas,monospace">L${idx+1} ${pt.ang}°</text>`;
+        svg += `</g>`;
+      });
+    } else if (item.coords) {
+      item.coords.forEach(([px, py, lbl]) => {
+        const x = CX + px * S, y = CY - py * S;
+        svg += `<g style="cursor:pointer" onclick="selectRadial('${item.id}')">`;
+        if (isAct) svg += `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="none" stroke="${item.color}" stroke-width="2"/>`;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="3 2"/>`;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#09101c" stroke="${item.color}" stroke-width="2"/>`;
+        svg += `<text x="${x.toFixed(1)}" y="${(y - 15).toFixed(1)}" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700" font-family="Consolas,monospace">${lbl}</text>`;
+        svg += `</g>`;
+      });
+    } else {
+      const [x, y] = polarXY(item.r, item.ang);
+      const [lx, ly] = polarXY(item.r + 4.8, item.ang);
+      svg += `<g style="cursor:pointer" onclick="selectRadial('${item.id}')">`;
+      if (isAct) svg += `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="none" stroke="${item.color}" stroke-width="2.2"/>`;
+      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isAct?8.5:6.5}" fill="${item.color}" stroke="#09101c" stroke-width="2"/>`;
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="${isAct?'#fff':item.color}" font-size="10.5" font-weight="700" font-family="Consolas,monospace">${item.id.toUpperCase()}</text>`;
+      svg += `</g>`;
+    }
+  });
+  markersGrp.innerHTML = svg;
+}
+
+window.selectRadial = function(id) {
+  const item = RADIAL_ITEMS.find(i => i.id === id);
+  if (!item) return;
+  document.querySelectorAll('.port-row').forEach(r => r.classList.toggle('active', r.dataset.id === id));
+  document.getElementById('rd-title').textContent = `${item.name}（${item.tag}）`;
+  document.getElementById('rd-desc').textContent = item.detail;
+  renderRadial(id);
+};
+
+radialList.innerHTML = RADIAL_ITEMS.map(item => `
+  <div class="port-row" data-id="${item.id}" onclick="selectRadial('${item.id}')">
+    <span><span class="dot" style="background:${item.color};"></span><strong>${item.name}</strong></span>
+    <span class="mono" style="color:var(--muted);font-size:11.5px;">${item.tag}</span>
+  </div>
+`).join('');
+selectRadial('pcb3');
+
+// ==================== VIEW 4: INTERACTIVE HARDWARE BOM ====================
+const BOM_ITEMS = [
+  { id: 'b1',  cat: '外壳锁紧', pill: 'pill-cyan',   name: 'M2.5 × 20 mm 内六角圆柱头长螺丝（DIN 912）', qty: '4 颗', mat: '304 不锈钢（建议多备 2 颗）', kw: '304不锈钢 内六角圆柱头螺丝 M2.5x20' },
+  { id: 'b2',  cat: '外壳锁紧', pill: 'pill-cyan',   name: 'M2.5 六角螺母（DIN 934）或 M2.5 尼龙防松螺母', qty: '4 颗', mat: '304 不锈钢（普通螺母建议点 243 蓝色螺纹胶）', kw: '304不锈钢 M2.5 尼龙防松螺母' },
+  { id: 'b3',  cat: '主板悬浮', pill: 'pill-green',  name: 'M2.5 × 6 mm 盘头 / 内六角螺丝（严禁超长）', qty: '3 颗', mat: '304 不锈钢（若用 8mm 必加 1.5~2mm 垫片）', kw: '304不锈钢 盘头内六角螺丝 M2.5x6' },
+  { id: 'b4',  cat: '主板悬浮', pill: 'pill-green',  name: 'M2.5 标准六角螺母（DIN 934，对边 5.0×厚 2.0）', qty: '3 颗', mat: '304 不锈钢（与外壳 M2.5 通用，放入中框顶部槽）', kw: '304不锈钢 六角螺母 M2.5 DIN934' },
+  { id: 'b5',  cat: '主板减震', pill: 'pill-violet', name: 'ID 2.5 × CS 1.0 mm 硅胶 / 氟胶 O 型圈', qty: '6 个', mat: '外径 Ø4.5 mm，硬度 50A~60A（主板上下各 3 个）', kw: '硅胶O型圈 线径1mm 内径2.5mm' },
+  { id: 'b6',  cat: '屏幕减震', pill: 'pill-violet', name: 'ID 49.0 ~ 50.0 × CS 1.0 mm 硅胶 O 型圈', qty: '2 个', mat: '硬度 50A 偏软（或 0.5mm PORON 泡棉圈）', kw: '硅胶O型圈 线径1mm 内径50mm' },
+  { id: 'b7',  cat: '底部支架', pill: 'pill-amber',  name: '美制 UNC 1/4"-20 标准六角螺母（对边 11.11×5.56）', qty: '1 颗', mat: '304 不锈钢（后盖内侧防拉脱槽内置）', kw: '304不锈钢 美制六角螺母 1/4-20' },
+  { id: 'b8',  cat: '底部支架', pill: 'pill-amber',  name: 'UNC 1/4"-20 不锈钢牙 7mm 球头螺丝 + Ø25 法兰盘', qty: '1 套', mat: '304 不锈钢牙（球径按支架选 Ø15 或 Ø17 mm）', kw: '17球头螺丝 1/4圆螺母 不锈钢螺丝 7mm' },
+  { id: 'b9',  cat: '内部防护', pill: 'pill-green',  name: '15 × 15 × 1.0~1.5 mm 背胶 EVA / 硅胶绝缘垫', qty: '1 片', mat: '贴于后盖内置 1/4"-20 螺母顶面防异响+绝缘', kw: '背胶EVA泡棉垫 1mm 黑色' },
+  { id: 'b10', cat: '底部选配', pill: 'pill-violet', name: 'Ø20 × Ø6.5 × 1.0 mm 橡胶减震薄垫（可选）', qty: '1 片', mat: '配 7mm 牙长限厚 ≤1mm；配 12mm 加长牙则垫 4mm', kw: '硅胶平垫片 M6 外径20 厚1mm' },
+  { id: 'b11', cat: '光学选配', pill: 'pill-cyan',   name: 'Ø1.5 mm 透明 PMMA 亚克力圆棒（导光柱，可选）', qty: '2 根', mat: '裁切约 5mm 插入 U9 双孔，也可直接裸孔进光', kw: '透明亚克力圆棒 直径1.5mm' }
+];
+
+const STORAGE_KEY = 'bk7258_enclosure_bom_v1';
+let checkedMap = {};
+try { checkedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+
+function renderBom() {
+  const tbody = document.getElementById('bom-tbody');
+  tbody.innerHTML = BOM_ITEMS.map(item => {
+    const ck = !!checkedMap[item.id];
+    return `
+      <tr class="${ck ? 'checked' : ''}">
+        <td class="no-strike"><input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleBom('${item.id}', this.checked)" style="width:16px;height:16px;accent-color:var(--emerald);cursor:pointer;"/></td>
+        <td><span class="pill ${item.pill}">${item.cat}</span></td>
+        <td><strong>${item.name}</strong></td>
+        <td class="mono" style="color:var(--cyan);font-weight:700;">${item.qty}</td>
+        <td style="color:var(--muted);font-size:12.5px;">${item.mat}</td>
+        <td class="no-strike"><button class="btn" onclick="copyKw(this, '${item.kw.replace(/'/g, "\\'")}')">复制搜索词</button></td>
+      </tr>
+    `;
+  }).join('');
+  const done = BOM_ITEMS.filter(i => checkedMap[i.id]).length;
+  document.getElementById('bom-progress-text').textContent = `已备齐 ${done} / ${BOM_ITEMS.length} 项`;
+  document.getElementById('bom-progress-fill').style.width = `${(done / BOM_ITEMS.length) * 100}%`;
+}
+
+window.toggleBom = function(id, val) {
+  checkedMap[id] = val;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap)); } catch(e) {}
+  renderBom();
+};
+
+window.copyKw = function(btn, text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✅ 已复制';
+      setTimeout(() => btn.textContent = old, 1200);
+    });
+  } else {
+    prompt('复制下方采购关键词：', text);
+  }
+};
+
+document.getElementById('bom-reset').addEventListener('click', () => {
+  checkedMap = {};
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  renderBom();
+});
+
+renderBom();
+</script>
+</body>
+</html>
