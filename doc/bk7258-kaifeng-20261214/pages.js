@@ -24,10 +24,9 @@ function stateMark(x,y,state,r=11){
   else path('M-4 -4L4 4M-4 4L4 -4',null,'white',2.2)
  },0,r/11)
 }
-function action(x,y,w,str,kind='primary'){
- const fg=kind==='secondary'?red:snow,bg=kind==='secondary'?snow:kind==='danger'?red:blue;
- box(x-w/2,y-19,w,38,bg,7,kind==='secondary'?red:snow,1.6);
- txt(str,x,y,17,fg)
+function action(x,y,w,str){
+ box(x-w/2,y-19,w,38,blue,7,snow,1.6);
+ txt(str,x,y,17,snow)
 }
 const mv=[3287,3290,3285,3294,3286,3291,3283,3292,3288,3283,3295,3284,3289,3291,3287,3293,3284,3282,3290,3287,3294,3288,3292,3289,3291,3286,3289,3300,3287,3294,3285,3291];
 const vmax=Math.max(...mv),vmin=Math.min(...mv),sum=mv.reduce((a,b)=>a+b)/1000;
@@ -92,6 +91,9 @@ function radioIcon(x,y,fd){
   path(d,null,snow,2.4)
  })
 }
+function linkAction(x,y,label,secondary=false){
+ light(label,x,y,18,secondary?peach:snow)
+}
 function linkPage(fd){
  const k=fd?'fd':'bms',st=s[k],ok=st===1,[name,addr]=identity(k),type=deviceName(k);
  if(s.dialog==='search'){
@@ -106,7 +108,7 @@ function linkPage(fd){
  if(s.dialog==='remove'){
   radioIcon(180,100,fd);light(name,180,154,29);
   light('确认取消绑定？',180,203,20);
-  action(118,255,110,'返回');action(242,255,110,'取消绑定','danger');
+  linkAction(118,255,'返回');linkAction(242,255,'取消绑定',true);
   foot('长按取消');return
  }
  radioIcon(77,104,fd);
@@ -120,10 +122,10 @@ function linkPage(fd){
  }else{
   light('地址尾号',107,193,17);light(st===0?'--':addr,207,193,23);
  }
- if(!st)action(180,256,154,'搜索'+type);
+ if(!st)linkAction(180,256,'搜索'+type);
  else{
-  action(116,256,129,'搜索'+type);
-  action(250,256,113,'取消绑定','secondary')
+  linkAction(116,256,'搜索'+type);
+  linkAction(250,256,'取消绑定',true)
  }
  foot(st===2?'等待重连，'+(retryLeft(k))+' 秒后重试':ok?'开机自动连接':'搜索并选择'+type)
 }

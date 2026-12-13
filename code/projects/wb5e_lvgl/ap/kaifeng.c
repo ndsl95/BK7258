@@ -425,6 +425,16 @@ static void peer_text(char *b,const bms_ble_peer_t *p,bool addr){
  while(i<9&&p->name[i]>=32&&(unsigned char)p->name[i]<127){b[i]=p->name[i];i++;}
  if(!i||addr)snprintf(b+i,32-i,"%s%02X:%02X",i?"  ":"",p->address[1],p->address[0]);else b[i]=0;
 }
+/* Only the label and the wheel focus mark cover the landscape.
+ * Touch targets are independent of the visible label width. */
+static void link_action(int x,int y,const char *label,bool secondary,bool focused){
+ pixel fg=focused?MINT:(secondary?GOLD:WHITE);
+ text(x,y,18,fg,INK,label);
+ if(focused){
+  rect(x-19,y+13,38,4,INK);
+  rect(x-18,y+14,36,2,MINT);
+ }
+}
 static void link_page(int fd){
  connection_t *u=&links[fd];bms_ble_snapshot_t *s=&u->data;
  int focus=u->focus?u->index:-1;
@@ -458,9 +468,9 @@ static void link_page(int fd){
    if(s->has_binding)snprintf(b,sizeof b,"%02X:%02X",s->bound.address[1],s->bound.address[0]);else strcpy(b,"--");
    light(207,193,22,b);
   }
-  button(s->has_binding?116:180,256,132,fd?"搜索控制器":"搜索保护板",false,focus==0);
-  if(s->has_binding)button(250,256,112,"取消绑定",true,focus==1);
-  if(s->state==BMS_LINK_FAILED)button(180,307,113,"重新连接",false,focus==2);
+  link_action(s->has_binding?116:180,256,fd?"搜索控制器":"搜索保护板",false,focus==0);
+  if(s->has_binding)link_action(250,256,"取消绑定",true,focus==1);
+  if(s->state==BMS_LINK_FAILED)link_action(180,307,"重新连接",false,focus==2);
   else{
    const char *note=s->has_binding?"开机自动连接":fd?"搜索并选择控制器":"搜索并选择保护板";
    if(s->state==BMS_LINK_WAITING){snprintf(b,sizeof b,"等待重连，%u 秒",s->seconds);note=b;}
@@ -474,16 +484,16 @@ static void link_page(int fd){
   for(int i=0;i<count;i++){
    peer_text(b,&s->results[u->offset+i],true);button(180,135+i*47,246,b,false,focus==i);
   }
-  button(128,278,96,"返回",false,focus==count);
-  if(count&&s->count>3)button(234,278,96,"下一页",false,focus==count+1);
+  link_action(128,278,"返回",false,focus==count);
+  if(count&&s->count>3)link_action(234,278,"下一页",false,focus==count+1);
  }else if(u->view==BUSY||u->view==ERROR_VIEW){
   light(180,150,20,u->view==BUSY?"等待中":"操作失败，请重试");
-  if(u->view==ERROR_VIEW)button(180,249,128,"返回",false,focus==0);
+  if(u->view==ERROR_VIEW)link_action(180,249,"返回",false,focus==0);
  }else{
   peer_text(b,u->view==BIND?&u->choice:&s->bound,true);light(180,135,20,b);
   light(180,195,20,u->view==BIND?"确认绑定？":"确认取消绑定？");
-  button(118,255,110,"返回",false,focus==0);
-  button(242,255,110,u->view==BIND?"确认绑定":"取消绑定",true,focus==1);
+  link_action(118,255,"返回",false,focus==0);
+  link_action(242,255,u->view==BIND?"确认绑定":"取消绑定",true,focus==1);
  }
 }
 static void redraw_link(int fd){links[fd].revision++;refresh(fd+3);}
