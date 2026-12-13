@@ -1,3 +1,16 @@
+# BK7258 仪表文档
+
+**PCB1_2 从这里开始**　[项目首页](../README.md) · [滚轮与蓝牙操作](showcase/guide.md) · [版本索引](releases/README.md) · [编译与烧录](releases/flashing.md)
+
+- [主板与接口](revc-jlc-20261128/README.md) · [外壳与配件](bk7258-enclosure-hardware-20261214/BK7258_外壳模型参数与配件选型指南.md) · [模型渲染与动画](showcase/README.md)
+- [富春山居图](bk7258-fuchun-20261214/RELEASE.md) · [星月夜](bk7258-starry-night-20261212/README.md) · [版本记录](releases/changelog.md)
+
+---
+
+## 早期 WB5E 屏幕测试
+
+> 以下是 WB5E 开发板的历史记录。PCB1_2 使用 QSPI1，请按上方主板资料核对引脚。
+
 # WB5E / BK7258 1.8 寸 QSPI 圆屏
 
 面板为 W180TE010I / ST77916，360×360，RGB565，QSPI0 四数据线、80 MHz。主工程使用 LVGL 9 和 HyperX 扫表动画。

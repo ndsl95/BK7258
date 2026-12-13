@@ -1,0 +1,26 @@
+# 固件版本与校验
+
+[返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
+
+**2026-12-14**　以下两份 PCB1_2 固件包保存在本地，仓库提供源码、资源和校验清单。清单用于识别已有的归档，尚无这两个版本的公开下载附件。
+
+| 主题 | 归档名称 | 内容与状态 |
+| --- | --- | --- |
+| [富春山居图](../bk7258-fuchun-20261214/RELEASE.md) | `Fuchun-PCB1_2-20261214.zip` | 竹叶版定版，包含完整镜像、AP 分区镜像、字库和校验脚本。[SHA-256](../../releases/Fuchun/SHA256SUMS) |
+| [星月夜](../bk7258-starry-night-20261212/README.md) | `BK7258-PCB1_2-StarryNight.zip` | 12 月 12 日历史包，包含图片安装器、运行固件和配套脚本。未包含 12 月 14 日的绑定更新。[SHA-256](../../releases/StarryNight/SHA256SUMS) |
+
+## 校验归档
+
+在 ZIP 所在目录使用 PowerShell。例如校验富春包时运行
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Fuchun-PCB1_2-20261214.zip
+```
+
+将结果与对应清单中同名 ZIP 的值逐位对照。解压后可继续核对清单中列出的镜像，富春包也可在包含 `verify.py` 的目录运行 `python verify.py`。若不一致，请先检查包名、版本和来源。
+
+清单只对应所列归档。自行构建时，时间戳等信息会影响散列值。星月夜应使用同包脚本与镜像，其他版本的安装脚本可能校验失败。
+
+## 发布约定
+
+每个包仅包含一个主题。后续发布时按主板、主题和日期区分版本，把 ZIP 作为 GitHub Releases 附件，在 [releases](../../releases/) 下保留校验清单，并在本页记录外部字库要求、验证范围和下载链接。
