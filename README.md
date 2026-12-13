@@ -36,20 +36,20 @@
 
 ## 主题图库
 
-**42 套主题中，富春山居图由项目作者手动调整，其余 41 套由 AI 自动生成。** 其中富春山居图和星月夜已有实板记录。每个固件对应一套主题，换主题需要配套的固件和资源。
+**42 套主题中，富春山居图由项目作者手动调整，其余 41 套由 AI 自动生成。** 其中富春山居图、星月夜和凯风快晴已有实板记录。每个固件对应一套主题，换主题需要配套的固件和资源。
 
-### 已上板的两套主题
+### 已上板的三套主题
 
-| [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [01 星月夜](doc/bk7258-starry-night-20261212/README.md) |
-| :---: | :---: |
-| ![富春山居图，项目作者手动调整，已上板](doc/showcase/pages/01.png) | ![星月夜，AI 自动生成，已上板](doc/showcase/themes/starry.png) |
-| **作者手动调整** | **AI 自动生成** |
+| [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [01 星月夜](doc/bk7258-starry-night-20261212/README.md) | [40 凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md) |
+| :---: | :---: | :---: |
+| ![富春山居图，项目作者手动调整，已上板](doc/showcase/pages/01.png) | ![星月夜，AI 自动生成，已上板](doc/showcase/themes/starry.png) | ![凯风快晴，AI 自动生成，已上板](doc/showcase/themes/kaifeng.png) |
+| **作者手动调整** | **AI 自动生成** | **AI 自动生成** |
 
 [查看富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [星月夜交互预览文件](doc/bk7258-starry-night-20261212/preview.html)（下载后打开） · [跳到装配动画](#装配动画)
 
-### AI 自动生成的 40 套设计预览
+### AI 自动生成的 39 套设计预览
 
-以下均为模拟界面，暂未提供对应固件。编号沿用 42 套主题图鉴，01 和 32 见上方。点击图片可放大。
+以下均为模拟界面，暂未提供对应固件。编号沿用 42 套主题图鉴，01、32 和 40 见上方。点击图片可放大。
 
 | 02<br>神奈川冲浪里 | 03<br>蒸汽波 | 04<br>复古像素游戏 | 05<br>吴带当风 |
 | :---: | :---: | :---: | :---: |
@@ -78,12 +78,12 @@
 | 35<br>奔马图 | 36<br>虾趣 | 37<br>泼墨泼彩山水 | 38<br>燕子花图屏风 |
 | :---: | :---: | :---: | :---: |
 | ![奔马图，AI 自动生成，设计预览](doc/showcase/themes/gallery/35.webp) | ![虾趣，AI 自动生成，设计预览](doc/showcase/themes/gallery/36.webp) | ![泼墨泼彩山水，AI 自动生成，设计预览](doc/showcase/themes/gallery/37.webp) | ![燕子花图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/38.webp) |
-| **39<br>红白梅图屏风** | **40<br>凯风快晴** | **41<br>大桥安宅骤雨** | **42<br>风神雷神图** |
-| ![红白梅图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/39.webp) | ![凯风快晴，AI 自动生成，设计预览](doc/showcase/themes/gallery/40.webp) | ![大桥安宅骤雨，AI 自动生成，设计预览](doc/showcase/themes/gallery/41.webp) | ![风神雷神图，AI 自动生成，设计预览](doc/showcase/themes/gallery/42.webp) |
+| **39<br>红白梅图屏风** | **41<br>大桥安宅骤雨** | **42<br>风神雷神图** |   |
+| ![红白梅图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/39.webp) | ![大桥安宅骤雨，AI 自动生成，设计预览](doc/showcase/themes/gallery/41.webp) | ![风神雷神图，AI 自动生成，设计预览](doc/showcase/themes/gallery/42.webp) |   |
 
 > **六页设计总览**　[风格主题 18 套](doc/showcase/themes/01-18.webp) · [名画主题 24 套](doc/showcase/themes/19-42.webp)
 >
-> 两张长图共 252 个界面，保留早期设计。富春山居图的现行布局见[六个页面](#六个页面)。
+> 两张长图共 252 个界面，保留早期设计。现行布局见[富春山居图](#六个页面)和[凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md)。
 
 ## 装配动画
 
@@ -101,11 +101,12 @@
 
 ## 固件与烧录
 
-适用主板为 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD、ST77916 圆屏（360 × 360，QSPI1）和 LVGL 9。两套主题都依赖 U2 外部 NOR 的共用字库。
+适用主板为 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD、ST77916 圆屏（360 × 360，QSPI1）和 LVGL 9。三套主题都依赖 U2 外部 NOR 的共用字库。
 
 | 主题 | 当前可用资料 | 固件包 |
 | --- | --- | --- |
 | 富春山居图 · 竹叶版 | [源码构建与实板记录](doc/bk7258-fuchun-20261214/RELEASE.md) | 已离线归档，尚未发布 |
+| 凯风快晴 · 火山版 | [六页预览、源码构建与实板记录](doc/bk7258-kaifeng-20261214/RELEASE.md) | 已上板，尚未发布 |
 | 星月夜 | [主题资源](doc/bk7258-starry-night-20261212/README.md) · [分步安装](doc/bk7258-starry-deploy-20261212/README.md) | 历史包已归档，尚未发布 |
 
 [版本与校验清单](doc/releases/README.md) · [编译与烧录说明](doc/releases/flashing.md) · [版本记录](doc/releases/changelog.md)
@@ -115,6 +116,7 @@
 | 状态 | 内容 |
 | --- | --- |
 | 实板已检查 | 未绑定开机演示、六页切换、驻车归零、显示偏好重启保留。部分滚轮操作通过串口注入验证 |
+| 凯风快晴实板 | 未绑定演示中记录到山体升温、喷发和回落，读数为模拟值 |
 | 完整版主机模拟已检查 | ANT 与远驱绑定、掉线重试、首页图标和页面跳转 |
 | 待实测 | 双设备实车连接与回连、车速标定、新外壳装配与实拍、空白板完整安装 |
 

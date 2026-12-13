@@ -10,7 +10,7 @@
 | --- | --- |
 | 仪表已能正常显示目标主题 | 直接看[操作图解](../showcase/guide.md)，无需重新烧录 |
 | U2 已安装配套字库 | 根据下方主题选择对应镜像 |
-| 新板、空白 NOR 或字库情况不明 | 先核实共用字库。两款应用都依赖它，星月夜图片安装器也不会补写字库 |
+| 新板、空白 NOR 或字库情况不明 | 先核实共用字库。三款应用都依赖它，星月夜图片安装器也不会补写字库 |
 
 共用字库在 **U2 的 0x690000**，载荷 CRC32 为 `5a1099b5`。这属于外部资源存储，不能当作应用烧录地址。通用[资源安装工程](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)会同时处理图片与字库，成功日志含 `FONT_NOR_VERIFY PASS`。完整空白板安装仍待复测，不要在已有主题的板上盲目运行通用安装器。
 
@@ -30,6 +30,10 @@ mkdir -p firmware
 BK7258_THEME=fuchun BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_fuchun.bin" \
   bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
 
+# 凯风快晴 · 火山版
+BK7258_THEME=kaifeng BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng.bin" \
+  bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
+
 # 星月夜 · 图片安装器和运行固件需配套构建
 BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_install.bin" \
   bash code/scripts/build.sh bk7258_bms_nor_install
@@ -46,6 +50,10 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 ### 富春山居图
 
 山水和竹叶资源在程序内。完整的 `all-app_fuchun.bin` 从主控地址 `0x0` 写入。归档中的 `ap-at-165000.bin` 仅用于匹配分区布局的 AP 更新，起始物理地址为 `0x165000`。**切勿混用两种镜像和地址**。定版实板回读核对覆盖 AP 更新，详见[富春记录](../bk7258-fuchun-20261214/RELEASE.md)。
+
+### 凯风快晴
+
+山景、数字和动画资源随程序编译，无需单独安装主题图片。完整镜像 `all-app_kaifeng.bin` 从主控地址 `0x0` 写入。此次实板只更新了已核对分区的 AP 区，见[验证范围](../bk7258-kaifeng-20261214/RELEASE.md)。
 
 ### 星月夜
 

@@ -1,4 +1,5 @@
 #include "bms_bluetooth_page.h"
+#ifndef DASHBOARD_KAIFENG
 #include <stdio.h>
 #include <string.h>
 
@@ -794,6 +795,7 @@ void bms_bluetooth_home_icon_pause(bool pause)
     else lv_anim_resume(reveal);
 }
 
+#endif /* !DASHBOARD_KAIFENG */
 /* The two utility pages share the same circular bezel as the BLE pages. */
 #include "display_pref.h"
 #include <components/system.h>
@@ -818,6 +820,15 @@ void dashboard_ntc_start(void)
 #endif
 }
 
+#ifdef DASHBOARD_KAIFENG
+int kf_board_temp(void)
+{
+    static uint32_t seen, received;
+    uint32_t seq=__atomic_load_n(&ntc_seq,__ATOMIC_ACQUIRE);
+    if(seq!=seen){seen=seq;received=rtos_get_time();}
+    return (!seq || rtos_get_time()-received>9000)?255:(int32_t)__atomic_load_n(&ntc_value,__ATOMIC_RELAXED);
+}
+#else
 LV_FONT_DECLARE(extra_font_19);
 static lv_obj_t *option[2], *mark[2], *reading[2], *hint, *back_text;
 static lv_obj_t *temperature[3], *fault_text, *fault_code;
@@ -1063,3 +1074,5 @@ void dashboard_utility_update(const fd_sample_t *fd, const bms_sample_t *pack)
     }
     change_text(fault_code,text);
 }
+
+#endif
