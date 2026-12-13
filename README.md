@@ -2,11 +2,11 @@
 
 一块 1.8 英寸圆屏，一个滚轮。骑行页显示车速、挡位和电池状态，翻页可查单体电压、温度与故障。通过蓝牙分别连接 **蚂蚁 ANT 保护板**和**远驱 FarDriver 控制器**。
 
-[上手](#快速上手) · [功能](#六个页面) · [主题](#主题图库) · [装配](#装配动画) · [固件](#固件与烧录) · [进度](#项目进度)
+[上手](#快速上手) · [功能](#六个页面) · [42 套主题](#主题图库) · [装配](#装配动画) · [固件](#固件与烧录) · [进度](#项目进度)
 
 ![三款圆屏仪表的 Blender 渲染，左起为星月夜、富春山居图、神奈川冲浪里](doc/showcase/images/cover.webp)
 
-*左起为星月夜、富春山居图、神奈川冲浪里。整机为模型渲染，屏幕使用模拟数据。*
+*中间的富春山居图由作者手动调整，左侧星月夜和右侧神奈川冲浪里由 AI 自动生成。整机为模型渲染，读数为模拟数据。*
 
 ## 快速上手
 
@@ -35,15 +35,54 @@
 
 ## 主题图库
 
-每个固件对应一套主题。前两套已有实板记录，另外四套为界面设计预览。更换主题需要匹配的固件和资源。
+**42 套主题中，富春山居图由项目作者手动调整，其余 41 套由 AI 自动生成。** 其中富春山居图和星月夜已有实板记录。每个固件对应一套主题，换主题需要配套的固件和资源。
 
-| [富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [星月夜](doc/bk7258-starry-night-20261212/README.md) | 神奈川冲浪里 |
-| :---: | :---: | :---: |
-| ![富春山居图竹叶版](doc/showcase/pages/01.png) | ![星月夜设计预览](doc/showcase/themes/starry.png) | ![神奈川冲浪里设计预览](doc/showcase/themes/wave.png) |
-| **蒸汽波** | **复古像素游戏** | **吴带当风** |
-| ![蒸汽波霓虹表盘](doc/showcase/themes/neon.png) | ![复古像素表盘](doc/showcase/themes/pixel.png) | ![吴带当风水墨表盘](doc/showcase/themes/ink.png) |
+### 已上板的两套主题
 
-[主题与图片说明](doc/showcase/README.md) · [星月夜交互预览文件](doc/bk7258-starry-night-20261212/preview.html)（下载后用浏览器打开）
+| [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [01 星月夜](doc/bk7258-starry-night-20261212/README.md) |
+| :---: | :---: |
+| ![富春山居图，项目作者手动调整，已上板](doc/showcase/pages/01.png) | ![星月夜，AI 自动生成，已上板](doc/showcase/themes/starry.png) |
+| **作者手动调整** | **AI 自动生成** |
+
+[查看富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [星月夜交互预览文件](doc/bk7258-starry-night-20261212/preview.html)（下载后打开） · [跳到装配动画](#装配动画)
+
+### AI 自动生成的 40 套设计预览
+
+以下均为模拟界面，暂未提供对应固件。编号沿用 42 套主题图鉴，01 和 32 见上方。点击图片可放大。
+
+| 02<br>神奈川冲浪里 | 03<br>蒸汽波 | 04<br>复古像素游戏 | 05<br>吴带当风 |
+| :---: | :---: | :---: | :---: |
+| ![神奈川冲浪里，AI 自动生成，设计预览](doc/showcase/themes/gallery/02.webp) | ![蒸汽波，AI 自动生成，设计预览](doc/showcase/themes/gallery/03.webp) | ![复古像素游戏，AI 自动生成，设计预览](doc/showcase/themes/gallery/04.webp) | ![吴带当风，AI 自动生成，设计预览](doc/showcase/themes/gallery/05.webp) |
+| **06<br>包豪斯** | **07<br>博朗极简** | **08<br>风格派** | **09<br>装饰艺术** |
+| ![包豪斯，AI 自动生成，设计预览](doc/showcase/themes/gallery/06.webp) | ![博朗极简，AI 自动生成，设计预览](doc/showcase/themes/gallery/07.webp) | ![风格派，AI 自动生成，设计预览](doc/showcase/themes/gallery/08.webp) | ![装饰艺术，AI 自动生成，设计预览](doc/showcase/themes/gallery/09.webp) |
+
+| 10<br>卡带未来 | 11<br>赛博朋克 | 12<br>原子朋克 | 13<br>敦煌壁画 |
+| :---: | :---: | :---: | :---: |
+| ![卡带未来，AI 自动生成，设计预览](doc/showcase/themes/gallery/10.webp) | ![赛博朋克，AI 自动生成，设计预览](doc/showcase/themes/gallery/11.webp) | ![原子朋克，AI 自动生成，设计预览](doc/showcase/themes/gallery/12.webp) | ![敦煌壁画，AI 自动生成，设计预览](doc/showcase/themes/gallery/13.webp) |
+| **14<br>千里江山** | **15<br>反色水墨** | **16<br>波普艺术** | **17<br>复古拉花** |
+| ![千里江山，AI 自动生成，设计预览](doc/showcase/themes/gallery/14.webp) | ![反色水墨，AI 自动生成，设计预览](doc/showcase/themes/gallery/15.webp) | ![波普艺术，AI 自动生成，设计预览](doc/showcase/themes/gallery/16.webp) | ![复古拉花，AI 自动生成，设计预览](doc/showcase/themes/gallery/17.webp) |
+
+| 18<br>纪念碑谷 | 19<br>睡莲 | 20<br>向日葵 | 21<br>夜间露天咖啡座 |
+| :---: | :---: | :---: | :---: |
+| ![纪念碑谷，AI 自动生成，设计预览](doc/showcase/themes/gallery/18.webp) | ![睡莲，AI 自动生成，设计预览](doc/showcase/themes/gallery/19.webp) | ![向日葵，AI 自动生成，设计预览](doc/showcase/themes/gallery/20.webp) | ![夜间露天咖啡座，AI 自动生成，设计预览](doc/showcase/themes/gallery/21.webp) |
+| **22<br>吻** | **23<br>黄道十二宫** | **24<br>几个圆** | **25<br>蜗牛** |
+| ![吻，AI 自动生成，设计预览](doc/showcase/themes/gallery/22.webp) | ![黄道十二宫，AI 自动生成，设计预览](doc/showcase/themes/gallery/23.webp) | ![几个圆，AI 自动生成，设计预览](doc/showcase/themes/gallery/24.webp) | ![蜗牛，AI 自动生成，设计预览](doc/showcase/themes/gallery/25.webp) |
+
+| 26<br>记忆的永恒 | 27<br>呐喊 | 28<br>维特鲁威人 | 29<br>瑞鹤图 |
+| :---: | :---: | :---: | :---: |
+| ![记忆的永恒，AI 自动生成，设计预览](doc/showcase/themes/gallery/26.webp) | ![呐喊，AI 自动生成，设计预览](doc/showcase/themes/gallery/27.webp) | ![维特鲁威人，AI 自动生成，设计预览](doc/showcase/themes/gallery/28.webp) | ![瑞鹤图，AI 自动生成，设计预览](doc/showcase/themes/gallery/29.webp) |
+| **30<br>清明上河图** | **31<br>溪山行旅图** | **33<br>鹊华秋色图** | **34<br>荷石水禽图** |
+| ![清明上河图，AI 自动生成，设计预览](doc/showcase/themes/gallery/30.webp) | ![溪山行旅图，AI 自动生成，设计预览](doc/showcase/themes/gallery/31.webp) | ![鹊华秋色图，AI 自动生成，设计预览](doc/showcase/themes/gallery/33.webp) | ![荷石水禽图，AI 自动生成，设计预览](doc/showcase/themes/gallery/34.webp) |
+
+| 35<br>奔马图 | 36<br>虾趣 | 37<br>泼墨泼彩山水 | 38<br>燕子花图屏风 |
+| :---: | :---: | :---: | :---: |
+| ![奔马图，AI 自动生成，设计预览](doc/showcase/themes/gallery/35.webp) | ![虾趣，AI 自动生成，设计预览](doc/showcase/themes/gallery/36.webp) | ![泼墨泼彩山水，AI 自动生成，设计预览](doc/showcase/themes/gallery/37.webp) | ![燕子花图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/38.webp) |
+| **39<br>红白梅图屏风** | **40<br>凯风快晴** | **41<br>大桥安宅骤雨** | **42<br>风神雷神图** |
+| ![红白梅图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/39.webp) | ![凯风快晴，AI 自动生成，设计预览](doc/showcase/themes/gallery/40.webp) | ![大桥安宅骤雨，AI 自动生成，设计预览](doc/showcase/themes/gallery/41.webp) | ![风神雷神图，AI 自动生成，设计预览](doc/showcase/themes/gallery/42.webp) |
+
+> **六页设计总览**　[风格主题 18 套](doc/showcase/themes/01-18.webp) · [名画主题 24 套](doc/showcase/themes/19-42.webp)
+>
+> 两张长图共 252 个界面，保留早期设计。富春山居图的现行布局见[六个页面](#六个页面)。
 
 ## 装配动画
 
