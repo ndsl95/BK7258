@@ -16,9 +16,10 @@
 
 ## 主题编号与来源
 
-- **制作方式与验证进度分开记。** 作者确认首批 42 套中，仅 **32 富春山居图**由作者手动调整，其余 41 套为 AI 自动生成。**01 星月夜**是 AI 生成且已上板的例子。后续以作者确认及实际验证记录为准，不能从上板、提交者或文件时间推断制作方式。
+- **制作方式与验证进度分开记。** 作者确认首批 42 套中，**32 富春山居图、40 凯风快晴**由作者手动调整，其余 40 套为 AI 自动生成。**01 星月夜**是 AI 生成且已上板的例子。后续以作者确认及实际验证记录为准，不能从上板、提交者或文件时间推断制作方式。
 - 新主题沿用两位编号，先查 `doc/showcase/themes/gallery/` 的已有编号，取未占用的新号。调整已有主题保留编号。同一主题在首页图库中只展示一次。移入已上板组时从预览组移除，同时改组标题、总数和图注。
-- 图库使用 `doc/showcase/themes/gallery/NN.webp`。凯风快晴首页用 `doc/showcase/themes/kaifeng.png`，保留原稿 `gallery/40.webp`。富春首页用 `doc/showcase/pages/01.png`，星月夜用 `doc/showcase/themes/starry.png`。保留图鉴原稿 `gallery/32.webp` 和 `gallery/01.webp` 作对照。**页码与主题编号是两套编号。**
+- 图库使用 `doc/showcase/themes/gallery/NN.webp`。凯风快晴静帧用 `doc/showcase/themes/kaifeng.png`，星月夜用 `doc/showcase/themes/starry.png`。保留图鉴原稿 `gallery/40.webp`、`gallery/32.webp` 和 `gallery/01.webp` 作对照。**页码与主题编号是两套编号。**
+- 作者手动调整的主题各用一张六页表。行车首页用 `doc/showcase/animations/fuchun.gif` 或 `doc/showcase/animations/kaifeng.gif`，保留富春静帧 `doc/showcase/pages/01.png` 和凯风静帧 `doc/showcase/themes/kaifeng.png`。另五页用静帧，驻车姿态是第 5 页的子页。界面变化时同步核对首页六页表、已上板图库、调整前后对照和各自的定版说明。
 - `01-18.webp` 和 `19-42.webp` 是首批六页设计长图，位于 `doc/showcase/themes/`。第二张的行号加 18 才是主题编号。新增主题不会自动进入旧长图，按实际收录范围标注。
 
 ## 从哪里查实现
