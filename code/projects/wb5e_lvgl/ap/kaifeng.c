@@ -264,19 +264,29 @@ static void device(int x,int y,bool fd){
   }
  }
 }
+/* Mirror one silhouette around each lamp centre. Stop the shaft at
+ * the base of the triangle so its corners cannot flatten the tip. */
+static void turn_arrow(int x,int dir){
+ const int y=222;
+ for(int outline=1;outline>=0;--outline){
+  pixel color=outline?INK:MINT;
+  int base=3-outline,tip=16+2*outline,half=11+2*outline;
+  int tail=13+outline;
+  rect(x-(dir<0?base:tail),y-4-outline,tail+base+1,9+2*outline,color);
+  for(int d=base;d<=tip;d++){
+   int h=((tip-d)*half+(tip-base)/2)/(tip-base);
+   rect(x+dir*d,y-h,1,2*h+1,color);
+  }
+ }
+}
 static void home(void){
  volcano();
  int cx=speed>=100?132:126;
  number(cx,115,speed,speed>=100?60:82,speed>=100?86:100);
  light(cx,181,22,"km/h");
- if(elapsed%1060<590)for(int j=-1;j<=1;j+=2){
-  if(!(j<0?left:right))continue;
-  int x=180+66*j;
-  for(int k=1;k>=0;k--){
-   pixel col=k?INK:MINT;
-   rect(x-12-k,218-k,24+2*k,9+2*k,col);
-   for(int a=0;a<=12;a++)rect(x+j*(a+2),211+a-k,2,23-2*a+2*k,col);
-  }
+ if(elapsed%1060<590){
+  if(left)turn_arrow(114,-1);
+  if(right)turn_arrow(246,1);
  }
  if(beam)for(int i=0;i<2;i++){
   int w=i?2:4;pixel col=i?(beam==HYPERX_BEAM_HIGH?RGB(0x529aff):RGB(0x83ffff)):INK;

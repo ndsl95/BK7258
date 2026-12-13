@@ -43,7 +43,35 @@ int main(void){
  hyperx_speedometer_set_status(2,-2);
  hyperx_speedometer_set_power(true,1053,true,184);
  for(int j=0;j<70;j++){lv_tick_inc(40);lv_timer_handler();}
- frame(s,1);
+ /* Sample a lit frame even when the timer loop ends during blink-off. */
+ uint32_t saved_elapsed=elapsed;
+ elapsed-=elapsed%1060;
+ refresh(1);frame(s,1);
+ hyperx_speedometer_set_lights(true,HYPERX_BEAM_LOW,true);
+ refresh(1);frame(s,25);
+ pixel *home_buf=page[1].buf;
+ int previous=24;
+ for(int d=3;d<=16;d++){
+  int height=0;
+  for(int dy=-12;dy<=12;dy++){
+   int row=(222+dy)*360;
+   pixel a=home_buf[row+114-d],b=home_buf[row+246+d];
+   assert((a==MINT)==(b==MINT));
+   assert((a==MINT)==(home_buf[(222-dy)*360+114-d]==MINT));
+   height+=a==MINT;
+  }
+  assert(height>0&&height<=previous);
+  if(d==3)assert(height==23);
+  if(d==16)assert(height==1);
+  previous=height;
+ }
+ /* A formerly square tip must taper within the shaft height. */
+ assert(home_buf[226*360+102]!=MINT);
+ elapsed+=590;refresh(1);
+ assert(home_buf[222*360+98]!=MINT&&home_buf[222*360+262]!=MINT);
+ puts("PASS mirrored triangular turn signals and blink-off");
+ hyperx_speedometer_set_lights(true,HYPERX_BEAM_LOW,false);
+ elapsed=saved_elapsed;refresh(1);
  hyperx_speedometer_set_speed(108);
  for(int j=0;j<100;j++){lv_tick_inc(40);lv_timer_handler();}
  assert(pressure>1.3f);

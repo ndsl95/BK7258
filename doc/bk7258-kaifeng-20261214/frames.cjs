@@ -2,7 +2,7 @@ const sharp=require("sharp"),fs=require("fs");
 (async()=>{
  process.chdir(__dirname+'/board');
  const frames=[];
- for(let i=1;i<=24;i++){
+ for(let i=1;i<=25;i++){
   const raw=fs.readFileSync('page'+i+'.raw'),rgb=Buffer.alloc(360*360*3);
   for(let j=0;j<360*360;j++){
    const v=raw.readUInt16LE(2*j);
