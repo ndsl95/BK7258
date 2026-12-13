@@ -1,0 +1,4 @@
+interface:
+  display_name: "圆屏仪表 UI 设计"
+  short_description: "依据画面留白安排车速和车辆信息，用主题元素表达刻度与状态"
+  default_prompt: "请用 $round-dashboard-ui 看这张圆屏仪表图，指出第一眼读不清的数据，按背景留白重排，先给我原尺寸 PNG 预览。"
