@@ -3,7 +3,7 @@
 **PCB1_2 从这里开始**　[项目首页](../README.md) · [滚轮与蓝牙操作](showcase/guide.md) · [版本索引](releases/README.md) · [编译与烧录](releases/flashing.md)
 
 - [主板与接口](revc-jlc-20261128/README.md) · [外壳与配件](bk7258-enclosure-hardware-20261214/BK7258_外壳模型参数与配件选型指南.md) · [模型渲染与动画](showcase/README.md)
-- [富春山居图](bk7258-fuchun-20261214/RELEASE.md) · [星月夜](bk7258-starry-night-20261212/README.md) · [版本记录](releases/changelog.md)
+- [富春山居图](bk7258-fuchun-20261214/RELEASE.md) · [星月夜](bk7258-starry-night-20261212/README.md) · [凯风快晴](bk7258-kaifeng-20261214/RELEASE.md) · [版本记录](releases/changelog.md)
 
 ---
 

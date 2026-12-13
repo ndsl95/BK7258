@@ -1,0 +1,87 @@
+#include <stdio.h>
+#include <assert.h>
+#include <string.h>
+#include "kaifeng.c"
+int kf_board_temp(void){return 38;}
+#include "bms_bluetooth_page.h"
+#include "hyperx_speedometer.h"
+#include "bms_page.h"
+#include "display_pref.h"
+static bool chosen=false, fresh=true;
+bool display_soc(void){return chosen;}
+unsigned display_save_state(void){return 0;}
+void display_choose(bool v){chosen=v;}
+static sc7a20_sample_t value={.z_mg=1000};
+bool sc7a20_latest(sc7a20_sample_t *s){*s=value;s->timestamp_ms=lv_tick_get();return fresh;}
+bool bms_ble_request(bms_ble_action_t a,const bms_ble_peer_t *p){return true;}
+bool fd_ble_request(bms_ble_action_t a,const bms_ble_peer_t *p){return true;}
+static uint16_t pixels[360*360];
+static void flush(lv_display_t *d,const lv_area_t *a,uint8_t *b){lv_display_flush_ready(d);}
+static void frame(lv_obj_t *s,int page){
+    if(s!=lv_screen_active()) lv_screen_load(s);
+    lv_refr_now(NULL);
+    char name[40]; snprintf(name,sizeof name,"page%d.raw",page);
+    FILE *f=fopen(name,"wb"); fwrite(pixels,1,sizeof pixels,f); fclose(f);
+}
+static void advance(void){for(int i=0;i<12;i++){lv_tick_inc(150);fc_imu_update(false,false);}}
+int main(void){
+ lv_init();
+ lv_display_t *d=lv_display_create(360,360);
+ lv_display_set_color_format(d,LV_COLOR_FORMAT_RGB565);
+ lv_display_set_buffers(d,pixels,NULL,sizeof pixels,LV_DISPLAY_RENDER_MODE_FULL);
+ lv_display_set_flush_cb(d,flush);
+ lv_obj_t *s=lv_screen_active();
+ hyperx_speedometer_create(s);
+ bms_bluetooth_home_icon_create(s);
+ for(int i=0;i<120;i++){lv_tick_inc(20);lv_timer_handler();}
+ bms_ble_snapshot_t a={.has_binding=true,.state=BMS_LINK_ONLINE,.bound={.name="ANT 01",.address={1,166}}};
+ bms_bluetooth_update(false,&a);
+ fd_sample_t m={.motion_valid=true,.rpm=2661,.gear=2,.voltage_valid=true,.decivolts=1053,.motor_valid=true,.motor_c=51,.controller_valid=true,.controller_c=42};
+ a.motor=m;strcpy(a.bound.name,"FD 02");bms_bluetooth_update(true,&a);
+ hyperx_speedometer_set_speed(68);
+ hyperx_speedometer_set_lights(true,HYPERX_BEAM_LOW,false);
+ hyperx_speedometer_set_status(2,-2);
+ hyperx_speedometer_set_power(true,1053,true,184);
+ for(int j=0;j<70;j++){lv_tick_inc(40);lv_timer_handler();}
+ frame(s,1);
+ hyperx_speedometer_set_speed(108);
+ for(int j=0;j<100;j++){lv_tick_inc(40);lv_timer_handler();}
+ assert(pressure>1.3f);
+ frame(s,12);
+ hyperx_speedometer_set_speed(-1);lv_tick_inc(50);lv_timer_handler();assert(pressure==0);
+ frame(s,13);
+ bms_sample_t pack={.count=32,.soc=76,.pack_mv=105250,.spread_mv=18,.deciamps=184,.low_index=17,.high_index=27};
+ for(int j=0;j<32;j++) pack.cell_mv[j]=3283+j*7%16;
+ pack.cell_mv[17]=3282; pack.cell_mv[27]=3300;
+ lv_obj_t *cells_page=bms_page_create(&pack);frame(cells_page,2);
+ assert(kf_cell_wheel(0,false)&&detail==0);
+ for(int i=1;i<=32;i++)assert(kf_cell_wheel(1,false)&&detail==i%32);
+ choose_cell(17);frame(cells_page,14);kf_cell_enter();
+
+ lv_obj_t *ant=bms_bluetooth_page_create(NULL),*fd=controller_page_create(NULL);
+ frame(ant,3);frame(fd,4);
+ s=dashboard_diag_create();dashboard_utility_update(&m,&pack);frame(s,5);
+ s=dashboard_settings_create(NULL);dashboard_utility_update(&m,&pack);frame(s,6);
+ s=fc_imu_create();advance();frame(s,8);assert(!imu_note && roll_deg==0);
+ value=(sc7a20_sample_t){.x_mg=-208,.y_mg=52,.z_mg=977};advance();frame(s,7);
+ assert(roll_deg==-12 && pitch_deg==3);
+ fc_imu_update(true,false);frame(s,9);
+ assert(!strcmp(imu_note,"行驶中"));
+ fresh=false; fc_imu_update(false,false); assert(!strcmp(imu_note,"传感异常"));
+ fresh=true; value=(sc7a20_sample_t){.z_mg=1400};
+ advance();assert(!strcmp(imu_note,"等待稳定"));
+ value=(sc7a20_sample_t){.x_mg=208,.y_mg=-52,.z_mg=977};
+ advance();assert(roll_deg==12&&pitch_deg==-3);
+ fc_imu_update(false,true); assert(roll_deg==0 && !imu_note);
+ puts("PASS IMU stable, direction, movement, stale, magnitude and zero");
+ a=(bms_ble_snapshot_t){0};bms_bluetooth_update(false,&a);bms_bluetooth_update(true,&a);frame(ant,10);frame(fd,11);
+ assert(bms_bluetooth_wheel(false,0,false));assert(bms_bluetooth_wheel(false,0,false));
+ a.job=BMS_JOB_SCAN_DONE;a.job_revision=1;a.count=1;strcpy(a.results[0].name,"ANT 01");
+ bms_bluetooth_update(false,&a);frame(ant,15);
+ bms_bluetooth_wheel(false,0,false);assert(links[0].view==BIND);frame(ant,16);
+ bms_bluetooth_wheel(false,0,true);assert(links[0].view==MAIN);
+ bms_page_update(&(bms_sample_t){0});frame(cells_page,17);
+ m.faults=32;dashboard_utility_update(&m,&pack);frame(page[5].root,18);
+ puts("PASS speed, missing, full eruption, 32 cells, scan, confirmation, fault, unbound");
+ return 0;
+}

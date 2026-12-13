@@ -1,0 +1,200 @@
+const el=id=>document.getElementById(id);
+const sim={level:0,latched:false};s.level=0;
+let auto=false,begin=0,last=0,saved=false,seq={fd:0,bms:0};
+const controls=el('choices');
+const nav=el('nav');
+function btn(parent,label,action,active=false){
+ const b=document.createElement('button');b.textContent=label;b.onclick=action;if(active)b.className='active';parent.append(b);return b
+}
+names.forEach((name,i)=>btn(nav,name,()=>page(i)));
+function page(n){
+ if(s.page===5)s.soc=saved;
+ s.page=n;s.dialog='';s.cell=-1;auto=false;
+ if(n===0)restoreSpeed();
+ sync()
+}
+function restoreSpeed(){s.v=+el('speedRange').value;s.gear=s.v===0?'P':2}
+function cycle(t,limit=80){
+ const z=t%14,peak=Math.min(160,limit+28);
+ if(z<6.5)return Math.round(peak*smooth(z/6.5));
+ if(z<8.5)return peak;
+ return Math.round(peak*(1-smooth((z-8.5)/5)))
+}
+function syncPhase(){
+ el('velocity').textContent=s.v??'--';el('start').textContent=s.threshold;
+ el('phase').textContent=s.page?'':s.v===null?'无数据':stage(sim.level);
+ if(s.v!==null)el('speedRange').value=s.v;
+}
+function choiceRow(){const row=document.createElement('div');row.className='actions';controls.append(row);return row}
+function toggle(field){s[field]=!s[field];sync()}
+function setLink(field,mode){
+ const id=++seq[field];s[field]=mode;s.dialog='';s.cell=-1;
+ s[field+'Due']=mode===2?Date.now()+3000:0;
+ if(field==='fd'&&mode!==1)s.alert=false;
+ sync();
+ if(mode!==2)return;
+ const tick=()=>{
+  if(id!==seq[field]||s[field]!==2)return;
+  const remaining=s[field+'Due']-Date.now();
+  if(remaining<=0){setLink(field,1);return}
+  if(s.page===2||s.page===3)draw();
+  setTimeout(tick,Math.min(1000,remaining))
+ };
+ setTimeout(tick,1000)
+}
+function showDialog(kind){s.dialog=kind;sync()}
+function chooseDevice(k,i){s[k+'Choice']=i;setLink(k,2)}
+function chooseCell(i){if(s.bms!==1)return;s.cell=i;sync()}
+function saveDisplay(){saved=s.soc;page(0)}
+function zeroTilt(){if(!s.moving){s.tilt=0;s.zeroed=true;sync()}}
+function resetDemo(){seq.bms++;seq.fd++;s.fdDue=0;s.bmsDue=0;auto=false;Object.assign(s,base);saved=false;sim.latched=false;s.trail=sim.trail=[];s.level=sim.level=0;el('startRange').value=s.threshold;sync()}
+function sync(){
+ const i=s.page;
+ el('heading').textContent=names[i];el('sliders').hidden=!!i;
+ el('description').textContent=[
+  '火光沿山纹向上汇聚，约 '+s.threshold+' km/h 时从山口喷出。减速后，熔岩沿坡流淌，烟尘随风散去。',
+  '32 串电压以 mV 显示。青色代表最低值，朱色代表最高值。点选任一串查看详情。',
+  '模拟 ANT 保护板的连接状态。断开后，首页的电池数据会显示双横线。',
+  '模拟远驱控制器的连接状态。断开后，首页的车速与挡位会显示双横线。',
+  '查看三处温度和故障状态，短按进入驻车姿态。',
+  '选择首页左下方的读数，保存后可回到首页查看。',
+  '仅演示静止时的相对姿态。行驶时隐藏角度。'
+ ][i];
+ el('hint').textContent=['点击下方两个设备图标可查看连接状态',hasDetail()?'滚动查看前后单体，短按回总览':s.bms===1?'点选单体可放大，长按返回首页':'点击保护板连接可查看设备','点击按钮操作，长按返回','点击按钮操作，长按返回','点击表盘查看姿态','点击切换，点底部文字保存',s.moving?'点击表盘返回温度与故障':'短按表盘返回，长按 0.7 秒归零'][i];
+ [...nav.children].forEach((item,k)=>item.classList.toggle('active',k===i));
+ controls.replaceChildren();
+ let row=choiceRow();
+ const add=(name,action,selected=false)=>btn(row,name,action,selected);
+ if(!i){
+  add(auto?'暂停演示':'自动演示',()=>{auto=!auto;begin=performance.now();if(auto){s.fd=1;s.gear='P';s.v=0;s.level=sim.level=0;sim.latched=false;s.trail=sim.trail=[]}sync()}).id='auto';
+  add('静止',()=>{auto=false;s.fd=1;s.v=0;s.gear='P';s.left=s.beam=false;sync()});
+  add('急加速',()=>{auto=false;s.fd=1;s.v=Math.min(160,s.threshold+21);s.gear=2;sync()});
+  add('复位',resetDemo);
+  row=choiceRow();add('左转灯',()=>toggle('left'),s.left);add('车灯',()=>toggle('beam'),s.beam);add('右转灯',()=>toggle('right'),s.right);
+  add(s.soc?'切到电压':'切到电量',()=>{s.soc=saved=!s.soc;sync()})
+ }else if(i<=3){
+  const k=i===3?'fd':'bms';
+  if(i===1&&hasDetail()){
+   add('上一串',()=>chooseCell((s.cell+31)%32));add('下一串',()=>chooseCell((s.cell+1)%32));add('回总览',()=>chooseCell(-1));
+  }else if(s.dialog==='search'){
+   samplesByType[k].forEach(([name],j)=>add(name,()=>chooseDevice(k,j)));
+   add('返回',()=>showDialog(''))
+  }else if(s.dialog==='remove'){
+   add('保留绑定',()=>showDialog(''));add('确认取消绑定',()=>setLink(k,0))
+  }else{
+   ['未绑定','已连接','重连中'].forEach((t,n)=>add(t,()=>setLink(k,n),s[k]===n));
+   row=choiceRow();
+   if(i===1){
+    if(s.bms===1){add('最低电压',()=>chooseCell(mv.indexOf(vmin)));add('最高电压',()=>chooseCell(mv.indexOf(vmax)))}
+    else add('查看连接',()=>page(2))
+   }else add('搜索设备',()=>showDialog('search'));
+   add('回首页',()=>page(0))
+  }
+ }else if(i===4){
+  if(s.fd===1)add('模拟故障',()=>toggle('alert'),s.alert);else add('查看控制器',()=>page(3));
+  add('驻车姿态',()=>page(6))
+ }else if(i===5){
+  add('电池电压',()=>{s.soc=false;sync()},!s.soc);add('剩余电量',()=>{s.soc=true;sync()},s.soc);
+  row=choiceRow();add('保存并返回',saveDisplay);add('取消',()=>page(0))
+ }else{
+  ['左倾','水平','右倾'].forEach((name,n)=>add(name,()=>{s.moving=false;s.zeroed=false;s.tilt=(n-1)*12;sync()},!s.moving&&s.tilt===(n-1)*12));
+  add('行驶中',()=>toggle('moving'),s.moving);
+  row=choiceRow();if(!s.moving)add('归零',zeroTilt);add('返回温度页',()=>page(4))
+ }
+ if(s.fd!==1&&!s.page){auto=false;s.v=null;s.gear='--';s.level=sim.level=0;sim.latched=false;s.trail=sim.trail=[]}
+ syncPhase();draw(performance.now()/1000)
+}
+el('speedRange').oninput=()=>{auto=false;s.fd=1;restoreSpeed();sync()};
+el('startRange').oninput=e=>{s.threshold=+e.target.value;auto=false;sim.latched=false;s.trail=sim.trail=[];sync()};
+function hold(){
+ if(s.dialog)showDialog('');
+ else if(s.page===6)zeroTilt();
+ else if(hasDetail()&&s.page===1)chooseCell(-1);
+ else page(0)
+}
+function tap(x,y){
+ if(Math.hypot(x-180,y-180)>180)return;
+ if(!s.page){
+  if(Math.abs(y-313)<=24){if(Math.abs(x-148)<28)page(3);else if(Math.abs(x-214)<28)page(2)}
+ }else if(s.page===1){
+  if(hasDetail()){
+   if(y>284&&x<147)chooseCell((s.cell+31)%32);
+   else if(y>284&&x>213)chooseCell((s.cell+1)%32);
+   else chooseCell(-1)
+  }else if(s.bms!==1){
+   if(Math.abs(y-260)<23&&Math.abs(x-180)<75)page(2)
+  }else if(x>=45&&x<317&&y>=131.25&&y<287.25){
+   chooseCell(4*Math.floor((y-131.25)/19.5)+Math.floor((x-45)/68))
+  }
+ }else if(s.page===4)page(6);
+ else if(s.page===6)page(4);
+ else if(s.page===5){
+  if(y>289){if(x<180)saveDisplay();else page(0)}
+  else if(y>=65&&y<=221&&Math.abs(y-142)>=24){s.soc=y>142;sync()}
+ }else{
+  const k=s.page===2?'bms':'fd';
+  if(s.dialog==='search'){
+   if(y>287)showDialog('');
+   else if(x>53&&x<307&&Math.min(Math.abs(y-191),Math.abs(y-245))<=23)chooseDevice(k,y>218?1:0)
+  }else if(s.dialog==='remove'){
+   if(Math.abs(y-255)<23){
+    if(Math.abs(x-118)<57)showDialog('');
+    else if(Math.abs(x-242)<57)setLink(k,0)
+   }
+  }else if(Math.abs(y-256)<22){
+   if(!s[k]){if(Math.abs(x-180)<80)showDialog('search')}
+   else if(Math.abs(x-116)<68)showDialog('search');
+   else if(Math.abs(x-250)<60)showDialog('remove')
+  }
+ }
+}
+let pressTimer,pressed=null;
+canvas.onpointerdown=e=>{
+ if(e.button!==0||pressed)return;
+ canvas.setPointerCapture(e.pointerId);
+ pressed={id:e.pointerId,x:e.clientX,y:e.clientY};
+ pressTimer=setTimeout(()=>{pressed=null;hold()},700)
+};
+canvas.onpointercancel=canvas.onlostpointercapture=()=>{clearTimeout(pressTimer);pressed=null};
+canvas.onpointerup=e=>{
+ clearTimeout(pressTimer);
+ const origin=pressed;pressed=null;
+ if(!origin||e.pointerId!==origin.id||Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>16)return;
+ const r=canvas.getBoundingClientRect();tap((e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height)
+};
+canvas.oncontextmenu=e=>e.preventDefault();
+function step(dir){
+ if(s.page===1&&hasDetail())chooseCell((s.cell+dir+32)%32);
+ else if(s.page===5)toggle('soc');
+ else if(!s.dialog)page(s.page===6?(dir>0?5:3):(s.page+dir+6)%6)
+}
+let lastScroll=-Infinity;
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();if(e.timeStamp-lastScroll<160||!e.deltaY)return;
+ lastScroll=e.timeStamp;step(Math.sign(e.deltaY))
+},{passive:false});
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();step(e.key==='ArrowLeft'?-1:1)
+ }
+ if(e.key==='Escape'){if(s.dialog)showDialog('');else if(hasDetail())chooseCell(-1);else page(s.page===6?4:0)}
+ if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){
+  if(s.page===5)saveDisplay();else if(s.page===4)page(6);else if(s.page===6)page(4)
+ }
+});
+function frame(now){
+ if(window.testing)return;
+ if(now-last>=32){
+  const dt=Math.min(100,now-last)/1000;last=now;
+  if(!s.page){
+   if(s.fd===1&&s.v===null)restoreSpeed();
+   if(auto){s.v=cycle((now-begin)/1000,s.threshold);s.gear=s.v===0?'P':2}
+   advanceMagma(sim,s.v,s.threshold,dt);
+   s.level=sim.level;s.trail=sim.trail;s.blink=now%1060<590;
+   syncPhase();draw(now/1000)
+  }
+ }
+ requestAnimationFrame(frame)
+}
+Promise.all([art.decode(),letters.decode()]).then(()=>{if(!window.testing){auto=true;begin=performance.now();s.v=0;s.gear='P';sync();requestAnimationFrame(frame)}});

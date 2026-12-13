@@ -17,7 +17,11 @@
 #ifdef DASHBOARD_PCB1_2
 #include "dashboard_slide_cache.h"
 #include "sc7a20.h"
-#ifdef DASHBOARD_FUCHUN
+#if defined(DASHBOARD_KAIFENG)
+#define DASHBOARD_ART
+#include "kaifeng.h"
+#elif defined(DASHBOARD_FUCHUN)
+#define DASHBOARD_ART
 #include "fuchun.h"
 #endif
 #include "wheel_test.h"
@@ -97,7 +101,7 @@ enum {
     DASH_DIAG,
     DASH_SETTINGS,
     DASH_PAGE_COUNT = DASH_SETTINGS,
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_ART
     DASH_IMU, DASH_TOTAL = DASH_IMU,
 #else
     DASH_TOTAL = DASH_PAGE_COUNT,
@@ -223,7 +227,7 @@ static void dashboard_screen_loaded(lv_event_t *event)
     const bool slid = screen == dashboard_sliding_to;
     if (slid) {
         dashboard_sliding_to = NULL;
-#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
         bms_nor_prefetch_pause(false);
 #endif
     }
@@ -243,7 +247,7 @@ static lv_obj_t *ensure_page(unsigned page)
 {
     lv_obj_t **screen = &dashboard_pages[page - 1];
     if (*screen) return *screen;
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_ART
     if (page == DASH_IMU) {
         *screen = fc_imu_create();
     } else
@@ -270,7 +274,7 @@ static void prepare_neighbor(lv_timer_t *timer)
     static const unsigned order[] = {DASH_BMS, DASH_CONTROLLER, DASH_BLUETOOTH};
     (void)timer;
     if (dashboard_sliding_to || active_dashboard_page() != DASH_HOME || hyperx_speedometer_starting()) return;
-#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
     if (bms_nor_prefetch_pending()) return;
 #endif
     unsigned page = order[index];
@@ -294,8 +298,11 @@ static void present_page_request(void)
         unsigned active = active_dashboard_page();
         if ((active == DASH_BLUETOOTH || active == DASH_CONTROLLER) &&
             bms_bluetooth_wheel(active == DASH_CONTROLLER, request.step, request.long_press)) return;
+#ifdef DASHBOARD_KAIFENG
+        if (active == DASH_BMS && kf_cell_wheel(request.step,request.long_press)) return;
+#endif
         if (active == DASH_SETTINGS && dashboard_settings_wheel(request.step, request.long_press)) return;
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_ART
         if (active == DASH_IMU && !request.step) {
             if (request.long_press) {
                 fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), true);
@@ -311,13 +318,13 @@ static void present_page_request(void)
     if (request.step) {
         int current = active_dashboard_page();
         if (!current) return;
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_ART
         if (current == DASH_IMU) current = DASH_DIAG;
 #endif
         page = DASH_HOME + (current - DASH_HOME + request.step + DASH_PAGE_COUNT) % DASH_PAGE_COUNT;
     }
     if (page < DASH_HOME || page > DASH_TOTAL) return;
-#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
     if (page == DASH_BMS && bms_nor_prefetch_pending()) {
         if (!waiting_for_bms) LOGI("DASH_WAIT_BMS source=%s\r\n", request.source);
         waiting_for_bms = true;
@@ -328,7 +335,10 @@ static void present_page_request(void)
     lv_obj_t *next = ensure_page(page);
     if (!next) return;
     if (lv_screen_active() != next) {
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_KAIFENG
+        if(page == DASH_BMS) kf_cell_enter();
+#endif
+#ifdef DASHBOARD_ART
         if (page == DASH_IMU) fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
 #endif
         if (page == DASH_SETTINGS) dashboard_settings_enter();
@@ -340,7 +350,7 @@ static void present_page_request(void)
         if (page == DASH_BLUETOOTH || page == DASH_CONTROLLER) bms_bluetooth_page_enter(page == DASH_CONTROLLER);
         if (request.step) {
             dashboard_sliding_to = next;
-#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
             bms_nor_prefetch_pause(true);
 #endif
             bool cached = false;
@@ -395,12 +405,12 @@ static void dashboard_present(lv_timer_t *timer)
     if (dashboard_sliding_to) return;
 
     static bool telemetry_pending;
-#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
     static bool seen_ant, seen_fd, boot_decided, auto_demo;
 #endif
     bms_ble_snapshot_t ble;
     if (bms_ble_take(&ble)) {
-#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
         seen_ant = !ble.storage_error;
 #endif
         bms_bluetooth_update(false, &ble);
@@ -415,7 +425,7 @@ static void dashboard_present(lv_timer_t *timer)
         }
     }
     if (fd_ble_take(&ble)) {
-#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
         seen_fd = !ble.storage_error;
 #endif
         bms_bluetooth_update(true, &ble);
@@ -423,7 +433,7 @@ static void dashboard_present(lv_timer_t *timer)
         motor_bound = ble.has_binding;
         motor = ble.motor;
     }
-#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
     /* Wait for stored bindings and the one-shot startup sweep. Never start
      * simulated readings on a bound dashboard, even if its link is down. */
     if (battery_bound || motor_bound) {
@@ -440,7 +450,7 @@ static void dashboard_present(lv_timer_t *timer)
     if (now - utility_at >= 150) {
         utility_at = now;
         dashboard_utility_update(&motor, &battery);
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_ART
         if (active_dashboard_page() == DASH_IMU)
             fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
 #endif
@@ -466,7 +476,11 @@ static void dashboard_present(lv_timer_t *timer)
     hyperx_speedometer_set_lights(sample.turn & 1,
         !sample.beam_on ? HYPERX_BEAM_OFF : sample.high_beam ? HYPERX_BEAM_HIGH : HYPERX_BEAM_LOW,
         sample.turn & 2);
-    hyperx_speedometer_set_status(motor_bound && motor.motion_valid ? motor.gear : 255,
+    hyperx_speedometer_set_status(motor_bound && motor.motion_valid ? motor.gear :
+#ifdef DASHBOARD_KAIFENG
+                                  sample.boot_demo ? (sample.deci_kmh ? 2 : 0) :
+#endif
+                                  255,
                                   show_soc ? (battery.count ? (int)battery.soc : -1) : -2);
     if (battery_bound) {
         hyperx_speedometer_set_power(battery.count != 0, (battery.pack_mv + 50) / 100,
@@ -548,6 +562,9 @@ static void build_ui(void)
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
+#ifdef DASHBOARD_KAIFENG
+    kf_navigation(request_page);
+#endif
     hyperx_speedometer_create(scr);
     bms_bluetooth_home_icon_create(scr);
 
@@ -712,7 +729,7 @@ static void wb5e_start(void)
 #endif
     LOGI("display opened\r\n");
 
-#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
     if (!hyperx_assets_preload()) {
         lv_vendor_disp_lock();
         lv_obj_t *notice = lv_label_create(lv_screen_active());
@@ -725,7 +742,9 @@ static void wb5e_start(void)
     }
 #endif
 
-#ifdef DASHBOARD_FUCHUN
+#ifdef DASHBOARD_KAIFENG
+    LOGI("DASH_THEME kaifeng pages=6 imu=7 assets=embedded vent=80\r\n");
+#elif defined(DASHBOARD_FUCHUN)
     LOGI("DASH_THEME fuchun pages=6 imu=7 assets=embedded\r\n");
 #elif defined(DASHBOARD_STARRY)
     LOGI("DASH_THEME starry pages=6 icons=controller,bms lamps=overlay gear=text\r\n");
@@ -749,7 +768,7 @@ static void wb5e_start(void)
     cst816_touch_start(lv_display_get_default(), dashboard_swipe);
     lv_vendor_disp_unlock();
 
-#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_FUCHUN)
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
     bms_nor_prefetch_start();
 #endif
     lv_vendor_start();
