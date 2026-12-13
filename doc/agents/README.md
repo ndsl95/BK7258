@@ -1,0 +1,43 @@
+# BK7258 目录与提交速查表
+
+路径从仓库根目录算起。先看本次任务对应的行，再打开相关文件核对。**同一项变更涉及的说明、图片和代码尽量一起提交。** 纯内部调整且用户可见行为不变时，无需重写首页。
+
+## 改了什么，跟着改哪里
+
+| 本次变化 | 直接维护的文件 | 同步检查 |
+| --- | --- | --- |
+| 功能、按键、绑定、演示逻辑 | [操作图解](../showcase/guide.md) 的步骤、按键表、状态说明 | [首页](../../README.md)「快速上手」「六个页面」「项目进度」。只更新受影响的部分 |
+| 页面布局或图标 | `doc/showcase/pages/01.png` 至 `06.png`，依次为仪表、电芯、保护板连接、控制器连接、诊断、设置 | 搜索、列表、确认、选择、姿态图分别为同目录的 `search.png`、`list.png`、`bind.png`、`select.png`、`tilt.png`。连接状态对照图为 [link.png](../bk7258-fuchun-20261214/link.png) |
+| 新增主题、手动调整、首次上板 | 按下方主题规则更新 [首页图库](../../README.md#主题图库) 和 [展示说明](../showcase/README.md) | 核对封面图注、来源、分组、数量、图片替代文字。首次上板还要核对「固件与烧录」及项目进度 |
+| 固件定版或修复 | [版本记录](../releases/changelog.md) 写明日期、主题、变化、验证范围。定版时更新对应主题说明 | 有新归档才更新 [版本索引](../releases/README.md) 和校验清单。安装依赖或步骤变化再改 [烧录说明](../releases/flashing.md) |
+| 发布或替换固件包 | `releases/<主题>/SHA256SUMS` 记录实际 ZIP 与包内镜像。现有 [Fuchun](../../releases/Fuchun/SHA256SUMS) 和 [StarryNight](../../releases/StarryNight/SHA256SUMS) | 一个主题一个包。保留历史版本对应关系。实际发布并验证附件后，再在版本索引和首页贴下载链接 |
+| 硬件、外壳、装配、实拍 | [主板记录](../revc-jlc-20261128/README.md)、[配件指南](../bk7258-enclosure-hardware-20261214/BK7258_外壳模型参数与配件选型指南.md)、[交互装配](../bk7258-enclosure-hardware-20261214/assembly_interactive.html) | 首页「装配动画」、展示说明和进度。渲染图在 `doc/showcase/images/`，动画在 `doc/showcase/animations/assembly.gif` 和同名 MP4。实拍单独标注 |
+| 新增长期文档或目录变更 | [文档导航](../README.md) 增加入口，并更新本表中变化的路径 | 首页只链接用户和开发者常用资料。实验日志留在任务目录 |
+
+## 主题编号与来源
+
+- **制作方式与验证进度分开记。** 作者确认首批 42 套中，仅 **32 富春山居图**由作者手动调整，其余 41 套为 AI 自动生成。**01 星月夜**是 AI 生成且已上板的例子。后续以作者确认及实际验证记录为准，不能从上板、提交者或文件时间推断制作方式。
+- 新主题沿用两位编号，先查 `doc/showcase/themes/gallery/` 的已有编号，取未占用的新号。调整已有主题保留编号。同一主题在首页图库中只展示一次。移入已上板组时从预览组移除，同时改组标题、总数和图注。
+- 图库使用 `doc/showcase/themes/gallery/NN.webp`。富春首页用 `doc/showcase/pages/01.png`，星月夜用 `doc/showcase/themes/starry.png`。保留图鉴原稿 `gallery/32.webp` 和 `gallery/01.webp` 作对照。**页码与主题编号是两套编号。**
+- `01-18.webp` 和 `19-42.webp` 是首批六页设计长图，位于 `doc/showcase/themes/`。第二张的行号加 18 才是主题编号。新增主题不会自动进入旧长图，按实际收录范围标注。
+
+## 从哪里查实现
+
+主工程在 [code/projects/wb5e_lvgl/ap/](../../code/projects/wb5e_lvgl/ap/)。下表中未写路径的 C 文件均在此目录。
+
+| 要核对的内容 | 先看这里 |
+| --- | --- |
+| 翻页、长短按、车速、演示 | `ap_main.c`、`dashboard_model.c`、`hyperx_speedometer.c`，编码器输入见 [wheel_test.c](../../code/projects/bk7258_screen_test/ap/wheel_test.c) |
+| 电池、控制器、诊断、设置 | `bms_page.c`、`bms_bluetooth_page.c`、`ant_status.c`、`fardriver.c`。蓝牙与存储看 `bms_ble.c`、`binding_store.c`、`display_pref.c` |
+| 富春、姿态、星月夜 | `fuchun.c`、`sc7a20.c`、[富春构建资源](../bk7258-fuchun-20261214/RELEASE.md)、[星月夜资源](../bk7258-starry-night-20261212/README.md)、[星月夜安装与打包](../bk7258-starry-deploy-20261212/README.md) |
+| 编译、外部字库与图片 | [build.sh](../../code/scripts/build.sh)、[打包脚本目录](../../code/scripts/)、[NOR 安装器](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)。PCB1_2 用 QSPI1，早期 WB5E 的 QSPI0 接线不适用 |
+| 外壳模型与渲染 | [建模脚本](../../外壳/bk7258_enclosure.py)、[模型目录](../../外壳/BK7258_Motorcycle_Enclosure_RevC/)。目录名沿用 RevC，结构版本查配件指南 |
+
+`doc/showcase/` 存展示副本。构建脚本仍直接依赖部分带日期的 `doc/` 目录，整理文档时保留这些路径。根目录 `firmware/` 是本地构建和归档区，`releases/` 存公开校验清单，`doc/releases/` 存版本与烧录说明。
+
+## 提交与复核
+
+1. **提交前**用 `git status -sb`、`git diff --stat` 确认范围。对照上表按路径暂存，混合修改用 `git add -p`。检查 `git diff --cached --name-status` 和 `git diff --cached --check`。不要夹带本地凭据、测试日志、备份或未授权发布的固件。
+2. **核对证据**。界面模拟、主机测试、编译、实板、实车和公开发布分别记录。页面变化检查桌面和窄屏、相对链接、图片大小写及是否纳入 Git。换包要对实际文件重算 SHA-256，并检查安装脚本是否仍引用旧值。
+3. **提交后**用 `git show --stat -1` 对照上表查漏，再用 `git status -sb` 确认原有改动仍在。遗漏的说明或素材另作补充提交。不要把其他人的未提交内容一并带入。
+4. **已获授权并推送后**核对 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/main`（推送到其他分支时替换分支名）。改过首页就检查 GitHub 实际渲染、图片和锚点，发布过附件就检查下载及校验值。交代提交号、已验证内容和待验证项。
