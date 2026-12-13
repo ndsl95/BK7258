@@ -8,7 +8,7 @@ typedef struct {
     uint16_t deci_kmh, decivolts;
     int16_t deciamps;
     uint8_t turn;
-    bool power_valid, beam_on, high_beam;
+    bool power_valid, beam_on, high_beam, boot_demo;
 } dashboard_sample_t;
 
 enum { BMS_CELL_COUNT = 32 };
@@ -21,6 +21,7 @@ typedef struct {
 } bms_sample_t;
 
 bool dashboard_model_start(void);
+bool dashboard_model_boot_demo(void);
 void dashboard_model_pause(bool pause);
 bool dashboard_model_scenario(unsigned scenario);
 bool dashboard_model_demo_speed(unsigned speed);

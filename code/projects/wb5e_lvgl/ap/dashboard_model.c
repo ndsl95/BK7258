@@ -9,7 +9,7 @@
 #define POWER_BLEND_MS 420u
 #define SWEEP_DELAY_MS 500u
 
-typedef enum { DASH_CMD_SCENARIO, DASH_CMD_SPEED, DASH_CMD_PAUSE } dashboard_command_kind_t;
+typedef enum { DASH_CMD_SCENARIO, DASH_CMD_SPEED, DASH_CMD_PAUSE, DASH_CMD_BOOT_DEMO } dashboard_command_kind_t;
 
 typedef struct {
     unsigned value;
@@ -101,7 +101,8 @@ static void compute_task(beken_thread_arg_t arg)
             } else {
                 const bool had_power = sample.power_valid;
                 scenario = cmd.value;
-                rate = scenario == 4 ? 8 : 0;
+                sample.boot_demo = cmd.kind == DASH_CMD_BOOT_DEMO;
+                rate = sample.boot_demo ? 1 : (scenario == 4 ? 8 : 0);
                 sweep_start = now + SWEEP_DELAY_MS;
                 sample.deci_kmh = scenario && !rate ? 680 : 0;
                 if (scenario == 4) {
@@ -116,7 +117,11 @@ static void compute_task(beken_thread_arg_t arg)
                     retarget(&amps, scenario == 1 ? 184 : scenario == 2 ? -76 : 0,
                              now, had_power && sample.power_valid);
                 }
-                BK_LOGI(TAG, "DASH_TEST scenario=%u ap_core=%d\r\n", scenario, rtos_get_core_id() - CPU_ID_OFFSET);
+                if (sample.boot_demo) {
+                    BK_LOGI(TAG, "DASH_BOOT_DEMO active leg_ms=5000\r\n");
+                } else {
+                    BK_LOGI(TAG, "DASH_TEST scenario=%u ap_core=%d\r\n", scenario, rtos_get_core_id() - CPU_ID_OFFSET);
+                }
             }
         }
 
@@ -145,7 +150,7 @@ static void compute_task(beken_thread_arg_t arg)
             retarget(&volts, 740 + random_below(&rng, 41), now, sample.power_valid);
             retarget(&amps, (int32_t)random_below(&rng, 401) - 120, now, sample.power_valid);
             sample.power_valid = true;
-            BK_LOGI(TAG, "DASH_RANDOM turn=%u beam=%s dV=%d dA=%d\r\n",
+            if (!sample.boot_demo) BK_LOGI(TAG, "DASH_RANDOM turn=%u beam=%s dV=%d dA=%d\r\n",
                     sample.turn, sample.high_beam ? "high" : "low", (int)volts.target, (int)amps.target);
         }
 
@@ -159,7 +164,7 @@ static void compute_task(beken_thread_arg_t arg)
         sample.deciamps = evaluate(&amps, now);
         publish(&sample);
 
-        if (rate && now - last_report >= 2000) {
+        if (!sample.boot_demo && rate && now - last_report >= 2000) {
             last_report = now;
             BK_LOGI(TAG, "DASH_COMPUTE ap_core=%d speed=%u leg_ms=%u dV=%u/%d dA=%d/%d\r\n",
                     rtos_get_core_id() - CPU_ID_OFFSET, sample.deci_kmh, 5000 / rate,
@@ -186,6 +191,12 @@ bool dashboard_model_start(void)
     }
     ready = true;
     return true;
+}
+
+bool dashboard_model_boot_demo(void)
+{
+    dashboard_command_t cmd = { .value = 4, .kind = DASH_CMD_BOOT_DEMO };
+    return ready && rtos_push_to_queue(&commands, &cmd, BEKEN_NO_WAIT) == BK_OK;
 }
 
 bool dashboard_model_scenario(unsigned scenario)

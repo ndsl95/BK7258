@@ -7,7 +7,14 @@ LV_FONT_DECLARE(bms_font_13);
 LV_FONT_DECLARE(bms_font_19);
 LV_FONT_DECLARE(extra_font_13);
 
-#ifdef DASHBOARD_STARRY
+#ifdef DASHBOARD_FUCHUN
+#include "fuchun.h"
+#define WHITE FC_INK
+#define MUTED 0x514738
+#define BLUE FC_SEAL
+#define PANEL_FILL FC_PAPER
+#define PANEL_EDGE FC_EDGE
+#elif defined(DASHBOARD_STARRY)
 #define WHITE 0xfff1c5
 #define MUTED 0xd5e2f0
 #define BLUE 0xffda86
@@ -40,6 +47,9 @@ typedef struct {
     bms_ble_snapshot_t current;
     bms_ble_peer_t candidate;
     lv_obj_t *screen, *body, *status_note;
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_t *rpm, *gauge;
+#endif
     view_t view;
     unsigned result_offset;
     bool submitting, queue_error;
@@ -101,7 +111,11 @@ uint32_t bms_bluetooth_page_revision(bool fd)
     return pages_ui[fd].page_revision;
 }
 
+#ifdef DASHBOARD_FUCHUN
+static const uint32_t link_colors[] = {0x52351e,0x813900,0x813900,0x00563b,FC_SEAL};
+#else
 static const uint32_t link_colors[] = {0xa1aebd, 0xffd08b, 0xffd08b, 0x62dfa4, 0xff7582};
+#endif
 
 static lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, int radius,
                      uint32_t fill, uint32_t stroke)
@@ -113,7 +127,11 @@ static lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, int radius,
     lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_radius(o, radius, 0);
     lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-#ifdef DASHBOARD_STARRY
+#ifdef DASHBOARD_FUCHUN
+    stroke=0;
+    fill=FC_EDGE;
+    lv_obj_set_style_bg_opa(o,h==1?LV_OPA_COVER:LV_OPA_TRANSP,0);
+#elif defined(DASHBOARD_STARRY)
     if (fill == 0x141b24 || fill == 0x1c3c4b || fill == 0x161e28 || fill == 0x102931) {
         fill = fill == 0x1c3c4b ? 0x1d3551 : PANEL_FILL;
         if (stroke) stroke = PANEL_EDGE;
@@ -131,6 +149,10 @@ static lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, int radius,
 static lv_obj_t *label(lv_obj_t *parent, int x, int y, int w, const lv_font_t *font,
                        uint32_t color, lv_text_align_t align, const char *text)
 {
+#ifdef DASHBOARD_FUCHUN
+    if (color==0xff9aa4) color=FC_SEAL;
+    if (color==0x62dfa4) color=FC_JADE;
+#endif
     lv_obj_t *o = lv_label_create(parent);
     lv_obj_remove_style_all(o);
     lv_obj_set_pos(o, x, y);
@@ -140,6 +162,9 @@ static lv_obj_t *label(lv_obj_t *parent, int x, int y, int w, const lv_font_t *f
     lv_obj_set_style_text_color(o, lv_color_hex(color), 0);
     lv_obj_set_style_text_align(o, align, 0);
     lv_label_set_text(o, text);
+#ifdef DASHBOARD_FUCHUN
+    fc_legible(o);
+#endif
     return o;
 }
 
@@ -168,8 +193,14 @@ static void disc(lv_layer_t *layer, int x, int y, int r, uint32_t fill, uint32_t
 
 static void draw_device(lv_layer_t *layer, int x, int y, bool motor, uint32_t color)
 {
+#ifdef DASHBOARD_FUCHUN
+    const uint32_t bg = FC_PAPER;
+#else
     const uint32_t bg = 0x101519;
+#endif
+#ifndef DASHBOARD_FUCHUN
     disc(layer, x, y, 13, bg, color);
+#endif
     --x;
     --y;
     lv_draw_rect_dsc_t body;
@@ -189,6 +220,9 @@ static void draw_device(lv_layer_t *layer, int x, int y, bool motor, uint32_t co
         stroke(layer, x + 2, y, x - 2, y + 4, bg, 2);
     } else {
         /* The three cells identify the BMS, independent of actual SOC. */
+#ifdef DASHBOARD_FUCHUN
+        body.bg_opa=LV_OPA_TRANSP;
+#endif
         body.border_color = lv_color_hex(color);
         body.border_width = 1;
         lv_area_t pack = {x - 8, y - 5, x + 7, y + 5};
@@ -213,6 +247,17 @@ static void draw_glyph(lv_event_t *e)
         return;
     }
     if (glyph == DRAW_BT) {
+#ifdef DASHBOARD_FUCHUN
+        if (lv_area_get_width(&a)>=38) {
+            uint32_t ink=FC_INK;
+            stroke(layer,x,y-16,x,y+16,ink,3);
+            stroke(layer,x,y-16,x+8,y-8,ink,3);
+            stroke(layer,x+8,y-8,x-9,y+9,ink,3);
+            stroke(layer,x-9,y-9,x+8,y+8,ink,3);
+            stroke(layer,x+8,y+8,x,y+16,ink,3);
+            return;
+        }
+#endif
         stroke(layer, x, y - 9, x, y + 9, BLUE, 1);
         stroke(layer, x, y - 9, x + 4, y - 4, BLUE, 1);
         stroke(layer, x + 4, y - 4, x - 4, y + 4, BLUE, 1);
@@ -222,16 +267,31 @@ static void draw_glyph(lv_event_t *e)
     }
     bool motor = glyph == DRAW_MOTOR;
     bms_link_state_t state = pages_ui[motor].current.state;
-    uint32_t color = link_colors[state];
+#ifdef DASHBOARD_FUCHUN
+    /* Only a live link is green. The badge distinguishes retry from offline. */
+    const uint32_t color = state == BMS_LINK_ONLINE ? 0x007346 : 0xc32916;
+    /* Glyph edge only, so that reeds remain visible between indicators. */
+    draw_device(layer,x-1,y,motor,FC_PAPER);
+    draw_device(layer,x+1,y,motor,FC_PAPER);
+    draw_device(layer,x,y-1,motor,FC_PAPER);
+    draw_device(layer,x,y+1,motor,FC_PAPER);
+#else
+    const uint32_t color = link_colors[state];
+#endif
     draw_device(layer, x, y, motor, color);
-    if (state == BMS_LINK_UNBOUND) return;
     x += 10; y += 9;
+#ifdef DASHBOARD_FUCHUN
+    const uint32_t mark = FC_PAPER;
+    disc(layer, x, y, 6, color, mark);
+#else
+    if (state == BMS_LINK_UNBOUND) return;
     disc(layer, x, y, 5, color, 0);
     const uint32_t mark = 0x111519;
+#endif
     if (state == BMS_LINK_ONLINE) {
         stroke(layer, x - 2, y, x, y + 2, mark, 1);
         stroke(layer, x, y + 2, x + 3, y - 2, mark, 1);
-    } else if (state == BMS_LINK_FAILED) {
+    } else if (state == BMS_LINK_FAILED || state == BMS_LINK_UNBOUND) {
         stroke(layer, x - 2, y - 2, x + 2, y + 2, mark, 1);
         stroke(layer, x - 2, y + 2, x + 2, y - 2, mark, 1);
     } else disc(layer, x, y, 1, mark, 0);
@@ -294,7 +354,16 @@ static lv_obj_t *button(lv_obj_t *p, int x, int y, int w, int h, const char *nam
                         unsigned cmd, uint32_t fill, uint32_t edge, uint32_t text, bool enabled)
 {
     lv_obj_t *o = box(p, x, y, w, h, 7, fill, edge);
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_set_style_radius(o,3,0);
+    lv_obj_set_style_border_width(o,1,0);
+    lv_obj_set_style_border_color(o,lv_color_hex(text==BLUE?FC_SEAL:FC_EDGE),0);
+    lv_obj_set_style_border_opa(o,enabled?LV_OPA_COVER:LV_OPA_40,0);
+    lv_obj_set_style_bg_color(o,lv_color_hex(FC_SEAL),LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(o,LV_OPA_20,LV_STATE_PRESSED);
+#else
     lv_obj_set_style_bg_color(o, lv_color_hex(0x293948), LV_STATE_PRESSED);
+#endif
     if (name) label(o, 0, (h - 18) / 2, w, &bms_font_13, text, LV_TEXT_ALIGN_CENTER, name);
     if (enabled) {
         if (p == ui->body && ui->choice_count < sizeof(ui->choices) / sizeof(ui->choices[0])) {
@@ -340,10 +409,27 @@ static const char *state_name(void)
 static void update_note(void)
 {
     if (!ui->status_note) return;
+#ifdef DASHBOARD_FUCHUN
+    if (ui->rpm) {
+        const fd_sample_t *m=&ui->current.motor;
+        char val[16]="--";
+        int rpm=0;
+        if (ui->current.state==BMS_LINK_ONLINE && m->motion_valid) {
+            rpm=m->rpm;
+            snprintf(val,sizeof val,"%d",rpm);
+        }
+        if (strcmp(lv_label_get_text(ui->rpm),val)) {
+            lv_label_set_text(ui->rpm,val);
+            lv_arc_set_value(ui->gauge,LV_CLAMP(0,rpm<0?-rpm:rpm,10000));
+            ++ui->page_revision;
+        }
+    }
+#endif
     char buf[70];
     const char *message = buf;
     if (ui->queue_error) message = "蓝牙忙，请稍后再试";
     else if (ui->current.job == BMS_JOB_UNAVAILABLE) message = "蓝牙服务不可用";
+    else if (ui->current.storage_error) message = "EEPROM 不可用，自动连接已停止";
     else if (ui->current.state == BMS_LINK_ONLINE) {
         char tail[8];
         suffix(tail, sizeof(tail), &ui->current.bound);
@@ -365,6 +451,11 @@ static void update_note(void)
     else if (ui->current.state == BMS_LINK_FAILED) {
         message = ui->current.retry == BMS_BLE_RETRIES ? "已重试 3 次，自动重连已停止" : "自动连接已停止";
     } else message = (controller() ? "搜索并选择要连接的设备" : "搜索并选择要连接的保护板");
+#ifdef DASHBOARD_FUCHUN
+    if (ui->current.state==BMS_LINK_UNBOUND && !ui->queue_error &&
+        ui->current.job!=BMS_JOB_UNAVAILABLE && !ui->current.storage_error)
+        message=controller()?"搜索并选择控制器":"搜索并选择保护板";
+#endif
     if (strcmp(lv_label_get_text(ui->status_note), message) != 0) {
         lv_label_set_text(ui->status_note, message);
         ++ui->page_revision;
@@ -373,6 +464,65 @@ static void update_note(void)
 
 static void draw_settings(void)
 {
+#ifdef DASHBOARD_FUCHUN
+    bool fd=controller(), bound=ui->current.has_binding;
+    bool ready=ui->current.job!=BMS_JOB_UNAVAILABLE;
+    const char *name=bound?name_of(&ui->current.bound):(fd?"FARDRIVER":"ANT BMS");
+    /* Leave enough room for long retry messages and live RPM data. */
+    const lv_font_t *guide=ui->current.state==BMS_LINK_UNBOUND && !ui->queue_error &&
+                            ready && !ui->current.storage_error ? &fc_text16 : &bms_font_13;
+    const uint32_t tone=link_colors[ui->current.state];
+    fc_caption(ui->body,65,44,230,&fc_text22,FC_INK,fd?"控制器连接":"保护板连接");
+    if (fd) {
+        lv_obj_t *ring=box(ui->body,114,63,132,132,LV_RADIUS_CIRCLE,FC_PAPER,FC_EDGE);
+        ui->gauge=lv_arc_create(ring);
+        lv_obj_remove_style_all(ui->gauge);
+        lv_obj_remove_flag(ui->gauge,LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_size(ui->gauge,114,114);
+        lv_obj_center(ui->gauge);
+        lv_arc_set_rotation(ui->gauge,145);
+        lv_arc_set_bg_angles(ui->gauge,0,250);
+        lv_arc_set_range(ui->gauge,0,10000);
+        lv_arc_set_value(ui->gauge,0);
+        lv_obj_set_style_arc_width(ui->gauge,6,LV_PART_MAIN);
+        lv_obj_set_style_arc_width(ui->gauge,6,LV_PART_INDICATOR);
+        lv_obj_set_style_arc_color(ui->gauge,lv_color_hex(0x8c8371),LV_PART_MAIN);
+        lv_obj_set_style_arc_color(ui->gauge,lv_color_hex(FC_SEAL),LV_PART_INDICATOR);
+        ui->rpm=fc_caption(ring,13,63,104,&lv_font_montserrat_20,FC_INK,"--");
+        fc_caption(ring,20,90,90,&fc_text14,FC_EDGE,"转/分");
+        lv_obj_t *card=box(ui->body,56,202,248,56,3,FC_PAPER,FC_EDGE);
+        label(card,6,1,142,&bms_font_19,WHITE,LV_TEXT_ALIGN_CENTER,name);
+        label(card,148,3,92,&fc_text16,tone,LV_TEXT_ALIGN_CENTER,state_name());
+        ui->status_note=label(card,2,29,244,guide,FC_GUIDE,LV_TEXT_ALIGN_CENTER,"");
+    } else {
+        lv_obj_t *card=box(ui->body,40,84,150,187,3,FC_PAPER,FC_EDGE);
+        label(card,2,19,146,&bms_font_19,WHITE,LV_TEXT_ALIGN_CENTER,name);
+        label(card,2,53,146,&fc_text16,tone,LV_TEXT_ALIGN_CENTER,state_name());
+        box(card,40,86,70,1,0,FC_EDGE,0);
+        ui->status_note=label(card,1,104,148,guide,FC_GUIDE,LV_TEXT_ALIGN_CENTER,"");
+        lv_label_set_long_mode(ui->status_note,LV_LABEL_LONG_WRAP);
+        label(card,1,147,148,&fc_text16,FC_GUIDE,LV_TEXT_ALIGN_CENTER,
+              bound?"开机自动连接":"未启用自动连接");
+        lv_obj_t *bt=box(ui->body,202,79,106,106,LV_RADIUS_CIRCLE,FC_PAPER,FC_EDGE);
+        lv_obj_set_style_border_width(bt,1,0);
+        lv_obj_set_style_border_color(bt,lv_color_hex(tone),0);
+        glyph(bt,33,33,38,38,DRAW_BT,false);
+    }
+    update_note();
+    bool retry=bound && ui->current.state==BMS_LINK_FAILED;
+    int x=fd?(retry?65:bound?80:119):195, y=fd?264:196;
+    int width=fd && bound?(retry?75:100):120;
+    lv_obj_t *search=button(ui->body,x,y,width,34,NULL,BTN_SEARCH,FC_PAPER,FC_EDGE,WHITE,ready);
+    lv_obj_set_style_bg_opa(search,LV_OPA_COVER,0);
+    lv_obj_set_style_bg_opa(search,LV_OPA_COVER,LV_STATE_PRESSED);
+    lv_obj_set_style_bg_color(search,lv_color_hex(ready?FC_INK:FC_EDGE),0);
+    lv_obj_set_style_bg_color(search,lv_color_hex(FC_SEAL),LV_STATE_PRESSED);
+    fc_caption(search,0,16,width-2,&fc_text14,FC_PAPER,retry?"搜索":fd?"搜索控制器":"搜索保护板");
+    if (retry) button(ui->body,fd?145:195,fd?y:236,fd?77:120,34,"立即重连",BTN_RETRY,FC_PAPER,FC_EDGE,WHITE,ready);
+    if (bound) button(ui->body,fd?(retry?227:186):(retry?135:195),fd?y:(retry?276:236),
+                      fd?(retry?69:94):(retry?90:112),34,"取消绑定",BTN_UNBIND,FC_PAPER,FC_EDGE,BLUE,true);
+    fc_caption(ui->body,133,320,94,&fc_text14,FC_INK,"长按返回");
+#else
     heading(controller() ? "FARDRIVER" : "蓝牙设置", controller() ? "BLUETOOTH" : "BMS / BLUETOOTH");
     lv_obj_t *card = box(ui->body, 64, 77, 232, 111, 8, 0x141b24, 0x303c49);
     glyph(card, 13, 13, 32, 32, DRAW_BT, true);
@@ -399,6 +549,7 @@ static void draw_settings(void)
         button(ui->body, 114, 251, 132, 39, "取消绑定", BTN_UNBIND, 0x23181f, 0x72404a, 0xff9aa4, true);
     }
     label(ui->body, 78, 300, 204, &extra_font_13, MUTED, LV_TEXT_ALIGN_CENTER, "长按返回");
+#endif
 }
 
 static void draw_search(void)
@@ -489,6 +640,9 @@ static void redraw(void)
     ++ui->page_revision;
     if (!ui->body) return;
     ui->status_note = NULL;
+#ifdef DASHBOARD_FUCHUN
+    ui->rpm=ui->gauge=NULL;
+#endif
     ui->selected_choice = ui->choice_count = 0;
     lv_obj_clean(ui->body);
     if (ui->view == SETTINGS) draw_settings();
@@ -497,7 +651,7 @@ static void redraw(void)
     if (ui->selecting) show_selection();
 }
 
-#ifndef DASHBOARD_STARRY
+#if !defined(DASHBOARD_FUCHUN) && !defined(DASHBOARD_STARRY)
 static void arc(lv_obj_t *parent, int start, int end, uint32_t color, unsigned width)
 {
     lv_obj_t *o = lv_arc_create(parent);
@@ -519,7 +673,9 @@ static lv_obj_t *connection_shell(void)
     lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(screen, lv_color_hex(0x000000), 0);
-#ifdef DASHBOARD_STARRY
+#ifdef DASHBOARD_FUCHUN
+    fc_art(screen,108);
+#elif defined(DASHBOARD_STARRY)
     lv_obj_t *art = lv_image_create(screen);
     lv_image_set_src(art, &sky_image);
     lv_obj_set_pos(art, 0, 0);
@@ -616,6 +772,11 @@ void bms_bluetooth_home_icon_create(lv_obj_t *home)
     home_icon = glyph(home, 214, 218, 37, 35, DRAW_BMS, false);
     lv_obj_add_flag(home_icon, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_event_cb(home_icon, button_pressed, LV_EVENT_CLICKED, (void *)(uintptr_t)(BTN_PAGE | (3 << 8)));
+#ifdef DASHBOARD_FUCHUN
+    /* Keep both BLE tap targets in their own row, clear of the leaf arc. */
+    lv_obj_set_pos(motor_icon,139,298);
+    lv_obj_set_pos(home_icon,184,298);
+#endif
     lv_anim_t reveal;
     lv_anim_init(&reveal);
     lv_anim_set_var(&reveal, home_icon);
@@ -660,6 +821,9 @@ void dashboard_ntc_start(void)
 LV_FONT_DECLARE(extra_font_19);
 static lv_obj_t *option[2], *mark[2], *reading[2], *hint, *back_text;
 static lv_obj_t *temperature[3], *fault_text, *fault_code;
+#ifdef DASHBOARD_FUCHUN
+static lv_obj_t *option_name[2], *thermometer[3];
+#endif
 static int editing = -1;
 static unsigned last_style = ~0u;
 static int board_c = 255;
@@ -678,11 +842,25 @@ static void update_options(void)
     last_style = style;
     for (int i=0; i<2; ++i) {
         bool chosen = i == mode;
+#ifdef DASHBOARD_FUCHUN
+        lv_color_t fg=lv_color_hex(chosen?FC_SEAL:FC_INK);
+        lv_obj_set_style_border_color(option[i],fg,0);
+        lv_obj_set_style_border_width(option[i],chosen?2:1,0);
+        lv_obj_set_style_border_opa(option[i],chosen?LV_OPA_COVER:LV_OPA_60,0);
+        lv_obj_set_style_text_color(option_name[i],fg,0);
+        lv_obj_set_style_text_color(reading[i],fg,0);
+        lv_obj_set_style_bg_opa(mark[i],chosen?LV_OPA_COVER:LV_OPA_TRANSP,0);
+        lv_obj_set_style_bg_color(mark[i],fg,0);
+        lv_obj_set_style_border_width(mark[i],1,0);
+        lv_obj_set_style_border_color(mark[i],fg,0);
+        lv_obj_set_style_outline_width(option[i],editing==i?3:0,0);
+#else
         lv_obj_set_style_bg_color(option[i],lv_color_hex(chosen?0x142f3e:PANEL_FILL),0);
         lv_obj_set_style_border_color(option[i],lv_color_hex(chosen?BLUE:PANEL_EDGE),0);
         lv_obj_set_style_outline_width(option[i],editing==i?2:0,0);
         lv_obj_set_style_bg_color(mark[i],lv_color_hex(chosen?BLUE:0x10151d),0);
         lv_obj_set_style_text_color(reading[i],lv_color_hex(chosen?BLUE:WHITE),0);
+#endif
     }
     const char *msg = editing >= 0 ? "转动选择，短按保存" :
         state == PREF_PENDING ? "正在保存" : state == PREF_RAM ? "仅本次有效" :
@@ -723,6 +901,64 @@ bool dashboard_settings_wheel(int step, bool hold)
     return true;
 }
 
+#ifdef DASHBOARD_FUCHUN
+lv_obj_t *dashboard_settings_create(bms_page_navigate_t navigate)
+{
+    navigate_page=navigate;
+    lv_obj_t *page=fc_screen(90);
+    fc_caption(page,58,45,244,&fc_text22,FC_INK,"显示设置");
+    for (int i=0;i<2;i++) {
+        int w=i?112:162, c=w/2-1;
+        lv_obj_t *o=option[i]=box(page,i?210:42,i?85:91,w,w,LV_RADIUS_CIRCLE,FC_PAPER,FC_EDGE);
+        lv_obj_set_style_outline_color(o,lv_color_hex(FC_SEAL),0);
+        lv_obj_set_style_outline_pad(o,2,0);
+        lv_obj_add_flag(o,LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(o,option_tap,LV_EVENT_CLICKED,(void *)(uintptr_t)i);
+        mark[i]=box(o,c-7,i?16:26,14,14,LV_RADIUS_CIRCLE,FC_PAPER,FC_EDGE);
+        option_name[i]=fc_caption(o,0,c-5,w-2,&fc_text14,FC_INK,i?"剩余电量":"电池电压");
+        reading[i]=fc_caption(o,0,c+22,w-2,&lv_font_montserrat_20,FC_INK,"--");
+        fc_legible(reading[i]);
+    }
+    hint=label(page,100,268,160,&extra_font_13,WHITE,LV_TEXT_ALIGN_CENTER,"");
+    back_text=label(page,100,289,160,&extra_font_13,MUTED,LV_TEXT_ALIGN_CENTER,"");
+    dashboard_settings_enter();
+    return page;
+}
+
+lv_obj_t *dashboard_diag_create(void)
+{
+    lv_obj_t *page=fc_screen(103);
+    fc_caption(page,65,43,230,&fc_text22,FC_INK,"温度与故障");
+    const char *names[]={"控制器","电机","主板"};
+    const int y[]={91,68,102};
+    for(int i=0;i<3;i++) {
+        int h=240-y[i];
+        lv_obj_t *col=box(page,63+81*i,y[i],72,h,3,FC_PAPER,FC_EDGE);
+        fc_caption(col,0,20,70,&fc_text14,FC_INK,names[i]);
+        thermometer[i]=lv_bar_create(col);
+        lv_obj_remove_style_all(thermometer[i]);
+        lv_obj_set_pos(thermometer[i],22,36);
+        lv_obj_set_size(thermometer[i],26,h-78);
+        lv_bar_set_range(thermometer[i],0,120);
+        lv_obj_set_style_bg_opa(thermometer[i],LV_OPA_COVER,LV_PART_MAIN);
+        lv_obj_set_style_bg_color(thermometer[i],lv_color_hex(0xb1a692),LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(thermometer[i],LV_OPA_COVER,LV_PART_INDICATOR);
+        lv_obj_set_style_bg_color(thermometer[i],lv_color_hex(i==1?FC_SEAL:FC_EDGE),LV_PART_INDICATOR);
+        for(int j=1;j<10;j++) {
+            lv_obj_t *tick=box(col,22,36+(h-78)*j/10,26,1,0,FC_EDGE,0);
+            lv_obj_set_style_bg_color(tick,lv_color_hex(0xe5d6c2),0);
+        }
+        temperature[i]=fc_caption(col,0,h-21,70,&lv_font_montserrat_14,FC_INK,"--");
+        fc_legible(temperature[i]);
+    }
+    lv_obj_t *card=box(page,72,248,216,44,3,FC_PAPER,FC_EDGE);
+    label(card,5,12,72,&extra_font_13,WHITE,LV_TEXT_ALIGN_CENTER,"故障状态");
+    fault_text=label(card,78,4,132,&extra_font_13,MUTED,LV_TEXT_ALIGN_CENTER,"等待数据");
+    fault_code=label(card,78,23,132,&bms_font_11,MUTED,LV_TEXT_ALIGN_CENTER,"");
+    fc_caption(page,119,312,122,&fc_text14,FC_INK,"短按进入姿态");
+    return page;
+}
+#else
 static lv_obj_t *utility_shell(const char *title, const char *caption)
 {
     lv_obj_t *page = connection_shell();
@@ -771,6 +1007,7 @@ lv_obj_t *dashboard_diag_create(void)
     label(page,90,286,180,&extra_font_13,MUTED,LV_TEXT_ALIGN_CENTER,"短按返回首页");
     return page;
 }
+#endif
 void dashboard_utility_update(const fd_sample_t *fd, const bms_sample_t *pack)
 {
 #ifdef DASHBOARD_PCB1_2
@@ -800,7 +1037,12 @@ void dashboard_utility_update(const fd_sample_t *fd, const bms_sample_t *pack)
     int t[]={fd->controller_valid?fd->controller_c:255,fd->motor_valid?fd->motor_c:255,board_c};
     for (int i=0;i<3;i++) {
         if (t[i]==255) strcpy(text,"--");
+#ifdef DASHBOARD_FUCHUN
+        else snprintf(text,sizeof(text),"%d°C",t[i]);
+        lv_bar_set_value(thermometer[i],t[i]==255?0:t[i],LV_ANIM_OFF);
+#else
         else snprintf(text,sizeof(text),"%d",t[i]);
+#endif
         change_text(temperature[i],text);
     }
     static const char *const faults[]={"Motor Hall","Throttle","","","Voltage","Alarm","Motor Temp","Ctrl Temp",
@@ -812,7 +1054,11 @@ void dashboard_utility_update(const fd_sample_t *fd, const bms_sample_t *pack)
         snprintf(text,sizeof(text),"FD 0x%04X",mask);
     } else strcpy(text,"FD");
     if (strcmp(lv_label_get_text(fault_text),description)) {
+#ifdef DASHBOARD_FUCHUN
+        lv_obj_set_style_text_color(fault_text,lv_color_hex(mask?FC_SEAL:fd->motion_valid?FC_JADE:MUTED),0);
+#else
         lv_obj_set_style_text_color(fault_text,lv_color_hex(mask?0xff7582:fd->motion_valid?0x62dfa4:MUTED),0);
+#endif
         change_text(fault_text,description);
     }
     change_text(fault_code,text);

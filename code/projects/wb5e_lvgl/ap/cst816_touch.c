@@ -7,6 +7,12 @@
 #include "gpio_driver.h"
 #include "cst816_touch.h"
 #include "display_pref.h"
+#ifdef DASHBOARD_PCB1_2
+#include "sc7a20.h"
+#include "binding_store.h"
+#include <soc/soc.h>
+#include "i2c_struct.h"
+#endif
 
 #define TAG "wb5e_touch"
 #define TP_ADDR 0x15
@@ -173,6 +179,12 @@ static bool start_hardware_bus(void)
         BK_LOGE(TAG, "TOUCH_BUS init scl=%d sda=%d i2c=%d\r\n", scl, sda, bus);
         return false;
     }
+#ifdef DASHBOARD_PCB1_2
+    /* RevC shared bus: release SDA for high bits, as in the V6 board test. */
+    i2c_typedef_t *hw = (i2c_typedef_t *)SOC_I2C0_REG_BASE;
+    hw->sm_bus_ex_cfg.addr_h_outen = 0;
+    hw->sm_bus_ex_cfg.data_h_outen = 0;
+#endif
     return true;
 }
 
@@ -286,7 +298,14 @@ static void touch_task(beken_thread_arg_t arg)
         /* IRQ also allows firmware that only answers I2C during a touch.
          * Check for a missed release while a finger is down. */
         display_pref_flush();
-        if (rtos_get_semaphore(&irq_sem, point.down ? 60 : 120) != BK_OK && !point.down) continue;
+#ifdef DASHBOARD_PCB1_2
+        sc7a20_poll();
+        binding_store_poll();
+        const uint32_t idle_ms = 40;
+#else
+        const uint32_t idle_ms = 120;
+#endif
+        if (rtos_get_semaphore(&irq_sem, point.down ? 60 : idle_ms) != BK_OK && !point.down) continue;
         bk_err_t result = touch_read(CST_REG_FRAME, sizeof(rx));
         touch_point_t next = point;
         if (allow_legacy_bus && result != BK_OK && !bus_verified && !tried_legacy_on_irq) {
@@ -339,7 +358,7 @@ void cst816_touch_start(lv_display_t *display, cst816_touch_sample_cb_t on_sampl
     lv_indev_set_display(indev, display);
     lv_indev_set_read_cb(indev, read_pointer);
     sample_cb = on_sample;
-    if (rtos_core0_create_thread(NULL, 4, "cst816", touch_task, 2048, NULL) == BK_OK) return;
+    if (rtos_core0_create_thread(NULL, 4, "cst816", touch_task, 3072, NULL) == BK_OK) return;
     lv_indev_delete(indev);
 fail_sem:
     rtos_deinit_semaphore(&irq_sem);

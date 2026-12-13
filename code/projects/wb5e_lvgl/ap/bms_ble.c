@@ -1,4 +1,5 @@
 #include "bms_ble.h"
+#include "binding_store.h"
 #include "ant_status.h"
 
 #include <components/bluetooth/bk_dm_bluetooth_types.h>
@@ -11,7 +12,6 @@
 
 #define TAG "bms_ble"
 #define STORE_KEY (is_fd() ? "dash_fd_v1" : "dash_bms_v1")
-#define STORE_VERSION 1
 #define GATT_APP_ID 0
 #define SERIAL_SERVICE 0xffe0
 #define RETRY_MS 5000u
@@ -35,11 +35,6 @@ typedef struct {
     uint8_t bytes[64];
 } event_t;
 
-typedef struct {
-    uint8_t version, present, address_type, address[6];
-    char name[sizeof(((bms_ble_peer_t *)0)->name)];
-} binding_record_t;
-
 typedef enum { RADIO_IDLE, SCAN_PARAMS, SCAN_STARTING, SCANNING, SCAN_STOPPING,
                LINKING, VERIFYING, CANCELLING, DISCONNECTING } radio_phase_t;
 typedef enum { GOAL_AUTO, GOAL_BIND, GOAL_UNBIND } link_goal_t;
@@ -47,6 +42,9 @@ typedef enum { GOAL_AUTO, GOAL_BIND, GOAL_UNBIND } link_goal_t;
 /* Only the service task mutates these fields. Callbacks and LVGL send messages. */
 static beken_queue_t events, advertisements;
 static bool registered, storage_ready;
+#ifdef DASHBOARD_PCB1_2
+static bool legacy_ready;
+#endif
 static uint32_t register_by;
 static bk_gatt_if_t client_if;
 typedef struct {
@@ -131,14 +129,42 @@ static void publish(void)
     ctx->dirty = false;
 }
 
+static bool usable(const binding_record_t *record)
+{
+    static const uint8_t zero[6], erased[6] = {255,255,255,255,255,255};
+    return record->version == STORE_VERSION && record->present == 1 &&
+           record->address_type <= BLE_ADDR_TYPE_RANDOM &&
+           memcmp(record->address, zero, 6) && memcmp(record->address, erased, 6);
+}
+
+static bool read_legacy(binding_record_t *record)
+{
+    size_t stored = 0;
+    return ef_get_env_blob(STORE_KEY, record, sizeof(*record), &stored) == sizeof(*record) &&
+           stored == sizeof(*record) && usable(record);
+}
+
 static void read_binding(void)
 {
     binding_record_t record = {0};
-    size_t stored = 0;
-    if (!storage_ready ||
-        ef_get_env_blob(STORE_KEY, &record, sizeof(record), &stored) != sizeof(record) ||
-        stored != sizeof(record) || record.version != STORE_VERSION || record.present != 1 ||
-        record.address_type > BLE_ADDR_TYPE_RANDOM) return;
+#ifdef DASHBOARD_PCB1_2
+    binding_result_t result = binding_load(is_fd(), &record);
+    /* Only a completely erased pair may import the old EasyFlash key.
+     * A saved unbind, malformed slot or read failure must never revive it. */
+    if (result == BIND_BLANK && legacy_ready) {
+        if (!read_legacy(&record)) record = (binding_record_t){.version = STORE_VERSION};
+        result = binding_save(is_fd(), &record) ? BIND_VALID : BIND_IO_ERROR;
+        BK_LOGI(TAG, "%s U10_IMPORT present=%u ok=%u\r\n", is_fd() ? "FD" : "ANT",
+                record.present, result == BIND_VALID);
+    }
+    ctx->model.storage_error = result != BIND_VALID ||
+                               (record.present && !usable(&record));
+    BK_LOGI(TAG, "%s U10_LOAD result=%u bound=%u\r\n", is_fd() ? "FD" : "ANT",
+            (unsigned)result, (unsigned)(result == BIND_VALID && usable(&record)));
+    if (result != BIND_VALID || !usable(&record)) return;
+#else
+    if (!storage_ready || !read_legacy(&record)) return;
+#endif
     memcpy(ctx->model.bound.address, record.address, sizeof(record.address));
     memcpy(ctx->model.bound.name, record.name, sizeof(record.name) - 1);
     ctx->model.bound.address_type = record.address_type;
@@ -155,9 +181,17 @@ static bool store_binding(const bms_ble_peer_t *peer)
         memcpy(record.address, peer->address, sizeof(record.address));
         memcpy(record.name, peer->name, sizeof(record.name) - 1);
     }
+    if (peer && !usable(&record)) return false;
+#ifdef DASHBOARD_PCB1_2
+    bool ok = binding_save(is_fd(), &record);
+    if (ok) ctx->model.storage_error = false;
+    BK_LOGI(TAG, "%s U10_SAVE present=%u ok=%u\r\n", is_fd() ? "FD" : "ANT", record.present, ok);
+    return ok;
+#else
     EfErrCode ret = ef_set_env_blob(STORE_KEY, &record, sizeof(record));
     if (ret != EF_NO_ERR) BK_LOGE(TAG, "BMS_STORE error=%d\r\n", ret);
     return ret == EF_NO_ERR;
+#endif
 }
 
 static bool contains_ascii(const uint8_t *s, unsigned n, const char *word)
@@ -389,6 +423,10 @@ static bool close_link(bool then_connect)
 
 static void begin_connection(link_goal_t reason, const bms_ble_peer_t *peer)
 {
+#ifdef DASHBOARD_PCB1_2
+    if (reason == GOAL_AUTO && (!ctx->model.has_binding ||
+        !same_address(peer, &ctx->model.bound) || peer->address_type != ctx->model.bound.address_type)) return;
+#endif
     ctx->target = *peer;
     ctx->goal = reason;
     if (reason == GOAL_AUTO) set_state(BMS_LINK_CONNECTING);
@@ -778,17 +816,19 @@ static void tick(void)
         begin_connection(GOAL_AUTO, &ctx->model.bound);
         return;
     }
-    if (ctx->model.state != BMS_LINK_WAITING) return;
+    if (ctx->model.state != BMS_LINK_WAITING || !ctx->model.has_binding) return;
     uint8_t seconds = due(now, ctx->retry_at) ? 0 : (ctx->retry_at - now + 999) / 1000;
     if (seconds != ctx->model.seconds) { ctx->model.seconds = seconds; ctx->dirty = true; }
     if (!seconds && ctx->phase == RADIO_IDLE && other()->phase == RADIO_IDLE && !ctx->has_live) {
         ctx->model.retry++;
+#ifndef DASHBOARD_PCB1_2
         if (is_fd() && ctx->model.bound.address_type == BLE_ADDR_TYPE_RANDOM && is_controller(&ctx->model.bound)) {
             ctx->resolving = true;
             set_state(BMS_LINK_CONNECTING);
             start_scan();
             return;
         }
+#endif
         begin_connection(GOAL_AUTO, &ctx->model.bound);
     }
 }
@@ -838,7 +878,12 @@ static void drain_reports(unsigned limit)
 static void service_task(beken_thread_arg_t arg)
 {
     (void)arg;
+#ifdef DASHBOARD_PCB1_2
+    legacy_ready = easyflash_init() == EF_NO_ERR;
+    storage_ready = true; /* U10 operations report success independently of EasyFlash. */
+#else
     storage_ready = easyflash_init() == EF_NO_ERR;
+#endif
     ctx = &ant; read_binding();
     ctx = &motor; read_binding();
     int ret = bk_ble_gap_register_callback(gap_cb);

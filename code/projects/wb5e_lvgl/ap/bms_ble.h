@@ -31,7 +31,7 @@ typedef struct {
     bms_ble_job_t job;
     uint32_t job_revision;
     uint8_t count, retry, seconds;
-    bool has_binding;
+    bool has_binding, storage_error;
     bms_sample_t sample;
     fd_sample_t motor;
 } bms_ble_snapshot_t;
