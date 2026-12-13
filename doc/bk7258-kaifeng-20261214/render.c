@@ -60,6 +60,27 @@ int main(void){
 
  lv_obj_t *ant=bms_bluetooth_page_create(NULL),*fd=controller_page_create(NULL);
  frame(ant,3);frame(fd,4);
+ for(int device=0;device<2;device++){
+  connection_t *u=&links[device];
+  lv_obj_t *screen=device?fd:ant;
+  /* On either side of the text the artwork must remain unpainted. */
+  pixel *buf=page[device+3].buf;
+  for(int x=60;x<=300;x++){
+   assert(buf[240*360+x]==paper[240*360+x]);
+   assert(buf[271*360+x]==paper[271*360+x]);
+  }
+  assert(bms_bluetooth_wheel(device,0,false)&&u->focus&&u->index==0);
+  frame(screen,19+device*3);
+  assert(buf[271*360+116]==MINT&&buf[271*360+250]==paper[271*360+250]);
+  assert(bms_bluetooth_wheel(device,1,false)&&u->index==1);
+  frame(screen,20+device*3);
+  assert(buf[271*360+250]==MINT&&buf[271*360+116]==paper[271*360+116]);
+  assert(bms_bluetooth_wheel(device,0,false)&&u->view==REMOVE&&u->index==0);
+  frame(screen,21+device*3);
+  assert(bms_bluetooth_wheel(device,0,true)&&u->view==MAIN&&!u->focus);
+  assert(buf[271*360+250]==paper[271*360+250]);
+ }
+ puts("PASS both links: search focus, unbind focus, confirmation and cancel");
  s=dashboard_diag_create();dashboard_utility_update(&m,&pack);frame(s,5);
  s=dashboard_settings_create(NULL);dashboard_utility_update(&m,&pack);frame(s,6);
  s=fc_imu_create();advance();frame(s,8);assert(!imu_note && roll_deg==0);
