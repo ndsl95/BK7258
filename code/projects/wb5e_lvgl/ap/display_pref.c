@@ -2,6 +2,9 @@
 #include <components/system.h>
 #include <os/os.h>
 #include <driver/i2c.h>
+#ifdef DASHBOARD_PCB1_2
+#include "dashboard_i2c.h"
+#endif
 #include <string.h>
 
 /* P20/P21 I2C0. Only the touch worker performs I/O. U10 slots 0x500,
@@ -12,6 +15,7 @@ static unsigned saved;
 static uint8_t io[8];
 static int active = -1;
 static uint8_t sequence;
+static bool persisted_soc;
 
 bool display_soc(void) { return __atomic_load_n(&selection, __ATOMIC_ACQUIRE) & 1; }
 unsigned display_save_state(void)
@@ -33,8 +37,9 @@ static bool transfer(unsigned slot, bool write)
         .dev_addr = 0x55, .mem_addr = slot * 16, .mem_addr_size = I2C_MEM_ADDR_SIZE_8BIT,
         .data = io, .data_size = sizeof(io), .timeout_ms = 40,
     };
-    return (write ? bk_i2c_memory_write(I2C_ID_0, &param) :
-                    bk_i2c_memory_read(I2C_ID_0, &param)) == BK_OK;
+    bk_err_t rc = write ? bk_i2c_memory_write(I2C_ID_0, &param) :
+                          bk_i2c_memory_read(I2C_ID_0, &param);
+    return dashboard_i2c_done(rc);
 }
 static bool read_slot(unsigned slot, uint8_t *data)
 {
@@ -50,6 +55,7 @@ static bool valid(const uint8_t *v)
 }
 static bool commit(bool soc)
 {
+    if (active >= 0 && persisted_soc == soc) return true;
     uint8_t old[8], check[8];
     unsigned slot = active == 0 ? 1 : 0;
     if (!read_slot(slot, old)) return false;
@@ -64,6 +70,7 @@ static bool commit(bool soc)
     if (!read_slot(slot,check) || memcmp(check,record,8)) return false;
     active = slot;
     sequence = seq;
+    persisted_soc = soc;
     return true;
 }
 #endif
@@ -81,6 +88,7 @@ void display_pref_load(void)
             mode = data[5];
         }
     }
+    persisted_soc = mode;
     uint32_t initial = 0;
     if (active >= 0 && __atomic_compare_exchange_n(&selection,&initial,mode,false,__ATOMIC_RELEASE,__ATOMIC_RELAXED)) {
         __atomic_store_n(&completed,mode,__ATOMIC_RELEASE);

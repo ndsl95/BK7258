@@ -16,7 +16,7 @@ set(srcs
     )
 
 if(dashboard_pcb1_2)
-    list(APPEND srcs wheel_test.c dashboard_slide_cache.c)
+    list(APPEND srcs wheel_test.c dashboard_slide_cache.c sc7a20.c binding_store.c)
 endif()
 if(dashboard_bms_nor)
     list(APPEND srcs
@@ -33,6 +33,10 @@ else()
     list(APPEND srcs bms_bluetooth_font.c hyperx_assets.c)
 endif()
 
+if(dashboard_fuchun)
+    list(REMOVE_ITEM srcs bms_page.c hyperx_nor_assets.c bms_nor_backdrop.c)
+    list(APPEND srcs fuchun.c)
+endif()
 set(priv_req  media_service multimedia)
 
 if ("${ARMINO_SOC}" STREQUAL "bk7258_ap")
@@ -43,6 +47,9 @@ armino_component_register(SRCS "${srcs}" INCLUDE_DIRS "${incs}" PRIV_REQUIRES "$
 )
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-unused-variable -O3)
+if(dashboard_fuchun)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE DASHBOARD_FUCHUN)
+endif()
 if(dashboard_starry)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE DASHBOARD_STARRY)
 endif()

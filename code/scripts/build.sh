@@ -98,7 +98,11 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
     fi
     grep -Fq 'rtos_core0_create_thread(&g_disp_thread_handle,' "$vendor_src"
 fi
-if [[ "${BK7258_THEME:-}" == starry ]]; then
+if [[ "${BK7258_THEME:-}" == fuchun ]]; then
+    [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]] || { echo 'Fuchun requires the PCB1_2 NOR project'; exit 1; }
+    sync_file "$TASK_ROOT/doc/bk7258-fuchun-20261214/fuchun_assets.inc" "$project_dir/ap/fuchun_assets.inc"
+    printf 'set(dashboard_fuchun ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+elif [[ "${BK7258_THEME:-}" == starry ]]; then
     python3 "$TASK_ROOT/code/scripts/pack_starry.py" "$PROJ" "$project_dir/ap"
     if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
         printf 'set(dashboard_starry ON)\n' >> "$project_dir/ap/pcb1_2.cmake"

@@ -9,6 +9,9 @@
  */
 #include "hyperx_speedometer.h"
 #include "hyperx_assets.h"
+#ifdef DASHBOARD_FUCHUN
+#include "fuchun.h"
+#endif
 #include "ui_mode.h"
 #if UI_MODE == 2
 #include "hyperx_sectors.h"
@@ -36,7 +39,7 @@ static lv_obj_t *dial;
 static lv_obj_t *digits[3];
 static lv_obj_t *gear_label;
 static int display_percent = -2; /* -2 voltage mode, -1 missing SOC */
-#ifndef DASHBOARD_STARRY
+#if !defined(DASHBOARD_STARRY) && !defined(DASHBOARD_FUCHUN)
 static lv_obj_t *status_panel;
 #endif
 static lv_obj_t *light_icons, *power_row, *voltage, *current;
@@ -87,7 +90,12 @@ static void icon_line(lv_layer_t *layer, int x, int y, int xx, int yy,
 
 static void draw_turn(lv_layer_t *layer, int x, int y, int dir, bool lit)
 {
+#ifdef DASHBOARD_FUCHUN
+    if (!lit) return;
+    const uint32_t color = FC_JADE;
+#else
     const uint32_t color = lit ? 0x42E87E : 0x30363B;
+#endif
     lv_draw_triangle_dsc_t tip;
     lv_draw_triangle_dsc_init(&tip);
     tip.color = lv_color_hex(color);
@@ -107,14 +115,28 @@ static void draw_lights(lv_event_t *event)
     lv_obj_get_coords(lv_event_get_target_obj(event), &area);
     lv_layer_t *layer = lv_event_get_layer(event);
     const int y = area.y1 + 17;
+#ifdef DASHBOARD_FUCHUN
+    draw_turn(layer, area.x1 + 12, y, -1, turn_left && turn_on);
+    draw_turn(layer, area.x1 + 109, y, 1, turn_right && turn_on);
+#else
     draw_turn(layer, area.x1 + 19, y, -1, turn_left && turn_on);
     draw_turn(layer, area.x1 + 137, y, 1, turn_right && turn_on);
+#endif
 
     /* One telltale position: down-sloping low beams or level high beams. */
     const bool low = beam_mode == HYPERX_BEAM_LOW;
+#ifdef DASHBOARD_FUCHUN
+    if (beam_mode == HYPERX_BEAM_OFF) return;
+    const uint32_t color = low ? FC_JADE : 0x104b88;
+#else
     const uint32_t color = low ? 0x42E87E :
                            beam_mode == HYPERX_BEAM_HIGH ? 0x47A8FF : 0x30363B;
+#endif
+#ifdef DASHBOARD_FUCHUN
+    const int x = area.x1 + 48;
+#else
     const int x = area.x1 + 61;
+#endif
     lv_draw_arc_dsc_t lens;
     lv_draw_arc_dsc_init(&lens);
     lens.center.x = x;
@@ -168,12 +190,23 @@ static lv_obj_t *meter_label(const char *text, int x, int y, int width,
                              const lv_font_t *font, uint32_t color)
 {
     lv_obj_t *label = lv_label_create(power_row);
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_remove_style_all(label);
+#endif
     lv_obj_set_pos(label, x, y);
     lv_obj_set_width(label, width);
+#ifdef DASHBOARD_FUCHUN
+    lv_label_set_long_mode(label,LV_LABEL_LONG_CLIP);
+    lv_obj_set_style_text_align(label,LV_TEXT_ALIGN_LEFT,0);
+#else
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+#endif
     lv_obj_set_style_text_font(label, font, 0);
     lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
     lv_label_set_text(label, text);
+#ifdef DASHBOARD_FUCHUN
+    fc_legible(label);
+#endif
     return label;
 }
 
@@ -185,7 +218,7 @@ static void startup_step(void *obj, int32_t ms)
     else if (ms <= 1080) draw_speed(KMH_MAX * (1080 - ms) / 360.0f);
     else {
         draw_speed(0);
-#ifndef DASHBOARD_STARRY
+#if !defined(DASHBOARD_STARRY) && !defined(DASHBOARD_FUCHUN)
         lv_obj_remove_flag(status_panel, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_style_bg_opa(status_panel, (ms - 1080) * LV_OPA_COVER / 220, 0);
 #endif
@@ -201,7 +234,7 @@ static void startup_complete(lv_anim_t *anim)
 {
     (void)anim;
     startup = false;
-#ifndef DASHBOARD_STARRY
+#if !defined(DASHBOARD_STARRY) && !defined(DASHBOARD_FUCHUN)
     lv_obj_set_style_bg_opa(status_panel, LV_OPA_COVER, 0);
     lv_obj_remove_flag(status_panel, LV_OBJ_FLAG_HIDDEN);
 #endif
@@ -215,6 +248,7 @@ static void startup_complete(lv_anim_t *anim)
 }
 
 /* ---------------- 指针 ---------------- */
+#ifndef DASHBOARD_FUCHUN
 static void pointer_line(lv_layer_t *layer, int x, int y, float angle,
                          int inner, int outer, int width, uint32_t color, int opa)
 {
@@ -363,6 +397,13 @@ static void draw_dial(lv_event_t *event)
 #endif
 }
 
+#else
+static void draw_dial(lv_event_t *event)
+{
+    fc_speed_band(event);
+}
+#endif
+
 static void update_digits(int kmh)
 {
     if (kmh == shown_kmh) return;
@@ -370,6 +411,11 @@ static void update_digits(int kmh)
 
     char text[4];
     snprintf(text, sizeof(text), "%d", kmh);
+#ifdef DASHBOARD_FUCHUN
+    /* Leave the top of the bamboo scale clear of a third digit. */
+    lv_obj_set_x(digits[0],kmh>=100?39:56);
+    lv_label_set_text(digits[0],kmh<0?"--":text);
+#else
     const int count = kmh < 0 ? 0 : (kmh >= 100) ? 3 : ((kmh >= 10) ? 2 : 1);
     int width = (count - 1) * 2;
     for (int i = 0; i < count; i++) width += hyperx_digits[text[i] - '0']->header.w;
@@ -396,6 +442,7 @@ static void update_digits(int kmh)
             d_vis[i] = false;
         }
     }
+#endif
 }
 
 #if UI_MODE == 2
@@ -427,9 +474,14 @@ void hyperx_speedometer_create(lv_obj_t *parent)
     lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(root, deleted, LV_EVENT_DELETE, NULL);
 
+#ifdef DASHBOARD_FUCHUN
+    fc_art(root,42);
+    fc_caption(root, 122, 132, 116, &lv_font_montserrat_14, FC_INK, "km/h");
+#else
     lv_obj_t *background = lv_image_create(root);
     lv_image_set_src(background, &hyperx_backplate);
     lv_obj_set_pos(background, 0, 0);
+#endif
 
 #if UI_MODE == 2
     for (int i = 0; i < HX_SECTOR_COUNT; i++) {
@@ -448,13 +500,21 @@ void hyperx_speedometer_create(lv_obj_t *parent)
     lv_obj_remove_flag(dial, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(dial, draw_dial, LV_EVENT_DRAW_MAIN, NULL);
 
+#ifdef DASHBOARD_FUCHUN
+    digits[0] = fc_caption(root, 56, 82, 248, &fc_num86, FC_INK, "");
+#else
     for (int i = 0; i < 3; i++) digits[i] = lv_image_create(root);
+#endif
 
-#ifdef DASHBOARD_STARRY
+#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_FUCHUN)
     /* The artwork has no logo to cover. Draw the telltales directly on it. */
     light_icons = lv_obj_create(root);
     lv_obj_remove_style_all(light_icons);
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_set_pos(light_icons, FC_SIGNAL_X, 164);
+#else
     lv_obj_set_pos(light_icons, CX - 78, 113);
+#endif
 #else
     /* The logo is part of the backplate; this inset replaces just that area. */
     status_panel = lv_obj_create(root);
@@ -470,18 +530,31 @@ void hyperx_speedometer_create(lv_obj_t *parent)
     lv_obj_remove_style_all(light_icons);
     lv_obj_set_pos(light_icons, 0, 0);
 #endif
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_set_size(light_icons, 122, 35);
+#else
     lv_obj_set_size(light_icons, 156, 35);
+#endif
     lv_obj_remove_flag(light_icons, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(light_icons, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_event_cb(light_icons, draw_lights, LV_EVENT_DRAW_MAIN, NULL);
 
-#ifdef DASHBOARD_STARRY
+#if defined(DASHBOARD_STARRY) || defined(DASHBOARD_FUCHUN)
+#ifdef DASHBOARD_FUCHUN
+    const uint32_t meter_color = FC_INK;
+#else
     const uint32_t meter_color = 0xfff1c5;
+#endif
     gear_label = lv_label_create(light_icons);
     lv_obj_remove_style_all(gear_label);
     lv_obj_set_size(gear_label, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
     lv_obj_set_style_text_color(gear_label, lv_color_hex(meter_color), 0);
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_align(gear_label, LV_ALIGN_CENTER, 17, 0);
+    fc_legible(gear_label);
+#else
     lv_obj_align(gear_label, LV_ALIGN_CENTER, 20, 0);
+#endif
 #else
     lv_obj_t *badge = lv_obj_create(light_icons);
     lv_obj_remove_style_all(badge);
@@ -498,18 +571,32 @@ void hyperx_speedometer_create(lv_obj_t *parent)
     lv_obj_set_style_text_color(gear_label, lv_color_white(), 0);
     lv_obj_center(gear_label);
 #endif
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_set_style_text_font(gear_label,&fc_num24,0);
+#else
     lv_obj_set_style_text_font(gear_label, &lv_font_montserrat_20, 0);
+#endif
     lv_label_set_text_static(gear_label, "--");
 
     power_row = lv_obj_create(root);
     lv_obj_remove_style_all(power_row);
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_set_pos(power_row, FC_SIGNAL_X, 194);
+#else
     lv_obj_set_pos(power_row, CX - 93, 278);
     lv_obj_set_size(power_row, 186, 26);
+#endif
     lv_obj_remove_flag(power_row, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(power_row, LV_OBJ_FLAG_HIDDEN);
+#ifdef DASHBOARD_FUCHUN
+    lv_obj_set_size(power_row, 120, 50);
+    voltage = meter_label("--.- V", 0, 0, 120, &fc_num24, meter_color);
+    current = meter_label("--.- A", 0, 25, 120, &fc_num24, meter_color);
+#else
     voltage = meter_label("--.- V", 0, 0, 92, &lv_font_montserrat_20, meter_color);
     current = meter_label("--.- A", 83, 0, 103, &lv_font_montserrat_20, meter_color);
 
+#endif
     startup = true;
     turn_left = turn_right = turn_on = false;
     beam_mode = HYPERX_BEAM_OFF;
@@ -585,7 +672,7 @@ void hyperx_speedometer_set_power(bool voltage_valid, uint16_t decivolts,
     if (!root) return;
     if (display_percent == -2) set_meter_text(voltage, voltage_valid, decivolts, 'V');
     else {
-        char text[12] = "-- %";
+        char text[16] = "-- %";
         if (display_percent >= 0) snprintf(text, sizeof(text), "%d %%", display_percent);
         if (strcmp(lv_label_get_text(voltage), text)) lv_label_set_text(voltage, text);
     }
@@ -602,13 +689,17 @@ static void draw_speed(float kmh)
     const float deg = A_MIN + ANG_PER_KMH * kmh;
     const int kmh_i = (int)lroundf(kmh);
 
-#if UI_MODE == 0
+#if UI_MODE == 0 || defined(DASHBOARD_FUCHUN)
     speed_f = kmh;
     speed = kmh_i;
 #if !UI_NO_DIGITS
     update_digits(unavailable ? -2 : kmh_i);
 #endif
+#ifdef DASHBOARD_FUCHUN
+    fc_band_update(dial,kmh_i,KMH_MAX);
+#else
     lv_obj_invalidate(dial);
+#endif
 #else
     if (fabsf(deg - drawn_deg) > 0.01f) {
         lv_area_t u, t;
