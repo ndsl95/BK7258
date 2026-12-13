@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "dashboard_model.h"
-#include "fardriver.h"
+#include "motor_sample.h"
 
 #define BMS_BLE_RESULTS 9
 #define BMS_BLE_RETRIES 3

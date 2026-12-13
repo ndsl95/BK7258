@@ -12,6 +12,12 @@
 /code/patches/lv_port_disp.c
 /code/projects/wb5e_demo/
 /code/projects/wb5e_lvgl/cp/wifi_local.h
+/code/projects/wb5e_lvgl/ap/device_links/
+/code/projects/wb5e_lvgl/ap/device_links.cmake
+/code/projects/wb5e_lvgl/ap/ant_status.[ch]
+/code/projects/wb5e_lvgl/ap/fardriver.[ch]
+/code/projects/wb5e_lvgl/ap/binding_store.[ch]
+/code/projects/wb5e_lvgl/ap/bms_ble.c
 /doc/**/backup-*/
 /doc/**/source-sync-backup/
 __pycache__/

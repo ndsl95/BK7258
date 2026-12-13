@@ -1,6 +1,6 @@
 #pragma once
 #include "lvgl.h"
-#include "fardriver.h"
+#include "motor_sample.h"
 #include "sc7a20.h"
 #define FC_INK 0x1d211b
 #define FC_PAPER 0xf6f0db
