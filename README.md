@@ -62,6 +62,10 @@
 
 **42 套主题中，富春山居图和凯风快晴由项目作者手动调整，其余 40 套由 AI 自动生成。** 其中富春山居图、凯风快晴和星月夜已有实板记录。每个固件对应一套主题，换主题需要配套的固件和资源。
 
+[40 套随速动效](doc/bk7258-motion-gallery-20261214/README.md) · [下载离线交互页](doc/bk7258-motion-gallery-20261214/index.html?raw=true) · [36 套新动效连播](doc/bk7258-motion-gallery-20261214/gallery.mp4) · [七页自由布局图鉴](doc/bk7258-free-dials-20261214/README.md)
+
+下载交互页后用浏览器打开，拖动车速即可观察浪头倾泻、马蹄扬尘和灯塔扫光。动效使用模拟数据，星月夜的新版动效也仅在浏览器中验证。
+
 ### 已上板的三套主题
 
 | [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [40 凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md) | [01 星月夜](doc/bk7258-starry-night-20261212/README.md) |

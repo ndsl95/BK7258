@@ -4,6 +4,7 @@
 
 - [主板与接口](revc-jlc-20261128/README.md) · [外壳与配件](bk7258-enclosure-hardware-20261214/BK7258_外壳模型参数与配件选型指南.md) · [模型渲染与动画](showcase/README.md)
 - [富春山居图](bk7258-fuchun-20261214/RELEASE.md) · [星月夜](bk7258-starry-night-20261212/README.md) · [凯风快晴](bk7258-kaifeng-20261214/RELEASE.md) · [版本记录](releases/changelog.md)
+- [40 套随速动效](bk7258-motion-gallery-20261214/README.md) · [自由布局图鉴](bk7258-free-dials-20261214/README.md) · [圆屏仪表设计技能](skills/round-dashboard-ui/SKILL.md)
 
 ---
 

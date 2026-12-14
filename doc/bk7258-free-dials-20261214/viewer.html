@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自由布局 · BK7258</title>
+<style>
+:root{color-scheme:dark;--fg:#f6f2e8;--dim:#aaaeb3;--gold:#ecc488;--line:#353637;--base:#101112}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1420px;background:var(--base);color:var(--fg);font:15px/1.6 "Microsoft YaHei",sans-serif;padding:0 4vw}
+button,select,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select{border:0;background:none;padding:0}
+button:hover,a:hover{color:var(--gold)} button:focus-visible,select:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+header,.row,nav,.actions,.tabs{display:flex;align-items:center;gap:16px}
+header,.row{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+header b{font-size:18px;letter-spacing:.07em}header svg{vertical-align:middle;margin-right:10px}
+small,.dim,footer{color:var(--dim);font-size:13px}
+.tag{font:600 12px Consolas,monospace;color:var(--gold);letter-spacing:.13em}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:31px 0 22px;gap:3vw;max-width:1090px;margin:auto}
+.screen{position:relative;display:grid;place-items:center}
+#main{width:min(100%,390px);height:auto;display:block;border-radius:50%;box-shadow:0 0 0 2px #080909,0 0 0 3px #595c5c,0 0 0 8px #242526,0 12px 35px #000a;cursor:pointer;touch-action:manipulation}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,38px);font-weight:600;letter-spacing:.035em;margin:6px 0}h2{font-size:23px;font-weight:500}
+nav button{font:24px Arial;width:37px;height:37px;border:1px solid #4a4b4b;border-radius:50%}
+nav{gap:9px}
+#note{color:var(--dim);line-height:1.7;font-size:14px;min-height:50px}
+#readout{margin:13px 0;padding:15px 0;border-block:1px solid var(--line)}
+#readout .row{margin:9px 0}
+input[type=range]{accent-color:var(--gold);width:100%;margin:9px 0 4px}output{font:600 16px Consolas;color:var(--gold)}
+select,.actions button,.tabs button{background:#202224;border:1px solid #3a3b3d;border-radius:7px;font-size:14px;padding:6px 11px}
+.actions{gap:8px;flex-wrap:wrap}
+button.active,.actions button.active{background:#eac795;color:#221a12;border-color:#eac795}
+#export{color:var(--gold);font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);padding:18px 0 31px;gap:8px}
+.strip button{color:var(--dim);border-bottom:2px solid transparent;padding:7px 1px 14px;font-size:14px}
+.strip button.current{border-color:var(--gold);color:var(--gold)}
+.strip canvas{width:min(90%,120px);display:block;margin:0 auto 10px}
+#library{padding:24px 0;border-top:1px solid var(--line);scroll-margin:12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 16px;margin:24px 0 36px}
+#grid canvas{display:block;width:100%;margin-bottom:12px}
+#grid button{font-size:15px}#grid button:hover canvas{transform:translateY(-3px)}
+#grid button .tag{margin-right:7px}footer{padding:21px 0 36px;border-top:1px solid var(--line)}
+@media(max-width:800px){body{padding:0 18px}.hero{grid-template-columns:1fr;gap:30px}#main{width:min(91%,360px)}.strip{grid-template-columns:repeat(4,1fr);padding:0 0 20px}.strip button{font-size:12px}.row{gap:6px}.hero section{margin:0 auto;width:100%;max-width:490px}header small{display:none}#grid{grid-template-columns:repeat(2,1fr)}#grid button{font-size:13px}.actions button,select{font-size:13px;padding:6px 8px}h2{font-size:20px}#note{min-height:0}#library .row{flex-wrap:wrap}}
+</style>
+<header id="top"><b><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#ecc488" stroke-width="2"><circle cx="15" cy="15" r="13"/><path d="M6 19q9 -18 18 0M15 19l5 -10"/><circle cx="15" cy="19" r="1.8" fill="#ecc488"/></svg>自由布局</b><small>BK7258　 /　360 × 360　 /　模拟数据</small><a href="#library">浏览 40 套主题 ↓</a></header>
+<div class="hero">
+<div class="screen"><canvas id="main" width="720" height="720" tabindex="0"></canvas></div>
+<section>
+<div class="row"><div class="tag" id="caption"></div><nav><button aria-label="上一套" id="prev">‹</button><button aria-label="下一套" id="next">›</button></nav></div>
+<h1 id="heading"></h1>
+<p id="note"></p>
+<div id="readout">
+<div class="row"><span id="pageName"></span><output id="speed"></output></div>
+<input aria-label="车速" type="range" min="0" max="160" value="68" id="slider">
+<div class="actions" id="presets"><button>常规</button><button>零速</button><button>三位数</button><button>无数据</button><button>过温</button></div>
+<div class="row"><label>远驱 <select id="fd" aria-label="远驱"></select></label><label>保护板 <select id="ant" aria-label="保护板"></select></label></div>
+<div class="actions"><button id="power"></button><button id="lamps"></button><button id="select">短按</button><button id="back">长按</button><button id="toggle">转动</button><button id="motion" hidden>模拟行驶</button></div>
+</div>
+<div class="row"><span class="dim" id="help">点下方缩略图切页</span><a id="export" download>保存 PNG ↓</a></div>
+</section></div>
+<div class="strip" id="tabs"></div>
+<section id="library">
+<div class="row"><h2>全部主题 <small>　40 套</small></h2><select id="compare" aria-label="对照页面"></select></div>
+<div id="grid"></div>
+</section>
+<footer>仅供布局对照，所有读数和操作均为模拟。保留原编号，跳过手调的 32 富春山居图和 40 凯风快晴。第 5 页附驻车姿态。左右方向键换主题，上下方向键换页。</footer>
+<!--JS-->
+<script>
+const el=id=>document.getElementById(id)
+let id=1,pg=0,state={...defaults},targets=[],preset=0,comparison=0
+const main=el('main'),range=el('slider')
+const tests=[{}, {speed:0,current:0,percent:100,lamp:false,turn:false,tilt:0},{speed:128,current:-128.6,soc:false,percent:100,turn:false,right:true,tilt:18},{speed:null,percent:null,current:null,voltage:null,fd:0,ant:0,lamp:false,turn:false},{speed:92,alert:true,turn:false}]
+function resetFocus(){state.phase='main';state.focus=-1}
+function pageTo(i){pg=i;resetFocus();refresh()}
+function cycle(k){id=ids[(ids.indexOf(id)+k+ids.length)%ids.length];refresh()}
+function choose(i){preset=i;state={...defaults,...tests[i]};refresh()}
+function step(k){
+ let linkPg=pg===2||pg===3,dev=pg===2?'ant':'fd'
+ if(k==='back'){
+  if(state.focus>=0||state.phase!=='main')resetFocus()
+  else if(pg===6){if(!state.moving)state.tilt=0}
+  else return pageTo(0)
+ }else if(k==='turn'){
+  if(state.focus===-1)return pageTo(pg===6?4:(pg+1)%6)
+  if(!linkPg||state[dev]||state.phase!=='main')state.focus=1-state.focus
+ }else if(pg===4||pg===6)return pageTo(pg===4?6:4)
+ else if(pg===5){
+  if(state.focus===-1)state.focus=+state.soc
+  else{state.soc=!!state.focus;resetFocus()}
+ }else if(linkPg){
+  if(state.focus===-1)state.focus=0
+  else{
+   let f=state.focus
+   if(state.phase==='main'){state.phase=f?'unbind':'list';state.focus=0}
+   else if(state.phase==='list'){state.phase=f?'bind':'main';state.focus=0}
+   else if(state.phase==='bind'&&!f){state.phase='list';state.focus=0}
+   else{if(f)state[dev]=state.phase==='unbind'?0:1;resetFocus()}
+  }
+ }else return pageTo((pg+1)%6)
+ refresh()
+}
+function refresh(){
+ targets=draw(main,id,pg,state)
+ el('caption').textContent='BK7258   /   '+pad(id)+'   ·   '+(id<19?'风格主题':'名画主题')
+ el('heading').textContent=names[id]
+ el('note').textContent=[
+ '车速由艺术数字和刻度共同表示，红色标记当前值。底部左侧是远驱，右侧是保护板，点图标可进入对应连接页。',
+ '32 串电压按行排列。下划线标出最低和最高单体，底部列出对应串号。',
+ '绿勾表示在线，红点表示正在重连，红叉表示未绑定。点操作文字可模拟搜索和解除绑定。',
+ '转速表使用模拟读数。搜索后选择设备，再确认绑定。解除绑定需再次确认。',
+ '温度缺失时显示双横线。点底部提示或短按进入驻车姿态。',
+ '实心圆表示已保存的读数。短按后转动选择，再短按保存，长按取消。',
+ '仅反映静止时的相对角度。短按返回，长按模拟归零。'
+ ][pg]
+ el('motion').hidden=pg!==6;el('motion').textContent=state.moving?'模拟静止':'模拟行驶'
+ el('pageName').textContent=(pg===6?'05a':pad(pg+1))+'　'+titles[pg]
+ main.setAttribute('aria-label',names[id]+' '+titles[pg]+' 模拟画面')
+ el('speed').textContent=state.speed==null?'-- km/h':state.speed+' km/h'
+ range.value=state.speed??0
+ for(let key of ['fd','ant'])el(key).value=state[key]
+ el('power').textContent=state.soc?'切到电压':'切到电量'
+ el('lamps').textContent=state.lamp?'关闭灯光':'开启灯光'
+ Array.from(el('presets').children).forEach((v,i)=>v.classList.toggle('active',i===preset))
+ for(let [i,b] of [...el('tabs').children].entries()){
+  b.classList.toggle('current',i===pg)
+  draw(b.firstChild,id,i,{...state,phase:'main',focus:-1},1)
+ }
+ el('help').textContent=state.focus>=0?'转动切换选项，短按确认':'点下方缩略图切页'
+}
+function compare(){
+ comparison=+el('compare').value
+ for(let [i,b] of [...el('grid').children].entries())draw(b.firstChild,ids[i],comparison,{},1)
+}
+window.ready=init().then(()=>{
+ for(let [i,title] of titles.entries()){
+  let b=document.createElement('button')
+  b.append(document.createElement('canvas'),title);b.onclick=()=>pageTo(i)
+  el('tabs').append(b);el('compare').add(new Option(title,i))
+ }
+ for(let item of ids){
+  let b=document.createElement('button')
+  b.innerHTML='<canvas></canvas><span class="tag">'+pad(item)+'</span>'+names[item]
+  b.onclick=()=>{id=item;pageTo(comparison);window.scrollTo(0,0)}
+  el('grid').append(b)
+ }
+ for(let key of ['fd','ant']){
+  for(let [i,title] of ['未绑定','在线','重连中'].entries())el(key).add(new Option(title,i))
+  el(key).onchange=()=>{state[key]=+el(key).value;resetFocus();refresh()}
+ }
+ for(let [i,b] of [...el('presets').children].entries())b.onclick=()=>choose(i)
+ el('prev').onclick=()=>cycle(-1);el('next').onclick=()=>cycle(1)
+ el('select').onclick=()=>step('select');el('back').onclick=()=>step('back');el('toggle').onclick=()=>step('turn')
+ el('power').onclick=()=>{state.soc=!state.soc;resetFocus();refresh()}
+ el('motion').onclick=()=>{state.moving=!state.moving;refresh()}
+ el('lamps').onclick=()=>{state.lamp=!state.lamp;state.turn=state.lamp;state.right=false;refresh()}
+ range.oninput=()=>{if(state.speed==null)state={...defaults};state.speed=+range.value;preset=-1;refresh()}
+ el('compare').onchange=compare
+ main.onclick=e=>{
+  let r=main.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*360/r.height
+  let found=targets.find(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)
+  if(!found)return
+  let k=found[4]
+  if(typeof k==='number')return pageTo(k)
+  state.focus=+k.slice(-1);step('select')
+ }
+ el('export').onclick=()=>{
+  let output=document.createElement('canvas');output.width=output.height=360
+  output.getContext('2d').drawImage(main,0,0,360,360)
+  el('export').href=output.toDataURL();el('export').download=pad(id)+'-'+names[id]+'-'+titles[pg]+'.png'
+ }
+ window.onkeydown=e=>{
+  if(/INPUT|SELECT/.test(e.target.tagName))return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')cycle(e.key==='ArrowLeft'?-1:1)
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pageTo((pg+(e.key==='ArrowUp'?6:1))%7)}
+ }
+ refresh();compare()
+})
+</script>
+</html>

@@ -31,6 +31,7 @@
 | 翻页、长短按、车速、演示 | `ap_main.c`、`dashboard_model.c`、`hyperx_speedometer.c`，编码器输入见 [wheel_test.c](../../code/projects/bk7258_screen_test/ap/wheel_test.c) |
 | 电池、控制器、诊断、设置 | `bms_page.c`、`bms_bluetooth_page.c`、`display_pref.c`。公开版使用 `bms_ble.h` 和 `bms_ble_offline.c`。设备通信和绑定存储在仓库外，构建时通过 `BK7258_PROTOCOL_DIR` 显式指定，禁止提交私有实现及 SDK 副本 |
 | 凯风快晴 | `kaifeng.c`、[主题资源与验证](../bk7258-kaifeng-20261214/RELEASE.md)。本主题单独保存七个主页面和驻车姿态图，通用图解仍以富春为例 |
+| 主题设计预览 | [随速动效](../bk7258-motion-gallery-20261214/README.md) 的 build.cjs 引用[自由布局](../bk7258-free-dials-20261214/README.md)的字图、插画和仪表代码，以及 bk7258-starry-sun-20261214/sun.js。compare.cjs 对照[首批四套动效](../bk7258-speed-art-20261214/README.md)。变更时同步离线页、相关视频和对照图，浏览器预览与固件记录分开维护。 |
 | 富春、姿态、星月夜 | `fuchun.c`、`sc7a20.c`、[富春构建资源](../bk7258-fuchun-20261214/RELEASE.md)、[星月夜资源](../bk7258-starry-night-20261212/README.md)、[星月夜安装与打包](../bk7258-starry-deploy-20261212/README.md) |
 | 编译、外部字库与图片 | [build.sh](../../code/scripts/build.sh)、[打包脚本目录](../../code/scripts/)、[NOR 安装器](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)。PCB1_2 用 QSPI1，早期 WB5E 的 QSPI0 接线不适用 |
 | 外壳模型与渲染 | [建模脚本](../../外壳/bk7258_enclosure.py)、[模型目录](../../外壳/BK7258_Motorcycle_Enclosure_RevC/)。目录名沿用 RevC，结构版本查配件指南 |
