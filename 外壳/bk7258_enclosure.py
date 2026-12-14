@@ -211,21 +211,35 @@ def build_middle_frame():
         for hx, hy in PCB_HOLES_ALL:
             ang = math.atan2(hy, hx)
             dist = math.hypot(hx, hy)
-            # Strong structural boss anchored to Middle Frame wall (OD 8.9 mm upper hex housing -> >=1.42 mm corner wall!)
+            ux, uy = math.cos(ang), math.sin(ang)
+            tx, ty = -uy, ux  # tangential unit vector perpendicular to radial line
+            r_wall = PCB_CAVITY_R + 1.4  # embeds 1.4 mm deep into Middle Frame wall for seamless union
+            # Flared trapezoidal gusset (Z = +2.40 -> +5.00 mm): eliminates concave stress notches at boss flanks!
+            # Width expands smoothly from Ø8.9 mm boss tangents to 11.4 mm wide at inner cylinder wall!
+            p1 = (hx + 4.35 * tx, hy + 4.35 * ty)
+            p2 = (hx - 4.35 * tx, hy - 4.35 * ty)
+            p3 = (r_wall * ux - 5.70 * tx, r_wall * uy - 5.70 * ty)
+            p4 = (r_wall * ux + 5.70 * tx, r_wall * uy + 5.70 * ty)
             with BuildSketch(Plane.XY.offset(2.40)):
                 with Locations((hx, hy)):
                     Circle(4.45)   # OD 8.9 mm -> 1.42 mm corner wall, 1.83 mm flat wall around M2.5 hex nut!
-                mid_r = (dist + PCB_CAVITY_R + 1.2) / 2.0
-                span = (PCB_CAVITY_R + 1.2) - dist
-                with Locations((mid_r * math.cos(ang), mid_r * math.sin(ang))):
-                    Rectangle(span, 5.4, rotation=math.degrees(ang))
+                Polygon(p1, p2, p3, p4)
             extrude(amount=Z_STANDOFF_TOP - 2.40)
 
-            # Lower solid cylindrical O-ring landing pad (OD 6.8 mm, flat face -> ZERO 0.70 mm thin lip; M2.5 screw centers O-ring!)
+            # Lower solid cylindrical O-ring landing pad (OD 6.8 mm, Z = +0.80 -> +2.50 mm)
+            # + sturdy lower anchor rib (Z = +1.00 -> +2.50 mm, 6.2 mm wide -> stays 1.0 mm clear of PCB L2 & J2!)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT)):
                 with Locations((hx, hy)):
                     Circle(3.40)
             extrude(amount=2.50 - Z_STANDOFF_BOT)
+
+            q1 = (hx + 2.90 * tx, hy + 2.90 * ty)
+            q2 = (hx - 2.90 * tx, hy - 2.90 * ty)
+            q3 = (r_wall * ux - 3.30 * tx, r_wall * uy - 3.30 * ty)
+            q4 = (r_wall * ux + 3.30 * tx, r_wall * uy + 3.30 * ty)
+            with BuildSketch(Plane.XY.offset(1.00)):
+                Polygon(q1, q2, q3, q4)
+            extrude(amount=2.50 - 1.00)
 
             # M2.5 clearance bore straight through standoff (Z = +0.70 -> +5.10 mm)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT - 0.1)):
