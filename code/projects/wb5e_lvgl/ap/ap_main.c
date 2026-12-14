@@ -101,7 +101,9 @@ enum {
     DASH_DIAG,
     DASH_SETTINGS,
     DASH_PAGE_COUNT = DASH_SETTINGS,
-#ifdef DASHBOARD_ART
+#ifdef DASHBOARD_KAIFENG
+    DASH_IMU, DASH_VENT, DASH_TOTAL = DASH_VENT,
+#elif defined(DASHBOARD_ART)
     DASH_IMU, DASH_TOTAL = DASH_IMU,
 #else
     DASH_TOTAL = DASH_PAGE_COUNT,
@@ -252,6 +254,11 @@ static lv_obj_t *ensure_page(unsigned page)
         *screen = fc_imu_create();
     } else
 #endif
+#ifdef DASHBOARD_KAIFENG
+    if (page == DASH_VENT) {
+        *screen = kf_vent_create();
+    } else
+#endif
     if (page == DASH_BMS) {
         *screen = bms_page_create(&battery);
     } else if (page == DASH_DIAG) {
@@ -299,6 +306,7 @@ static void present_page_request(void)
         if ((active == DASH_BLUETOOTH || active == DASH_CONTROLLER) &&
             bms_bluetooth_wheel(active == DASH_CONTROLLER, request.step, request.long_press)) return;
 #ifdef DASHBOARD_KAIFENG
+        if (active == DASH_VENT && kf_vent_wheel(request.step,request.long_press)) return;
         if (active == DASH_BMS && kf_cell_wheel(request.step,request.long_press)) return;
 #endif
         if (active == DASH_SETTINGS && dashboard_settings_wheel(request.step, request.long_press)) return;
@@ -321,7 +329,17 @@ static void present_page_request(void)
 #ifdef DASHBOARD_ART
         if (current == DASH_IMU) current = DASH_DIAG;
 #endif
+#ifdef DASHBOARD_KAIFENG
+        /* Keep the existing CLI id 7 for the parked attitude subpage. */
+        static const unsigned order[] = {DASH_HOME,DASH_BMS,DASH_BLUETOOTH,DASH_CONTROLLER,
+                                         DASH_DIAG,DASH_SETTINGS,DASH_VENT};
+        int index=0, count=sizeof(order)/sizeof(order[0]);
+        while (index<count && order[index]!=current) ++index;
+        if (index==count) return;
+        page=order[(index+request.step+count)%count];
+#else
         page = DASH_HOME + (current - DASH_HOME + request.step + DASH_PAGE_COUNT) % DASH_PAGE_COUNT;
+#endif
     }
     if (page < DASH_HOME || page > DASH_TOTAL) return;
 #if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
@@ -337,6 +355,7 @@ static void present_page_request(void)
     if (lv_screen_active() != next) {
 #ifdef DASHBOARD_KAIFENG
         if(page == DASH_BMS) kf_cell_enter();
+        if(page == DASH_VENT) kf_vent_enter();
 #endif
 #ifdef DASHBOARD_ART
         if (page == DASH_IMU) fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
@@ -670,7 +689,11 @@ static const struct cli_command qspi_probe_commands[] = {
     {"fd_scan", "fd_scan", fd_scan_cmd},
     {"ant_scan", "ant_scan", ant_scan_cmd},
     {"touch_status", "touch_status", touch_status_cmd},
+#ifdef DASHBOARD_KAIFENG
+    {"dash_page", "dash_page 1(home)|2(BMS)|3(ANT)|4(FD)|5(temp)|6(display)|7(tilt)|8(vent)", dashboard_page_cmd},
+#else
     {"dash_page", "dash_page 1(dashboard)|2(BMS)|3(Bluetooth settings)|4(FarDriver)|5(temperature)|6(settings)", dashboard_page_cmd},
+#endif
     {"dash_swipe", "dash_swipe left|right", dashboard_swipe_cmd},
     {"demo_speed", "demo_speed 1|2|4|8|16", demo_speed_cmd},
     {"dash_test", "dash_test 0(clear)|1(left low)|2(right high)|3(hazard)|4(random)", dashboard_test_cmd},
@@ -743,7 +766,7 @@ static void wb5e_start(void)
 #endif
 
 #ifdef DASHBOARD_KAIFENG
-    LOGI("DASH_THEME kaifeng pages=6 imu=7 assets=embedded vent=80\r\n");
+    LOGI("DASH_THEME kaifeng pages=7 imu=7 vent_page=8 assets=embedded vent_default=%u\r\n",VENT_DEFAULT);
 #elif defined(DASHBOARD_FUCHUN)
     LOGI("DASH_THEME fuchun pages=6 imu=7 assets=embedded\r\n");
 #elif defined(DASHBOARD_STARRY)

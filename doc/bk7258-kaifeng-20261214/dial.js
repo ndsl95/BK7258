@@ -3,8 +3,8 @@ const canvas=document.querySelector('#screen'),ctx=canvas.getContext('2d');
 const sheet=document.createElement('canvas');sheet.width=sheet.height=720;
 const c=sheet.getContext('2d');c.scale(2,2);c.imageSmoothingQuality='high';
 const art=document.querySelector('#art'),letters=document.querySelector('#digits');
-const names=['行车首页','电池保护板','保护板连接','控制器连接','温度与故障','显示设置','驻车姿态'];
-const base={level:undefined,trail:null,cell:-1,dialog:'',fdChoice:0,bmsChoice:0,zeroed:false,retry:3,page:0,v:68,threshold:80,amps:18.4,soc:false,pct:76,fd:1,bms:1,left:true,right:false,beam:true,blink:true,gear:2,alert:false,tilt:-12,moving:false};
+const names=['行车首页','电池保护板','保护板连接','控制器连接','温度与故障','显示设置','驻车姿态','喷发速度'];
+const base={level:undefined,trail:null,cell:-1,dialog:'',fdChoice:0,bmsChoice:0,zeroed:false,retry:3,page:0,v:68,threshold:75,ventDraft:null,ventSaved:false,amps:18.4,soc:false,pct:76,fd:1,bms:1,left:true,right:false,beam:true,blink:true,gear:2,alert:false,tilt:-12,moving:false};
 const s={...base};
 function paint(p,col,edge,w=1){
  if(col){c.fillStyle=col;c.fill(p)}

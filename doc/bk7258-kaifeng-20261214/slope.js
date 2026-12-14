@@ -103,7 +103,7 @@ function spray(t,past){
  for(let i=0;i<236;i++){
   const fine=i<130,life=fine?1.63:1.16;
   const age=(t+((i*.61803399)%1)*life)%life;
-  const load=past(age),force=smooth((load-.97)/.38),first=smooth((load-.88)/.18);
+  const load=past(age),force=smooth((load-1)/.35),first=smooth((load-1)/.06);
   if(first<.01)continue;
   const gain=.09*first+.91*force;
   const phase=t-age;

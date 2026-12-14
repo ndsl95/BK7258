@@ -6,7 +6,7 @@
 
 | 本次变化 | 直接维护的文件 | 同步检查 |
 | --- | --- | --- |
-| 功能、按键、绑定、演示逻辑 | [操作图解](../showcase/guide.md) 的步骤、按键表、状态说明 | [首页](../../README.md)「快速上手」「六个页面」「项目进度」。只更新受影响的部分 |
+| 功能、按键、绑定、演示逻辑 | [操作图解](../showcase/guide.md) 的步骤、按键表、状态说明 | [首页](../../README.md)「快速上手」「仪表页面」「项目进度」。只更新受影响的部分 |
 | 页面布局或图标 | `doc/showcase/pages/01.png` 至 `06.png`，依次为仪表、电芯、保护板连接、控制器连接、诊断、设置 | 搜索、列表、确认、选择、姿态图分别为同目录的 `search.png`、`list.png`、`bind.png`、`select.png`、`tilt.png`。连接状态对照图为 [link.png](../bk7258-fuchun-20261214/link.png) |
 | 新增主题、手动调整、首次上板 | 按下方主题规则更新 [首页图库](../../README.md#主题图库) 和 [展示说明](../showcase/README.md) | 核对封面图注、来源、分组、数量、图片替代文字。首次上板还要核对「固件与烧录」及项目进度 |
 | 固件定版或修复 | [版本记录](../releases/changelog.md) 写明日期、主题、变化、验证范围。定版时更新对应主题说明 | 有新归档才更新 [版本索引](../releases/README.md) 和校验清单。安装依赖或步骤变化再改 [烧录说明](../releases/flashing.md) |
@@ -19,7 +19,7 @@
 - **制作方式与验证进度分开记。** 作者确认首批 42 套中，**32 富春山居图、40 凯风快晴**由作者手动调整，其余 40 套为 AI 自动生成。**01 星月夜**是 AI 生成且已上板的例子。后续以作者确认及实际验证记录为准，不能从上板、提交者或文件时间推断制作方式。
 - 新主题沿用两位编号，先查 `doc/showcase/themes/gallery/` 的已有编号，取未占用的新号。调整已有主题保留编号。同一主题在首页图库中只展示一次。移入已上板组时从预览组移除，同时改组标题、总数和图注。
 - 图库使用 `doc/showcase/themes/gallery/NN.webp`。凯风快晴静帧用 `doc/showcase/themes/kaifeng.png`，星月夜用 `doc/showcase/themes/starry.png`。保留图鉴原稿 `gallery/40.webp`、`gallery/32.webp` 和 `gallery/01.webp` 作对照。**页码与主题编号是两套编号。**
-- 作者手动调整的主题各用一张六页表。行车首页用 `doc/showcase/animations/fuchun.gif` 或 `doc/showcase/animations/kaifeng.gif`，保留富春静帧 `doc/showcase/pages/01.png` 和凯风静帧 `doc/showcase/themes/kaifeng.png`。另五页用静帧，驻车姿态是第 5 页的子页。界面变化时同步核对首页六页表、已上板图库、调整前后对照和各自的定版说明。
+- 作者手动调整的主题各用一张页面表。富春六页，凯风快晴七页。行车首页用 `doc/showcase/animations/fuchun.gif` 或 `doc/showcase/animations/kaifeng.gif`，保留富春静帧 `doc/showcase/pages/01.png` 和凯风静帧 `doc/showcase/themes/kaifeng.png`。其余页面用静帧，凯风快晴的第 7 页与编辑状态见 [喷发速度图解](../showcase/guide.md#调节喷发速度)。驻车姿态是第 5 页的子页。界面变化时同步核对首页页面表、已上板图库、调整前后对照和各自的定版说明。
 - `01-18.webp` 和 `19-42.webp` 是首批六页设计长图，位于 `doc/showcase/themes/`。第二张的行号加 18 才是主题编号。新增主题不会自动进入旧长图，按实际收录范围标注。
 
 ## 从哪里查实现
@@ -30,7 +30,7 @@
 | --- | --- |
 | 翻页、长短按、车速、演示 | `ap_main.c`、`dashboard_model.c`、`hyperx_speedometer.c`，编码器输入见 [wheel_test.c](../../code/projects/bk7258_screen_test/ap/wheel_test.c) |
 | 电池、控制器、诊断、设置 | `bms_page.c`、`bms_bluetooth_page.c`、`display_pref.c`。公开版使用 `bms_ble.h` 和 `bms_ble_offline.c`。设备通信和绑定存储在仓库外，构建时通过 `BK7258_PROTOCOL_DIR` 显式指定，禁止提交私有实现及 SDK 副本 |
-| 凯风快晴 | `kaifeng.c`、[主题资源与验证](../bk7258-kaifeng-20261214/RELEASE.md)。本主题单独保存七页图，通用图解仍以富春为例 |
+| 凯风快晴 | `kaifeng.c`、[主题资源与验证](../bk7258-kaifeng-20261214/RELEASE.md)。本主题单独保存七个主页面和驻车姿态图，通用图解仍以富春为例 |
 | 富春、姿态、星月夜 | `fuchun.c`、`sc7a20.c`、[富春构建资源](../bk7258-fuchun-20261214/RELEASE.md)、[星月夜资源](../bk7258-starry-night-20261212/README.md)、[星月夜安装与打包](../bk7258-starry-deploy-20261212/README.md) |
 | 编译、外部字库与图片 | [build.sh](../../code/scripts/build.sh)、[打包脚本目录](../../code/scripts/)、[NOR 安装器](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)。PCB1_2 用 QSPI1，早期 WB5E 的 QSPI0 接线不适用 |
 | 外壳模型与渲染 | [建模脚本](../../外壳/bk7258_enclosure.py)、[模型目录](../../外壳/BK7258_Motorcycle_Enclosure_RevC/)。目录名沿用 RevC，结构版本查配件指南 |
