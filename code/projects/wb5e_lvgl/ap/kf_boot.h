@@ -1,0 +1,64 @@
+/* An asset-independent splash. Even the read error must work without U2. */
+static void kf_boot_digit(int x,int y,unsigned digit){
+ static const uint8_t mask[]={63,6,91,79,102,109,125,7,127,111};
+ static const int8_t ends[][4]={{1,0,9,0},{10,1,10,9},{10,11,10,19},
+   {1,20,9,20},{0,11,0,19},{0,1,0,9},{1,10,9,10}};
+ for(int i=0;i<7;i++)if(mask[digit]&(1<<i)){
+  const int8_t *p=ends[i];
+  stroke(x+p[0],y+p[1],x+p[2],y+p[3],3,WHITE);
+ }
+}
+static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
+ const pixel sky=RGB(0x071e33),dusk=RGB(0x104465),sun=RGB(0xffbc60);
+ const pixel cloud=RGB(0x82b4c5),vermilion=RGB(0xe64a27);
+ for(int y=0;y<360;y++){
+  int d=y-180;
+  int span=(int)sqrtf(180*180-d*d);
+  int light=LV_MAX(0,32-abs(y-204)/4);
+  rect(180-span,y,span*2,1,mix(sky,dusk,light));
+ }
+ /* The sun rises in step with verified bytes. Clouds keep drifting on retry. */
+ int h=137-(int)percent*49/100;
+ disc(200,h,36,sun);
+ for(int y=-34;y<=34;y++){
+  int half=(int)sqrtf(35*35-y*y);
+  rect(200-half,h+y,2*half+1,1,mix(GOLD,vermilion,(y+35)*28/70));
+ }
+ int wind=lroundf(13*sinf(elapsed*.004f));
+ for(int i=0;i<2;i++){
+  int x=i?249+wind:104-wind,y=i?128:109;
+  stroke(x-34,y,x+28,y,2,cloud);stroke(x-23,y-5,x+10,y-5,3,cloud);
+  stroke(x-7,y-10,x+20,y-10,1,cloud);stroke(x+21,y+6,x+42,y+6,1,cloud);
+ }
+ /* Two faces of Fuji, with irregular snow ridges and reflection. */
+ for(int y=0;y<=79;y++){
+  int w=12+y*3/4+y*y/150,mid=177-y/4;
+  rect(180-w,124+y,mid-180+w,1,RGB(0x932c28));
+  rect(mid,124+y,180+w-mid,1,mix(vermilion,RED,y/3));
+ }
+ static const int8_t ridges[][2]={{-45,41},{-21,23},{-19,46},{-5,16},{11,30},{14,12},{39,36}};
+ for(int i=0;i<7;i++){
+  int x=167+4*i;
+  for(int j=-3;j<=3;j++)stroke(x+j,125,180+ridges[i][0],124+ridges[i][1],1,i<2?RGB(0xd3d8ce):WHITE);
+ }
+ stroke(168,125,178,127,4,WHITE);stroke(178,127,192,125,4,WHITE);
+ for(int i=0;i<4;i++){
+  int dx=wind*(i%2?1:-1)/3,len=116-23*i;
+  stroke(180-len+dx,205+5*i,180+len+dx,205+5*i,2,i?cloud:GOLD);
+ }
+ stroke(85,249,275,249,5,RGB(0x345369));
+ if(error){
+  stroke(85,249,275,249,3,vermilion);
+  stroke(171,268,189,286,4,vermilion);stroke(171,286,189,268,4,vermilion);
+  return;
+ }
+ int edge=85+190*percent/100;
+ if(percent)stroke(85,249,edge,249,5,GOLD);
+ disc(edge,249,4,WHITE);
+ int x=percent==100?149:percent>=10?157:165;
+ if(percent==100){kf_boot_digit(x,268,1);x+=16;}
+ if(percent>=10){kf_boot_digit(x,268,percent/10%10);x+=16;}
+ kf_boot_digit(x,268,percent%10);x+=19;
+ stroke(x,285,x+11,271,2,GOLD);
+ disc(x+1,272,2,GOLD);disc(x+10,284,2,GOLD);
+}

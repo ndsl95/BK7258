@@ -20,7 +20,8 @@ sync_file() {
         cp -- "$source_file" "$target_file"
     fi
 }
-if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor || "$PROJ" == bk7258_bms_nor_install ]]; then
+if [[ "${BK7258_THEME:-}" != kaifeng && "${BK7258_THEME:-}" != kaifeng_nor &&
+      ( "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor || "$PROJ" == bk7258_bms_nor_install ) ]]; then
     python3 "$TASK_ROOT/code/scripts/pack_bms_backdrop.py" \
         "$TASK_ROOT/code/projects/wb5e_lvgl/ap/bms_backdrop.inc" \
         "$TASK_ROOT/firmware/bms_backdrop_assets.bin" "$project_dir/ap/bms_nor_pack.h"
@@ -53,6 +54,7 @@ if [[ "$PROJ" == bk7258_bms_nor_install ]]; then
         sync_file "$TASK_ROOT/code/projects/bk7258_peripheral_test/cp/$file" "$project_dir/cp/$file"
     done
     for file in bms_backdrop.inc bms_spi_nor.c bms_spi_nor.h; do
+        if [[ "${BK7258_THEME:-}" == kaifeng_nor && "$file" == bms_backdrop.inc ]]; then continue; fi
         sync_file "$TASK_ROOT/code/projects/wb5e_lvgl/ap/$file" "$project_dir/ap/$file"
     done
 fi
@@ -108,7 +110,19 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
     fi
     grep -Fq 'rtos_core0_create_thread(&g_disp_thread_handle,' "$vendor_src"
 fi
-if [[ "${BK7258_THEME:-}" == fuchun ]]; then
+if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
+    args=()
+    if [[ "$PROJ" == bk7258_bms_nor_install ]]; then
+        args+=(--installer)
+        sync_file "$TASK_ROOT/code/projects/$PROJ/ap/kaifeng_install.c" "$project_dir/ap/ap_main.c"
+    elif [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+        printf 'set(dashboard_kaifeng ON)\nset(dashboard_kaifeng_nor ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+    else
+        echo "Kaifeng NOR requires PCB1_2 or the asset installer"; exit 1
+    fi
+    python3 "$TASK_ROOT/code/scripts/pack_kaifeng_nor.py" "$TASK_ROOT/doc/bk7258-kaifeng-20261214" \
+        "$TASK_ROOT/firmware/kaifeng_nor.bin" "$project_dir/ap" "${args[@]}"
+elif [[ "${BK7258_THEME:-}" == fuchun ]]; then
     [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]] || { echo 'Fuchun requires the PCB1_2 NOR project'; exit 1; }
     sync_file "$TASK_ROOT/doc/bk7258-fuchun-20261214/fuchun_assets.inc" "$project_dir/ap/fuchun_assets.inc"
     printf 'set(dashboard_fuchun ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
@@ -126,6 +140,35 @@ fi
 cd -- "$SDK_ROOT"
 echo ">>> building PROJECT=$PROJ"
 make bk7258 PROJECT=$PROJ
+if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
+    python3 - "$PROJ" "$TASK_ROOT/firmware/kaifeng_nor.bin" <<'PY'
+from pathlib import Path
+import sys
+project, filename = sys.argv[1:]
+image = Path(filename).read_bytes()
+elf = Path("build/bk7258", project, "bk7258_ap/app.elf").read_bytes()
+installer = project == "bk7258_bms_nor_install"
+if image[:32] not in elf or elf.count(image) != int(installer):
+    sys.exit("Kaifeng U2 image and linked firmware disagree, refusing export")
+PY
+fi
+# Incremental SDK builds can reuse a stale configuration after switching themes.
+# Validate the actual linked objects before publishing a Kaifeng application.
+if [[ "$source_proj" == wb5e_lvgl && ( "${BK7258_THEME:-}" == kaifeng_nor || "${BK7258_THEME:-}" == kaifeng ) ]]; then
+    ap_build="build/bk7258/$PROJ/bk7258_ap"
+    objects=$(ar t "$ap_build/armino/ap/libap.a")
+    symbols=$(nm "$ap_build/app.elf")
+    required=kf_art
+    if [[ "$BK7258_THEME" == kaifeng_nor ]]; then required=kf_boot_read; fi
+    device=bms_ble_offline.c.obj
+    if [[ "$links" == ON ]]; then device=bms_ble.c.obj; fi
+    if ! grep -q " $required$" <<< "$symbols" || ! grep -Fxq "$device" <<< "$objects" ||
+       grep -Eq '^(hyperx_.*|dashboard_font_nor_assets|bms_bluetooth_font_nor|fuchun)\.c\.obj$' <<< "$objects"; then
+        echo "Stale SDK build for $BK7258_THEME (device links: $links), refusing export" >&2
+        exit 1
+    fi
+    echo ">>> verified $BK7258_THEME ($required, $device)"
+fi
 mkdir -p -- "$(dirname -- "$firmware_output")"
 cp -- "build/bk7258/$PROJ/package/all-app.bin" "$firmware_output"
 echo ">>> OK: $firmware_output"

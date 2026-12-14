@@ -20,13 +20,18 @@
 #if defined(DASHBOARD_KAIFENG)
 #define DASHBOARD_ART
 #include "kaifeng.h"
+#ifdef DASHBOARD_KAIFENG_NOR
+#include <os/os.h>
+#include <driver/int.h>
+#include "psram_mem_slab.h"
+#endif
 #elif defined(DASHBOARD_FUCHUN)
 #define DASHBOARD_ART
 #include "fuchun.h"
 #endif
 #include "wheel_test.h"
 #endif
-#ifdef DASHBOARD_BMS_NOR
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_KAIFENG)
 #include "bms_nor_backdrop.h"
 #include "dashboard_font_nor_assets.h"
 #include "hyperx_assets.h"
@@ -401,12 +406,15 @@ static void present_page_request(void)
          request.source);
 }
 
+#ifdef DASHBOARD_PCB1_2
+static uint32_t splash_frames;
+#endif
 static void dashboard_present(lv_timer_t *timer)
 {
     (void)timer;
 #ifdef DASHBOARD_PCB1_2
     static bool backlight_enabled;
-    if (!backlight_enabled && display_frames_sent()) {
+    if (!backlight_enabled && display_frames_sent() > splash_frames) {
         lcd_backlight_on();
         backlight_enabled = true;
         LOGI("FIRST_HOME_FRAME sent, backlight=P24\r\n");
@@ -523,6 +531,15 @@ static void dashboard_present(lv_timer_t *timer)
 
 static uint32_t s_frames = 0;
 
+#ifdef DASHBOARD_KAIFENG_NOR
+/* Called under the display lock. The QSPI completion task runs independently. */
+void kf_wait_splash_frame(void)
+{
+    for (unsigned i = 0; i < 40 && display_frames_sent() < s_frames; ++i)
+        rtos_delay_milliseconds(2);
+}
+#endif
+
 void wb5e_fps_tick(frame_buffer_t *frame)
 {
     s_frames++;
@@ -569,6 +586,28 @@ static void fps_timer_cb(lv_timer_t *t)
 }
 #endif
 
+#ifdef DASHBOARD_KAIFENG_NOR
+/* Snapshot the same free list used by frame_buffer_display_malloc. The
+ * separate RTOS PSRAM heap does not include these display allocations. */
+static void dashboard_psram_status(void)
+{
+    extern fb_mem_heap_t frame_mem_heap;
+    uint32_t free_bytes = 0, largest = 0;
+    GLOBAL_INT_DECLARATION();
+    GLOBAL_INT_DISABLE();
+    for (const struct fb_block_free *block = frame_mem_heap.heap[PSRAM_HEAP_YUV];
+         block; block = block->next) {
+        free_bytes += block->free_size;
+        if (block->free_size > largest) largest = block->free_size;
+    }
+    GLOBAL_INT_RESTORE();
+    LOGI("KF_PSRAM display_total=%u free=%u largest=%u heap_total=%u free=%u min=%u\r\n",
+         (unsigned)frame_mem_heap.heap_size[PSRAM_HEAP_YUV], (unsigned)free_bytes,
+         (unsigned)largest, (unsigned)rtos_get_psram_total_heap_size(),
+         (unsigned)rtos_get_psram_free_heap_size(), (unsigned)rtos_get_psram_minimum_free_heap_size());
+}
+#endif
+
 static void dashboard_frames_cmd(char *out, int out_len, int argc, char **argv)
 {
     /* A one-shot reading for bench checks, without a persistent LVGL overlay. */
@@ -576,6 +615,9 @@ static void dashboard_frames_cmd(char *out, int out_len, int argc, char **argv)
     const unsigned monitor = 1;
 #else
     const unsigned monitor = 0;
+#endif
+#ifdef DASHBOARD_KAIFENG_NOR
+    dashboard_psram_status();
 #endif
     LOGI("DASH_FRAMES sent=%u perf_monitor=%u\r\n", (unsigned)display_frames_sent(), monitor);
 }
@@ -735,7 +777,7 @@ static void wb5e_start(void)
 #endif
     bk_psram_frame_buffer_init();
 
-#ifdef DASHBOARD_BMS_NOR
+#if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_KAIFENG)
     if (!dashboard_font_assets_preload()) return;
 #endif
 
@@ -778,7 +820,22 @@ static void wb5e_start(void)
     }
 #endif
 
-#ifdef DASHBOARD_KAIFENG
+#ifdef DASHBOARD_KAIFENG_NOR
+    lv_vendor_disp_lock();
+    bool splash_ready = kf_boot_begin();
+    lv_vendor_disp_unlock();
+    if (!splash_ready) {
+        LOGE("KF splash allocation failed\r\n");
+        return;
+    }
+    /* Show the first frame before starting SPI0. */
+    lv_vendor_start();
+    for (unsigned i = 0; i < 40 && !display_frames_sent(); ++i) rtos_delay_milliseconds(2);
+    lcd_backlight_on();
+    LOGI("KF_SPLASH sent=%u\r\n", (unsigned)display_frames_sent());
+    if (!kf_boot_read()) return;
+    LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=U2 vent_default=%u\r\n",VENT_DEFAULT);
+#elif defined(DASHBOARD_KAIFENG)
     LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=embedded vent_default=%u\r\n",VENT_DEFAULT);
 #elif defined(DASHBOARD_FUCHUN)
     LOGI("DASH_THEME fuchun pages=6 imu=7 assets=embedded\r\n");
@@ -797,6 +854,11 @@ static void wb5e_start(void)
     }
 
     lv_vendor_disp_lock();
+#ifdef DASHBOARD_KAIFENG_NOR
+    kf_boot_finish();
+    /* Count submitted frames, including a final splash still in flight. */
+    splash_frames = s_frames;
+#endif
     build_ui();
 #ifdef DASHBOARD_PCB1_2
     if (!dashboard_slide_cache_init(lv_display_get_default())) LOGE("Could not allocate slide snapshots\r\n");
@@ -807,7 +869,9 @@ static void wb5e_start(void)
 #if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
     bms_nor_prefetch_start();
 #endif
+#ifndef DASHBOARD_KAIFENG_NOR
     lv_vendor_start();
+#endif
 #ifdef DASHBOARD_PCB1_2
     wheel_set_press_callback(dashboard_wheel_press);
     if (page_commands && wheel_input_start(dashboard_wheel_step) != BK_OK) LOGE("wheel start failed\r\n");
