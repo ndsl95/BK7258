@@ -27,7 +27,7 @@ const rgb=(r,g,b)=>((r&248)<<8)|((g&252)<<3)|(b>>3);
   const digits=a.toDataURL().split(',')[1];
   const chars='喷发速度默认每格调节位作储并挡操效暂有正读转速首电池保护板连接控制器温度与故障显示设置驻车姿态总压量流单体在线离搜索取消绑定确认选择返回上下一页长短按滚动切换保存中开机自动重试未已等待秒后失败蓝牙忙请稍再服务不可用地址尾号设备无数据最高低第串详情总览剩余主左倾右水平前俯仰传感异常稳定行驶时静归零压差仅本次内存写入停止附近找到断刷新继续更改无法断开重新扫描当前进入电芯前后清除载解绑用第主℃°·？！，';
   const ascii=Array.from({length:95},(_,i)=>String.fromCharCode(32+i)).join('');
-  const groups=[[16,chars+ascii],[22,'喷发速度电池保护板连接控制器温度与故障显示设置驻车姿态远驱已未绑定离在线重中无数据确认取消失败静止时左右倾水平第串0123456789°C.-V% '],[30,'0123456789.-+PAV% °C']];
+  const groups=[[16,chars+ascii+'横角恢复'],[22,'喷发速度电池保护板连接控制器温度与故障显示设置驻车姿态远驱已未绑定离在线重中无数据确认取消失败静止时左右倾水平第串0123456789°C.-V% +'],[30,'0123456789.-+PAV% °C']];
   const sets=[];
   for(const [sz,all] of groups){
    let records=[];
@@ -45,7 +45,10 @@ const rgb=(r,g,b)=>((r&248)<<8)|((g&252)<<3)|(b>>3);
     }
     records.push([ch.charCodeAt(0),adv,pix])
    }
-   sets.push([sz,records.sort((a,b)=>a[0]-b[0])])
+   // Append new masks without moving existing bitmaps. Lookup stays sorted by code point.
+   const tail=sz===16?'横角恢复':sz===22?'+':'';
+   const key=n=>n+(tail.includes(String.fromCharCode(n))?65536:0);
+   sets.push([sz,records.sort((a,b)=>key(a[0])-key(b[0]))])
   }
   return [canvas.toDataURL().split(',')[1],digits,sets,gullies]
  });
@@ -66,9 +69,9 @@ const rgb=(r,g,b)=>((r&248)<<8)|((g&252)<<3)|(b>>3);
  emit('kf_digits',nibble(bits));
  for(const [sz,records] of fonts){
   const info=[],bytes=[];
-  for(const [ch,w,pix] of records){info.push('{'+[ch,w,bytes.length].join(',')+'}');bytes.push(...nibble(pix))}
+  for(const [ch,w,pix] of records){info.push([ch,w,bytes.length]);bytes.push(...nibble(pix))}
   emit('kf_bits'+sz,bytes);
-  out.push('static const kf_glyph_t kf_glyphs'+sz+'[]={'+info.join(',')+'};')
+  out.push('static const kf_glyph_t kf_glyphs'+sz+'[]={'+info.sort((a,b)=>a[0]-b[0]).map(g=>'{'+g.join(',')+'}').join(',')+'};')
  }
  out.push('static const int8_t gullies[6][14][2]={'+paths.map(pts=>'{'+pts.map(v=>'{'+v.join(',')+'}').join(',')+',{0,-1}}').join(',')+'};');
  fs.writeFileSync('kaifeng_assets.inc',out.join('\n')+'\n');console.log('packed',size,'bytes');

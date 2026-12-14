@@ -311,28 +311,29 @@ static void present_page_request(void)
 #endif
         if (active == DASH_SETTINGS && dashboard_settings_wheel(request.step, request.long_press)) return;
 #ifdef DASHBOARD_ART
-        if (active == DASH_IMU && !request.step) {
-            if (request.long_press) {
-                fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), true);
-                return;
-            }
-            page = DASH_DIAG;
+        if (active == DASH_IMU && request.long_press) {
+            fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), true);
+            return;
         }
-        if (active == DASH_DIAG && !request.step) page = request.long_press ? DASH_HOME : DASH_IMU;
+#ifdef DASHBOARD_KAIFENG
+        if (active == DASH_IMU && !request.step) page = DASH_HOME;
 #else
-        if (active == DASH_DIAG && !request.step) page = DASH_HOME;
+        if (active == DASH_IMU && !request.step) page = DASH_DIAG;
+        if (active == DASH_DIAG && !request.step && !request.long_press) page = DASH_IMU;
 #endif
+#endif
+        if (active == DASH_DIAG && !request.step && !page) page = DASH_HOME;
     }
     if (request.step) {
         int current = active_dashboard_page();
         if (!current) return;
-#ifdef DASHBOARD_ART
+#if defined(DASHBOARD_ART) && !defined(DASHBOARD_KAIFENG)
         if (current == DASH_IMU) current = DASH_DIAG;
 #endif
 #ifdef DASHBOARD_KAIFENG
-        /* Keep the existing CLI id 7 for the parked attitude subpage. */
+        /* Preserve CLI IDs (7 attitude, 8 vent) independently of wheel order. */
         static const unsigned order[] = {DASH_HOME,DASH_BMS,DASH_BLUETOOTH,DASH_CONTROLLER,
-                                         DASH_DIAG,DASH_SETTINGS,DASH_VENT};
+                                         DASH_DIAG,DASH_SETTINGS,DASH_VENT,DASH_IMU};
         int index=0, count=sizeof(order)/sizeof(order[0]);
         while (index<count && order[index]!=current) ++index;
         if (index==count) return;
@@ -469,11 +470,18 @@ static void dashboard_present(lv_timer_t *timer)
     if (now - utility_at >= 150) {
         utility_at = now;
         dashboard_utility_update(&motor, &battery);
-#ifdef DASHBOARD_ART
+#if defined(DASHBOARD_ART) && !defined(DASHBOARD_KAIFENG)
         if (active_dashboard_page() == DASH_IMU)
             fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
 #endif
     }
+#ifdef DASHBOARD_KAIFENG
+    static uint32_t attitude_at;
+    if (now - attitude_at >= 40 && active_dashboard_page() == DASH_IMU) {
+        attitude_at = now;
+        fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
+    }
+#endif
     bool show_soc = display_soc();
     if (last_soc != show_soc) {
         last_soc = show_soc;
@@ -582,7 +590,7 @@ static void build_ui(void)
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
 #ifdef DASHBOARD_KAIFENG
-    kf_navigation(request_page);
+    kf_navigation(request_page, dashboard_wheel_press);
 #endif
     hyperx_speedometer_create(scr);
     bms_bluetooth_home_icon_create(scr);
@@ -651,6 +659,11 @@ static void dashboard_swipe_cmd(char *out, int out_len, int argc, char **argv)
 #ifdef DASHBOARD_PCB1_2
 static void imu_status_cmd(char *out, int out_len, int argc, char **argv)
 {
+#ifdef DASHBOARD_KAIFENG
+    lv_vendor_disp_lock();
+    if (active_dashboard_page() == DASH_IMU) kf_imu_status();
+    lv_vendor_disp_unlock();
+#endif
     sc7a20_sample_t s;
     bool fresh = sc7a20_latest(&s);
     LOGI("IMU fresh=%u x_mg=%d y_mg=%d z_mg=%d samples=%u errors=%u age_ms=%u\r\n",
@@ -766,7 +779,7 @@ static void wb5e_start(void)
 #endif
 
 #ifdef DASHBOARD_KAIFENG
-    LOGI("DASH_THEME kaifeng pages=7 imu=7 vent_page=8 assets=embedded vent_default=%u\r\n",VENT_DEFAULT);
+    LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=embedded vent_default=%u\r\n",VENT_DEFAULT);
 #elif defined(DASHBOARD_FUCHUN)
     LOGI("DASH_THEME fuchun pages=6 imu=7 assets=embedded\r\n");
 #elif defined(DASHBOARD_STARRY)

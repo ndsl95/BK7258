@@ -2,7 +2,7 @@ const sharp=require("sharp"),fs=require("fs");
 (async()=>{
  process.chdir(__dirname+'/board');
  const frames=[];
- for(let i=1;i<=34;i++){
+ for(let i=1;i<=39;i++){
   const raw=fs.readFileSync('page'+i+'.raw'),rgb=Buffer.alloc(360*360*3);
   for(let j=0;j<360*360;j++){
    const v=raw.readUInt16LE(2*j);
@@ -15,6 +15,8 @@ const sharp=require("sharp"),fs=require("fs");
    await sharp({create:{width:cols*380,height:Math.ceil(ids.length/cols)*380,channels:3,background:'#111111'}})
    .composite(ids.map((n,j)=>({input:frames[n-1],left:10+380*(j%cols),top:10+380*Math.floor(j/cols)}))).png().toFile(file+'.png');
  }
+ await poster([35,36,37],3,"imu-pitch");
+ await poster([8,7,39,9,38,5],3,"imu-status");
  await poster([26,27,28,29,30,31],3,"vent-tests");
  await poster([32,33,34],3,"vent-speed");
  await poster([26,27],2,"vent-preview");

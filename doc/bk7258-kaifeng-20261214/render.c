@@ -160,15 +160,22 @@ int main(void){
  s=dashboard_settings_create(NULL);dashboard_utility_update(&m,&pack);frame(s,6);
  s=fc_imu_create();advance();frame(s,8);assert(!imu_note && roll_deg==0);
  value=(sc7a20_sample_t){.x_mg=-208,.y_mg=52,.z_mg=977};advance();frame(s,7);
- assert(roll_deg==-12 && pitch_deg==3);
+ assert(roll_deg==-12 && pitch_deg==3 && imu_fresh && xyz[0]==-208 && xyz[1]==52 && xyz[2]==977);
+ assert(landscape && SIDE==456);
+ value.x_mg=-207;lv_tick_inc(40);fc_imu_update(false,false);
+ assert(xyz[0]==-207 && roll_deg==-12);
+ for(int i=0;i<3;i++){
+  value=(sc7a20_sample_t){.x_mg=-408,.y_mg=(i-1)*318,.z_mg=875};
+  advance();assert(roll_deg==-25 && pitch_deg==(i-1)*20);frame(s,35+i);
+ }
  fc_imu_update(true,false);frame(s,9);
- assert(!strcmp(imu_note,"行驶中"));
- fresh=false; fc_imu_update(false,false); assert(!strcmp(imu_note,"传感异常"));
+ assert(!strcmp(imu_note,"行驶中") && imu_fresh && xyz[0]==-408);
+ fresh=false; fc_imu_update(false,false); assert(!strcmp(imu_note,"传感异常") && !imu_fresh);frame(s,38);
  fresh=true; value=(sc7a20_sample_t){.z_mg=1400};
  advance();assert(!strcmp(imu_note,"等待稳定"));
  value=(sc7a20_sample_t){.x_mg=208,.y_mg=-52,.z_mg=977};
  advance();assert(roll_deg==12&&pitch_deg==-3);
- fc_imu_update(false,true); assert(roll_deg==0 && !imu_note);
+ fc_imu_update(false,true); assert(roll_deg==0 && pitch_deg==0 && !imu_note && zero_notice && xyz[0]==208);frame(s,39);
  puts("PASS IMU stable, direction, movement, stale, magnitude and zero");
  a=(bms_ble_snapshot_t){0};bms_bluetooth_update(false,&a);bms_bluetooth_update(true,&a);frame(ant,10);frame(fd,11);
  assert(bms_bluetooth_wheel(false,0,false));assert(bms_bluetooth_wheel(false,0,false));
