@@ -1,4 +1,11 @@
 #pragma once
+#include <stdbool.h>
+#ifdef DASHBOARD_KAIFENG_NOR
+void kf_wait_splash_frame(void);
+bool kf_boot_begin(void);
+bool kf_boot_read(void);
+void kf_boot_finish(void);
+#endif
 #include "bms_bluetooth_page.h"
 void kf_navigation(bms_page_navigate_t cb, void (*press)(unsigned));
 bool kf_cell_wheel(int step,bool hold);

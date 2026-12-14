@@ -52,6 +52,7 @@ static bk_err_t load_open_asset(const nor_asset_t *asset, uint8_t *data, uint32_
             if (~next_crc == expected_crc) {
                 crc = next_crc;
                 pos += chunk;
+                if (asset->verified) asset->verified(pos);
                 retried_at_data_clock = false;
                 if (wait_until_readable) rtos_delay_milliseconds(1);
                 continue;

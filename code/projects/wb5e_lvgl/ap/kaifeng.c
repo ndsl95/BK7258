@@ -15,7 +15,12 @@
 #endif
 
 typedef struct { uint16_t ch,adv; uint32_t pos; } kf_glyph_t;
+#ifdef DASHBOARD_KAIFENG_NOR
+#include "nor_asset_loader.h"
+#include "kaifeng_nor_pack.h"
+#else
 #include "kaifeng_assets.inc"
+#endif
 #define N(a) (sizeof(a)/sizeof((a)[0]))
 #define RGB(v) ((((v)>>8)&0xf800)|(((v)>>5)&0x7e0)|(((v)>>3)&31))
 enum { INK=RGB(0x061f38), WHITE=RGB(0xfffcf1), GOLD=RGB(0xffcf83),
@@ -87,6 +92,78 @@ static void stroke(int x,int y,int u,int v,int w,pixel col){
   int d=e*2;if(d>=dy){e+=dy;x+=sx;}if(d<=dx){e+=dx;y+=sy;}
  }
 }
+#ifdef DASHBOARD_KAIFENG_NOR
+#include "kf_boot.h"
+#include "lv_vendor.h"
+#include <os/os.h>
+enum { SUNRISE_MS=1200, PROGRESS_FRAME_MS=40 };
+static lv_obj_t *splash;
+static uint32_t verified_bytes, started, last_draw;
+static lv_image_dsc_t splash_desc;
+static void render_splash(bool error){
+ dst=paper;
+ kf_boot_draw(verified_bytes*100u/KF_SIZE,lv_tick_elaps(started),error);
+ lv_obj_invalidate(splash);
+}
+/* SPI0 RX can overflow while QSPI1 is sending a frame. Draw only between
+ * verified blocks, then let the display DMA finish before resuming SPI0. */
+static void verified(uint32_t n){
+ if(n<=verified_bytes)return; /* A slow-clock retry can restart at zero. */
+ verified_bytes=n;
+ if(!splash)return;
+ /* Pace the sunrise across verified blocks. A slower read costs no extra
+  * delay and the last frame hands off directly to the dashboard. */
+ uint32_t target=n*SUNRISE_MS/KF_SIZE, elapsed_ms=lv_tick_elaps(started);
+ if(elapsed_ms<target)rtos_delay_milliseconds(target-elapsed_ms);
+ if(n==KF_SIZE||lv_tick_elaps(last_draw)<PROGRESS_FRAME_MS)return;
+ last_draw=lv_tick_get();
+ lv_vendor_disp_lock();
+ render_splash(false);
+ lv_refr_now(NULL);
+#ifndef KF_HOST
+ kf_wait_splash_frame();
+#endif
+ lv_vendor_disp_unlock();
+}
+bool kf_boot_begin(void){
+ paper=allocate();
+ if(!paper)return false;
+ memset(paper,0,360*360*2);
+ splash_desc=(lv_image_dsc_t){.header={.magic=LV_IMAGE_HEADER_MAGIC,.cf=LV_COLOR_FORMAT_RGB565,
+  .w=360,.h=360,.stride=720},.data_size=360*720,.data=(const uint8_t *)paper};
+ lv_obj_t *root=lv_screen_active();
+ lv_obj_remove_style_all(root);
+ lv_obj_remove_flag(root,LV_OBJ_FLAG_SCROLLABLE);
+ splash=lv_image_create(root);
+ lv_image_set_src(splash,&splash_desc);
+ verified_bytes=0;
+ started=last_draw=lv_tick_get();
+ render_splash(false);
+ return true;
+}
+bool kf_boot_read(void){
+ static const nor_asset_t asset={.address=KF_BASE,.size=KF_SIZE,.header=kf_header,
+   .prefix_crc=kf_checks,.verified=verified};
+ frame_buffer_t *store=frame_buffer_display_malloc(KF_SIZE);
+ uint32_t clock=0;
+ bk_err_t rc=store?nor_asset_load(&asset,store->frame,NULL,&clock):BK_FAIL;
+ lv_vendor_disp_lock();
+ if(rc==BK_OK)kf_bundle=store->frame;
+ else if(store)frame_buffer_display_free(store);
+ render_splash(rc!=BK_OK);
+ lv_refr_now(NULL);
+ lv_vendor_disp_unlock();
+ BK_LOGI("kf","KF_NOR rc=%d bytes=%u crc=%08x ms=%u hz=%u\r\n",rc,
+         (unsigned)verified_bytes,KF_CRC,(unsigned)lv_tick_elaps(started),(unsigned)clock);
+ return rc==BK_OK;
+}
+void kf_boot_finish(void){
+ lv_obj_delete(splash);
+ splash=NULL;
+ /* Reuse the splash frame for the normal background. */
+ for(int i=0;i<360*360;i++)paper[i]=kf_palette[kf_art[i]];
+}
+#endif
 static void roundbox(int x,int y,int w,int h,int r,pixel col){
  x-=w/2;y-=h/2;rect(x+r,y,w-2*r,h,col);rect(x,y+r,w,h-2*r,col);
  for(int i=0;i<4;i++)disc(x+(i&1?w-r-1:r),y+(i&2?h-r-1:r),r,col);
@@ -718,7 +795,9 @@ bool dashboard_settings_wheel(int step,bool hold){
  BK_LOGI("kf","DASH_PREF focus=%d\r\n",editing);refresh(6);return true;
 }
 
+#ifndef DASHBOARD_KAIFENG_NOR
 #include "kaifeng_terrain.inc"
+#endif
 enum { SIDE=456, WING=RGB(0xffce4a), SKY=RGB(0x87e5ff) };
 static pixel *landscape;
 static int roll_deg,pitch_deg;

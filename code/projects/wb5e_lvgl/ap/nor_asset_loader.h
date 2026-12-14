@@ -12,6 +12,8 @@ typedef struct {
     uint32_t size;
     const uint8_t *header;
     const uint32_t *prefix_crc;
+    /* Verified payload prefix, never the number of bytes attempted. */
+    void (*verified)(uint32_t bytes);
 } nor_asset_t;
 
 /* A background reader can yield or cancel between blocks via wait_until_readable. */

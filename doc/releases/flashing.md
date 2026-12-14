@@ -10,7 +10,7 @@
 | --- | --- |
 | 仪表已能正常显示目标主题 | 直接看[操作图解](../showcase/guide.md)，无需重新烧录 |
 | U2 已安装配套字库 | 根据下方主题选择对应镜像 |
-| 新板、空白 NOR 或字库情况不明 | 先核实共用字库。三款应用都依赖它，星月夜图片安装器也不会补写字库 |
+| 新板、空白 NOR 或字库情况不明 | 富春山居图、星月夜先核实共用字库。新版凯风快晴内置版可直接运行，外置版使用下方专用安装器 |
 
 共用字库在 **U2 的 0x690000**，载荷 CRC32 为 `5a1099b5`。这属于外部资源存储，不能当作应用烧录地址。通用[资源安装工程](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)会同时处理图片与字库，成功日志含 `FONT_NOR_VERIFY PASS`。完整空白板安装仍待复测，不要在已有主题的板上盲目运行通用安装器。
 
@@ -30,8 +30,14 @@ mkdir -p firmware
 BK7258_THEME=fuchun BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_fuchun.bin" \
   bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
 
-# 凯风快晴 · 火山版
+# 凯风快晴 · 内置资源版
 BK7258_THEME=kaifeng BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng.bin" \
+  bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
+
+# 凯风快晴 · 外置资源版。安装器和运行固件配套构建
+BK7258_THEME=kaifeng_nor BK7258_FIRMWARE_OUTPUT="$PWD/firmware/install_kaifeng_nor.bin" \
+  bash code/scripts/build.sh bk7258_bms_nor_install
+BK7258_THEME=kaifeng_nor BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng_nor.bin" \
   bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
 
 # 星月夜 · 图片安装器和运行固件需配套构建
@@ -43,7 +49,7 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 只需运行目标主题的命令。自行构建的镜像并非历史 ZIP 中的原文件。请保留对应的源码版本与校验值。
 
-## 已装共用字库的仪表
+## 按主题烧录
 
 烧录前核对主板、串口、主题、镜像类型和恢复文件。关闭占用串口的终端，使用 BKFIL，写入过程中保持供电。已有记录使用 921600 波特写入，关闭全片擦除，写后重启，串口日志为 115200 波特。
 
@@ -53,7 +59,13 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 凯风快晴
 
-山景、数字和动画资源随程序编译，无需单独安装主题图片。完整镜像 `all-app_kaifeng.bin` 从主控地址 `0x0` 写入。此次实板只更新了已核对分区的 AP 区，见[验证范围](../bk7258-kaifeng-20261214/RELEASE.md)。
+**内置版**直接将完整镜像 `all-app_kaifeng.bin` 从主控地址 `0x0` 写入。新版内置和外置构建均无需共用字库。
+
+**外置版**使用独立资源包。安装器会覆盖 U2 从 `0x600000` 开始的图像数据，与星月夜共用起始位置。先保存原应用及原资源。切回星月夜时须重新安装其配套图片。
+
+1. 从主控地址 `0x0` 写入完整安装器 `install_kaifeng_nor.bin`，等待串口报告 `KF_NOR_VERIFY PASS`，核对 CRC32 与本次构建的 `KFNR` 输出一致。失败时先检查资源区和串口日志。
+2. 从主控地址 `0x0` 写入完整运行镜像 `all-app_kaifeng_nor.bin`。资源完全相同的应用更新可跳过第一步。`kaifeng_nor.bin` 是 U2 数据，不能作为主控运行镜像烧录。
+3. 重启后确认日出进度画面进入首页，日志出现 `KF_NOR rc=0` 和 `FIRST_HOME_FRAME`。红叉表示加载失败。实测所用的分区写入与校验见[外置版记录](../bk7258-kaifeng-nor-20261215/README.md)。
 
 ### 星月夜
 
@@ -65,4 +77,4 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ## 首次启动检查
 
-转动滚轮走完六页，检查文字与底图。确认首页演示正常，再试一次第 6 页保存和重启。缺字先查共用字库，星月夜底图异常先核对两处图像校验和应用版本。各版本操作见[图解](../showcase/guide.md)。
+转动滚轮走完全部页面（凯风快晴八页，其余六页），检查文字与底图。确认首页演示正常，再试一次第 6 页保存和重启。富春或星月夜缺字先查共用字库，星月夜底图异常先核对两处图像校验和应用版本。各版本操作见[图解](../showcase/guide.md)。
