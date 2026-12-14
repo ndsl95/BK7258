@@ -59,11 +59,26 @@ if [[ "$PROJ" == bk7258_bms_nor_install ]]; then
     done
 fi
 if [[ "$source_proj" == wb5e_lvgl ]]; then
+    # The tested PCB1_2 Red Fuji NOR board has 16 MiB. Keep the original
+    # layout on other builds and allow the 8 MiB module to be selected.
+    ram_csv=partitions/bk7258/ram_regions.csv
+    if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "${BK7258_THEME:-}" == kaifeng_nor ]]; then
+        psram_mib=${BK7258_PSRAM_MIB:-16}
+        case "$psram_mib" in
+            8) ;;
+            16) ram_csv=partitions/bk7258/ram_regions_16m.csv ;;
+            *) echo "BK7258_PSRAM_MIB must be 8 or 16" >&2; exit 1 ;;
+        esac
+    fi
     while IFS= read -r -d '' source_file; do
         relative_file=${source_file#"$TASK_ROOT/code/projects/$source_proj/"}
         if [[ "$PROJ" != "$source_proj" && "$relative_file" == cp/wifi_local.h ]]; then
             continue
         fi
+        case "$relative_file" in
+            partitions/bk7258/ram_regions_16m.csv) continue ;;
+            partitions/bk7258/ram_regions.csv) source_file="$TASK_ROOT/code/projects/$source_proj/$ram_csv" ;;
+        esac
         sync_file "$source_file" "$project_dir/$relative_file"
     done < <(find "$TASK_ROOT/code/projects/$source_proj" -type f -print0)
     # Always reset the selection when reusing an SDK after a private build.
@@ -138,18 +153,45 @@ elif [[ "${BK7258_THEME:-}" == starry ]]; then
     fi
 fi
 cd -- "$SDK_ROOT"
+# The SDK omits ram_regions.h from the generated linker script dependencies.
+# Regenerate both scripts on this target, including when switching themes.
+if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+    for cpu in bk7258 bk7258_ap; do
+        rm -f -- "build/bk7258/$PROJ/$cpu/armino/$cpu/${cpu}_out.ld"
+    done
+fi
 echo ">>> building PROJECT=$PROJ"
 make bk7258 PROJECT=$PROJ
 if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
-    python3 - "$PROJ" "$TASK_ROOT/firmware/kaifeng_nor.bin" <<'PY'
+    python3 - "$PROJ" "$TASK_ROOT/firmware/kaifeng_nor.bin" "${psram_mib:-}" <<'PY'
 from pathlib import Path
+import re
 import sys
-project, filename = sys.argv[1:]
+project, filename, mib = sys.argv[1:]
 image = Path(filename).read_bytes()
 elf = Path("build/bk7258", project, "bk7258_ap/app.elf").read_bytes()
 installer = project == "bk7258_bms_nor_install"
 if image[:32] not in elf or elf.count(image) != int(installer):
     sys.exit("Kaifeng U2 image and linked firmware disagree, refusing export")
+if not installer:
+    # Both cores must move together. Check actual linker maps, including
+    # incremental builds switching back to 8 MiB, before copying all-app.bin.
+    root = Path("build/bk7258", project)
+    def region(cpu, name):
+        text = (root / cpu / "app.map").read_text(errors="replace")
+        m = re.search(rf"^{name} +0x([0-9a-fA-F]+) +0x([0-9a-fA-F]+)", text, re.M)
+        if not m:
+            sys.exit(f"Missing {cpu} {name} in linker map")
+        return tuple(int(value, 16) for value in m.groups())
+    extra = 0x600000 if mib == "16" else 0
+    heap_size = 0x2a0000 if mib == "16" else 0xa0000
+    end = 0x60000000 + int(mib) * 1024**2
+    if (region("bk7258_ap", "PSRAM_SLAB_DISPLAY") != (0x60190000, 0x570000 + extra)
+            or region("bk7258", "PSRAM_HEAP") != (0x60700000 + extra, 0x20000)
+            or region("bk7258_ap", "PSRAM_HEAP") != (0x60720000 + extra, heap_size)
+            or region("bk7258_ap", "PSRAM_SECTION") != (end - 0x40000, 0x40000)):
+        sys.exit(f"CP/AP maps disagree with {mib} MiB PSRAM layout, refusing export")
+    print(f">>> PSRAM verified: {mib} MiB, CP + AP")
 PY
 fi
 # Incremental SDK builds can reuse a stale configuration after switching themes.
