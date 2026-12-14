@@ -189,13 +189,13 @@ def build_middle_frame():
                 Rectangle(20.0, 20.0, mode=Mode.SUBTRACT)   # keeps X <= +13.5 mm
         extrude(amount=(Z_MID_TOP - Z_LCD_BOT) + 0.5, mode=Mode.SUBTRACT)
 
-        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = +0.10 -> +3.35, R = 26.50 mm -> >=1.30 mm bridge above RST!)
-        with BuildSketch(Plane.XY.offset(0.10)):
+        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = -0.15 -> +3.35, R = 26.50 mm -> 1.25 mm bridge above RST!)
+        with BuildSketch(Plane.XY.offset(-0.15)):
             with Locations((0.0, 0.0)):
                 Circle(26.50)
             with Locations((0.0, 12.0)):
                 Rectangle(60.0, 50.0, mode=Mode.SUBTRACT)
-        extrude(amount=3.25, mode=Mode.SUBTRACT)
+        extrude(amount=3.50, mode=Mode.SUBTRACT)
 
         with BuildSketch(Plane.XY.offset(Z_MID_BOT - 0.1)):
             Circle(27.85 + TOL)
@@ -308,43 +308,43 @@ def build_middle_frame():
         extrude(amount=15.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 5, 6, 7: Three Individual Radial Bottom SH1.0 Connector Openings (J2, J1, CN2) ----
-        # Inner cutout Z = +0.10 .. +3.35, outer stepped relief starts at R = 27.60 mm (clean >=1.10 mm wall from inner bay!)
+        # Dead-centered on live PCB1_2 plug axes (J2=+0.99, J1=+1.14, CN2=+0.12 mm); Z=-0.15..+3.35 clears SH1.0 female plug!
         j2_plane = Plane.YZ.rotated((0, 0, 240.0))
         with BuildSketch(j2_plane.offset(21.0)):
-            with Locations((0.0, 1.72)):
-                RectangleRounded(8.6, 3.25, radius=0.8)
+            with Locations((0.99, 1.60)):
+                RectangleRounded(8.6, 3.50, radius=0.8)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
         with BuildSketch(j2_plane.offset(27.6)):
-            with Locations((0.0, 1.72)):
-                RectangleRounded(10.4, 3.65, radius=1.0)
+            with Locations((0.99, 1.60)):
+                RectangleRounded(10.4, 3.80, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         with BuildSketch(Plane.XZ.offset(21.0)):
-            with Locations((1.14, 1.72)):
-                RectangleRounded(7.0, 3.25, radius=0.8)
+            with Locations((1.14, 1.60)):
+                RectangleRounded(7.0, 3.50, radius=0.8)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
         with BuildSketch(Plane.XZ.offset(27.6)):
-            with Locations((1.14, 1.72)):
-                RectangleRounded(8.8, 3.65, radius=1.0)
+            with Locations((1.14, 1.60)):
+                RectangleRounded(8.8, 3.80, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         cn2_plane = Plane.YZ.rotated((0, 0, 302.0))
         with BuildSketch(cn2_plane.offset(21.0)):
-            with Locations((0.0, 1.72)):
-                RectangleRounded(9.6, 3.25, radius=0.8)
+            with Locations((0.12, 1.60)):
+                RectangleRounded(9.6, 3.50, radius=0.8)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
         with BuildSketch(cn2_plane.offset(27.6)):
-            with Locations((0.0, 1.72)):
-                RectangleRounded(11.4, 3.65, radius=1.0)
+            with Locations((0.12, 1.60)):
+                RectangleRounded(11.4, 3.80, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 8: RST Side Reset Switch — Internal Anti-False-Trigger Recess + Ø1.5 mm Pinhole (302.9°) ----
         rst_plane = Plane.YZ.rotated((0, 0, 302.9))
-        # Internal recess extends cleanly down to Z = -6.10 (merges into bottom registration bay -> ZERO 0.45 mm floor sliver!)
-        # Top stops at Z = -1.25 mm (leaves 1.35 mm solid bridge below CN2/SH1.0 bay at Z = +0.10!)
+        # Internal recess extends cleanly down to Z = -6.10 (merges into bottom registration bay -> ZERO floor sliver!)
+        # Top stops at Z = -1.40 mm (still 0.20 mm above L1=-1.60, leaves 1.25 mm solid bridge below SH1.0 bay at Z=-0.15!)
         with BuildSketch(rst_plane.offset(21.0)):
-            with Locations((0.0, -3.675)):
-                RectangleRounded(6.6, 4.85, radius=0.9)   # Z = -6.10 .. -1.25 mm
+            with Locations((0.0, -3.75)):
+                RectangleRounded(6.6, 4.70, radius=0.9)   # Z = -6.10 .. -1.40 mm
         extrude(amount=5.6, mode=Mode.SUBTRACT)          # stops at R=26.6 mm -> leaves 3.0 mm solid outer wall!
         # Clean Ø1.5 mm reset pinhole through outer wall
         with BuildSketch(rst_plane.offset(22.0)):
