@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>随速而动 · BK7258</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1019;--txt:#f7f4ed;--dim:#afb4c6;--gold:#f4ce8d;--line:#303644}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);margin:auto;max-width:1400px;padding:0 clamp(16px,4vw,62px);font:15px/1.55 "Microsoft YaHei",sans-serif}
+header,nav,.row,.control,.links{display:flex;align-items:center;gap:12px}
+header,.row,.control{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+strong,.code{font:600 14px Consolas;color:var(--gold);letter-spacing:.08em}
+header span,small,footer,p{color:var(--dim);font-size:14px}h1,h2,p{margin:0}
+h1{font:600 clamp(34px,4.2vw,54px)/1.25 SimSun,serif;letter-spacing:.08em;margin:21px 0 5px}
+h2{font-size:19px;letter-spacing:.03em;font-weight:600}
+button,select{cursor:pointer;background:#191f2d;border:1px solid #3d4556;color:var(--txt);font:inherit;border-radius:9px;padding:9px 15px}
+button:hover,select:hover,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button.main{color:#131725;background:var(--gold);font-weight:700;border-color:var(--gold)}
+[hidden]{display:none!important}
+#intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.2vw;margin:30px 0 23px}
+figure{min-width:0;margin:0;text-align:center}
+canvas{width:100%;max-width:380px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #080b0f,0 0 0 3px #535d70,0 0 0 7px #171c26,0 12px 30px #0005;display:block;margin:auto;touch-action:manipulation;cursor:pointer}
+figcaption{margin:22px 0 0;display:flex;align-items:center;justify-content:center;gap:11px}
+figure p{margin:5px auto 0;font-size:13px}
+#stage.solo{grid-template-columns:1fr}#stage.solo canvas{max-width:436px}
+#panel{border-block:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:200px auto 270px;gap:26px;align-items:center}
+output{font:500 46px Georgia;display:inline-block;min-width:80px}
+#progress{font-size:13px;color:var(--gold)}
+input{width:100%;accent-color:var(--gold);cursor:pointer;margin:12px 0;min-width:0}
+nav{gap:5px}nav button{font:15px Consolas;flex:1;padding:7px 4px}
+.links{justify-content:flex-end}#panel .links button{flex:auto}
+footer{padding:18px 0 30px;font-size:13px}
+dialog{background:#111622;color:var(--txt);max-width:min(95vw,840px);width:800px;padding:32px;border:1px solid var(--line);border-radius:18px}
+dialog::backdrop{background:#030610dd;backdrop-filter:blur(5px)}
+#settings .content{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px}
+dialog p{margin:10px 0}dialog .links{margin-top:20px;flex-wrap:wrap;justify-content:start}
+#candidate{font:33px Georgia;color:var(--gold)}
+@media(max-width:940px){#panel{grid-template-columns:146px auto;gap:10px}#panel .links{grid-column:1/-1}#panel .links button{flex:1}figure p{font-size:12px}h2{font-size:16px}#stage{gap:22px}#progress{font-size:12px}output{font-size:40px;min-width:66px}}
+@media(max-width:680px){header{padding:16px 0}header span{font-size:12px}h1{margin:20px 0 4px}#stage{grid-template-columns:1fr;gap:26px;margin:28px 0}canvas,#stage.solo canvas{max-width:min(83vw,350px)}
+#panel{position:sticky;bottom:0;background:var(--bg);padding:10px 0;grid-template-columns:105px minmax(0,1fr);gap:8px}#progress{font-size:10px}output{font-size:30px;min-width:49px}
+#panel .row small{font-size:11px}nav button{font-size:13px}input{margin:8px 0}
+button,select{font-size:13px;padding:8px}#settings .content{grid-template-columns:1fr;gap:16px}dialog{padding:17px}dialog canvas{max-width:min(33vh,270px)}dialog p{font-size:13px}dialog .links{margin-top:12px}footer{font-size:12px}#candidate{font-size:26px}}
+</style>
+<header><strong>BK7258　/　360 × 360</strong><span>圆屏动效　·　模拟数据</span></header>
+<section id="intro"><div><h1>随速而动</h1><p>拖动车速对照三套主题，点表盘可单独查看。</p></div>
+<div class="links"><select id="scene" aria-label="主题"><option value="0">三套同看</option><option value="3">03　蒸汽波</option><option value="19">19　睡莲</option><option value="21">21　夜间露天咖啡座</option><option value="1">01　星月夜</option></select><button id="mode">只看背景</button></div></section>
+<main id="stage"></main>
+<section id="panel">
+<div><output id="readout">0</output> <small>km/h</small><div id="progress"></div></div>
+<div><div class="row"><small>模拟车速</small><small id="status"></small></div>
+<input type="range" min="0" max="160" step="1" value="0" id="speed" aria-label="模拟车速">
+<nav><button>0</button><button>30</button><button id="peak">75</button><button>100</button><button>160</button></nav></div>
+<div class="links"><button id="play" class="main">播放</button><button id="open">满幅车速　75</button></div>
+</section>
+<footer>满幅车速决定背景何时达到最大变化。超过设定值，读数和刻度仍按实际模拟车速显示。预览中的设置只在当前浏览器保存。</footer>
+<dialog id="settings"><div class="content"><canvas width="720" height="720" tabindex="0" id="settingDial" aria-label="动效满幅车速设置"></canvas>
+<div><div class="row"><h2>动效满幅车速</h2><button id="close" aria-label="关闭">关闭</button></div>
+<p>四套主题共用。参考凯风快晴的喷发速度页，范围 30–140 km/h，每格 5 km/h。</p>
+<p>点数字或按回车调节，滚轮或方向键增减。再次按回车保存，长按表盘或按 Esc 取消。</p>
+<div class="row"><button id="less">− 5</button><div><span id="candidate">75</span> km/h</div><button id="more">+ 5</button></div>
+<input type="range" min="30" max="140" step="5" id="settingRange" aria-label="动效满幅车速">
+<div class="links"><button id="reset">默认 75</button><button id="cancel">取消</button><button id="save" class="main">保存</button></div>
+</div></div></dialog>
+<script>
+/*SOURCE*/
+const $=id=>document.getElementById(id),stage=$('stage'),range=$('speed'),modal=$('settings')
+const prefKey='bk7258.preview.speedArt.limit.v1'
+let limit=75,draft=null,current=0,velocity=0,background=false,playing=false,last=0,phase=0,direction=1,raf=0
+try{const v=Number(localStorage.getItem(prefKey));if(v>=30&&v<=140&&v%5===0)limit=v}catch{}
+function paintAll(){
+ for(const id of current?[current]:[3,19,21])render($('d'+id),id,velocity,limit,background?'sky':'dial',2)
+ const v=Math.round(velocity)
+ $('readout').value=v;range.value=v
+ $('progress').textContent='动效 '+Math.round(track(velocity,limit)*100)+'%  /  '+limit+' km/h'
+ $('status').textContent=playing?(direction===1?'自动加速':'自动减速'):'手动预览'
+ $('play').textContent=playing?'暂停':'播放'
+ $('mode').textContent=background?'显示仪表':'只看背景'
+ $('mode').setAttribute('aria-pressed',background)
+ $('open').textContent='满幅车速　'+limit
+ if($('peak').textContent!==String(limit)){
+  $('peak').textContent=limit
+  const nav=$('peak').parentNode
+  for(let b of Array.from(nav.children).sort((a,b)=>+a.textContent-Number(b.textContent))){
+   b.hidden=b.id!=='peak'&&+b.textContent===limit;nav.append(b)
+  }
+ }
+ for(let b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',Number(b.textContent)===v)
+}
+function selectScene(id){
+ current=id;$('scene').value=id
+ stage.classList.toggle('solo',!!id)
+ for(let i of scenes)$('d'+i).parentNode.hidden=current?current!==i:i===1
+ paintAll()
+}
+function pause(){playing=false;cancelAnimationFrame(raf)}
+function manual(v){pause();velocity=clampSpeed(v);paintAll()}
+function cycle(t,max){
+ const z=(t%1+1)%1,up=z<.5?z:1-z
+ return Math.min(160,max+Math.min(14,max*.17))*ease((up-.025)/.445)
+}
+function tick(now){
+ if(!playing)return
+ if(now-last>=1000/31){
+  phase=(phase+Math.min(now-last,140)/10000)%1;last=now
+  direction=phase<.5?1:-1;velocity=cycle(phase,limit);paintAll()
+ }
+ raf=requestAnimationFrame(tick)
+}
+function play(){
+ if(playing){pause();paintAll();return}
+ let target=Math.min(160,limit+Math.min(14,limit*.17))
+ if(velocity>target)velocity=0
+ let a=0,b=1
+ for(let i=0;i<16;i++){let x=(a+b)/2;if(ease(x)<velocity/target)a=x;else b=x}
+ let rise=.025+.445*(a+b)/2
+ phase=direction===1?rise:1-rise;playing=true;last=performance.now()
+ raf=requestAnimationFrame(tick);paintAll()
+}
+function settings(){
+ let value=draft??limit
+ $('candidate').textContent=value;$('settingRange').value=value
+ render($('settingDial'),current||3,velocity,limit,'config',2,draft)
+}
+function edit(v){draft=Math.max(30,Math.min(140,5*Math.round(v/5)));settings()}
+function step(dir){edit((draft??limit)+5*dir)}
+function closeSettings(){draft=null;modal.close();paintAll()}
+function commit(){
+ if(draft!=null)limit=draft
+ try{localStorage.setItem(prefKey,String(limit))}catch{}
+ closeSettings()
+}
+function wheelPress(){if(draft===null)edit(limit);else commit()}
+function hold(){if(draft!==null){draft=null;settings()}else closeSettings()}
+window.ready=prepare().then(()=>{
+ for(let i of scenes){
+  let figure=document.createElement('figure'),[name,caption,desc]=meta[i]
+  figure.innerHTML='<canvas width="720" height="720" id="d'+i+'" tabindex="0" role="button" aria-label="'+name+'"></canvas><figcaption><span class="code">'+pad(i)+'</span><h2>'+name+'</h2></figcaption><p>'+desc+'</p>'
+  stage.append(figure)
+  $('d'+i).onclick=()=>selectScene(current?0:i)
+  $('d'+i).onkeydown=e=>{if(e.key==='Enter')$('d'+i).click()}
+ }
+ $('scene').onchange=e=>selectScene(+e.target.value)
+ $('mode').onclick=()=>{background=!background;paintAll()}
+ $('play').onclick=play;range.oninput=e=>manual(+e.target.value)
+ for(let b of document.querySelectorAll('nav button'))b.onclick=()=>manual(+b.textContent)
+ $('open').onclick=()=>{pause();draft=null;paintAll();modal.showModal();settings();$('settingDial').focus()}
+ $('cancel').onclick=$('close').onclick=closeSettings
+ $('save').onclick=commit;$('reset').onclick=()=>edit(75)
+ $('less').onclick=()=>step(-1);$('more').onclick=()=>step(1)
+ $('settingRange').oninput=e=>edit(+e.target.value)
+ modal.oncancel=e=>{e.preventDefault();hold()}
+ modal.onkeydown=e=>{
+  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();wheelPress()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();step(-1)}
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();step(1)}
+ }
+ let down=null,prev=-Infinity,sd=$('settingDial')
+ sd.onwheel=e=>{e.preventDefault();if(e.timeStamp-prev>85){prev=e.timeStamp;step(e.deltaY<0?1:-1)}}
+ sd.oncontextmenu=e=>e.preventDefault()
+ sd.onpointerdown=e=>{sd.setPointerCapture(e.pointerId);down=e.timeStamp}
+ sd.onpointercancel=()=>down=null
+ sd.onpointerup=e=>{
+  if(down===null)return
+  let ms=e.timeStamp-down;down=null
+  if(ms>=700)return hold()
+  let r=sd.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*360/r.height
+  if(Math.abs(y-227)<=24){if(x<80||x>280)step(x<80?-1:1);else edit(30+(x-92)*5/8)}
+  else if(y>278&&draft!==null){if(x<180)commit();else hold()}
+  else wheelPress()
+ }
+ selectScene(0)
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)manual(38);else play()
+})
+</script></html>
