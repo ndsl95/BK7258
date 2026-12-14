@@ -41,7 +41,7 @@ LCD_POCKET_R = LCD_GLASS_OD / 2.0 + 0.30  # 26.80 mm (Ø53.6 mm)
 BEZEL_VIEW_R = 23.30                       # Ø46.6 mm viewing aperture
 
 BODY_R = 29.60              # Ø59.2 mm main circular body
-LUG_R_CENTER = 30.20        # 4x M2.5 through-bolt circle radius (100% clear of registration groove!)
+LUG_R_CENTER = 30.85        # 4x M2.5 through-bolt circle radius (>=1.25 mm solid wall to both spigot grooves!)
 LUG_OUTER_R = 4.50          # Ø9.0 mm compact lugs (>= 1.5 mm wall around M2.5 hex nut pocket!)
 # 100% clear of J6(0°), U9(41°), SW1(180°), J2(240°), J1(273°), CN2+RST(302°), D4(323°)!
 LUG_ANGLES = [72.0, 115.0, 214.0, 336.0]
@@ -57,7 +57,7 @@ Z_LCD_TOP = 9.05            # Nominal top of Ø53.0 mm 2.5D cover glass (sitting
 
 Z_BEZEL_BOT = 7.35          # Front Bezel mating face
 Z_BEZEL_TOP = 12.15         # Front Bezel top face (4.80 mm height: 2.70 mm M2.5 cbore + 2.10 mm solid floor!)
-Z_BEZEL_LIP_Z = 9.35        # Upper clamping face (0.30 mm gap above glass top + 0.55 mm O-ring groove -> soft upper cushion!)
+Z_BEZEL_LIP_Z = 9.55        # Flat upper clamping face (+0.50 mm above glass top -> soft upper O-ring/PORON cushion, zero thin lips!)
 Z_MID_TOP = 7.35            # Middle Frame top mating & dual-cushion glass seating face
 Z_MID_BOT = -6.00           # Middle Frame rear mating face (flush bottom of SW1 shroud slot!)
 Z_REAR_TOP = -6.00          # Rear Cover mating face (solid lower SW1 shroud right below Z=-6.0!)
@@ -122,15 +122,11 @@ def build_front_bezel():
             Circle(LCD_POCKET_R)
         extrude(amount=(Z_BEZEL_LIP_Z - Z_BEZEL_BOT) + 0.1, mode=Mode.SUBTRACT)
 
-        # Anti-vibration EVA/silicone ring groove at Z_BEZEL_LIP_Z
-        with BuildSketch(Plane.XY.offset(Z_BEZEL_LIP_Z)):
-            Circle(25.8)
-            Circle(24.4, mode=Mode.SUBTRACT)
-        extrude(amount=0.45, mode=Mode.SUBTRACT)
-
-        # Male registration spigot into Middle Frame (R = 26.80 .. 27.85 mm, 100% clear of M2.5 holes!)
+        # Flat upper cushion seating face at Z_BEZEL_LIP_Z = +9.45 mm (no <1.1mm narrow lips!
+        # Upper ID49-50x1.0 silicone O-ring / 0.5mm PORON ring is cleanly centered radially by LCD_POCKET_R = 26.80 mm!)
+        # Male registration spigot into Middle Frame (R = 26.80 .. 27.95 mm -> 1.15 mm solid thickness, clear of M2.5 holes!)
         with BuildSketch(Plane.XY.offset(Z_BEZEL_BOT)):
-            Circle(27.85)
+            Circle(27.95)
             Circle(LCD_POCKET_R, mode=Mode.SUBTRACT)
         extrude(amount=-0.85)
 
@@ -162,23 +158,29 @@ def build_middle_frame():
             add(outer_sk)
         extrude(amount=Z_MID_TOP - Z_MID_BOT)
 
-        # Female registration groove at top for Front Bezel spigot (R = 26.80 .. 28.10, Z = 6.20 -> 7.15)
+        # Female registration groove at top for Front Bezel spigot (R = 26.80 .. 28.20, Z = 6.40 -> 7.35; outer wall 1.40 mm!)
         with BuildSketch(Plane.XY.offset(Z_MID_TOP)):
-            Circle(27.85 + TOL)
+            Circle(27.95 + TOL)
             Circle(LCD_POCKET_R, mode=Mode.SUBTRACT)
         extrude(amount=-0.95, mode=Mode.SUBTRACT)
 
-        # Main internal PCB + Ø47.99 mm LCM cavity (Z = -6.00 -> +7.15, R = 24.35 mm)
-        # Leaves a flat 2.45 mm annular glass seat at Z_GLASS_SEAT = +7.15 mm (R = 24.35 .. 26.80 mm) for Ø53.0 mm glass!
+        # Flat, rock-solid Lower Silicone O-Ring / PORON Cushion Step (R = 24.35 .. 26.85, 0.30 mm deep -> Z = +7.05 mm)
+        # Eliminates narrow 0.55 mm double-lip trench completely while keeping 0.46 mm cushion gap below Ø53.0 glass (+7.51)!
+        with BuildSketch(Plane.XY.offset(Z_MID_TOP + 0.05)):
+            Circle(LCD_POCKET_R + 0.05)
+            Circle(PCB_CAVITY_R - 0.1, mode=Mode.SUBTRACT)
+        extrude(amount=-0.35, mode=Mode.SUBTRACT)
+
+        # Main internal PCB + Ø47.99 mm LCM cavity (Z = -6.00 -> +7.35, R = 24.35 mm)
+        # Leaves a rock-solid 2.45 mm wide annular glass & O-ring seat (R = 24.35 .. 26.80 mm) with ZERO <1.0 mm lips!
         with BuildSketch(Plane.XY.offset(Z_MID_BOT - 0.5)):
             Circle(PCB_CAVITY_R)
         extrude(amount=(Z_MID_TOP - Z_MID_BOT) + 1.0, mode=Mode.SUBTRACT)
 
         # Factory-exact W180TE010I-18Z(CTP-A1) Bottom Rectangular IC Chin + FPC Bend Pocket (6 o'clock, -Y_f)
-        # Verified against user's real LCD backplate & hand-filed SLA prototype: widened to |X| <= 13.5 mm (27 mm wide),
-        # R = 26.65 mm, Z = +5.20 -> +7.35 mm (leaves 2.95 mm solid outer wall & 1.70 mm floor above J1/J2/CN2!).
+        # Extends cleanly to R = 26.85 mm so it merges seamlessly into the female spigot groove (ZERO 0.15 mm thin sliver!)
         with BuildSketch(Plane.XY.offset(Z_LCD_BOT)):
-            Circle(26.65)
+            Circle(26.85)
             with Locations((0.0, 20.0)):
                 Rectangle(60.0, 80.0, mode=Mode.SUBTRACT)   # keeps only Y < -20.0 mm
             with Locations((-23.5, -23.0)):
@@ -187,28 +189,19 @@ def build_middle_frame():
                 Rectangle(20.0, 20.0, mode=Mode.SUBTRACT)   # keeps X <= +13.5 mm
         extrude(amount=(Z_MID_TOP - Z_LCD_BOT) + 0.5, mode=Mode.SUBTRACT)
 
-        # Lower Silicone Anti-Vibration O-Ring Groove under Ø53.0 mm Cover Glass (R = 24.9 .. 26.2 mm, 0.55 mm deep)
-        # Seats a Ø50 x 1.0 mm silicone O-ring (or 0.5 mm PORON/EVA foam ring) under the glass around the ~300° land!
-        with BuildSketch(Plane.XY.offset(Z_MID_TOP + 0.05)):
-            Circle(26.20)
-            Circle(24.90, mode=Mode.SUBTRACT)
-            with Locations((0.0, -24.0)):
-                Rectangle(29.0, 14.0, mode=Mode.SUBTRACT)   # stops cleanly clear of the 6 o'clock IC-chin cutout
-        extrude(amount=-0.60, mode=Mode.SUBTRACT)
-
-        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = -0.2 -> +3.2, R = 27.0 mm)
-        with BuildSketch(Plane.XY.offset(-0.2)):
+        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = +0.10 -> +3.35, R = 26.50 mm -> >=1.30 mm bridge above RST!)
+        with BuildSketch(Plane.XY.offset(0.10)):
             with Locations((0.0, 0.0)):
-                Circle(27.0)
+                Circle(26.50)
             with Locations((0.0, 12.0)):
                 Rectangle(60.0, 50.0, mode=Mode.SUBTRACT)
-        extrude(amount=3.4, mode=Mode.SUBTRACT)
+        extrude(amount=3.25, mode=Mode.SUBTRACT)
 
         with BuildSketch(Plane.XY.offset(Z_MID_BOT - 0.1)):
             Circle(27.85 + TOL)
         extrude(amount=1.25, mode=Mode.SUBTRACT)
 
-        # ---- 3x Floating Anti-Vibration PCB Mount Standoffs (ALL 3: Captive M2.5 Hex Nut + Silicone O-Ring Seat!) ----
+        # ---- 3x Floating Anti-Vibration PCB Mount Standoffs (ALL 3: Captive M2.5 Hex Nut + Flat Silicone O-Ring Seat!) ----
         # Standoff bottom face stops at Z = +0.80 mm (leaves 0.80 mm gap to PCB L2 for compressed ID2.5 x CS1.0 mm silicone O-ring!)
         # Standoff top face stops at Z = +5.00 mm (0.20 mm clear below Z_LCD_BOT = +5.20 mm!)
         # Captive M2.5 hex nut drops in from TOP (Z = +2.80 .. +5.00 mm, S = 5.25 mm); leaves 2.00 mm solid floor!
@@ -218,27 +211,21 @@ def build_middle_frame():
         for hx, hy in PCB_HOLES_ALL:
             ang = math.atan2(hy, hx)
             dist = math.hypot(hx, hy)
-            # Strong structural boss anchored to Middle Frame wall (OD 8.6 mm upper hex housing, Z = 2.4 -> 5.0)
+            # Strong structural boss anchored to Middle Frame wall (OD 8.9 mm upper hex housing -> >=1.42 mm corner wall!)
             with BuildSketch(Plane.XY.offset(2.40)):
                 with Locations((hx, hy)):
-                    Circle(4.30)   # OD 8.6 mm -> 1.27 mm corner wall, 1.68 mm flat wall around M2.5 hex nut!
+                    Circle(4.45)   # OD 8.9 mm -> 1.42 mm corner wall, 1.83 mm flat wall around M2.5 hex nut!
                 mid_r = (dist + PCB_CAVITY_R + 1.2) / 2.0
                 span = (PCB_CAVITY_R + 1.2) - dist
                 with Locations((mid_r * math.cos(ang), mid_r * math.sin(ang))):
-                    Rectangle(span, 5.2, rotation=math.degrees(ang))
+                    Rectangle(span, 5.4, rotation=math.degrees(ang))
             extrude(amount=Z_STANDOFF_TOP - 2.40)
 
-            # Lower cylindrical O-ring landing pad (OD 6.2 mm, Z = +0.80 -> +2.45 mm)
+            # Lower solid cylindrical O-ring landing pad (OD 6.8 mm, flat face -> ZERO 0.70 mm thin lip; M2.5 screw centers O-ring!)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT)):
                 with Locations((hx, hy)):
-                    Circle(3.10)
+                    Circle(3.40)
             extrude(amount=2.50 - Z_STANDOFF_BOT)
-
-            # Shallow Ø4.8 x 0.25 mm centering pocket on bottom face so the ID2.5xCS1.0 silicone O-ring stays put!
-            with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT - 0.05)):
-                with Locations((hx, hy)):
-                    Circle(2.40)
-            extrude(amount=0.30, mode=Mode.SUBTRACT)
 
             # M2.5 clearance bore straight through standoff (Z = +0.70 -> +5.10 mm)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT - 0.1)):
@@ -267,16 +254,15 @@ def build_middle_frame():
             with Locations((0.0, -3.75)):
                 RectangleRounded(16.0, 4.7, radius=0.8)   # Z = -6.1 .. -1.4 (clears SW1 metal body 100% inside!)
         extrude(amount=-4.0, mode=Mode.SUBTRACT)          # stops at X = -26.0 mm (1.80 mm solid wall behind bevel!)
-        # Tight exterior wheel-rim throat ONLY (12.8 mm wide x Z=-6.0..-1.8 mm):
-        # Upper solid wall drops down to Z = -1.8 mm (below PCB L1 -1.6 mm -> hides PCB & solder pads 100%!)
+        # Tight exterior wheel-rim throat ONLY (12.8 mm wide, Z=-6.00..-1.80, straight vertical exit at Z=-6.00 -> ZERO 0.05 mm corner sliver!)
         with BuildSketch(Plane.YZ.offset(-24.0)):
-            with Locations((0.0, -3.90)):
-                RectangleRounded(12.8, 4.2, radius=1.2)   # Z = -6.0 .. -1.8; Y = -6.4 .. +6.4
+            with Locations((0.0, -4.90)):
+                RectangleRounded(12.8, 6.2, radius=1.2)   # Z = -8.0 .. -1.8 -> exits cleanly at Z=-6.00 with square vertical bottom corners!
         extrude(amount=-8.0, mode=Mode.SUBTRACT)
-        # Generous 1.8 mm deep, 45° ergonomic thumb-scoop bevel around all 4 sides (continues seamlessly onto Rear Cover!)
-        with BuildSketch(Plane.YZ.offset(-27.8)):
-            with Locations((0.0, -3.90)):
-                RectangleRounded(12.8, 4.2, radius=1.2)
+        # Generous 1.4 mm deep, 45° ergonomic thumb-scoop bevel around top/left/right (stays cleanly outside R=28.10 spigot groove!)
+        with BuildSketch(Plane.YZ.offset(-28.2)):
+            with Locations((0.0, -4.90)):
+                RectangleRounded(12.8, 6.2, radius=1.2)
         extrude(amount=-4.0, taper=-45.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg) ----
@@ -308,42 +294,44 @@ def build_middle_frame():
         extrude(amount=15.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 5, 6, 7: Three Individual Radial Bottom SH1.0 Connector Openings (J2, J1, CN2) ----
+        # Inner cutout Z = +0.10 .. +3.35, outer stepped relief starts at R = 27.60 mm (clean >=1.10 mm wall from inner bay!)
         j2_plane = Plane.YZ.rotated((0, 0, 240.0))
         with BuildSketch(j2_plane.offset(21.0)):
-            with Locations((0.0, 1.55)):
-                RectangleRounded(8.6, 3.4, radius=0.8)
+            with Locations((0.0, 1.72)):
+                RectangleRounded(8.6, 3.25, radius=0.8)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
-        with BuildSketch(j2_plane.offset(27.0)):
-            with Locations((0.0, 1.50)):
-                RectangleRounded(10.4, 4.0, radius=1.1)
+        with BuildSketch(j2_plane.offset(27.6)):
+            with Locations((0.0, 1.72)):
+                RectangleRounded(10.4, 3.65, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         with BuildSketch(Plane.XZ.offset(21.0)):
-            with Locations((1.14, 1.55)):
-                RectangleRounded(7.0, 3.4, radius=0.8)
+            with Locations((1.14, 1.72)):
+                RectangleRounded(7.0, 3.25, radius=0.8)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.XZ.offset(27.0)):
-            with Locations((1.14, 1.50)):
-                RectangleRounded(8.8, 4.0, radius=1.1)
+        with BuildSketch(Plane.XZ.offset(27.6)):
+            with Locations((1.14, 1.72)):
+                RectangleRounded(8.8, 3.65, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         cn2_plane = Plane.YZ.rotated((0, 0, 302.0))
         with BuildSketch(cn2_plane.offset(21.0)):
-            with Locations((0.0, 1.55)):
-                RectangleRounded(9.6, 3.4, radius=0.8)
+            with Locations((0.0, 1.72)):
+                RectangleRounded(9.6, 3.25, radius=0.8)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
-        with BuildSketch(cn2_plane.offset(27.0)):
-            with Locations((0.0, 1.50)):
-                RectangleRounded(11.4, 4.0, radius=1.1)
+        with BuildSketch(cn2_plane.offset(27.6)):
+            with Locations((0.0, 1.72)):
+                RectangleRounded(11.4, 3.65, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 8: RST Side Reset Switch — Internal Anti-False-Trigger Recess + Ø1.5 mm Pinhole (302.9°) ----
         rst_plane = Plane.YZ.rotated((0, 0, 302.9))
-        # Internal-only 2.25 mm deep recess pocket (R=24.35 -> 26.6 mm) so wall NEVER touches/presses RST button!
+        # Internal recess extends cleanly down to Z = -6.10 (merges into bottom registration bay -> ZERO 0.45 mm floor sliver!)
+        # Top stops at Z = -1.25 mm (leaves 1.35 mm solid bridge below CN2/SH1.0 bay at Z = +0.10!)
         with BuildSketch(rst_plane.offset(21.0)):
-            with Locations((0.0, -2.70)):
-                RectangleRounded(6.6, 3.4, radius=0.9)
-        extrude(amount=5.6, mode=Mode.SUBTRACT)  # stops at R=26.6 mm -> leaves 3.0 mm solid outer wall!
+            with Locations((0.0, -3.675)):
+                RectangleRounded(6.6, 4.85, radius=0.9)   # Z = -6.10 .. -1.25 mm
+        extrude(amount=5.6, mode=Mode.SUBTRACT)          # stops at R=26.6 mm -> leaves 3.0 mm solid outer wall!
         # Clean Ø1.5 mm reset pinhole through outer wall
         with BuildSketch(rst_plane.offset(22.0)):
             with Locations((0.0, -2.70)):
@@ -374,20 +362,17 @@ def build_rear_cover():
             Circle(PCB_CAVITY_R)
         extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 0.5, mode=Mode.SUBTRACT)
 
-        # SW1 Lower Shroud: outer Rear Cover shell stays 100% SOLID under SW1 to hide solder pads,
+        # SW1 Lower Shroud: outer Rear Cover shell (Z=-10.2..-6.0) stays 100% SOLID under SW1 to hide solder pads,
         # with matching 45° lower thumb-scoop bevel seamlessly continuing from Middle Frame!
+        # Trim the internal registration lip (Z=-6.0..-4.95) cleanly straight across Y=±8.0 out to X=-28.5 -> ZERO 0.83 mm tip!
         with BuildSketch(Plane.YZ.offset(-22.0)):
             with Locations((0.0, -5.40)):
-                Rectangle(16.0, 1.6)
-        extrude(amount=-4.0, mode=Mode.SUBTRACT)   # clears inner lip up to X=-26.0, keeps outer wall 100% solid!
-        with BuildSketch(Plane.YZ.offset(-24.0)):
-            with Locations((0.0, -5.40)):
-                Rectangle(12.8, 1.2)               # clears lip strictly across 12.8 mm wheel rim slot (Z=-6.0..-4.8)
-        extrude(amount=-6.0, mode=Mode.SUBTRACT)
-        # Matching lower 45° thumb-scoop bevel on Rear Cover outer wall (Z=-6.0 down to -7.8, leaves 2.4 mm rim!)
-        with BuildSketch(Plane.YZ.offset(-27.8)):
+                Rectangle(16.0, 1.2)               # Z = -6.00 .. -4.80 (strictly trims inner lip, outer wall Z<=-6.0 stays solid!)
+        extrude(amount=-6.5, mode=Mode.SUBTRACT)   # clears full registration lip across SW1 -> zero tapered sliver!
+        # Matching lower 45° thumb-scoop bevel on Rear Cover outer wall (Z=-6.0 down to -7.4, leaves 2.8 mm rim!)
+        with BuildSketch(Plane.YZ.offset(-28.2)):
             with Locations((0.0, -3.90)):
-                RectangleRounded(12.8, 4.2, radius=1.2)
+                Rectangle(12.8, 4.2)               # Matches Middle Frame square bottom exit at Z=-6.00 cleanly!
         extrude(amount=-4.0, taper=-45.0, mode=Mode.SUBTRACT)
 
         # Match J6 USB-C stepped relief cleanly across split lip
