@@ -501,11 +501,40 @@ def build_mock_pcb_and_lcd():
             with Locations((11.81, -18.29)):
                 Rectangle(4.5, 3.5, rotation=32.9)
         extrude(amount=-2.4)
+        # U5 CH340N (SOIC-8), U6 TXU0202, C2 (1210 22uF), Q1, D3 on L1 (-Z)
+        for cx, cy, w, h, dz, rot in [
+            (6.86,  -9.27, 5.0, 4.0, 1.75, 0.0),   # U5 CH340N
+            (-1.14, -10.16, 3.1, 2.0, 0.90, 0.0),  # U6 TXU0202
+            (15.11, 12.32, 2.5, 3.2, 2.50, 0.0),   # C2 1210 22uF
+            (5.71,  -19.05, 2.9, 2.4, 1.15, 0.0),  # Q1 SOT-23
+            (13.33, -5.46, 2.9, 2.4, 1.15, 0.0),   # D3 SOT-23
+        ]:
+            with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+                with Locations((cx, cy)):
+                    Rectangle(w, h, rotation=rot)
+            extrude(amount=-dz)
         # J5 FPC on L2 (+Z)
         with BuildSketch(Plane.XY.offset(Z_PCB_L2)):
             with Locations((0.0, 8.13)):
                 Rectangle(14.1, 6.8)
         extrude(amount=2.0)
+        # Major L2 (+Z) ICs, Inductor L1 & Large Capacitors (exact live PCB1_2 coords!)
+        for cx, cy, w, h, dz, rot in [
+            (1.52,  -1.78, 4.2, 4.4, 2.10, 0.0),   # L1 MWSA0402S-2R2MT power inductor
+            (7.24,  -3.94, 3.2, 2.5, 2.50, 0.0),   # C13 1210 22uF
+            (7.37,  +0.13, 3.2, 2.5, 2.50, 0.0),   # C14 1210 22uF
+            (-3.05, -4.44, 1.3, 2.0, 1.30, 0.0),   # C9 0805 10uF
+            (5.21,  -9.02, 1.3, 2.0, 1.30, 0.0),   # C10 0805 10uF
+            (-14.22, +1.65, 5.3, 7.9, 2.00, 0.0),  # U2 W25Q128JVSIQ QSPI Flash
+            (0.64,  -6.60, 2.9, 2.8, 1.25, 0.0),   # U4 SY8089 Buck
+            (2.92,  -12.19, 1.6, 2.1, 0.65, 0.0),  # U7 TPS2116 Power Mux
+            (11.56, +6.35, 2.0, 2.0, 1.00, 0.0),   # U8 SC7A20 IMU
+            (8.25,  +12.57, 2.9, 2.8, 1.25, 0.0),  # U10 FT24C16A EEPROM
+        ]:
+            with BuildSketch(Plane.XY.offset(Z_PCB_L2)):
+                with Locations((cx, cy)):
+                    Rectangle(w, h, rotation=rot)
+            extrude(amount=dz)
         # J1 (2P @ 270°), J2 (3P @ 240°), CN2 (4P @ 302°) accurately oriented radially on L2 (+Z)
         for cx, cy, w, h, rot in [
             (1.14,  -20.07, 4.6, 4.5, 0.0),
@@ -522,6 +551,18 @@ def build_mock_pcb_and_lcd():
                 Rectangle(6.8, 2.35, rotation=-48.9)
         extrude(amount=3.0)
 
+    # Simulated Mated SH1.0 Female Cable Plugs + Wire Boots (J2 3P, J1 2P, CN2 4P) for visual & collision verification!
+    with BuildPart() as plugs:
+        for pl, lat, w, h, r_start in [
+            (Plane.YZ.rotated((0, 0, 240.0)), 0.99, 5.6, 3.1, 21.5),  # J2 3P female plug
+            (Plane.XZ,                        1.14, 4.6, 3.1, 22.0),  # J1 2P female plug
+            (Plane.YZ.rotated((0, 0, 302.0)), 0.12, 6.6, 3.1, 21.5),  # CN2 4P female plug
+        ]:
+            with BuildSketch(pl.offset(r_start)):
+                with Locations((lat, h / 2.0)):
+                    RectangleRounded(w, h, radius=0.4)
+            extrude(amount=9.5)   # extends past R=29.6 outer shell for clear visual inspection!
+
     # Accurate 2-Stage W180TE010I-18Z(CTP-A1) LCD Model (Spec Page 6 + real photo):
     #   Upper: Ø53.0 mm x 1.54 mm circular 2.5D cover glass resting on compressed lower silicone O-ring (Z = 7.51 -> 9.05 mm)
     #   Lower: Ø47.99 mm x 2.16 mm circular LCM + bottom rectangular IC chin to Y = -25.862 mm (Z = 5.35 -> 7.51 mm)
@@ -537,7 +578,7 @@ def build_mock_pcb_and_lcd():
                 Rectangle(19.5, 5.20)
         extrude(amount=2.16)
 
-    return pcb.part, lcd.part
+    return pcb.part, lcd.part, plugs.part
 
 
 if __name__ == "__main__":
@@ -545,7 +586,7 @@ if __name__ == "__main__":
     bezel = build_front_bezel()
     mid = build_middle_frame()
     rear = build_rear_cover()
-    pcb_m, lcd_m = build_mock_pcb_and_lcd()
+    pcb_m, lcd_m, plugs_m = build_mock_pcb_and_lcd()
 
     parts = [("01_front_bezel", bezel), ("02_middle_frame", mid), ("03_rear_cover", rear)]
     for name, part in parts:
@@ -558,6 +599,7 @@ if __name__ == "__main__":
 
     export_stl(pcb_m, os.path.join(ASCII_STL_DIR, "ref_pcb_with_parts.stl"), tolerance=0.02, angular_tolerance=0.08)
     export_stl(lcd_m, os.path.join(ASCII_STL_DIR, "ref_lcd_real_stepped.stl"), tolerance=0.02, angular_tolerance=0.08)
+    export_stl(plugs_m, os.path.join(ASCII_STL_DIR, "ref_sh10_mated_plugs.stl"), tolerance=0.02, angular_tolerance=0.08)
 
     print("\n=== 3D INTERFERENCE / COLLISION CHECK ===")
     checks = [
@@ -567,6 +609,7 @@ if __name__ == "__main__":
         ("mid vs lcd", mid, lcd_m),
         ("mid vs pcb", mid, pcb_m),
         ("rear vs pcb", rear, pcb_m),
+        ("mid vs plugs", mid, plugs_m),
     ]
     for label, a, b in checks:
         try:
@@ -587,7 +630,9 @@ if __name__ == "__main__":
     pcb_m.color = Color(0.10, 0.42, 0.22)
     lcd_m.label = "REF_LCD_53mm"
     lcd_m.color = Color(0.08, 0.09, 0.11)
+    plugs_m.label = "REF_SH10_Plugs"
+    plugs_m.color = Color(0.90, 0.50, 0.12)
 
-    asm = Compound(label="BK7258_Motorcycle_Enclosure_RevD", children=[bezel, mid, rear, pcb_m, lcd_m])
+    asm = Compound(label="BK7258_Motorcycle_Enclosure_RevD", children=[bezel, mid, rear, pcb_m, lcd_m, plugs_m])
     export_step(asm, os.path.join(OUT_DIR, "00_full_assembly_with_pcb_lcd.step"))
     print(f"\nExported RevD STEP + STL files to: {OUT_DIR}")
