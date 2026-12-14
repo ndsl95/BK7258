@@ -176,7 +176,28 @@ function attitude(){
  dark(s.zeroed?'前后水平  0°':'后仰  3°',180,261,20);
  foot('短按返回  ·  长按归零')
 }
+function ventSettings(){
+ const editing=s.ventDraft!=null,v=s.ventDraft??s.threshold;
+ const w=v<100?70:52,h=v<100?86:76;
+ const digits=String(v);
+ for(let i=0;i<digits.length;i++)
+  c.drawImage(outlinedDigit(digits[i],w,h),126-digits.length*w/2+i*w-6,121-h/2-6,w+12,h+12);
+ light('km/h',126,182,21);
+ for(let i=0;i<=22;i++){
+  const x=92+i*8,n=30+i*5,r=n===75?8:n%25===0?6:3;
+  line(x,230-r,x,230+r,blue,3);line(x,231-r,x,229+r,n===75?peach:snow,1.3)
+ }
+ const x=92+8*(v-30)/5;
+ circle(x,230,8,editing?'#006754':red,blue,3);circle(x,230,6,null,snow,2);
+ light('−',58,230,30,v===30?peach:snow);light('+',302,230,30,v===140?peach:snow);
+ if(editing){
+  light('每格 5 km/h',180,269,16);light('短按保存',140,308,16,aqua);light('长按取消',220,308,16)
+ }else{
+  light(s.ventSaved?'已保存':'30 - 140 km/h',180,269,16);
+  foot('短按调节 · 长按返回')
+ }
+}
 function secondary(){
  skyline();head(names[s.page]);
- [null,cells,()=>linkPage(false),()=>linkPage(true),diagnostics,settings,attitude][s.page]()
+ [null,cells,()=>linkPage(false),()=>linkPage(true),diagnostics,settings,attitude,ventSettings][s.page]()
 }

@@ -6,21 +6,33 @@ const nav=el('nav');
 function btn(parent,label,action,active=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=action;if(active)b.className='active';parent.append(b);return b
 }
-names.forEach((name,i)=>btn(nav,name,()=>page(i)));
+const pageOrder=[0,1,2,3,4,5,7,6];
+pageOrder.forEach(i=>btn(nav,names[i],()=>page(i)));
+let choosingDisplay=false;
 function page(n){
  if(s.page===5)s.soc=saved;
- s.page=n;s.dialog='';s.cell=-1;auto=false;
+ choosingDisplay=false;s.ventDraft=null;s.page=n;s.dialog='';s.cell=-1;auto=false;
  if(n===0)restoreSpeed();
  sync()
 }
 function restoreSpeed(){s.v=+el('speedRange').value;s.gear=s.v===0?'P':2}
-function cycle(t,limit=80){
+function cycle(t,limit=75){
  const z=t%14,peak=Math.min(160,limit+28);
  if(z<6.5)return Math.round(peak*smooth(z/6.5));
  if(z<8.5)return peak;
  return Math.round(peak*(1-smooth((z-8.5)/5)))
 }
+function setVent(value){
+ s.threshold=value;s.ventSaved=true;s.ventDraft=null;
+ sim.latched=false;el('startRange').value=value;sync()
+}
+function adjustVent(delta){
+ s.ventDraft=Math.max(30,Math.min(140,(s.ventDraft??s.threshold)+delta));sync()
+}
+function cancelVent(){s.ventDraft=null;sync()}
+function ventPress(){if(s.ventDraft==null)adjustVent(0);else setVent(s.ventDraft)}
 function syncPhase(){
+ el('startRange').value=s.threshold;
  el('velocity').textContent=s.v??'--';el('start').textContent=s.threshold;
  el('phase').textContent=s.page?'':s.v===null?'无数据':stage(sim.level);
  if(s.v!==null)el('speedRange').value=s.v;
@@ -58,10 +70,11 @@ function sync(){
   '模拟远驱控制器的连接状态。断开后，首页的车速与挡位会显示双横线。',
   '查看三处温度和故障状态，短按进入驻车姿态。',
   '选择首页左下方的读数，保存后可回到首页查看。',
-  '仅演示静止时的相对姿态。行驶时隐藏角度。'
+  '仅演示静止时的相对姿态。行驶时隐藏角度。',
+  '当前设定 '+s.threshold+' km/h，降至 '+(s.threshold-4)+' km/h 开始回落。可调范围 30–140 km/h，每格 5 km/h。'
  ][i];
- el('hint').textContent=['点击下方两个设备图标可查看连接状态',hasDetail()?'滚动查看前后单体，短按回总览':s.bms===1?'点选单体可放大，长按返回首页':'点击保护板连接可查看设备','点操作文字，长按返回','点操作文字，长按返回','点击表盘查看姿态','点击切换，点底部文字保存',s.moving?'点击表盘返回温度与故障':'短按表盘返回，长按 0.7 秒归零'][i];
- [...nav.children].forEach((item,k)=>item.classList.toggle('active',k===i));
+ el('hint').textContent=['点击下方两个设备图标可查看连接状态',hasDetail()?'滚动查看前后单体，短按回总览':s.bms===1?'点选单体可放大，长按返回首页':'点击保护板连接可查看设备','点操作文字，长按返回','点操作文字，长按返回','点击表盘查看姿态','点击切换，点底部文字保存',s.moving?'点击表盘返回温度与故障':'短按表盘返回，长按 0.7 秒归零',s.ventDraft==null?'点击数字开始调节，也可直接点刻度或加减号':'滚动或按方向键调节，回车保存，长按取消'][i];
+ [...nav.children].forEach((item,k)=>item.classList.toggle('active',pageOrder[k]===i));
  controls.replaceChildren();
  let row=choiceRow();
  const add=(name,action,selected=false)=>btn(row,name,action,selected);
@@ -96,6 +109,15 @@ function sync(){
  }else if(i===5){
   add('电池电压',()=>{s.soc=false;sync()},!s.soc);add('剩余电量',()=>{s.soc=true;sync()},s.soc);
   row=choiceRow();add('保存并返回',saveDisplay);add('取消',()=>page(0))
+ }else if(i===7){
+  if(s.ventDraft==null){
+   add('开始调节',ventPress);
+   add('回首页试跑',()=>{page(0);auto=true;begin=performance.now();s.v=0;s.level=sim.level=0;sim.latched=false;s.trail=sim.trail=[];sync()})
+  }else{
+   add('减 5',()=>adjustVent(-5));add('加 5',()=>adjustVent(5));
+   row=choiceRow();add('保存',ventPress);add('取消',cancelVent)
+  }
+  add('默认 75',()=>{s.ventDraft=75;sync()})
  }else{
   ['左倾','水平','右倾'].forEach((name,n)=>add(name,()=>{s.moving=false;s.zeroed=false;s.tilt=(n-1)*12;sync()},!s.moving&&s.tilt===(n-1)*12));
   add('行驶中',()=>toggle('moving'),s.moving);
@@ -105,9 +127,10 @@ function sync(){
  syncPhase();draw(performance.now()/1000)
 }
 el('speedRange').oninput=()=>{auto=false;s.fd=1;restoreSpeed();sync()};
-el('startRange').oninput=e=>{s.threshold=+e.target.value;auto=false;sim.latched=false;s.trail=sim.trail=[];sync()};
+el('startRange').oninput=e=>{auto=false;setVent(+e.target.value)};
 function hold(){
- if(s.dialog)showDialog('');
+ if(s.page===7&&s.ventDraft!=null)cancelVent();
+ else if(s.dialog)showDialog('');
  else if(s.page===6)zeroTilt();
  else if(hasDetail()&&s.page===1)chooseCell(-1);
  else page(0)
@@ -126,11 +149,17 @@ function tap(x,y){
   }else if(x>=45&&x<317&&y>=131.25&&y<287.25){
    chooseCell(4*Math.floor((y-131.25)/19.5)+Math.floor((x-45)/68))
   }
+ }else if(s.page===7){
+  if(Math.abs(y-230)<=24){
+   if(x<80||x>280)adjustVent(x<80?-5:5);
+   else{s.ventDraft=30+5*Math.max(0,Math.min(22,Math.round((x-92)/8)));sync()}
+  }else if(y>=286&&s.ventDraft!=null){if(x<180)ventPress();else cancelVent()}
+  else if(s.ventDraft==null&&((x<220&&y>70&&y<200)||y>=286))ventPress()
  }else if(s.page===4)page(6);
  else if(s.page===6)page(4);
  else if(s.page===5){
   if(y>289){if(x<180)saveDisplay();else page(0)}
-  else if(y>=65&&y<=221&&Math.abs(y-142)>=24){s.soc=y>142;sync()}
+  else if(y>=65&&y<=221&&Math.abs(y-142)>=24){choosingDisplay=true;s.soc=y>142;sync()}
  }else{
   const k=s.page===2?'bms':'fd';
   if(s.dialog==='search'){
@@ -165,8 +194,12 @@ canvas.onpointerup=e=>{
 canvas.oncontextmenu=e=>e.preventDefault();
 function step(dir){
  if(s.page===1&&hasDetail())chooseCell((s.cell+dir+32)%32);
- else if(s.page===5)toggle('soc');
- else if(!s.dialog)page(s.page===6?(dir>0?5:3):(s.page+dir+6)%6)
+ else if(s.page===5&&choosingDisplay)toggle('soc');
+ else if(s.page===7&&s.ventDraft!=null)adjustVent(dir*5);
+ else if(!s.dialog){
+  const order=[0,1,2,3,4,5,7];
+  page(s.page===6?(dir>0?5:3):order[(order.indexOf(s.page)+dir+7)%7])
+ }
 }
 let lastScroll=-Infinity;
 canvas.addEventListener('wheel',e=>{
@@ -178,9 +211,9 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault();step(e.key==='ArrowLeft'?-1:1)
  }
- if(e.key==='Escape'){if(s.dialog)showDialog('');else if(hasDetail())chooseCell(-1);else page(s.page===6?4:0)}
+ if(e.key==='Escape'){if(s.page===7&&s.ventDraft!=null)cancelVent();else if(s.dialog)showDialog('');else if(hasDetail())chooseCell(-1);else page(s.page===6?4:0)}
  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){
-  if(s.page===5)saveDisplay();else if(s.page===4)page(6);else if(s.page===6)page(4)
+  if(s.page===7)ventPress();else if(s.page===5)saveDisplay();else if(s.page===4)page(6);else if(s.page===6)page(4)
  }
 });
 function frame(now){
@@ -197,4 +230,4 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([art.decode(),letters.decode()]).then(()=>{if(!window.testing){auto=true;begin=performance.now();s.v=0;s.gear='P';sync();requestAnimationFrame(frame)}});
+Promise.all([art.decode(),letters.decode()]).then(()=>{if(!window.testing){if(location.hash==="#vent")page(7);auto=!s.page;begin=performance.now();s.v=0;s.gear='P';sync();requestAnimationFrame(frame)}});

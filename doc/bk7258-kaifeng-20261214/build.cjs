@@ -5,6 +5,7 @@ const src=f=>'data:image/png;base64,'+fs.readFileSync(f+'.png','base64');
 const temp=fs.existsSync('template.html')?read('template.html'):'<!doctype html><meta charset="utf-8"><canvas width=360 height=360 id=screen></canvas>';
 const html=temp+'<img hidden id=art src="'+src('fuji')+'"><img hidden id=digits src="'+src('digits')+'"><script>'+read('dial.js')+'\n'+read('magma.js')+'\n'+read('slope.js')+'\n'+read('pages.js')+'\n'+(fs.existsSync('ui.js')?read('ui.js'):'')+'</script>';
 fs.writeFileSync('index.html',html);
+fs.writeFileSync('vent-preview.html',html.replace('location.hash==="#vent"','true'));
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  try{
@@ -20,7 +21,7 @@ fs.writeFileSync('index.html',html);
  const states=[{v:36},{v:68},{v:96},{v:128,soc:true,pct:100,amps:-118.4,right:true,left:false},{v:0,gear:'P',left:false,beam:false,amps:0,fd:1},{v:null,gear:'--',fd:2,bms:0,left:false,beam:false}];
  const samples=await Promise.all(states.map(x=>capture(x)));await grid('states',samples);
  if(!fs.existsSync('template.html'))return;
- const pages=await Promise.all([0,1,2,3,4,5,6].map(page=>capture({page,v:96})));
+ const pages=await Promise.all([0,1,2,3,4,5,6,7].map(page=>capture({page,v:96})));
  pages.forEach((a,i)=>fs.writeFileSync('page'+(i+1)+'.png',a));
  await grid('overview',pages.slice(0,6));
  await grid('secondary',pages.slice(1));
@@ -45,7 +46,7 @@ fs.writeFileSync('index.html',html);
   window.renderStep=i=>{
    const t=i/25;
    g.fillStyle='#101923';g.fillRect(0,0,1440,720);
-   const v=cycle(t);advanceMagma(sample,v,80,.04);
+   const v=cycle(t);advanceMagma(sample,v,base.threshold,.04);
    Object.assign(s,base,{v,level:sample.level,trail:sample.trail,gear:v===0?'P':2,blink:i%26<14});
    draw(t);g.drawImage(sheet,720,0);return output.toDataURL('image/jpeg',.98).split(',')[1]
   }

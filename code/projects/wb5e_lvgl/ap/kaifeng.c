@@ -22,7 +22,7 @@ enum { INK=RGB(0x061f38), WHITE=RGB(0xfffcf1), GOLD=RGB(0xffcf83),
        RED=RGB(0xad2816), MINT=RGB(0x79ffd3), JADE=RGB(0x006754) };
 typedef uint16_t pixel;
 typedef struct {lv_obj_t *root,*image;lv_image_dsc_t desc;pixel *buf;} page_t;
-static page_t page[8];
+static page_t page[9];
 static pixel *dst,*paper;
 static bms_page_navigate_t navigate;
 static bms_sample_t pack;
@@ -159,8 +159,8 @@ static void check(int x,int y,int mode){
  else {stroke(x-4,y-4,x+4,y+4,2,WHITE);stroke(x-4,y+4,x+4,y-4,2,WHITE);}
 }
 static void title(int n){
- static const char *const names[]={"","","电池保护板","保护板连接","控制器连接","温度与故障","显示设置","驻车姿态"};
- int x=n==6||n==7?130:119;
+ static const char *const names[]={"","","电池保护板","保护板连接","控制器连接","温度与故障","显示设置","驻车姿态","喷发速度"};
+ int x=n>=6?130:119;
  roundbox(x,41,24,24,3,WHITE);roundbox(x,41,22,22,3,RED);
  for(int j=0;j<11;j++)rect(x-2-j/2,36+j,5+2*(j/2),1,WHITE);
  stroke(x-3,40,x,38,1,RED);stroke(x,38,x+3,41,1,RED);
@@ -233,7 +233,7 @@ static void volcano(void){
  for(int i=0;i<145;i++){
   unsigned q=randomish(i+131);
   int ms=(elapsed+q%1510)%1510;
-  float p=past(ms),gain=.09f*rise((p-.88f)/.18f)+.91f*rise((p-.97f)/.38f);
+  float p=past(ms),gain=.09f*rise((p-1.f)/.06f)+.91f*rise((p-1.f)/.35f);
   if(gain<=0)continue;
   float dt=ms*.001f,scale=sqrtf(gain);
   float vy=(105+((q>>8)%106))*scale*(.86f+.12f*sinf((t-dt)*6));
@@ -315,8 +315,11 @@ static void tick(lv_timer_t *timer){
  static unsigned tail,remain;
  if(speed<0){latched=false;pressure=0;tail=0;memset(history,0,sizeof history);}
  bool prior=latched;
- latched=speed>=80||(latched&&speed>76);
- float goal=latched?1.08f+.27f*clamp01((speed-80)/28.f):.98f*clamp01(speed/80.f);
+ static int last_limit;
+ int limit=vent_speed();
+ if(limit!=last_limit){latched=false;last_limit=limit;}
+ latched=speed>=limit||(latched&&speed>limit-VENT_RELEASE);
+ float goal=latched?1.08f+.27f*clamp01((speed-limit)/fminf(28.f,160.f-limit)):.98f*clamp01((float)speed/limit);
  unsigned old=elapsed;elapsed+=dt;
  remain+=dt;
  while(remain>=40){
@@ -326,7 +329,7 @@ static void tick(lv_timer_t *timer){
   hist=(hist+1)%80;history[hist]=pressure;
  }
  if(pressure>.1f)tail=3100;else tail=tail>dt?tail-dt:0;
- if(prior!=latched)BK_LOGI("kf","KF_VENT target=%d speed=%d level=%d\r\n",latched,speed,(int)(pressure*100));
+ if(prior!=latched)BK_LOGI("kf","KF_VENT target=%d speed=%d level=%d limit=%d\r\n",latched,speed,(int)(pressure*100),limit);
  if((pressure>=1)!=erupting){
   erupting=pressure>=1;
   BK_LOGI("kf","KF_ERUPTION active=%d level=%d speed=%d\r\n",erupting,(int)(pressure*100),speed);
@@ -626,8 +629,69 @@ static void diagnosis(void){
  }
  light(180,311,16,"短按进入姿态");
 }
+static int vent_draft=-1;
+static unsigned last_vent_state,last_vent_speed;
+static void vent_page(void){
+ bool edit=vent_draft>=0;
+ int value=edit?vent_draft:(int)vent_speed();
+ number(126,121,value,value<100?70:52,value<100?86:76);
+ light(126,182,21,"km/h");
+ /* 23 positions, one per wheel detent. No backplate over the mountain. */
+ for(int v=VENT_MIN,x=92;v<=VENT_MAX;v+=VENT_STEP,x+=8){
+  int r=v==VENT_DEFAULT?8:(v%25==0?6:3);
+  rect(x-1,230-r,3,2*r+1,INK);
+  rect(x,231-r,1,2*r-1,v==VENT_DEFAULT?GOLD:WHITE);
+ }
+ int pos=92+8*((value-VENT_MIN)/VENT_STEP);
+ disc(pos,230,9,INK);disc(pos,230,7,WHITE);disc(pos,230,5,edit?JADE:RED);
+ text(58,230,30,value>VENT_MIN?WHITE:GOLD,INK,"-");
+ text(302,230,30,value<VENT_MAX?WHITE:GOLD,INK,"+");
+ unsigned status=vent_save_state();
+ if(edit){
+  light(180,269,16,"每格 5 km/h");
+  text(140,308,16,MINT,INK,"短按保存");
+  light(220,308,16,"长按取消");
+ }else{
+  const char *info=status==PREF_PENDING?"保存中":status==PREF_RAM?"仅本次有效":
+                   status==PREF_SAVED?"已保存":"30 - 140 km/h";
+  light(180,269,16,info);
+  light(180,308,16,"短按调节 · 长按返回");
+ }
+}
+lv_obj_t *kf_vent_create(void){return create(8,NULL);}
+void kf_vent_enter(void){vent_draft=-1;refresh(8);}
+bool kf_vent_wheel(int step,bool hold){
+ if(hold){
+  if(vent_draft<0&&navigate)navigate(1,"hold");
+  vent_draft=-1;
+ }else if(step){
+  if(vent_draft<0)return false;
+  int next=vent_draft+step*VENT_STEP;
+  if(next>=VENT_MIN&&next<=VENT_MAX)vent_draft=next;
+ }else if(vent_draft<0)vent_draft=vent_speed();
+ else{vent_choose(vent_draft);vent_draft=-1;}
+ BK_LOGI("kf","KF_VENT_EDIT draft=%d speed=%u\r\n",vent_draft,vent_speed());
+ refresh(8);return true;
+}
+static void vent_tap(int x,int y){
+ if(abs(y-230)<=24){
+  if(vent_draft<0)vent_draft=vent_speed();
+  if(x<80||x>280)kf_vent_wheel(x<80?-1:1,false);
+  else{
+   int i=(x-92+4)/8;
+   if(i<0)i=0;
+   if(i>(VENT_MAX-VENT_MIN)/VENT_STEP)i=(VENT_MAX-VENT_MIN)/VENT_STEP;
+   vent_draft=VENT_MIN+i*VENT_STEP;
+   refresh(8);
+  }
+ }else if(vent_draft>=0&&y>=286)kf_vent_wheel(0,x>=180);
+ else if(vent_draft<0&&((x<220&&y>70&&y<200)||y>=286))kf_vent_wheel(0,false);
+}
 static unsigned pref_state;
 void dashboard_utility_update(const fd_sample_t *fd,const bms_sample_t *s){
+ if(page[8].image&&(last_vent_state!=vent_save_state()||last_vent_speed!=vent_speed())){
+  last_vent_state=vent_save_state();last_vent_speed=vent_speed();refresh(8);
+ }
  int temp=kf_board_temp();
  bool changed=temp!=board||memcmp(&motor,fd,sizeof motor);
  bool mode=pref_state!=display_save_state()||pack.pack_mv!=s->pack_mv||pack.soc!=s->soc;
@@ -739,6 +803,7 @@ static void refresh(int n){
  case 5:diagnosis();break;
  case 6:settings();break;
  case 7:attitude();break;
+ case 8:vent_page();break;
  }
  lv_obj_invalidate(p->image);
 }
@@ -775,7 +840,8 @@ static void touch(lv_event_t *e){
    else if(abs(x-242)<56)i=1;
   }
   if(i>=0)activate(fd,i);
- }else if(n==6){
+ }else if(n==8)vent_tap(x,y);
+ else if(n==6){
   if(abs(y-90)<30||abs(y-194)<30){editing=y>142;refresh(6);}
   else if(y>288&&editing>=0)dashboard_settings_wheel(0,x>=180);
  }else if(navigate&&(n==5||n==7))navigate(n==5?7:5,"tap");

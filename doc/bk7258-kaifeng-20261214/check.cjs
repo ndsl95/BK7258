@@ -14,22 +14,22 @@ process.chdir(__dirname);
  assert.equal(await p.evaluate(()=>auto),true);
  await press('静止');await expectPhase('静默');await press('急加速');
  for(const label of ['山腹微亮','沿裂隙上升','逼近山口','向外喷发'])await expectPhase(label);
- await speed(77,'向外喷发');await speed(76,'逼近山口');await speed(48,'沿裂隙上升');
- await speed(26,'山腹微亮');await speed(0,'静默');
+ await speed(72,'向外喷发');await speed(71,'逼近山口');await speed(48,'沿裂隙上升');
+ await speed(25,'山腹微亮');await speed(0,'静默');
  await set('startRange',100);await speed(52,'沿裂隙上升');await speed(95,'逼近山口');await speed(100,'向外喷发');
  await press('复位');await press('自动演示');await expectPhase('静默');await expectPhase('山腹微亮');await expectPhase('沿裂隙上升');await press('暂停演示');
  const tests=await p.evaluate(()=>{
   const q={level:0,latched:false};let rise=0,previous=0;
   for(let i=1;i<=250;i++){
-   advanceMagma(q,130,80,.02);
+   advanceMagma(q,130,75,.02);
    if(q.level>=1&&!rise)rise=i*.02;
    if(q.level<previous||q.level-previous>.008)throw Error('discontinuous ascent');
    previous=q.level
   }
   if(!rise||rise<2.5)throw Error('no buildup');
-  advanceMagma(q,null,80,.03);
+  advanceMagma(q,null,75,.03);
   if(q.level)throw Error('stale reading');
-  for(let i=0;i<100;i++)advanceMagma(q,i<50?120:20,80,.02);
+  for(let i=0;i<100;i++)advanceMagma(q,i<50?120:20,75,.02);
   if(q.level>=1)throw Error('aborted climb');
   return {directStepSecondsToVent:rise,interrupted:true,missing:true}
  });
@@ -41,7 +41,7 @@ process.chdir(__dirname);
  await press('温度与故障');await p.locator('canvas').click();assert.equal(await p.evaluate(()=>s.page),6);
  await press('行驶中');assert.equal(await p.evaluate(()=>s.moving),true);
  const screen=p.locator('canvas');
- const go=async n=>p.locator('nav button').nth(n).click();
+ const go=async n=>p.locator('nav button').nth(n===7?6:n===6?7:n).click();
  const tap=async(x,y,delay=0)=>screen.click({position:{x,y},delay});
  const read=key=>p.evaluate(k=>s[k],key);
  await press('行驶中');await press('右倾');
@@ -71,22 +71,33 @@ process.chdir(__dirname);
  }
  await go(5);await tap(129,90);assert.equal(await read('soc'),false);
  await tap(210,310);assert.equal(await read('soc'),true);
- await go(5);await screen.hover();await p.mouse.wheel(0,100);
+ await go(5);await tap(210,186);await screen.hover();await p.mouse.wheel(0,100);
  await p.waitForFunction(()=>!s.soc,null,{timeout:1500});
  await tap(141,312);assert.equal(await read('soc'),false);assert.equal(await read('page'),0);
  await go(2);await tap(150,140,820);assert.equal(await read('page'),0);
  Object.assign(tests,{cellsTapped:32,links:['bms','fd'],retryAndUnbind:true,saveAndCancel:true,wheel:true,holdZero:true,holdHome:true});
+ assert.equal(await read('threshold'),75);
+ await screen.hover();await p.mouse.wheel(0,-100);await p.waitForFunction(()=>s.page===7);
+ await tap(302,230);assert.equal(await read('ventDraft'),80);assert.equal(await read('threshold'),75);
+ await tap(220,308);assert.equal(await read('threshold'),75);assert.equal(await read('ventDraft'),null);
+ await tap(204,230);assert.equal(await read('ventDraft'),100);await tap(140,307);
+ assert.equal(await read('threshold'),100);
+ await tap(124,129);await p.keyboard.press('ArrowLeft');assert.equal(await read('ventDraft'),95);
+ await tap(130,120,810);assert.equal(await read('ventDraft'),null);assert.equal(await read('threshold'),100);
+ await press('默认 75');await press('保存');assert.equal(await read('threshold'),75);
+ await press('回首页试跑');assert.equal(await read('page'),0);assert.equal(await p.evaluate(()=>auto),true);
+ tests.ventPage=true;
  await p.setViewportSize({width:360,height:800});
- for(let i=0;i<7;i++){
-  await p.locator('nav button').nth(i).click();assert.equal(await p.evaluate(()=>s.page),i);
+ for(let i=0;i<8;i++){
+  await go(i);assert.equal(await p.evaluate(()=>s.page),i);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
  }
  const m=await sharp('eruption.gif',{animated:true}).metadata(),ms=m.delay.reduce((a,b)=>a+b);
  assert.deepEqual([m.width,m.pageHeight,ms,m.loop],[360,360,14000,0]);assert(m.delay.every(x=>x>=40));assert.deepEqual(errors,[]);
- for(let i=1;i<=7;i++){const pic=await sharp('page'+i+'.png').metadata();assert.deepEqual([pic.width,pic.height],[360,360])}
+ for(let i=1;i<=8;i++){const pic=await sharp('page'+i+'.png').metadata();assert.deepEqual([pic.width,pic.height],[360,360])}
  const zoom=await sharp('inside.gif',{animated:true}).metadata();
  assert.equal(zoom.delay.reduce((a,b)=>a+b),ms);
- const report={tests,browser:'Edge',pages:7,sizes:['1100x768','360x800'],speedTests:[0,101,77,76,48,26,0,52,95,100],customThreshold:100,autoplay:true,deviceTargets:true,settings:true,attitude:true,gif:{frames:m.pages,ms},errors};
+ const report={tests,browser:'Edge',pages:8,sizes:['1100x768','360x800'],speedTests:[0,101,72,71,48,25,0,52,95,100],customThreshold:100,autoplay:true,deviceTargets:true,settings:true,attitude:true,gif:{frames:m.pages,ms},errors};
  fs.writeFileSync('checks.json',JSON.stringify(report,null,2));console.log(report)
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

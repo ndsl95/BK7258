@@ -8,6 +8,14 @@ int kf_board_temp(void){return 38;}
 #include "bms_page.h"
 #include "display_pref.h"
 static bool chosen=false, fresh=true;
+static unsigned threshold=VENT_DEFAULT,storage;
+unsigned vent_speed(void){return threshold;}
+unsigned vent_save_state(void){return storage;}
+void vent_choose(unsigned v){threshold=v;storage=PREF_SAVED;}
+static void settle_speed(int speed){
+ hyperx_speedometer_set_speed(speed);
+ for(int j=0;j<100;j++){lv_tick_inc(40);lv_timer_handler();}
+}
 bool display_soc(void){return chosen;}
 unsigned display_save_state(void){return 0;}
 void display_choose(bool v){chosen=v;}
@@ -78,6 +86,45 @@ int main(void){
  frame(s,12);
  hyperx_speedometer_set_speed(-1);lv_tick_inc(50);lv_timer_handler();assert(pressure==0);
  frame(s,13);
+ settle_speed(74);assert(pressure<1);frame(s,32);
+ settle_speed(75);assert(pressure>1);frame(s,33);
+ settle_speed(72);assert(pressure>1);
+ settle_speed(71);assert(pressure<1);frame(s,34);
+ lv_obj_t *vent=kf_vent_create();
+ kf_vent_enter();frame(vent,26);
+ assert(!kf_vent_wheel(1,false));
+ assert(kf_vent_wheel(0,false)&&vent_draft==75);
+ kf_vent_wheel(1,false);assert(vent_draft==80&&vent_speed()==75);
+ frame(vent,27);
+ kf_vent_wheel(0,true);assert(vent_draft<0&&vent_speed()==75);
+ vent_tap(58,230);assert(vent_draft==70);
+ vent_tap(302,230);assert(vent_draft==75);
+ for(int i=0;i<30;i++)kf_vent_wheel(1,false);
+ assert(vent_draft==140);frame(vent,28);
+ for(int i=0;i<30;i++)kf_vent_wheel(-1,false);
+ assert(vent_draft==30);frame(vent,29);
+ vent_tap(204,230);assert(vent_draft==100);
+ vent_tap(225,309);assert(vent_draft<0&&vent_speed()==75);
+ vent_tap(204,230);vent_tap(131,307);
+ assert(vent_speed()==100&&vent_draft<0);frame(vent,30);
+ settle_speed(99);assert(pressure<1);
+ settle_speed(100);assert(pressure>1);
+ settle_speed(97);assert(pressure>1);
+ settle_speed(96);assert(pressure<1);
+ kf_vent_wheel(0,false);kf_vent_wheel(-1,false);kf_vent_wheel(0,false);
+ assert(vent_speed()==95&&vent_draft<0);
+ settle_speed(95);assert(pressure>1);
+ vent_choose(100);settle_speed(98);assert(pressure<1);
+ settle_speed(-1);assert(pressure==0);
+ for(int v=VENT_MIN;v<=VENT_MAX;v+=VENT_STEP){
+  vent_choose(v);
+  settle_speed(v-1);assert(pressure<1);
+  settle_speed(v);assert(pressure>1);
+  settle_speed(v-3);assert(pressure>1);
+  settle_speed(v-4);assert(pressure<1);
+ }
+ vent_choose(75);storage=PREF_RAM;refresh(8);frame(vent,31);
+ puts("PASS 23 limits, hysteresis, missing speed, change, cancel, touch, wheel");
  bms_sample_t pack={.count=32,.soc=76,.pack_mv=105250,.spread_mv=18,.deciamps=184,.low_index=17,.high_index=27};
  for(int j=0;j<32;j++) pack.cell_mv[j]=3283+j*7%16;
  pack.cell_mv[17]=3282; pack.cell_mv[27]=3300;
