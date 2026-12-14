@@ -3,7 +3,7 @@ process.chdir(__dirname);
 const read=f=>fs.readFileSync(f,'utf8');
 const src=f=>'data:image/png;base64,'+fs.readFileSync(f+'.png','base64');
 const temp=fs.existsSync('template.html')?read('template.html'):'<!doctype html><meta charset="utf-8"><canvas width=360 height=360 id=screen></canvas>';
-const html=temp+'<img hidden id=art src="'+src('fuji')+'"><img hidden id=digits src="'+src('digits')+'"><script>'+read('dial.js')+'\n'+read('magma.js')+'\n'+read('slope.js')+'\n'+read('pages.js')+'\n'+(fs.existsSync('ui.js')?read('ui.js'):'')+'</script>';
+const html=temp+'<img hidden id=art src="'+src('fuji')+'"><img hidden id=digits src="'+src('digits')+'"><script>'+read('dial.js')+'\n'+read('magma.js')+'\n'+read('slope.js')+'\n'+read('pages.js')+'\n'+read('attitude.js')+'\n'+(fs.existsSync('ui.js')?read('ui.js'):'')+'</script>';
 fs.writeFileSync('index.html',html);
 fs.writeFileSync('vent-preview.html',html.replace('location.hash==="#vent"','true'));
 (async()=>{
@@ -13,6 +13,12 @@ fs.writeFileSync('vent-preview.html',html.replace('location.hash==="#vent"','tru
  await p.addInitScript(()=>window.testing=true);
  await p.goto(require('url').pathToFileURL(__dirname+'/index.html').href);
  await p.evaluate(async()=>{await Promise.all([art.decode(),letters.decode()]);window.testing=true;});
+ const terrain=await p.evaluate(()=>{
+  const paper=document.createElement('canvas');paper.width=paper.height=sceneSide;
+  paper.getContext('2d').drawImage(mountainScene(),0,0,sceneSide,sceneSide);
+  return paper.toDataURL().split(',')[1]
+ });
+ fs.writeFileSync('terrain.png',Buffer.from(terrain,'base64'));
  const capture=async(patch,t=1.8)=>Buffer.from(await p.evaluate(([patch,t])=>{Object.assign(s,base,patch);draw(t);return canvas.toDataURL().split(',')[1]},[patch,t]),'base64');
  const grid=async (fname,shots,n=3)=>{
   const w=360,g=14;
@@ -21,11 +27,11 @@ fs.writeFileSync('vent-preview.html',html.replace('location.hash==="#vent"','tru
  const states=[{v:36},{v:68},{v:96},{v:128,soc:true,pct:100,amps:-118.4,right:true,left:false},{v:0,gear:'P',left:false,beam:false,amps:0,fd:1},{v:null,gear:'--',fd:2,bms:0,left:false,beam:false}];
  const samples=await Promise.all(states.map(x=>capture(x)));await grid('states',samples);
  if(!fs.existsSync('template.html'))return;
- const pages=await Promise.all([0,1,2,3,4,5,6,7].map(page=>capture({page,v:96})));
+ const pages=await Promise.all([0,1,2,3,4,5,7,6].map(page=>capture({page,v:96})));
  pages.forEach((a,i)=>fs.writeFileSync('page'+(i+1)+'.png',a));
  await grid('overview',pages.slice(0,6));
  await grid('secondary',pages.slice(1));
- await grid('operations',await Promise.all([{page:1,cell:17},{page:1,bms:0},{page:2,dialog:'search'},{page:3,dialog:'remove'},{page:4,fd:0},{page:6,tilt:0,zeroed:true}].map(item=>capture(item))));
+ await grid('operations',await Promise.all([{page:1,cell:17},{page:1,bms:0},{page:2,dialog:'search'},{page:3,dialog:'remove'},{page:4,fd:0},{page:6}].map(item=>capture(item))));
  await grid('details',[pages[6],await capture({page:6,moving:true}),await capture({page:4,alert:true}),await capture({page:2,bms:2}),await capture({page:3,fd:0}),await capture({page:5,soc:true})]);
  const links=await Promise.all([[1,1],[0,1],[1,0],[0,0],[2,1],[1,2]].map(([fd,bms])=>capture({fd,bms,...(fd===1?{}:{v:null,gear:'--'})})));
  await grid('links',links);

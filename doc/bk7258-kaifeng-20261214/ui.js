@@ -58,7 +58,7 @@ function showDialog(kind){s.dialog=kind;sync()}
 function chooseDevice(k,i){s[k+'Choice']=i;setLink(k,2)}
 function chooseCell(i){if(s.bms!==1)return;s.cell=i;sync()}
 function saveDisplay(){saved=s.soc;page(0)}
-function zeroTilt(){if(!s.moving){s.tilt=0;s.zeroed=true;sync()}}
+
 function resetDemo(){seq.bms++;seq.fd++;s.fdDue=0;s.bmsDue=0;auto=false;Object.assign(s,base);saved=false;sim.latched=false;s.trail=sim.trail=[];s.level=sim.level=0;el('startRange').value=s.threshold;sync()}
 function sync(){
  const i=s.page;
@@ -68,12 +68,12 @@ function sync(){
   '32 串电压以 mV 显示。青色代表最低值，朱色代表最高值。点选任一串查看详情。',
   '模拟 ANT 保护板的连接状态。断开后，首页的电池数据会显示双横线。',
   '模拟远驱控制器的连接状态。断开后，首页的车速与挡位会显示双横线。',
-  '查看三处温度和故障状态，短按进入驻车姿态。',
+  '查看三处温度和故障状态。驻车姿态已移至第 8 页。',
   '选择首页左下方的读数，保存后可回到首页查看。',
-  '仅演示静止时的相对姿态。行驶时隐藏角度。',
+  '金色双翼代表车身。山景和白线一起旋转。保持侧倾，拖动俯仰滑块，山景沿屏幕上下移动。长按表盘 0.7 秒归零角度，保留三轴读数。',
   '当前设定 '+s.threshold+' km/h，降至 '+(s.threshold-4)+' km/h 开始回落。可调范围 30–140 km/h，每格 5 km/h。'
  ][i];
- el('hint').textContent=['点击下方两个设备图标可查看连接状态',hasDetail()?'滚动查看前后单体，短按回总览':s.bms===1?'点选单体可放大，长按返回首页':'点击保护板连接可查看设备','点操作文字，长按返回','点操作文字，长按返回','点击表盘查看姿态','点击切换，点底部文字保存',s.moving?'点击表盘返回温度与故障':'短按表盘返回，长按 0.7 秒归零',s.ventDraft==null?'点击数字开始调节，也可直接点刻度或加减号':'滚动或按方向键调节，回车保存，长按取消'][i];
+ el('hint').textContent=['点击下方两个设备图标可查看连接状态',hasDetail()?'滚动查看前后单体，短按回总览':s.bms===1?'点选单体可放大，长按返回首页':'点击保护板连接可查看设备','点操作文字，长按返回','点操作文字，长按返回','点击表盘回首页','点击切换，点底部文字保存','向前翻到喷发速度，向后翻回行车首页',s.ventDraft==null?'点击数字开始调节，也可直接点刻度或加减号':'滚动或按方向键调节，回车保存，长按取消'][i];
  [...nav.children].forEach((item,k)=>item.classList.toggle('active',pageOrder[k]===i));
  controls.replaceChildren();
  let row=choiceRow();
@@ -105,7 +105,7 @@ function sync(){
   }
  }else if(i===4){
   if(s.fd===1)add('模拟故障',()=>toggle('alert'),s.alert);else add('查看控制器',()=>page(3));
-  add('驻车姿态',()=>page(6))
+  add('回首页',()=>page(0))
  }else if(i===5){
   add('电池电压',()=>{s.soc=false;sync()},!s.soc);add('剩余电量',()=>{s.soc=true;sync()},s.soc);
   row=choiceRow();add('保存并返回',saveDisplay);add('取消',()=>page(0))
@@ -119,12 +119,10 @@ function sync(){
   }
   add('默认 75',()=>{s.ventDraft=75;sync()})
  }else{
-  ['左倾','水平','右倾'].forEach((name,n)=>add(name,()=>{s.moving=false;s.zeroed=false;s.tilt=(n-1)*12;sync()},!s.moving&&s.tilt===(n-1)*12));
-  add('行驶中',()=>toggle('moving'),s.moving);
-  row=choiceRow();if(!s.moving)add('归零',zeroTilt);add('返回温度页',()=>page(4))
+  row.remove();imuButtons()
  }
  if(s.fd!==1&&!s.page){auto=false;s.v=null;s.gear='--';s.level=sim.level=0;sim.latched=false;s.trail=sim.trail=[]}
- syncPhase();draw(performance.now()/1000)
+ syncPhase();imuControls();el("counter").textContent=String(pageOrder.indexOf(i)+1).padStart(2,"0")+" / 08";draw(performance.now()/1000)
 }
 el('speedRange').oninput=()=>{auto=false;s.fd=1;restoreSpeed();sync()};
 el('startRange').oninput=e=>{auto=false;setVent(+e.target.value)};
@@ -155,8 +153,8 @@ function tap(x,y){
    else{s.ventDraft=30+5*Math.max(0,Math.min(22,Math.round((x-92)/8)));sync()}
   }else if(y>=286&&s.ventDraft!=null){if(x<180)ventPress();else cancelVent()}
   else if(s.ventDraft==null&&((x<220&&y>70&&y<200)||y>=286))ventPress()
- }else if(s.page===4)page(6);
- else if(s.page===6)page(4);
+ }else if(s.page===4)page(0);
+ else if(s.page===6)page(0);
  else if(s.page===5){
   if(y>289){if(x<180)saveDisplay();else page(0)}
   else if(y>=65&&y<=221&&Math.abs(y-142)>=24){choosingDisplay=true;s.soc=y>142;sync()}
@@ -197,8 +195,7 @@ function step(dir){
  else if(s.page===5&&choosingDisplay)toggle('soc');
  else if(s.page===7&&s.ventDraft!=null)adjustVent(dir*5);
  else if(!s.dialog){
-  const order=[0,1,2,3,4,5,7];
-  page(s.page===6?(dir>0?5:3):order[(order.indexOf(s.page)+dir+7)%7])
+  page(pageOrder[(pageOrder.indexOf(s.page)+dir+8)%8])
  }
 }
 let lastScroll=-Infinity;
@@ -211,15 +208,16 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault();step(e.key==='ArrowLeft'?-1:1)
  }
- if(e.key==='Escape'){if(s.page===7&&s.ventDraft!=null)cancelVent();else if(s.dialog)showDialog('');else if(hasDetail())chooseCell(-1);else page(s.page===6?4:0)}
+ if(e.key==='Escape'){if(s.page===7&&s.ventDraft!=null)cancelVent();else if(s.dialog)showDialog('');else if(hasDetail())chooseCell(-1);else page(0)}
  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){
-  if(s.page===7)ventPress();else if(s.page===5)saveDisplay();else if(s.page===4)page(6);else if(s.page===6)page(4)
+  if(s.page===7)ventPress();else if(s.page===5)saveDisplay();else if(s.page===4)page(0);else if(s.page===6)page(0)
  }
 });
 function frame(now){
  if(window.testing)return;
  if(now-last>=32){
   const dt=Math.min(100,now-last)/1000;last=now;
+  if(s.page===6)imuTick(now/1000);
   if(!s.page){
    if(s.fd===1&&s.v===null)restoreSpeed();
    if(auto){s.v=cycle((now-begin)/1000,s.threshold);s.gear=s.v===0?'P':2}
@@ -230,4 +228,9 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-Promise.all([art.decode(),letters.decode()]).then(()=>{if(!window.testing){if(location.hash==="#vent")page(7);auto=!s.page;begin=performance.now();s.v=0;s.gear='P';sync();requestAnimationFrame(frame)}});
+canvas.addEventListener("pointermove",e=>{if(pressed&&Math.abs(e.clientX-pressed.x)>12)clearTimeout(pressTimer)});
+canvas.addEventListener("pointerup",e=>{if(pressed&&Math.abs(e.clientX-pressed.x)>42&&Math.abs(e.clientY-pressed.y)<Math.abs(e.clientX-pressed.x)*.65){step(e.clientX<pressed.x?1:-1);pressed=null;clearTimeout(pressTimer)}},true);
+for(const field of ['roll','pitch']){
+ el(field).oninput=()=>setPose('manual',+el('roll').value,+el('pitch').value)
+}
+Promise.all([art.decode(),letters.decode()]).then(()=>{if(!window.testing){imu.base=performance.now()/1000;if(location.hash==="#vent")page(7);else if(location.hash==="#imu")page(6);auto=!s.page;begin=performance.now();s.v=0;s.gear='P';sync();requestAnimationFrame(frame)}});

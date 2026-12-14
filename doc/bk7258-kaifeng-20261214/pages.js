@@ -142,7 +142,7 @@ function diagnostics(){
   stateMark(136,265,ok?1:0);
   dark(ok?'无故障':'无数据',195,265,20)
  }
- foot('短按进入姿态')
+ foot('短按回首页')
 }
 function settings(){
  const avail=s.bms===1;
@@ -156,25 +156,6 @@ function settings(){
  }
  dark('滚动切换首页读数',180,254,17);
  foot('短按保存  ·  长按取消')
-}
-function attitude(){
- if(s.moving){
-  light('静止时显示',136,132,24,snow,4.5);
-  dark('行驶中',180,253,19);foot('短按返回');return
- }
- const a=s.tilt;
- light(a===0?'水平':a<0?'左倾':'右倾',125,79,19);
- artValue(Math.abs(a),133,132,56,69,'°');
- at(180,208,()=>{
-  for(const [col,w] of [[blue,4.5],[snow,2]]){
-   line(-127,0,127,0,col,w);
-   for(let i=-5;i<=5;i++)line(i*24,0,i*24,i%5?6:11,col,w-.45)
-  }
-  circle(a*3.8,0,12,'#c52f17',snow,2.4)
- },a*Math.PI/180);
- path('M173 181L180 190 187 181Z',snow,blue,1.6);
- dark(s.zeroed?'前后水平  0°':'后仰  3°',180,261,20);
- foot('短按返回  ·  长按归零')
 }
 function ventSettings(){
  const editing=s.ventDraft!=null,v=s.ventDraft??s.threshold;
@@ -198,6 +179,6 @@ function ventSettings(){
  }
 }
 function secondary(){
- skyline();head(names[s.page]);
+ if(s.page===6)pitchSkyline();else skyline();head(names[s.page]);
  [null,cells,()=>linkPage(false),()=>linkPage(true),diagnostics,settings,attitude,ventSettings][s.page]()
 }

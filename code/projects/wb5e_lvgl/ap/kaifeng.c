@@ -31,7 +31,8 @@ static bool pref_dirty;
 static int board=255,editing=-1,detail=-1;
 static void touch(lv_event_t *);
 static void refresh(int n);
-void kf_navigation(bms_page_navigate_t cb){navigate=cb;}
+static void (*imu_press)(unsigned);
+void kf_navigation(bms_page_navigate_t cb,void (*press)(unsigned)){navigate=cb;imu_press=press;}
 static pixel *allocate(void){
 #ifdef KF_HOST
  return malloc(360*360*2);
@@ -54,9 +55,11 @@ static lv_obj_t *create(int n,lv_obj_t *root){
  }
  p->buf=allocate();
  if(!p->buf||!paper){BK_LOGI("kf","KF_BUFFER_FAIL page=%d\r\n",n);return root;}
+ if(n==7)memcpy(p->buf,paper,360*360*2);
  p->desc=(lv_image_dsc_t){.header={.magic=LV_IMAGE_HEADER_MAGIC,.cf=LV_COLOR_FORMAT_RGB565,.w=360,.h=360,.stride=720},.data_size=360*720,.data=(const uint8_t *)p->buf};
  p->image=lv_image_create(root);lv_image_set_src(p->image,&p->desc);
  lv_obj_add_flag(p->image,LV_OBJ_FLAG_CLICKABLE);
+ if(n==7)lv_obj_add_event_cb(p->image,touch,LV_EVENT_PRESSED,(void *)(uintptr_t)n);
  lv_obj_add_event_cb(p->image,touch,LV_EVENT_CLICKED,(void *)(uintptr_t)n);
  BK_LOGI("kf","KF_READY page=%d\r\n",n);
  refresh(n);
@@ -627,7 +630,7 @@ static void diagnosis(void){
  }else{
   check(136,265,motor.motion_valid);dark(195,265,19,motor.motion_valid?"无故障":"无数据");
  }
- light(180,311,16,"短按进入姿态");
+ light(180,311,16,"短按回首页");
 }
 static int vent_draft=-1;
 static unsigned last_vent_state,last_vent_speed;
@@ -715,33 +718,147 @@ bool dashboard_settings_wheel(int step,bool hold){
  BK_LOGI("kf","DASH_PREF focus=%d\r\n",editing);refresh(6);return true;
 }
 
+#include "kaifeng_terrain.inc"
+enum { SIDE=456, WING=RGB(0xffce4a), SKY=RGB(0x87e5ff) };
+static pixel *landscape;
 static int roll_deg,pitch_deg;
+static float bank,pitch;
 static const char *imu_note="等待稳定";
-static void attitude(void){
- if(imu_note){
-  light(136,132,22,"静止时显示");dark(180,253,19,imu_note);light(180,311,16,"短按返回");return;
+static bool imu_fresh,zero_notice;
+static int xyz[3];
+static uint32_t zero_time;
+static int span[360];
+static uint32_t imu_frames;
+
+void kf_imu_status(void){
+ BK_LOGI("kf","KF_IMU frames=%u fresh=%d xyz=%d,%d,%d valid=%d roll=%d pitch=%d\r\n",
+         (unsigned)imu_frames,imu_fresh,xyz[0],xyz[1],xyz[2],!imu_note,roll_deg,pitch_deg);
+}
+
+static void unpack_terrain(void){
+#ifdef KF_HOST
+ landscape=malloc(SIDE*SIDE*sizeof(pixel));
+#else
+ frame_buffer_t *store=frame_buffer_display_malloc(SIDE*SIDE*sizeof(pixel));
+ if(store)landscape=(pixel *)store->frame;
+#endif
+ if(!landscape){BK_LOGI("kf","KF_TERRAIN_FAIL\r\n");return;}
+ for(int y=0;y<SIDE;y+=2)for(int x=0;x<SIDE;x+=3){
+  const pixel *tile=kf_tiles+6*kf_map[y/2*(SIDE/3)+x/3];
+  pixel *out=landscape+y*SIDE+x;
+  for(int i=0;i<3;i++){out[i]=tile[i];out[SIDE+i]=tile[i+3];}
  }
- int r=abs(roll_deg);
- light(125,79,19,!r?"水平":roll_deg<0?"左倾":"右倾");
- number(124,132,r,r<100?56:43,69);
- light(r<10?164:r<100?190:201,112,22,"°");
- int a=LV_CLAMP(-30,roll_deg,30);
- float sn=sinf(.017453293f*a),cs=cosf(.017453293f*a);
- for(int k=0;k<2;k++){
-  int w=k?2:4,col=k?WHITE:INK;
-  stroke(180-127*cs,208-127*sn,180+127*cs,208+127*sn,w,col);
-  for(int i=-5;i<=5;i++){
-   int x=180+i*24*cs,y=208+i*24*sn;
-   stroke(x,y,x-7*sn,y+7*cs,w-1,col);
+ for(int y=0;y<360;y++){
+  float dy=y-179.5f;
+  if(fabsf(dy)<175)span[y]=(int)(sqrtf(175*175-dy*dy)+.5f);
+ }
+ BK_LOGI("kf","KF_TERRAIN side=456 bytes=%u\r\n",(unsigned)(SIDE*SIDE*sizeof(pixel)));
+}
+
+/* Inverse map pixel centres, undoing vertical pitch before roll. The disk
+ * radius plus maximum shift is 218 px, inside the 228 px half-width.
+ * Q14 increments keep the scanline loop free of floating point operations. */
+static int shift;
+static float sn,cs;
+static void terrain_draw(void){
+ float a=imu_note?0:bank*.017453293f;
+ sn=sinf(a);cs=cosf(a);
+ shift=imu_note?0:lroundf(LV_CLAMP(-20.f,pitch,20.f)*2.15f);
+ if(!landscape){memcpy(dst,paper,360*360*2);return;}
+ const int scale=16384,dx=lroundf(cs*scale),dy=lroundf(sn*scale);
+ for(int y=5;y<355;y++){
+  int x=180-span[y],end=180+span[y];
+  int u=SIDE/2*scale+dx*(x-180)-dy*(y-180-shift)+(dx-dy)/2;
+  int v=SIDE/2*scale+dy*(x-180)+dx*(y-180-shift)+(dy+dx)/2;
+  pixel *p=dst+y*360+x;
+  for(;x<end;x++,u+=dx,v+=dy)*p++=landscape[(v>>14)*SIDE+(u>>14)];
+ }
+}
+static void instrument_line(int x,int y,int u,int v,int w,pixel color){
+ stroke(x,y,u,v,w+2,INK);stroke(x,y,u,v,w,color);
+}
+static void ladder(int x,int y,int u,int v,int w){
+ int x0=180+lroundf(cs*x+sn*y),y0=180+shift+lroundf(cs*y-sn*x);
+ int x1=180+lroundf(cs*u+sn*v),y1=180+shift+lroundf(cs*v-sn*u);
+ if((y0<135&&y1<135)||(y0>236&&y1>236))return;
+ if(y0<135||y0>236){
+  int edge=LV_CLAMP(135,y0,236);
+  x0+=(edge-y0)*(x1-x0)/(y1-y0);y0=edge;
+ }
+ if(y1<135||y1>236){
+  int edge=LV_CLAMP(135,y1,236);
+  x1+=(edge-y1)*(x0-x1)/(y0-y1);y1=edge;
+ }
+ instrument_line(x0,y0,x1,y1,w,WHITE);
+}
+static void instrument(void){
+ int px=135,py=102;
+ for(int i=-30;i<=30;i+=5){
+  float a=.017453293f*i,s=sinf(a),c=cosf(a);
+  int x=180+lroundf(90*s),y=180-lroundf(90*c),r=i%10?94:100;
+  instrument_line(px,py,x,y,2,WHITE);
+  instrument_line(x,y,180+lroundf(r*s),180-lroundf(r*c),2,WHITE);
+  px=x;py=y;
+ }
+ float a=LV_CLAMP(-30.f,bank,30.f)*.017453293f;
+ for(int pass=0;pass<2;pass++)for(int j=0;j<=12;j++){
+  int d=j/2,rad=89-j;
+  int x=180+lroundf(rad*sinf(a)),y=180-lroundf(rad*cosf(a));
+  int u=lroundf(d*cosf(a)),v=lroundf(d*sinf(a));
+  stroke(x-u,y-v,x+u,y+v,pass?2:4,pass?WING:INK);
+  stroke(180-d,86-j,180+d,86-j,pass?1:4,pass?WHITE:INK);
+ }
+ ladder(-136,0,136,0,3);
+ for(int k=-3;k<=3;k++){
+  int y=lroundf(k*10.75f);
+  if(!k||abs(y+shift)>43)continue;
+  int end=abs(k)==2?34:21;
+  for(int sign=-1;sign<=1;sign+=2){
+   if(k<0)ladder(8*sign,y,end*sign,y,2);
+   else for(int i=8;i<end;i+=9)ladder(i*sign,y,LV_MIN(i+4,end)*sign,y,2);
+   if(end==34)ladder(end*sign,y,end*sign,y+(k>0?-4:4),2);
   }
  }
- int x=180+a*3.8f*cs,y=208+a*3.8f*sn;
- disc(x,y,13,WHITE);disc(x,y,11,RED);
- for(int j=0;j<8;j++)rect(173+j,181+j,15-2*j,1,WHITE);
- char b[32];snprintf(b,sizeof b,"%s  %d°",pitch_deg<0?"前俯":pitch_deg>0?"后仰":"前后水平",abs(pitch_deg));
- dark(180,261,19,b);light(180,311,16,"短按返回 · 长按归零");
+ for(int sign=-1;sign<=1;sign+=2){
+  for(int j=0;j<2;j++){
+   int x=180+sign*31,w=j?5:9;
+   stroke(x,180,180+sign*84,180,w,j?WING:INK);
+   stroke(x,180,x,187,w,j?WING:INK);
+  }
+ }
+ disc(180,180,9,INK);disc(180,180,7,WING);disc(180,180,5,RED);
 }
-lv_obj_t *fc_imu_create(void){return create(7,NULL);}
+static void angle_reading(int x,int deg){
+ int value=abs(deg),w=value>=100?23:35;
+ number(x-9,115,value,w,44);
+ light(x+(value>=10?35:18),105,22,"°");
+}
+static void attitude(void){
+ if(imu_note){
+  light(180,143,24,imu_note);
+  light(113,192,19,"横倾  --°");light(247,192,19,"俯仰  --°");
+ }else{
+  instrument();
+  light(83,81,18,roll_deg<0?"左倾":roll_deg>0?"右倾":pitch_deg?"横倾":"水平");
+  angle_reading(86,roll_deg);
+  light(277,81,18,pitch_deg<0?"前俯":pitch_deg>0?"后仰":"俯仰");
+  angle_reading(285,pitch_deg);
+ }
+ static const pixel colors[]={MINT,GOLD,SKY};
+ for(int i=0;i<3;i++){
+  int x=87+93*i;
+  char b[12]={(char)('X'+i),0};
+  text(x-13,256,19,colors[i],INK,b);text(x+10,258,14,colors[i],INK,"mg");
+  if(imu_fresh)snprintf(b,sizeof b,xyz[i]>0?"+%d":"%d",xyz[i]);
+  else strcpy(b,"--");
+  light(x,281,22,b);
+ }
+ light(180,317,16,imu_note?(!imu_fresh?"等待传感器恢复":"静止时显示"):zero_notice?"角度已归零":"长按归零");
+}
+lv_obj_t *fc_imu_create(void){
+ unpack_terrain();
+ return create(7,NULL);
+}
 
 /* Relative, quasi-static tilt in the board frame. X is the transverse axis.
  * Project X onto the reference plane, then derive the second tangent by
@@ -759,6 +876,13 @@ void fc_imu_update(bool moving,bool zero)
     static bool ready;
     sc7a20_sample_t sample={0};
     bool fresh=sc7a20_latest(&sample);
+    bool changed=imu_fresh!=fresh;
+    imu_fresh=fresh;
+    if(fresh){
+        changed|=xyz[0]!=sample.x_mg||xyz[1]!=sample.y_mg||xyz[2]!=sample.z_mg;
+        xyz[0]=sample.x_mg;xyz[1]=sample.y_mg;xyz[2]=sample.z_mg;
+    }
+    if(zero_notice && lv_tick_elaps(zero_time)>=1600){zero_notice=false;changed=true;}
     vec v={sample.x_mg,sample.y_mg,sample.z_mg};
     float mag=dot(v,v);
     bool ok=fresh && !moving && mag>780*780 && mag<1220*1220;
@@ -773,28 +897,34 @@ void fc_imu_update(bool moving,bool zero)
         avg=plus(scaled(avg,0.67f),scaled(v,0.33f));
     }
     last=sample.timestamp_ms;
-    if(!ok || stable<5 || ((!ready || zero) && fabsf(unit(avg).x)>=.94f)){
+    if(!ok || (!ready && (stable<5 || fabsf(unit(avg).x)>=.94f))){
         const char *reason=!fresh?"传感异常":moving?"行驶中":"等待稳定";
-        if(imu_note!=reason){imu_note=reason;refresh(7);}
+        zero_notice=false;
+        if(changed||imu_note!=reason){imu_note=reason;refresh(7);}
         return;
     }
+    /* Lock a stable reference, then keep tracking through normal tilt changes. */
+    if(zero && (stable<5 || fabsf(unit(avg).x)>=.94f))zero=false;
     if(!ready || zero){
+        zero_notice=zero;zero_time=lv_tick_get();
         ref=unit(avg);
         right=unit(plus((vec){1,0,0},scaled(ref,-ref.x)));
         forward=(vec){0,ref.z*right.x-ref.x*right.z,ref.x*right.y-ref.y*right.x};
         ready=true;
         BK_LOGI("kf","FC_IMU_ZERO manual=%u xyz=%d,%d,%d\r\n",zero,sample.x_mg,sample.y_mg,sample.z_mg);
     }
-    int roll=lroundf(57.29578f*atan2f(dot(avg,right),dot(avg,ref)));
-    int angle=lroundf(57.29578f*atan2f(dot(avg,forward),dot(avg,ref)));
-    if(imu_note||roll_deg!=roll||pitch_deg!=angle){
-        imu_note=NULL;roll_deg=roll;pitch_deg=angle;refresh(7);
+    float r=57.29578f*atan2f(dot(avg,right),dot(avg,ref));
+    float p=57.29578f*atan2f(dot(avg,forward),dot(avg,ref));
+    if(changed||imu_note||zero||lroundf(r)!=roll_deg||lroundf(p)!=pitch_deg||
+       fabsf(bank-r)>.15f||fabsf(pitch-p)>.15f){
+        imu_note=NULL;bank=r;pitch=p;roll_deg=lroundf(r);pitch_deg=lroundf(p);refresh(7);
     }
 }
 
 static void refresh(int n){
  page_t *p=&page[n];if(!p->image)return;
- dst=p->buf;memcpy(dst,paper,360*360*2);
+ dst=p->buf;
+ if(n==7)terrain_draw();else memcpy(dst,paper,360*360*2);
  if(n>1)title(n);
  switch(n){
  case 1:home();break;
@@ -802,13 +932,19 @@ static void refresh(int n){
  case 3:case 4:link_page(n==4);break;
  case 5:diagnosis();break;
  case 6:settings();break;
- case 7:attitude();break;
+ case 7:attitude();imu_frames++;break;
  case 8:vent_page();break;
  }
  lv_obj_invalidate(p->image);
 }
 static void touch(lv_event_t *e){
  int n=(int)(uintptr_t)lv_event_get_user_data(e);
+ if(n==7){
+  static uint32_t pressed_at;
+  if(lv_event_get_code(e)==LV_EVENT_PRESSED)pressed_at=lv_tick_get();
+  else if(imu_press)imu_press(lv_tick_elaps(pressed_at));
+  return;
+ }
  lv_indev_t *dev=lv_indev_active();if(!dev)return;
  lv_point_t p;lv_indev_get_point(dev,&p);
  int x=p.x,y=p.y;
@@ -844,5 +980,5 @@ static void touch(lv_event_t *e){
  else if(n==6){
   if(abs(y-90)<30||abs(y-194)<30){editing=y>142;refresh(6);}
   else if(y>288&&editing>=0)dashboard_settings_wheel(0,x>=180);
- }else if(navigate&&(n==5||n==7))navigate(n==5?7:5,"tap");
+ }else if(navigate&&n==5)navigate(1,"tap");
 }

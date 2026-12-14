@@ -115,6 +115,7 @@ if [[ "${BK7258_THEME:-}" == fuchun ]]; then
 elif [[ "${BK7258_THEME:-}" == kaifeng ]]; then
     [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]] || { echo 'Kaifeng requires PCB1_2 NOR'; exit 1; }
     sync_file "$TASK_ROOT/doc/bk7258-kaifeng-20261214/kaifeng_assets.inc" "$project_dir/ap/kaifeng_assets.inc"
+    sync_file "$TASK_ROOT/doc/bk7258-kaifeng-20261214/kaifeng_terrain.inc" "$project_dir/ap/kaifeng_terrain.inc"
     printf 'set(dashboard_kaifeng ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
 elif [[ "${BK7258_THEME:-}" == starry ]]; then
     python3 "$TASK_ROOT/code/scripts/pack_starry.py" "$PROJ" "$project_dir/ap"
