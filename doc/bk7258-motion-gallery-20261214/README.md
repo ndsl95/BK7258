@@ -26,6 +26,12 @@
 
 安装 Playwright 并提供 Edge 后，运行 `node build.cjs verify compare check-ui` 复核交互并生成两张对照图。compare 还需同级目录 bk7258-speed-art-20261214 的原预览。导出视频用 `node build.cjs movie`，通过 FFMPEG 环境变量指定可执行文件，或将 ffmpeg 加到 PATH。
 
+## 首页动态图库
+
+[首页的 39 套设计预览](../../README.md#ai-自动生成的-39-套设计预览)使用四角透明的 360 × 360 动态 PNG，每张循环 4 秒。01、32、40 在已上板组单独展示。浏览器不播放动画时，首帧仍显示行驶中的表盘。
+
+在本目录使用 Node.js 22.2 或更高版本、sharp、Playwright 和 Edge，运行 `node build.cjs apng apng-check` 即可生成并检查全部 39 张。只重绘部分主题时，将环境变量 `THEME_IDS` 设为逗号分隔的编号，例如 `35,04`。输出写入 `../showcase/themes/gallery/NN.png`，保留同编号的 WebP 原稿。单独运行 `node build.cjs apng-check` 会核对首页引用、帧序、循环时长和浏览器播放。
+
 ## 02 神奈川冲浪里 · 双浪倾泻
 
 [单独预览](index.html#wave)　·　[背景与仪表同步视频](wave.mp4)　·　[纯背景分解图](wave-stages.jpg)　·　[仪表分解图](wave-dial.jpg)

@@ -77,37 +77,39 @@
 
 ### AI 自动生成的 39 套设计预览
 
-以下均为模拟界面，暂未提供对应固件。编号沿用 42 套主题图鉴，01、32 和 40 见上方。点击图片可放大。
+下图为循环播放的动态 PNG（APNG），展示模拟加速和减速时的仪表与背景变化。点击图片可放大，也可以[下载交互页](doc/bk7258-motion-gallery-20261214/index.html?raw=true)手动调速。
+
+这 39 套暂未提供对应固件。编号沿用原图鉴，01、32 和 40 见上方。
 
 | 02<br>神奈川冲浪里 | 03<br>蒸汽波 | 04<br>复古像素游戏 | 05<br>吴带当风 |
 | :---: | :---: | :---: | :---: |
-| ![神奈川冲浪里，AI 自动生成，设计预览](doc/showcase/themes/gallery/02.webp) | ![蒸汽波，AI 自动生成，设计预览](doc/showcase/themes/gallery/03.webp) | ![复古像素游戏，AI 自动生成，设计预览](doc/showcase/themes/gallery/04.webp) | ![吴带当风，AI 自动生成，设计预览](doc/showcase/themes/gallery/05.webp) |
+| ![神奈川冲浪里，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/02.png) | ![蒸汽波，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/03.png) | ![复古像素游戏，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/04.png) | ![吴带当风，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/05.png) |
 | **06<br>包豪斯** | **07<br>博朗极简** | **08<br>风格派** | **09<br>装饰艺术** |
-| ![包豪斯，AI 自动生成，设计预览](doc/showcase/themes/gallery/06.webp) | ![博朗极简，AI 自动生成，设计预览](doc/showcase/themes/gallery/07.webp) | ![风格派，AI 自动生成，设计预览](doc/showcase/themes/gallery/08.webp) | ![装饰艺术，AI 自动生成，设计预览](doc/showcase/themes/gallery/09.webp) |
+| ![包豪斯，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/06.png) | ![博朗极简，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/07.png) | ![风格派，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/08.png) | ![装饰艺术，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/09.png) |
 
 | 10<br>卡带未来 | 11<br>赛博朋克 | 12<br>原子朋克 | 13<br>敦煌壁画 |
 | :---: | :---: | :---: | :---: |
-| ![卡带未来，AI 自动生成，设计预览](doc/showcase/themes/gallery/10.webp) | ![赛博朋克，AI 自动生成，设计预览](doc/showcase/themes/gallery/11.webp) | ![原子朋克，AI 自动生成，设计预览](doc/showcase/themes/gallery/12.webp) | ![敦煌壁画，AI 自动生成，设计预览](doc/showcase/themes/gallery/13.webp) |
+| ![卡带未来，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/10.png) | ![赛博朋克，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/11.png) | ![原子朋克，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/12.png) | ![敦煌壁画，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/13.png) |
 | **14<br>千里江山** | **15<br>反色水墨** | **16<br>波普艺术** | **17<br>复古拉花** |
-| ![千里江山，AI 自动生成，设计预览](doc/showcase/themes/gallery/14.webp) | ![反色水墨，AI 自动生成，设计预览](doc/showcase/themes/gallery/15.webp) | ![波普艺术，AI 自动生成，设计预览](doc/showcase/themes/gallery/16.webp) | ![复古拉花，AI 自动生成，设计预览](doc/showcase/themes/gallery/17.webp) |
+| ![千里江山，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/14.png) | ![反色水墨，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/15.png) | ![波普艺术，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/16.png) | ![复古拉花，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/17.png) |
 
 | 18<br>纪念碑谷 | 19<br>睡莲 | 20<br>向日葵 | 21<br>夜间露天咖啡座 |
 | :---: | :---: | :---: | :---: |
-| ![纪念碑谷，AI 自动生成，设计预览](doc/showcase/themes/gallery/18.webp) | ![睡莲，AI 自动生成，设计预览](doc/showcase/themes/gallery/19.webp) | ![向日葵，AI 自动生成，设计预览](doc/showcase/themes/gallery/20.webp) | ![夜间露天咖啡座，AI 自动生成，设计预览](doc/showcase/themes/gallery/21.webp) |
+| ![纪念碑谷，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/18.png) | ![睡莲，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/19.png) | ![向日葵，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/20.png) | ![夜间露天咖啡座，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/21.png) |
 | **22<br>吻** | **23<br>黄道十二宫** | **24<br>几个圆** | **25<br>蜗牛** |
-| ![吻，AI 自动生成，设计预览](doc/showcase/themes/gallery/22.webp) | ![黄道十二宫，AI 自动生成，设计预览](doc/showcase/themes/gallery/23.webp) | ![几个圆，AI 自动生成，设计预览](doc/showcase/themes/gallery/24.webp) | ![蜗牛，AI 自动生成，设计预览](doc/showcase/themes/gallery/25.webp) |
+| ![吻，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/22.png) | ![黄道十二宫，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/23.png) | ![几个圆，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/24.png) | ![蜗牛，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/25.png) |
 
 | 26<br>记忆的永恒 | 27<br>呐喊 | 28<br>维特鲁威人 | 29<br>瑞鹤图 |
 | :---: | :---: | :---: | :---: |
-| ![记忆的永恒，AI 自动生成，设计预览](doc/showcase/themes/gallery/26.webp) | ![呐喊，AI 自动生成，设计预览](doc/showcase/themes/gallery/27.webp) | ![维特鲁威人，AI 自动生成，设计预览](doc/showcase/themes/gallery/28.webp) | ![瑞鹤图，AI 自动生成，设计预览](doc/showcase/themes/gallery/29.webp) |
+| ![记忆的永恒，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/26.png) | ![呐喊，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/27.png) | ![维特鲁威人，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/28.png) | ![瑞鹤图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/29.png) |
 | **30<br>清明上河图** | **31<br>溪山行旅图** | **33<br>鹊华秋色图** | **34<br>荷石水禽图** |
-| ![清明上河图，AI 自动生成，设计预览](doc/showcase/themes/gallery/30.webp) | ![溪山行旅图，AI 自动生成，设计预览](doc/showcase/themes/gallery/31.webp) | ![鹊华秋色图，AI 自动生成，设计预览](doc/showcase/themes/gallery/33.webp) | ![荷石水禽图，AI 自动生成，设计预览](doc/showcase/themes/gallery/34.webp) |
+| ![清明上河图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/30.png) | ![溪山行旅图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/31.png) | ![鹊华秋色图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/33.png) | ![荷石水禽图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/34.png) |
 
 | 35<br>奔马图 | 36<br>虾趣 | 37<br>泼墨泼彩山水 | 38<br>燕子花图屏风 |
 | :---: | :---: | :---: | :---: |
-| ![奔马图，AI 自动生成，设计预览](doc/showcase/themes/gallery/35.webp) | ![虾趣，AI 自动生成，设计预览](doc/showcase/themes/gallery/36.webp) | ![泼墨泼彩山水，AI 自动生成，设计预览](doc/showcase/themes/gallery/37.webp) | ![燕子花图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/38.webp) |
+| ![奔马图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/35.png) | ![虾趣，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/36.png) | ![泼墨泼彩山水，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/37.png) | ![燕子花图屏风，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/38.png) |
 | **39<br>红白梅图屏风** | **41<br>大桥安宅骤雨** | **42<br>风神雷神图** |   |
-| ![红白梅图屏风，AI 自动生成，设计预览](doc/showcase/themes/gallery/39.webp) | ![大桥安宅骤雨，AI 自动生成，设计预览](doc/showcase/themes/gallery/41.webp) | ![风神雷神图，AI 自动生成，设计预览](doc/showcase/themes/gallery/42.webp) |   |
+| ![红白梅图屏风，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/39.png) | ![大桥安宅骤雨，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/41.png) | ![风神雷神图，AI 自动生成，随速动效预览](doc/showcase/themes/gallery/42.png) |   |
 
 > **六页设计总览**　[风格主题 18 套](doc/showcase/themes/01-18.webp) · [名画主题 24 套](doc/showcase/themes/19-42.webp)
 >
