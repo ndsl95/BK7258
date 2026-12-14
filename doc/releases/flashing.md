@@ -37,7 +37,8 @@ BK7258_THEME=kaifeng BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng.bin" 
 # 凯风快晴 · 外置资源版。安装器和运行固件配套构建
 BK7258_THEME=kaifeng_nor BK7258_FIRMWARE_OUTPUT="$PWD/firmware/install_kaifeng_nor.bin" \
   bash code/scripts/build.sh bk7258_bms_nor_install
-BK7258_THEME=kaifeng_nor BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng_nor.bin" \
+# 以下运行版面向 16 MiB PSRAM，8 MiB 板请把 BK7258_PSRAM_MIB 改为 8
+BK7258_THEME=kaifeng_nor BK7258_PSRAM_MIB=16 BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng_nor.bin" \
   bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
 
 # 星月夜 · 图片安装器和运行固件需配套构建
@@ -61,7 +62,9 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 **内置版**直接将完整镜像 `all-app_kaifeng.bin` 从主控地址 `0x0` 写入。新版内置和外置构建均无需共用字库。
 
-**外置版**使用独立资源包。安装器会覆盖 U2 从 `0x600000` 开始的图像数据，与星月夜共用起始位置。先保存原应用及原资源。切回星月夜时须重新安装其配套图片。
+**外置版**运行镜像默认使用 16 MiB PSRAM。容量未确认或仅有 8 MiB 时，指定 `BK7258_PSRAM_MIB=8`。切换容量须同时更新 CP 和 AP，单独刷 AP 会让两核使用不同的堆地址。[查看内存布局和实测](../bk7258-psram16-20261215/README.md)。
+
+外置版使用独立资源包。安装器会覆盖 U2 从 `0x600000` 开始的图像数据，与星月夜共用起始位置。先保存原应用及原资源。切回星月夜时须重新安装其配套图片。
 
 1. 从主控地址 `0x0` 写入完整安装器 `install_kaifeng_nor.bin`，等待串口报告 `KF_NOR_VERIFY PASS`，核对 CRC32 与本次构建的 `KFNR` 输出一致。失败时先检查资源区和串口日志。
 2. 从主控地址 `0x0` 写入完整运行镜像 `all-app_kaifeng_nor.bin`。资源完全相同的应用更新可跳过第一步。`kaifeng_nor.bin` 是 U2 数据，不能作为主控运行镜像烧录。
