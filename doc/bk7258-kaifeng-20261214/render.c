@@ -32,6 +32,36 @@ static void frame(lv_obj_t *s,int page){
     FILE *f=fopen(name,"wb"); fwrite(pixels,1,sizeof pixels,f); fclose(f);
 }
 static void advance(void){for(int i=0;i<12;i++){lv_tick_inc(150);fc_imu_update(false,false);}}
+/* A cleared status line must restore the actual landscape, including after errors. */
+static bool footer_clear(const pixel *buf){
+ for(int y=298;y<=324;y++)
+  if(memcmp(buf+y*360+86,paper+y*360+86,188*sizeof(pixel)))return false;
+ return true;
+}
+static void check_link_states(int device){
+ connection_t *u=&links[device];
+ pixel *buf=page[device+3].buf;
+ bms_ble_snapshot_t online=u->data,test=online;
+ assert(online.state==BMS_LINK_ONLINE&&footer_clear(buf));
+ test.state=BMS_LINK_CONNECTING;bms_bluetooth_update(device,&test);
+ assert(status[device]==2&&footer_clear(buf));
+ test.state=BMS_LINK_WAITING;test.seconds=12;bms_bluetooth_update(device,&test);
+ assert(!footer_clear(buf));
+ test.state=BMS_LINK_FAILED;bms_bluetooth_update(device,&test);
+ assert(choices(u)==3&&!footer_clear(buf));
+ test=(bms_ble_snapshot_t){0};bms_bluetooth_update(device,&test);
+ assert(choices(u)==1&&footer_clear(buf));
+ assert(bms_bluetooth_wheel(device,0,false)&&u->focus&&u->index==0);
+ assert(buf[271*360+180]==MINT&&footer_clear(buf));
+ test.storage_error=true;bms_bluetooth_update(device,&test);assert(!footer_clear(buf));
+ test.storage_error=false;bms_bluetooth_update(device,&test);assert(footer_clear(buf));
+ test.job=BMS_JOB_UNAVAILABLE;bms_bluetooth_update(device,&test);assert(!footer_clear(buf));
+ test.job=BMS_JOB_NONE;bms_bluetooth_update(device,&test);
+ assert(footer_clear(buf)&&buf[271*360+180]==MINT&&choices(u)==1);
+ bms_bluetooth_page_enter(device);
+ bms_bluetooth_update(device,&online);
+ assert(!u->focus&&status[device]==1&&footer_clear(buf));
+}
 int main(void){
  lv_init();
  lv_display_t *d=lv_display_create(360,360);
@@ -154,7 +184,9 @@ int main(void){
   frame(screen,21+device*3);
   assert(bms_bluetooth_wheel(device,0,true)&&u->view==MAIN&&!u->focus);
   assert(buf[271*360+250]==paper[271*360+250]);
+  check_link_states(device);
  }
+ puts("PASS both links: online, connecting, retry, failed, unbound focus, storage and BLE recovery");
  puts("PASS both links: search focus, unbind focus, confirmation and cancel");
  s=dashboard_diag_create();dashboard_utility_update(&m,&pack);frame(s,5);
  s=dashboard_settings_create(NULL);dashboard_utility_update(&m,&pack);frame(s,6);

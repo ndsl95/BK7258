@@ -127,7 +127,7 @@ function linkPage(fd){
   linkAction(116,256,'搜索'+type);
   linkAction(250,256,'取消绑定',true)
  }
- foot(st===2?'等待重连，'+(retryLeft(k))+' 秒后重试':ok?'开机自动连接':'搜索并选择'+type)
+ if(st===2)foot('等待重连，'+retryLeft(k)+' 秒')
 }
 function diagnostics(){
  const ok=s.fd===1;
