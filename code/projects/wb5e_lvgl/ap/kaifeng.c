@@ -565,11 +565,12 @@ static void link_page(int fd){
   if(s->has_binding)link_action(250,256,"取消绑定",true,focus==1);
   if(s->state==BMS_LINK_FAILED)link_action(180,307,"重新连接",false,focus==2);
   else{
-   const char *note=s->has_binding?"开机自动连接":fd?"搜索并选择控制器":"搜索并选择保护板";
-   if(s->state==BMS_LINK_WAITING){snprintf(b,sizeof b,"等待重连，%u 秒",s->seconds);note=b;}
-   if(s->storage_error)note="存储异常";
-   if(s->job==BMS_JOB_UNAVAILABLE)note="蓝牙不可用";
-   light(180,311,16,note);
+   if(s->job==BMS_JOB_UNAVAILABLE)light(180,311,16,"蓝牙不可用");
+   else if(s->storage_error)light(180,311,16,"存储异常");
+   else if(s->state==BMS_LINK_WAITING){
+    snprintf(b,sizeof b,"等待重连，%u 秒",s->seconds);
+    light(180,311,16,b);
+   }
   }
  }else if(u->view==LIST){
   int count=visible_peers(u);
@@ -642,7 +643,7 @@ uint32_t bms_bluetooth_page_revision(bool fd){return links[fd].revision;}
 void bms_bluetooth_update(bool fd,const bms_ble_snapshot_t *s){
  connection_t *u=&links[fd];
  bool job=s->job_revision!=u->data.job_revision;
- bool repaint=job||s->state!=u->data.state||s->seconds!=u->data.seconds||s->has_binding!=u->data.has_binding||
+ bool repaint=job||s->job!=u->data.job||s->state!=u->data.state||s->seconds!=u->data.seconds||s->has_binding!=u->data.has_binding||
   s->count!=u->data.count||memcmp(&u->data.bound,&s->bound,sizeof s->bound)||
   (fd&&memcmp(&u->data.motor,&s->motor,sizeof s->motor))||s->storage_error!=u->data.storage_error;
  u->data=*s;if(u->data.count>BMS_BLE_RESULTS)u->data.count=BMS_BLE_RESULTS;
