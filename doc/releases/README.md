@@ -2,6 +2,14 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
+## 2026-12-17 · 43～108 号预发布版
+
+[按编号下载 66 个独立 ZIP 并核对 SHA-256](round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43～108-号独立主题)
+
+适用于 PCB1_2、ST77916 圆屏、16 MiB PSRAM 和 8 MiB U2。各主题使用配套资源安装器，无需另装通用 U2 字库。独立编译、LVGL 主机模拟与 66 个公开附件下载校验均已完成，实板和实车验证待完成。
+
+## 本地历史归档
+
 **2026-12-14**　以下两份 PCB1_2 固件包保存在本地，仓库提供源码、资源和校验清单。清单用于识别已有的归档，尚无这两个版本的公开下载附件。
 
 | 主题 | 归档名称 | 内容与状态 |

@@ -1,6 +1,6 @@
 # BK7258 仪表文档
 
-- [43～108 号动态首页](round66-motion/README.md) · [主题分类、八页图鉴与离线预览](showcase/round66/README.md)
+- [43～108 号预发布固件与校验](releases/round66.md) · [43～108 号动态首页](round66-motion/README.md) · [主题分类、八页图鉴与离线预览](showcase/round66/README.md)
 
 **PCB1_2 从这里开始**　[项目首页](../README.md) · [滚轮与蓝牙操作](showcase/guide.md) · [版本索引](releases/README.md) · [编译与烧录](releases/flashing.md)
 
