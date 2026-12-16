@@ -1,0 +1,662 @@
+[
+  {
+    "id": 43,
+    "key": "43-幽灵公主",
+    "name": "幽灵公主",
+    "caption": "山林与赤面",
+    "hue": "7ef0c1",
+    "hi": "fff0af",
+    "base": "0c2522",
+    "section": "动漫经典  ·  1990s"
+  },
+  {
+    "id": 44,
+    "key": "44-宝可梦",
+    "name": "宝可梦",
+    "caption": "雷光原野",
+    "hue": "ffdf41",
+    "hi": "fff3a7",
+    "base": "0b2653",
+    "section": "动漫经典  ·  1990s"
+  },
+  {
+    "id": 45,
+    "key": "45-星际牛仔",
+    "name": "星际牛仔",
+    "caption": "暮色爵士",
+    "hue": "ff5a42",
+    "hi": "ffcc73",
+    "base": "24101a",
+    "section": "动漫经典  ·  1990s"
+  },
+  {
+    "id": 46,
+    "key": "46-头文字 D",
+    "name": "头文字 D",
+    "caption": "秋名山夜行",
+    "hue": "8bceff",
+    "hi": "ffddd1",
+    "base": "0b1731",
+    "section": "动漫经典  ·  1990s"
+  },
+  {
+    "id": 47,
+    "key": "47-数码宝贝",
+    "name": "数码宝贝",
+    "caption": "数码世界",
+    "hue": "52f9ed",
+    "hi": "c9ff80",
+    "base": "0b293c",
+    "section": "动漫经典  ·  1990s"
+  },
+  {
+    "id": 48,
+    "key": "48-海贼王",
+    "name": "海贼王",
+    "caption": "草帽与风帆",
+    "hue": "ffb657",
+    "hi": "fff3c3",
+    "base": "102849",
+    "section": "动漫经典  ·  1990s"
+  },
+  {
+    "id": 49,
+    "key": "49-千与千寻",
+    "name": "千与千寻",
+    "caption": "油屋灯火",
+    "hue": "ffa163",
+    "hi": "ffe0a8",
+    "base": "261635",
+    "section": "动漫经典  ·  2000s"
+  },
+  {
+    "id": 50,
+    "key": "50-火影忍者",
+    "name": "火影忍者",
+    "caption": "木叶晚霞",
+    "hue": "ff8835",
+    "hi": "ffe189",
+    "base": "3d1916",
+    "section": "动漫经典  ·  2000s"
+  },
+  {
+    "id": 51,
+    "key": "51-钢之炼金术师",
+    "name": "钢之炼金术师",
+    "caption": "炼成阵",
+    "hue": "ff6557",
+    "hi": "ffd478",
+    "base": "300f14",
+    "section": "动漫经典  ·  2000s"
+  },
+  {
+    "id": 52,
+    "key": "52-死神",
+    "name": "死神",
+    "caption": "虚面与墨焰",
+    "hue": "8bcbff",
+    "hi": "ffd8d8",
+    "base": "11192d",
+    "section": "动漫经典  ·  2000s"
+  },
+  {
+    "id": 53,
+    "key": "53-死亡笔记",
+    "name": "死亡笔记",
+    "caption": "苹果与黑羽",
+    "hue": "ff696e",
+    "hi": "efe5da",
+    "base": "1c1520",
+    "section": "动漫经典  ·  2000s"
+  },
+  {
+    "id": 54,
+    "key": "54-天元突破",
+    "name": "天元突破",
+    "caption": "螺旋天际",
+    "hue": "7dffad",
+    "hi": "ffce4b",
+    "base": "112039",
+    "section": "动漫经典  ·  2000s"
+  },
+  {
+    "id": 55,
+    "key": "55-进击的巨人",
+    "name": "进击的巨人",
+    "caption": "城墙与红围巾",
+    "hue": "ff7869",
+    "hi": "ffe3af",
+    "base": "282326",
+    "section": "动漫经典  ·  2010s — 2020s"
+  },
+  {
+    "id": 56,
+    "key": "56-你的名字。",
+    "name": "你的名字。",
+    "caption": "彗星与湖光",
+    "hue": "f5a4ff",
+    "hi": "89eeff",
+    "base": "15193e",
+    "section": "动漫经典  ·  2010s — 2020s"
+  },
+  {
+    "id": 57,
+    "key": "57-鬼灭之刃",
+    "name": "鬼灭之刃",
+    "caption": "水之呼吸",
+    "hue": "51efc6",
+    "hi": "f4f8fa",
+    "base": "09283c",
+    "section": "动漫经典  ·  2010s — 2020s"
+  },
+  {
+    "id": 58,
+    "key": "58-咒术回战",
+    "name": "咒术回战",
+    "caption": "虚式 · 茈",
+    "hue": "c483ff",
+    "hi": "97edff",
+    "base": "1b1036",
+    "section": "动漫经典  ·  2010s — 2020s"
+  },
+  {
+    "id": 59,
+    "key": "59-间谍过家家",
+    "name": "间谍过家家",
+    "caption": "星星与花生",
+    "hue": "ffabb9",
+    "hi": "ffe3a2",
+    "base": "112f2d",
+    "section": "动漫经典  ·  2010s — 2020s"
+  },
+  {
+    "id": 60,
+    "key": "60-葬送的芙莉莲",
+    "name": "葬送的芙莉莲",
+    "caption": "苍月草原",
+    "hue": "87ede6",
+    "hi": "ffe196",
+    "base": "122c41",
+    "section": "动漫经典  ·  2010s — 2020s"
+  },
+  {
+    "id": 61,
+    "key": "61-宝马",
+    "name": "宝马",
+    "caption": "BMW",
+    "hue": "489bff",
+    "hi": "ff3b57",
+    "base": "07192d",
+    "section": "汽车  ·  性能与超跑"
+  },
+  {
+    "id": 62,
+    "key": "62-奥迪",
+    "name": "奥迪",
+    "caption": "AUDI",
+    "hue": "ff3349",
+    "hi": "f6f7fb",
+    "base": "210d18",
+    "section": "汽车  ·  性能与超跑"
+  },
+  {
+    "id": 63,
+    "key": "63-梅赛德斯-奔驰",
+    "name": "梅赛德斯-奔驰",
+    "caption": "Mercedes-AMG",
+    "hue": "18ead2",
+    "hi": "c6fafa",
+    "base": "062021",
+    "section": "汽车  ·  性能与超跑"
+  },
+  {
+    "id": 64,
+    "key": "64-阿斯顿·马丁",
+    "name": "阿斯顿·马丁",
+    "caption": "Aston Martin",
+    "hue": "47e0b3",
+    "hi": "f7db96",
+    "base": "072725",
+    "section": "汽车  ·  性能与超跑"
+  },
+  {
+    "id": 65,
+    "key": "65-柯尼塞格",
+    "name": "柯尼塞格",
+    "caption": "Koenigsegg",
+    "hue": "ff9a32",
+    "hi": "ffe2b3",
+    "base": "231804",
+    "section": "汽车  ·  性能与超跑"
+  },
+  {
+    "id": 66,
+    "key": "66-兰博基尼",
+    "name": "兰博基尼",
+    "caption": "Lamborghini",
+    "hue": "ffe01b",
+    "hi": "ff8346",
+    "base": "1c190c",
+    "section": "汽车  ·  性能与超跑"
+  },
+  {
+    "id": 67,
+    "key": "67-本田",
+    "name": "本田",
+    "caption": "HONDA",
+    "hue": "ff4347",
+    "hi": "79adff",
+    "base": "260e1a",
+    "section": "摩托车  ·  日系"
+  },
+  {
+    "id": 68,
+    "key": "68-雅马哈",
+    "name": "雅马哈",
+    "caption": "YAMAHA",
+    "hue": "479aff",
+    "hi": "96eaff",
+    "base": "081437",
+    "section": "摩托车  ·  日系"
+  },
+  {
+    "id": 69,
+    "key": "69-铃木",
+    "name": "铃木",
+    "caption": "SUZUKI",
+    "hue": "f5fc33",
+    "hi": "69c4ff",
+    "base": "101e33",
+    "section": "摩托车  ·  日系"
+  },
+  {
+    "id": 70,
+    "key": "70-川崎",
+    "name": "川崎",
+    "caption": "Kawasaki",
+    "hue": "79f321",
+    "hi": "e0ffad",
+    "base": "0a1c13",
+    "section": "摩托车  ·  日系"
+  },
+  {
+    "id": 71,
+    "key": "71-春风",
+    "name": "春风",
+    "caption": "CFMOTO",
+    "hue": "12f0e2",
+    "hi": "b4ecff",
+    "base": "09202d",
+    "section": "摩托车  ·  国产"
+  },
+  {
+    "id": 72,
+    "key": "72-钱江",
+    "name": "钱江",
+    "caption": "QJMOTOR",
+    "hue": "ff3e37",
+    "hi": "ffdbb6",
+    "base": "240e11",
+    "section": "摩托车  ·  国产"
+  },
+  {
+    "id": 73,
+    "key": "73-凯越",
+    "name": "凯越",
+    "caption": "KOVE",
+    "hue": "ff7843",
+    "hi": "ffd16a",
+    "base": "322015",
+    "section": "摩托车  ·  国产"
+  },
+  {
+    "id": 74,
+    "key": "74-升仕",
+    "name": "升仕",
+    "caption": "ZONTES",
+    "hue": "ff9346",
+    "hi": "b191ff",
+    "base": "21152e",
+    "section": "摩托车  ·  国产"
+  },
+  {
+    "id": 75,
+    "key": "75-宝马摩托",
+    "name": "宝马摩托",
+    "caption": "BMW Motorrad",
+    "hue": "5ca5ff",
+    "hi": "ff435a",
+    "base": "091b35",
+    "section": "摩托车  ·  欧系"
+  },
+  {
+    "id": 76,
+    "key": "76-杜卡迪",
+    "name": "杜卡迪",
+    "caption": "DUCATI",
+    "hue": "ff3b48",
+    "hi": "ffe8ca",
+    "base": "270911",
+    "section": "摩托车  ·  欧系"
+  },
+  {
+    "id": 77,
+    "key": "77-阿普利亚",
+    "name": "阿普利亚",
+    "caption": "Aprilia",
+    "hue": "c787ff",
+    "hi": "ff505e",
+    "base": "210f34",
+    "section": "摩托车  ·  欧系"
+  },
+  {
+    "id": 78,
+    "key": "78-KTM",
+    "name": "KTM",
+    "caption": "KTM",
+    "hue": "ff740f",
+    "hi": "ffe8a4",
+    "base": "231306",
+    "section": "摩托车  ·  欧系"
+  },
+  {
+    "id": 79,
+    "key": "79-樱花物语",
+    "name": "樱花物语",
+    "caption": "春山  ·  樱吹雪",
+    "hue": "ff95b3",
+    "hi": "94284e",
+    "base": "fff1ee",
+    "section": "花卉与自然"
+  },
+  {
+    "id": 80,
+    "key": "80-蓝色妖姬",
+    "name": "蓝色妖姬",
+    "caption": "蓝玫瑰  ·  夜露",
+    "hue": "61beff",
+    "hi": "a1eaff",
+    "base": "07162f",
+    "section": "花卉与自然"
+  },
+  {
+    "id": 81,
+    "key": "81-蝴蝶花园",
+    "name": "蝴蝶花园",
+    "caption": "蝶翼  ·  紫藤",
+    "hue": "c695ff",
+    "hi": "56208e",
+    "base": "f4ecff",
+    "section": "花卉与自然"
+  },
+  {
+    "id": 82,
+    "key": "82-莫奈花园",
+    "name": "莫奈花园",
+    "caption": "睡莲  ·  拱桥",
+    "hue": "8ddfbd",
+    "hi": "0f5646",
+    "base": "edf7e1",
+    "section": "花卉与自然"
+  },
+  {
+    "id": 83,
+    "key": "83-向日葵",
+    "name": "向日葵",
+    "caption": "夏日  ·  追光",
+    "hue": "ffcb41",
+    "hi": "8e420d",
+    "base": "fff1cd",
+    "section": "花卉与自然"
+  },
+  {
+    "id": 84,
+    "key": "84-蒲公英",
+    "name": "蒲公英",
+    "caption": "花籽  ·  风之旅",
+    "hue": "95e6ff",
+    "hi": "024578",
+    "base": "ddf6fc",
+    "section": "花卉与自然"
+  },
+  {
+    "id": 85,
+    "key": "85-玫瑰金",
+    "name": "玫瑰金",
+    "caption": "玫瑰金  ·  放射纹",
+    "hue": "ffc29f",
+    "hi": "763f30",
+    "base": "f8e5dc",
+    "section": "轻奢珠宝"
+  },
+  {
+    "id": 86,
+    "key": "86-钻石之心",
+    "name": "钻石之心",
+    "caption": "心钻  ·  银缎",
+    "hue": "a0dafa",
+    "hi": "244875",
+    "base": "edf5ff",
+    "section": "轻奢珠宝"
+  },
+  {
+    "id": 87,
+    "key": "87-翡翠之恋",
+    "name": "翡翠之恋",
+    "caption": "玉环  ·  金枝",
+    "hue": "50e6b0",
+    "hi": "ffdf91",
+    "base": "032d28",
+    "section": "轻奢珠宝"
+  },
+  {
+    "id": 88,
+    "key": "88-珍珠贝母",
+    "name": "珍珠贝母",
+    "caption": "月白  ·  幻彩",
+    "hue": "ffcddd",
+    "hi": "683c63",
+    "base": "fff5ed",
+    "section": "轻奢珠宝"
+  },
+  {
+    "id": 89,
+    "key": "89-黑金山茶花",
+    "name": "黑金山茶花",
+    "caption": "绗缝  ·  鎏金",
+    "hue": "ebbe6f",
+    "hi": "ffdb92",
+    "base": "191611",
+    "section": "轻奢珠宝"
+  },
+  {
+    "id": 90,
+    "key": "90-蒂芙尼蓝",
+    "name": "蒂芙尼蓝",
+    "caption": "瓷釉  ·  银丝带",
+    "hue": "6be6dc",
+    "hi": "004d54",
+    "base": "e2fffa",
+    "section": "轻奢珠宝"
+  },
+  {
+    "id": 91,
+    "key": "91-奶油小熊",
+    "name": "奶油小熊",
+    "caption": "泰迪  ·  牛奶咖啡",
+    "hue": "ffb074",
+    "hi": "873e1c",
+    "base": "fff2dc",
+    "section": "可爱治愈"
+  },
+  {
+    "id": 92,
+    "key": "92-猫咪日记",
+    "name": "猫咪日记",
+    "caption": "橘猫  ·  毛线球",
+    "hue": "ffab66",
+    "hi": "125647",
+    "base": "e1f8ed",
+    "section": "可爱治愈"
+  },
+  {
+    "id": 93,
+    "key": "93-草莓蛋糕",
+    "name": "草莓蛋糕",
+    "caption": "鲜莓  ·  奶油",
+    "hue": "ff829e",
+    "hi": "b22149",
+    "base": "ffedef",
+    "section": "可爱治愈"
+  },
+  {
+    "id": 94,
+    "key": "94-水蜜桃",
+    "name": "水蜜桃",
+    "caption": "蜜桃  ·  气泡水",
+    "hue": "ff987e",
+    "hi": "a23843",
+    "base": "ffeddf",
+    "section": "可爱治愈"
+  },
+  {
+    "id": 95,
+    "key": "95-兔子小姐",
+    "name": "兔子小姐",
+    "caption": "白兔  ·  雏菊",
+    "hue": "a3ebbb",
+    "hi": "215d49",
+    "base": "eff9da",
+    "section": "可爱治愈"
+  },
+  {
+    "id": 96,
+    "key": "96-云朵乐园",
+    "name": "云朵乐园",
+    "caption": "彩虹  ·  棉花糖",
+    "hue": "91d9ff",
+    "hi": "335caa",
+    "base": "edf4ff",
+    "section": "可爱治愈"
+  },
+  {
+    "id": 97,
+    "key": "97-敦煌飞天",
+    "name": "敦煌飞天",
+    "caption": "壁画  ·  霓裳",
+    "hue": "f7b266",
+    "hi": "783512",
+    "base": "f8e9cb",
+    "section": "国风雅韵"
+  },
+  {
+    "id": 98,
+    "key": "98-凤冠霞帔",
+    "name": "凤冠霞帔",
+    "caption": "金凤  ·  朱砂",
+    "hue": "ffbd5a",
+    "hi": "ffdb80",
+    "base": "4d0b11",
+    "section": "国风雅韵"
+  },
+  {
+    "id": 99,
+    "key": "99-青花瓷",
+    "name": "青花瓷",
+    "caption": "钴蓝  ·  缠枝牡丹",
+    "hue": "96bdff",
+    "hi": "163e8a",
+    "base": "f2f5fa",
+    "section": "国风雅韵"
+  },
+  {
+    "id": 100,
+    "key": "100-月下桂花",
+    "name": "月下桂花",
+    "caption": "玉兔  ·  金桂",
+    "hue": "ffda78",
+    "hi": "ffe492",
+    "base": "101c38",
+    "section": "国风雅韵"
+  },
+  {
+    "id": 101,
+    "key": "101-江南油纸伞",
+    "name": "江南油纸伞",
+    "caption": "烟雨  ·  水巷",
+    "hue": "ff8d9c",
+    "hi": "812544",
+    "base": "e9eef1",
+    "section": "国风雅韵"
+  },
+  {
+    "id": 102,
+    "key": "102-金鱼戏莲",
+    "name": "金鱼戏莲",
+    "caption": "流金  ·  碧荷",
+    "hue": "ff9968",
+    "hi": "a4321b",
+    "base": "eff3d9",
+    "section": "国风雅韵"
+  },
+  {
+    "id": 103,
+    "key": "103-黑粉赛车",
+    "name": "黑粉赛车",
+    "caption": "碳纤维  ·  霓虹",
+    "hue": "ff489d",
+    "hi": "ff419d",
+    "base": "170d1b",
+    "section": "酷飒女性"
+  },
+  {
+    "id": 104,
+    "key": "104-紫罗兰赛博",
+    "name": "紫罗兰赛博",
+    "caption": "机械  ·  极紫",
+    "hue": "bb91ff",
+    "hi": "c48bff",
+    "base": "160c32",
+    "section": "酷飒女性"
+  },
+  {
+    "id": 105,
+    "key": "105-烈焰玫瑰",
+    "name": "烈焰玫瑰",
+    "caption": "红玫瑰  ·  火光",
+    "hue": "ff6849",
+    "hi": "ff7952",
+    "base": "270b0d",
+    "section": "酷飒女性"
+  },
+  {
+    "id": 106,
+    "key": "106-冰雪女王",
+    "name": "冰雪女王",
+    "caption": "冰冠  ·  霜晶",
+    "hue": "91dcff",
+    "hi": "abf3ff",
+    "base": "0b2445",
+    "section": "酷飒女性"
+  },
+  {
+    "id": 107,
+    "key": "107-星空独角兽",
+    "name": "星空独角兽",
+    "caption": "银河  ·  星芒",
+    "hue": "efa6ff",
+    "hi": "efbfff",
+    "base": "241447",
+    "section": "酷飒女性"
+  },
+  {
+    "id": 108,
+    "key": "108-暗夜黑猫",
+    "name": "暗夜黑猫",
+    "caption": "猫瞳  ·  弦月",
+    "hue": "efbe68",
+    "hi": "ffd482",
+    "base": "1d102b",
+    "section": "酷飒女性"
+  }
+]

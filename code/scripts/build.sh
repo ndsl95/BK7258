@@ -135,8 +135,16 @@ if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     else
         echo "Kaifeng NOR requires PCB1_2 or the asset installer"; exit 1
     fi
-    python3 "$TASK_ROOT/code/scripts/pack_kaifeng_nor.py" "$TASK_ROOT/doc/bk7258-kaifeng-20261214" \
-        "$TASK_ROOT/firmware/kaifeng_nor.bin" "$project_dir/ap" "${args[@]}"
+    nor_image="$TASK_ROOT/firmware/kaifeng_nor.bin"
+    if [[ -n "${BK7258_ROUND_ID:-}" ]]; then
+        [[ "$BK7258_ROUND_ID" =~ ^([4-9][0-9]|10[0-8])$ ]] || exit 1
+        nor_image="$TASK_ROOT/firmware/round66/$BK7258_ROUND_ID/u2.bin"
+        python3 "$TASK_ROOT/code/scripts/pack_round66.py" "$BK7258_ROUND_ID" \
+            "$nor_image" "$project_dir/ap" "${args[@]}"
+    else
+        python3 "$TASK_ROOT/code/scripts/pack_kaifeng_nor.py" "$TASK_ROOT/doc/bk7258-kaifeng-20261214" \
+            "$nor_image" "$project_dir/ap" "${args[@]}"
+    fi
 elif [[ "${BK7258_THEME:-}" == fuchun ]]; then
     [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]] || { echo 'Fuchun requires the PCB1_2 NOR project'; exit 1; }
     sync_file "$TASK_ROOT/doc/bk7258-fuchun-20261214/fuchun_assets.inc" "$project_dir/ap/fuchun_assets.inc"
@@ -163,7 +171,7 @@ fi
 echo ">>> building PROJECT=$PROJ"
 make bk7258 PROJECT=$PROJ
 if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
-    python3 - "$PROJ" "$TASK_ROOT/firmware/kaifeng_nor.bin" "${psram_mib:-}" <<'PY'
+    python3 - "$PROJ" "$nor_image" "${psram_mib:-}" <<'PY'
 from pathlib import Path
 import re
 import sys

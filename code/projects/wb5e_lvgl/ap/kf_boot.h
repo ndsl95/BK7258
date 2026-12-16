@@ -9,6 +9,16 @@ static void kf_boot_digit(int x,int y,unsigned digit){
  }
 }
 static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
+#ifdef ROUND66
+ const pixel vermilion=RED;
+ (void)elapsed;
+ for(int y=0;y<360;y++)for(int x=0;x<360;x++)
+  dst[y*360+x]=boot_colors[boot_pixels[y*2/3*240+x*2/3]];
+ for(int y=229;y<313;y++)for(int x=62;x<298;x++){
+  pixel *p=dst+y*360+x;
+  *p=mix(*p,INK,(42-abs(271-y))*(118-abs(180-x))/170);
+ }
+#else
  const pixel sky=RGB(0x071e33),dusk=RGB(0x104465),sun=RGB(0xffbc60);
  const pixel cloud=RGB(0x82b4c5),vermilion=RGB(0xe64a27);
  for(int y=0;y<360;y++){
@@ -46,6 +56,7 @@ static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
   int dx=wind*(i%2?1:-1)/3,len=116-23*i;
   stroke(180-len+dx,205+5*i,180+len+dx,205+5*i,2,i?cloud:GOLD);
  }
+#endif
  stroke(85,249,275,249,5,RGB(0x345369));
  if(error){
   stroke(85,249,275,249,3,vermilion);

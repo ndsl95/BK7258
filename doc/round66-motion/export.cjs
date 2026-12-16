@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib')
 const {Worker,isMainThread,workerData}=require('node:worker_threads')
 const assert=require('node:assert/strict')
-const output=path.join(__dirname,'../showcase/round66/home')
+const output=process.env.ROUND_APNG_DIR||path.join(__dirname,'../showcase/round66/home')
+fs.mkdirSync(output,{recursive:true})
 const count=72,fps=18,size=360*360
 async function render(ids){
  const {paletteFor,quantizer,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec

@@ -1,0 +1,63 @@
+#!/bin/bash
+# Exercise the same C installer, NOR reader, splash and eight-page render harness.
+set -eu
+cd "$(dirname "$0")"
+root=$(realpath ../..)
+source_dir="$root/doc/bk7258-kaifeng-20261214"
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+mkdir -p "$work/doc/test/common" bench
+ln -s "$root/code" "$work/code"
+cp ../bk7258-kaifeng-nor-20261215/nor_test.h "$work/doc/test/"
+python3 "$root/code/scripts/pack_round66.py" 43 "$work/image.bin" "$work/doc/test" --installer
+cp render.c "$source_dir"/render.sh "$work/doc/test"
+if [[ ${1:-} == --gallery ]]; then
+    # Use the exact per-theme boot palette and pixels in the shared host
+    # executable. The firmware header and target build are left untouched.
+    cp gallery_frames.h "$work/doc/test/"
+    sed -i '1i#define ROUND_GALLERY' "$work/doc/test/render.c"
+    sed -i '/^static const .* boot_\(colors\|pixels\)\[/s/^static const /static /' "$work/doc/test/kaifeng_nor_pack.h"
+    export ROUND_BOOT_DIR="$work/boot"
+    python3 gallery.py boot "$ROUND_BOOT_DIR"
+fi
+cat > "$work/doc/test/common/bk_err.h" <<'EOF'
+#pragma once
+typedef int bk_err_t;
+#define BK_OK 0
+#define BK_FAIL (-1)
+#define BK_ERR_PARAM (-2)
+#define BK_LOGE(...) ((void)0)
+#define BK_LOGW(...) ((void)0)
+#define BK_RETURN_ON_ERR(x) do {int rc_=(x);if(rc_)return rc_;}while(0)
+#define rtos_delay_milliseconds(x) lv_tick_inc(x)
+EOF
+cat > "$work/doc/test/lv_vendor.h" <<'EOF'
+#define lv_vendor_disp_lock() ((void)0)
+#define lv_vendor_disp_unlock() ((void)0)
+typedef struct {uint8_t *frame;} frame_buffer_t;
+static frame_buffer_t store_mock;
+static frame_buffer_t *frame_buffer_display_malloc(size_t n){
+ store_mock.frame=malloc(n);return &store_mock;
+}
+static void frame_buffer_display_free(frame_buffer_t *p){free(p->frame);}
+EOF
+sed -n '/^static const uint8_t image/,/^static void task/{ /^static void task/!p; }'  "$root/code/projects/bk7258_bms_nor_install/ap/kaifeng_install.c" > "$work/doc/test/installer.inc"
+sed -i '/^wd=/c wd="$ROUND_WORK"' "$work/doc/test/render.sh"
+sed -i '/^trap/d' "$work/doc/test/render.sh"
+export ROUND_WORK=$work
+export ROUND_ART_DIR="$root/doc/round66/assets"
+bash "$work/doc/test/render.sh"
+mkdir -p "$work/results/43"
+cp "$work/doc/test/board/"page*.raw "$work/results/43/"
+export root work
+seq 44 108 | xargs -P 6 -n1 bash -ec '
+ mkdir -p "$work/results/$1"
+ cd "$work/results/$1"
+ echo checking "$1"
+ "$work/render-kf" "$root/firmware/round66/$1/u2.bin"
+' _
+if [[ ${1:-} == --gallery ]]; then
+    python3 gallery.py frames "$work/results"
+else
+    python3 preview.py "$work/results"
+fi
