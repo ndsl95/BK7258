@@ -134,3 +134,5 @@ module.exports=async page=>{
  if(all.length!==39||chosen.some(id=>!all.includes(id)))throw Error('Unexpected theme IDs')
  for(const id of chosen)await exportTheme(page,id)
 }
+// The 43–108 LVGL preview exporter supplies RGB frames instead of a canvas.
+module.exports.codec={paletteFor,quantizer,encode}

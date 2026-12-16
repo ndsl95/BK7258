@@ -127,9 +127,11 @@ Skill 指导 AI 根据原画留白安排读数，沿画面轮廓布置刻度，�
 
 ### 新增主题
 
-AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘制，项目作者通过 Vibe Coding 逐轮调整。以下是 66 套仪表的 LVGL 模拟截图，每套主题独立编译，尚未上板或发布固件。
+AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘制，项目作者通过 Vibe Coding 逐轮调整。以下 66 张动态 PNG（APNG）每 4 秒循环演示一次加速和减速。观察车速、刻度、转向灯和电流，也可以留意樱花飘落、彗星划过和水面泛起的波纹。
 
-[查看八页图鉴和原图下载](doc/showcase/round66/README.md) · [下载离线预览页](doc/showcase/round66/index.html?raw=true)（约 47 MB，保存后用浏览器打开）
+动图由 LVGL 主机模拟生成。每套主题已单独编译，新增动效仅供预览，尚未上板或发布固件。
+
+[查看八页图鉴和原图下载](doc/showcase/round66/README.md) · [下载离线预览页](doc/showcase/round66/index.html?raw=true)（约 73 MB，保存后用浏览器打开）
 
 [经典动漫 18](#经典动漫) · [汽车品牌 6](#汽车品牌) · [摩托车品牌 12](#摩托车品牌) · [女性向设计 30](#女性向设计)
 
@@ -139,17 +141,17 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 43<br>幽灵公主 | 44<br>宝可梦 | 45<br>星际牛仔 |
 | :---: | :---: | :---: |
-| ![43 幽灵公主行车首页](doc/showcase/round66/home/43.webp) | ![44 宝可梦行车首页](doc/showcase/round66/home/44.webp) | ![45 星际牛仔行车首页](doc/showcase/round66/home/45.webp) |
+| ![43 幽灵公主行车首页](doc/showcase/round66/home/43.png) | ![44 宝可梦行车首页](doc/showcase/round66/home/44.png) | ![45 星际牛仔行车首页](doc/showcase/round66/home/45.png) |
 | **46<br>头文字 D** | **47<br>数码宝贝** | **48<br>海贼王** |
-| ![46 头文字 D行车首页](doc/showcase/round66/home/46.webp) | ![47 数码宝贝行车首页](doc/showcase/round66/home/47.webp) | ![48 海贼王行车首页](doc/showcase/round66/home/48.webp) |
+| ![46 头文字 D行车首页](doc/showcase/round66/home/46.png) | ![47 数码宝贝行车首页](doc/showcase/round66/home/47.png) | ![48 海贼王行车首页](doc/showcase/round66/home/48.png) |
 | **49<br>千与千寻** | **50<br>火影忍者** | **51<br>钢之炼金术师** |
-| ![49 千与千寻行车首页](doc/showcase/round66/home/49.webp) | ![50 火影忍者行车首页](doc/showcase/round66/home/50.webp) | ![51 钢之炼金术师行车首页](doc/showcase/round66/home/51.webp) |
+| ![49 千与千寻行车首页](doc/showcase/round66/home/49.png) | ![50 火影忍者行车首页](doc/showcase/round66/home/50.png) | ![51 钢之炼金术师行车首页](doc/showcase/round66/home/51.png) |
 | **52<br>死神** | **53<br>死亡笔记** | **54<br>天元突破** |
-| ![52 死神行车首页](doc/showcase/round66/home/52.webp) | ![53 死亡笔记行车首页](doc/showcase/round66/home/53.webp) | ![54 天元突破行车首页](doc/showcase/round66/home/54.webp) |
+| ![52 死神行车首页](doc/showcase/round66/home/52.png) | ![53 死亡笔记行车首页](doc/showcase/round66/home/53.png) | ![54 天元突破行车首页](doc/showcase/round66/home/54.png) |
 | **55<br>进击的巨人** | **56<br>你的名字。** | **57<br>鬼灭之刃** |
-| ![55 进击的巨人行车首页](doc/showcase/round66/home/55.webp) | ![56 你的名字。行车首页](doc/showcase/round66/home/56.webp) | ![57 鬼灭之刃行车首页](doc/showcase/round66/home/57.webp) |
+| ![55 进击的巨人行车首页](doc/showcase/round66/home/55.png) | ![56 你的名字。行车首页](doc/showcase/round66/home/56.png) | ![57 鬼灭之刃行车首页](doc/showcase/round66/home/57.png) |
 | **58<br>咒术回战** | **59<br>间谍过家家** | **60<br>葬送的芙莉莲** |
-| ![58 咒术回战行车首页](doc/showcase/round66/home/58.webp) | ![59 间谍过家家行车首页](doc/showcase/round66/home/59.webp) | ![60 葬送的芙莉莲行车首页](doc/showcase/round66/home/60.webp) |
+| ![58 咒术回战行车首页](doc/showcase/round66/home/58.png) | ![59 间谍过家家行车首页](doc/showcase/round66/home/59.png) | ![60 葬送的芙莉莲行车首页](doc/showcase/round66/home/60.png) |
 
 #### 汽车品牌
 
@@ -159,23 +161,25 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 61<br>宝马 | 62<br>奥迪 | 63<br>梅赛德斯-奔驰 |
 | :---: | :---: | :---: |
-| ![61 宝马行车首页](doc/showcase/round66/home/61.webp) | ![62 奥迪行车首页](doc/showcase/round66/home/62.webp) | ![63 梅赛德斯-奔驰行车首页](doc/showcase/round66/home/63.webp) |
+| ![61 宝马行车首页](doc/showcase/round66/home/61.png) | ![62 奥迪行车首页](doc/showcase/round66/home/62.png) | ![63 梅赛德斯-奔驰行车首页](doc/showcase/round66/home/63.png) |
 | **64<br>阿斯顿·马丁** | **65<br>柯尼塞格** | **66<br>兰博基尼** |
-| ![64 阿斯顿·马丁行车首页](doc/showcase/round66/home/64.webp) | ![65 柯尼塞格行车首页](doc/showcase/round66/home/65.webp) | ![66 兰博基尼行车首页](doc/showcase/round66/home/66.webp) |
+| ![64 阿斯顿·马丁行车首页](doc/showcase/round66/home/64.png) | ![65 柯尼塞格行车首页](doc/showcase/round66/home/65.png) | ![66 兰博基尼行车首页](doc/showcase/round66/home/66.png) |
 
 #### 摩托车品牌
+
+色块按车速填满刻度带。宝马摩托保留左侧爬升段，顶部刻度水平排列。阿普利亚以 80 km/h 为中点，左右两端等高。
 
 67～78 号 · [主页面](doc/showcase/round66/sheets/67-78-main.webp) · [扩展页](doc/showcase/round66/sheets/67-78-extra.webp) · [返回分类](#主题图库)
 
 | 67<br>本田 | 68<br>雅马哈 | 69<br>铃木 |
 | :---: | :---: | :---: |
-| ![67 本田行车首页](doc/showcase/round66/home/67.webp) | ![68 雅马哈行车首页](doc/showcase/round66/home/68.webp) | ![69 铃木行车首页](doc/showcase/round66/home/69.webp) |
+| ![67 本田行车首页](doc/showcase/round66/home/67.png) | ![68 雅马哈行车首页](doc/showcase/round66/home/68.png) | ![69 铃木行车首页](doc/showcase/round66/home/69.png) |
 | **70<br>川崎** | **71<br>春风** | **72<br>钱江** |
-| ![70 川崎行车首页](doc/showcase/round66/home/70.webp) | ![71 春风行车首页](doc/showcase/round66/home/71.webp) | ![72 钱江行车首页](doc/showcase/round66/home/72.webp) |
+| ![70 川崎行车首页](doc/showcase/round66/home/70.png) | ![71 春风行车首页](doc/showcase/round66/home/71.png) | ![72 钱江行车首页](doc/showcase/round66/home/72.png) |
 | **73<br>凯越** | **74<br>升仕** | **75<br>宝马摩托** |
-| ![73 凯越行车首页](doc/showcase/round66/home/73.webp) | ![74 升仕行车首页](doc/showcase/round66/home/74.webp) | ![75 宝马摩托行车首页](doc/showcase/round66/home/75.webp) |
+| ![73 凯越行车首页](doc/showcase/round66/home/73.png) | ![74 升仕行车首页](doc/showcase/round66/home/74.png) | ![75 宝马摩托行车首页](doc/showcase/round66/home/75.png) |
 | **76<br>杜卡迪** | **77<br>阿普利亚** | **78<br>KTM** |
-| ![76 杜卡迪行车首页](doc/showcase/round66/home/76.webp) | ![77 阿普利亚行车首页](doc/showcase/round66/home/77.webp) | ![78 KTM行车首页](doc/showcase/round66/home/78.webp) |
+| ![76 杜卡迪行车首页](doc/showcase/round66/home/76.png) | ![77 阿普利亚行车首页](doc/showcase/round66/home/77.png) | ![78 KTM行车首页](doc/showcase/round66/home/78.png) |
 
 #### 女性向设计
 
@@ -187,9 +191,9 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 79<br>樱花物语 | 80<br>蓝色妖姬 | 81<br>蝴蝶花园 |
 | :---: | :---: | :---: |
-| ![79 樱花物语行车首页](doc/showcase/round66/home/79.webp) | ![80 蓝色妖姬行车首页](doc/showcase/round66/home/80.webp) | ![81 蝴蝶花园行车首页](doc/showcase/round66/home/81.webp) |
+| ![79 樱花物语行车首页](doc/showcase/round66/home/79.png) | ![80 蓝色妖姬行车首页](doc/showcase/round66/home/80.png) | ![81 蝴蝶花园行车首页](doc/showcase/round66/home/81.png) |
 | **82<br>莫奈花园** | **83<br>向日葵** | **84<br>蒲公英** |
-| ![82 莫奈花园行车首页](doc/showcase/round66/home/82.webp) | ![83 向日葵行车首页](doc/showcase/round66/home/83.webp) | ![84 蒲公英行车首页](doc/showcase/round66/home/84.webp) |
+| ![82 莫奈花园行车首页](doc/showcase/round66/home/82.png) | ![83 向日葵行车首页](doc/showcase/round66/home/83.png) | ![84 蒲公英行车首页](doc/showcase/round66/home/84.png) |
 
 ##### 轻奢珠宝
 
@@ -197,9 +201,9 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 85<br>玫瑰金 | 86<br>钻石之心 | 87<br>翡翠之恋 |
 | :---: | :---: | :---: |
-| ![85 玫瑰金行车首页](doc/showcase/round66/home/85.webp) | ![86 钻石之心行车首页](doc/showcase/round66/home/86.webp) | ![87 翡翠之恋行车首页](doc/showcase/round66/home/87.webp) |
+| ![85 玫瑰金行车首页](doc/showcase/round66/home/85.png) | ![86 钻石之心行车首页](doc/showcase/round66/home/86.png) | ![87 翡翠之恋行车首页](doc/showcase/round66/home/87.png) |
 | **88<br>珍珠贝母** | **89<br>黑金山茶花** | **90<br>蒂芙尼蓝** |
-| ![88 珍珠贝母行车首页](doc/showcase/round66/home/88.webp) | ![89 黑金山茶花行车首页](doc/showcase/round66/home/89.webp) | ![90 蒂芙尼蓝行车首页](doc/showcase/round66/home/90.webp) |
+| ![88 珍珠贝母行车首页](doc/showcase/round66/home/88.png) | ![89 黑金山茶花行车首页](doc/showcase/round66/home/89.png) | ![90 蒂芙尼蓝行车首页](doc/showcase/round66/home/90.png) |
 
 ##### 可爱治愈
 
@@ -207,9 +211,9 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 91<br>奶油小熊 | 92<br>猫咪日记 | 93<br>草莓蛋糕 |
 | :---: | :---: | :---: |
-| ![91 奶油小熊行车首页](doc/showcase/round66/home/91.webp) | ![92 猫咪日记行车首页](doc/showcase/round66/home/92.webp) | ![93 草莓蛋糕行车首页](doc/showcase/round66/home/93.webp) |
+| ![91 奶油小熊行车首页](doc/showcase/round66/home/91.png) | ![92 猫咪日记行车首页](doc/showcase/round66/home/92.png) | ![93 草莓蛋糕行车首页](doc/showcase/round66/home/93.png) |
 | **94<br>水蜜桃** | **95<br>兔子小姐** | **96<br>云朵乐园** |
-| ![94 水蜜桃行车首页](doc/showcase/round66/home/94.webp) | ![95 兔子小姐行车首页](doc/showcase/round66/home/95.webp) | ![96 云朵乐园行车首页](doc/showcase/round66/home/96.webp) |
+| ![94 水蜜桃行车首页](doc/showcase/round66/home/94.png) | ![95 兔子小姐行车首页](doc/showcase/round66/home/95.png) | ![96 云朵乐园行车首页](doc/showcase/round66/home/96.png) |
 
 ##### 国风雅韵
 
@@ -217,9 +221,9 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 97<br>敦煌飞天 | 98<br>凤冠霞帔 | 99<br>青花瓷 |
 | :---: | :---: | :---: |
-| ![97 敦煌飞天行车首页](doc/showcase/round66/home/97.webp) | ![98 凤冠霞帔行车首页](doc/showcase/round66/home/98.webp) | ![99 青花瓷行车首页](doc/showcase/round66/home/99.webp) |
+| ![97 敦煌飞天行车首页](doc/showcase/round66/home/97.png) | ![98 凤冠霞帔行车首页](doc/showcase/round66/home/98.png) | ![99 青花瓷行车首页](doc/showcase/round66/home/99.png) |
 | **100<br>月下桂花** | **101<br>江南油纸伞** | **102<br>金鱼戏莲** |
-| ![100 月下桂花行车首页](doc/showcase/round66/home/100.webp) | ![101 江南油纸伞行车首页](doc/showcase/round66/home/101.webp) | ![102 金鱼戏莲行车首页](doc/showcase/round66/home/102.webp) |
+| ![100 月下桂花行车首页](doc/showcase/round66/home/100.png) | ![101 江南油纸伞行车首页](doc/showcase/round66/home/101.png) | ![102 金鱼戏莲行车首页](doc/showcase/round66/home/102.png) |
 
 ##### 酷飒女性
 
@@ -227,9 +231,9 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 103<br>黑粉赛车 | 104<br>紫罗兰赛博 | 105<br>烈焰玫瑰 |
 | :---: | :---: | :---: |
-| ![103 黑粉赛车行车首页](doc/showcase/round66/home/103.webp) | ![104 紫罗兰赛博行车首页](doc/showcase/round66/home/104.webp) | ![105 烈焰玫瑰行车首页](doc/showcase/round66/home/105.webp) |
+| ![103 黑粉赛车行车首页](doc/showcase/round66/home/103.png) | ![104 紫罗兰赛博行车首页](doc/showcase/round66/home/104.png) | ![105 烈焰玫瑰行车首页](doc/showcase/round66/home/105.png) |
 | **106<br>冰雪女王** | **107<br>星空独角兽** | **108<br>暗夜黑猫** |
-| ![106 冰雪女王行车首页](doc/showcase/round66/home/106.webp) | ![107 星空独角兽行车首页](doc/showcase/round66/home/107.webp) | ![108 暗夜黑猫行车首页](doc/showcase/round66/home/108.webp) |
+| ![106 冰雪女王行车首页](doc/showcase/round66/home/106.png) | ![107 星空独角兽行车首页](doc/showcase/round66/home/107.png) | ![108 暗夜黑猫行车首页](doc/showcase/round66/home/108.png) |
 
 ## 装配动画
 
