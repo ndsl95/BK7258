@@ -72,6 +72,8 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 43～108 号独立主题
 
+[按编号下载并核对校验清单](round66.md)
+
 适用 PCB1_2、ST77916 360 × 360 圆屏、16 MiB PSRAM 和 8 MiB U2。沿用凯风快晴外置版的主题区，不依赖通用 U2 字库。**尚未上板或实车验证。**
 
 1. 先备份主控和 U2，按主题编号核对 ZIP 与包内镜像的 SHA-256。解压后阅读 `README.txt`，确认主题名称与 U2 CRC32。
