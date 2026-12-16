@@ -13,6 +13,7 @@
 #include "lcd_panel_devices.h"
 #include "lvgl.h"
 #include "lv_vendor.h"
+#include "dashboard_speed.h"
 #include "cst816_touch.h"
 #ifdef DASHBOARD_PCB1_2
 #include "dashboard_slide_cache.h"
@@ -503,10 +504,7 @@ static void dashboard_present(lv_timer_t *timer)
     telemetry_pending = false;
     if (sample.boot_demo && (battery_bound || motor_bound)) sample = (dashboard_sample_t){0};
     if (motor_bound) {
-        /* XE PRO estimate, 90/100-18 wheel and 4.7:1 overall reduction. */
-        int rpm = motor.rpm;
-        if (rpm < 0) rpm = -rpm;
-        hyperx_speedometer_set_speed_f(motor.motion_valid ? rpm * (2.001823f * 0.06f / 4.7f) : -1.0f);
+        hyperx_speedometer_set_speed_f(motor.motion_valid ? dashboard_kmh_from_rpm(motor.rpm) : -1.0f);
     } else hyperx_speedometer_set_speed_f(sample.deci_kmh / 10.0f);
     hyperx_speedometer_set_lights(sample.turn & 1,
         !sample.beam_on ? HYPERX_BEAM_OFF : sample.high_beam ? HYPERX_BEAM_HIGH : HYPERX_BEAM_LOW,

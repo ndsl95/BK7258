@@ -2,7 +2,7 @@
 
 [浏览全部 66 套](../../README.md#新增主题) · [下载离线预览页](../showcase/round66/index.html?raw=true) · [查看原版静态图鉴](../showcase/round66/README.md)
 
-每张动图为 360 × 360 的透明 APNG。每 4 秒循环一次，按每秒 18 帧采样。首帧保留行驶中的车速，方便静态查看。读数来自 LVGL 主机模拟，以下动效只用于预览，尚未写入已编译的固件或在实板验证。
+每张动图为 360 × 360 的透明 APNG。每 4 秒循环一次，按每秒 18 帧采样。首帧保留行驶中的车速，方便静态查看。读数来自 LVGL 主机模拟。66 套运行固件均已接入随速动效和[主题状态图标](../showcase/round66/README.md#状态图标)。实际运行时按车速和灯光信号绘制，实板帧率待测。
 
 | 72 钱江 | 75 宝马摩托 | 77 阿普利亚 |
 | :---: | :---: | :---: |
@@ -17,7 +17,15 @@
 
 ## 生成与核对
 
-项目本地的主机模拟依赖完整 LVGL 工程、`doc/round66/host.sh` 及每套主题的 U2 资源。公开仓库可直接查看所有 APNG 和离线页。渲染脚本在临时目录中载入预览绘制逻辑，保留原始资产与实机程序。
+渲染脚本用 [LVGL 主机测试](../round66/host.sh) 和每套主题的 U2 数据运行[仪表代码](../../code/projects/wb5e_lvgl/ap/round66.h)。离线页保留原版 WebP 以供对照。
+
+已配置 SDK 后，在仓库根目录导出 `BK7258_SDK_ROOT` 和 `BK7258_PSRAM_MIB=16`。以下命令使用已纳入仓库的图标和刻度资源。需要重绘图标时先用 Node.js 和 sharp 运行 `node code/scripts/round66_signals.cjs`。公开构建默认使用离线接口，设备协议源码不随仓库提供。
+
+```bash
+python3 code/scripts/build_round66.py bk7258_bms_nor_install
+python3 code/scripts/build_round66.py wb5e_lvgl_pcb1_2_bms_nor
+bash doc/round66/host.sh
+```
 
 在仓库根目录的 WSL 环境运行 `bash doc/round66-motion/render.sh`。用 Node.js 22.2 以上版本和 sharp 运行 `node doc/round66-motion/export.cjs`。这两条命令末尾都可加空格分隔的主题编号，例如 `72 75 77`。临时 RGB565 帧仅用于编码。
 

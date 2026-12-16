@@ -11,8 +11,7 @@ for(int i=0;i<count;i++){
  /* The turn indicator cycles four times. Status 2 is independent of v.
     Slow down near the ends and keep all animation phases periodic. */
  elapsed=i*4240/count;
- preview_time=t-.085f*sinf(6.2831853f*t);
- phase=lroundf(12800*preview_time);
+ phase=t-.085f*sinf(6.2831853f*t);
  hyperx_speedometer_set_speed(v);
  hyperx_speedometer_set_power(true,1053,true,lroundf(184*sinf(6.2831853f*t)*(.36f+.64f*ramp)));
  refresh(1);

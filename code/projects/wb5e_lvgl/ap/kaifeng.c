@@ -239,18 +239,30 @@ static void check(int x,int y,int mode){
  else {stroke(x-4,y-4,x+4,y+4,2,WHITE);stroke(x-4,y+4,x+4,y-4,2,WHITE);}
 }
 static void title(int n){
+#ifdef ROUND66
+ static const char *const names[]={"","","电池保护板","保护板连接","控制器连接","温度与故障","显示设置","驻车姿态","速度设置"};
+ light(180,41,22,names[n]);
+ stroke(155,58,205,58,3,INK);
+ stroke(155,58,205,58,1,r_meta[2]);
+#else
  static const char *const names[]={"","","电池保护板","保护板连接","控制器连接","温度与故障","显示设置","驻车姿态","喷发速度"};
  int x=n>=6?130:119;
  roundbox(x,41,24,24,3,WHITE);roundbox(x,41,22,22,3,RED);
  for(int j=0;j<11;j++)rect(x-2-j/2,36+j,5+2*(j/2),1,WHITE);
  stroke(x-3,40,x,38,1,RED);stroke(x,38,x+3,41,1,RED);
  light(195,41,22,names[n]);
+#endif
 }
 static void button(int x,int y,int w,const char *name,bool alt,bool focus){
+#ifdef ROUND66
+ text(x,y,17,focus?MINT:alt?GOLD:WHITE,INK,name);
+ if(focus)stroke(x-w/4,y+14,x+w/4,y+14,2,MINT);
+#else
  if(focus)roundbox(x,y,w+8,46,10,GOLD);
  roundbox(x,y,w,38,7,alt?RED:WHITE);
  roundbox(x,y,w-3,35,6,focus?JADE:alt?WHITE:INK);
  if(focus||!alt)light(x,y,16,name);else text(x,y,16,RED,WHITE,name);
+#endif
 }
 static void decimal(char *b,int value){
  snprintf(b,20,"%s%d.%d",value<0?"-":"",abs(value)/10,abs(value)%10);
@@ -259,8 +271,10 @@ static int speed,gear=255,soc=-2,volts,amps;
 static bool left,right,has_v,has_a,paused,dirty=true;
 static hyperx_beam_t beam;
 static uint32_t elapsed;
+#ifndef ROUND66
 static float pressure,history[80];
 static unsigned hist;
+#endif
 static int status[2];
 
 static float clamp01(float v){return v<0?0:v>1?1:v;}
@@ -274,6 +288,7 @@ static void glow(int x,int y,int r,pixel col,int weight){
  }
 }
 static unsigned randomish(unsigned n){n=n*747796405u+2891336453u;n=((n>>((n>>28)+4))^n)*277803737u;return (n>>22)^n;}
+#ifndef ROUND66
 static float past(int ms){return history[(hist+80-(ms/40)%80)%80];}
 static void volcano(void){
  if(speed<0)return;
@@ -328,6 +343,7 @@ static void volcano(void){
   stroke(x,yy,x-(dt-u)*vx,110+u*(180*u-vy),r,i%4?RGB(0xffec74):RGB(0xff7812));
  }
 }
+#endif
 static void device(int x,int y,bool fd){
  for(int i=0;i<2;i++){
   pixel col=i?WHITE:INK;
@@ -346,6 +362,10 @@ static void device(int x,int y,bool fd){
 }
 /* Mirror one silhouette around each lamp centre. Stop the shaft at
  * the base of the triangle so its corners cannot flatten the tip. */
+#ifdef ROUND66
+#include "dashboard_speed.h"
+#include "round66.h"
+#else
 static void turn_arrow(int x,int dir){
  const int y=222;
  for(int outline=1;outline>=0;--outline){
@@ -417,6 +437,7 @@ static void tick(lv_timer_t *timer){
  if(dirty||tail||((left||right)&&((old%1060<590)!=(elapsed%1060<590))))refresh(1);
  dirty=false;
 }
+#endif
 void hyperx_speedometer_create(lv_obj_t *s){create(1,s);last_tick=lv_tick_get();lv_timer_create(tick,40,NULL);}
 bool hyperx_speedometer_starting(void){return false;}
 void hyperx_speedometer_pause_animations(bool pause){paused=pause;last_tick=lv_tick_get();dirty=true;}
@@ -546,11 +567,20 @@ static void link_page(int fd){
   text(185,149,19,status[fd]==1?MINT:GOLD,INK,state);
   if(fd){
    const fd_sample_t *m=&s->motor;
+#ifdef ROUND66
+   const char *labels[]={"车速 km/h","电压 V","挡位"};
+#else
    const char *labels[]={"转速 rpm","电压 V","挡位"};
+#endif
    for(int j=0;j<3;j++){
     int x=82+98*j;gold(x,189,15,labels[j]);strcpy(b,"--");
     if(status[fd]==1){
+#ifdef ROUND66
+     if(j==0&&m->motion_valid)
+      snprintf(b,sizeof b,"%d",(int)fminf(999,dashboard_kmh_from_rpm(m->rpm)+.5f));
+#else
      if(j==0&&m->motion_valid)snprintf(b,sizeof b,"%d",m->rpm);
+#endif
      if(j==1&&m->voltage_valid)decimal(b,m->decivolts);
      if(j==2&&m->motion_valid&&m->gear<4)strcpy(b,((const char *[]){"P","1","2","3"})[m->gear]);
     }
@@ -715,8 +745,13 @@ static unsigned last_vent_state,last_vent_speed;
 static void vent_page(void){
  bool edit=vent_draft>=0;
  int value=edit?vent_draft:(int)vent_speed();
+#ifdef ROUND66
+ number(180,121,value,value<100?70:52,value<100?86:76);
+ light(180,182,21,"km/h");
+#else
  number(126,121,value,value<100?70:52,value<100?86:76);
  light(126,182,21,"km/h");
+#endif
  /* 23 positions, one per wheel detent. No backplate over the mountain. */
  for(int v=VENT_MIN,x=92;v<=VENT_MAX;v+=VENT_STEP,x+=8){
   int r=v==VENT_DEFAULT?8:(v%25==0?6:3);
@@ -777,6 +812,9 @@ void dashboard_utility_update(const fd_sample_t *fd,const bms_sample_t *s){
  bool changed=temp!=board||memcmp(&motor,fd,sizeof motor);
  bool mode=pref_state!=display_save_state()||pack.pack_mv!=s->pack_mv||pack.soc!=s->soc;
  pref_state=display_save_state();board=temp;motor=*fd;
+#ifdef ROUND66
+ if(changed)dirty=true;
+#endif
  if(changed)refresh(5);
  if(mode||changed||pref_dirty)refresh(6);
  pref_dirty=false;
@@ -823,11 +861,15 @@ static void unpack_terrain(void){
  if(store)landscape=(pixel *)store->frame;
 #endif
  if(!landscape){BK_LOGI("kf","KF_TERRAIN_FAIL\r\n");return;}
+#ifdef ROUND66
+ for(int i=0;i<SIDE*SIDE;i++)landscape[i]=r_scene_colors[r_scene[i]];
+#else
  for(int y=0;y<SIDE;y+=2)for(int x=0;x<SIDE;x+=3){
   const pixel *tile=kf_tiles+6*kf_map[y/2*(SIDE/3)+x/3];
   pixel *out=landscape+y*SIDE+x;
   for(int i=0;i<3;i++){out[i]=tile[i];out[SIDE+i]=tile[i+3];}
  }
+#endif
  for(int y=0;y<360;y++){
   float dy=y-179.5f;
   if(fabsf(dy)<175)span[y]=(int)(sqrtf(175*175-dy*dy)+.5f);
@@ -1004,6 +1046,12 @@ void fc_imu_update(bool moving,bool zero)
 static void refresh(int n){
  page_t *p=&page[n];if(!p->image)return;
  dst=p->buf;
+#ifdef ROUND66
+ if(n!=1&&n!=7){
+  for(int y=0;y<360;y++)for(int x=0;x<360;x++)
+   dst[y*360+x]=r_page_colors[r_page[y*2/3*240+x*2/3]];
+ }else
+#endif
  if(n==7)terrain_draw();else memcpy(dst,paper,360*360*2);
  if(n>1)title(n);
  switch(n){
@@ -1028,9 +1076,15 @@ static void touch(lv_event_t *e){
  lv_indev_t *dev=lv_indev_active();if(!dev)return;
  lv_point_t p;lv_indev_get_point(dev,&p);
  int x=p.x,y=p.y;
+#ifdef ROUND66
+ if(n==1&&abs(y-link_row66())<25&&navigate){
+  if(abs(x-link_col66(true))<27)navigate(4,"tap");
+  if(abs(x-link_col66(false))<27)navigate(3,"tap");
+#else
  if(n==1&&abs(y-313)<25&&navigate){
   if(abs(x-145)<27)navigate(4,"tap");
   if(abs(x-211)<27)navigate(3,"tap");
+#endif
  }else if(n==2){
   if(detail>=0){
    int step=y>283?(x<147?-1:x>213?1:0):0;kf_cell_wheel(step,false);

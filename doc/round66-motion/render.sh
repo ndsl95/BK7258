@@ -1,29 +1,41 @@
 #!/bin/bash
-# Use the local round66 LVGL harness and U2 images. All instrumentation
-# lives in the temporary host build. No target file or package is edited.
+# Use the same application source and LVGL harness for previews and checks.
 set -eu
 cd "$(dirname "$0")/../round66"
 motion=$(realpath ../round66-motion)
-export output="$motion/frames"
+export output="${ROUND_FRAME_DIR:-$motion/frames}"
 mkdir -p "$output"
-# Reuse the harness setup, already in its directory.
 source <(sed '/^cd /d; /^bash "\$work\/doc\/test\/render.sh"/,$d' host.sh)
-ap="$root/code/projects/wb5e_lvgl/ap"
 testdir="$work/doc/test"
-cp "$ap"/{kaifeng.c,round66.h} "$motion"/{motion.h,motorcycle.h,cycle.h} "$testdir/"
-sed -i '/^static void home(void)/i#include "motion.h"
- s/atmosphere();gauge();indicators();/preview_art();preview_gauge();indicators();/' "$testdir/round66.h"
-sed -i '/motor=m;elapsed=0;/a#include "cycle.h"' "$testdir/render.c"
-grep -q 'preview_art();preview_gauge();' "$testdir/round66.h"
-grep -q 'cycle.h' "$testdir/render.c"
+if [[ ${1:-} == --bars ]]; then
+    shift
+    cp "$motion"/{bake.h,motorcycle.h} "$testdir/"
+    sed -i '/^int main(/i#include "bake.h"
+    /for(int y=0;y<360;y++)for(int x=0;x<360;x++)bg/i\ return bake_bar(atoi(argv[2]),argv[3]);' "$testdir/render.c"
+    grep -q 'return bake_bar' "$testdir/render.c"
+    if (( !$# )); then set -- {67..78}; fi
+    export baker=1
+else
+    cp "$motion/cycle.h" "$testdir/"
+    sed -i '/motor=m;elapsed=0;/a#include "cycle.h"' "$testdir/render.c"
+    grep -q 'cycle.h' "$testdir/render.c"
+    if (( !$# )); then set -- {43..108}; fi
+    export baker=0
+fi
 sed -i '/^"\$wd\/render-kf"$/d' "$testdir/render.sh"
 bash "$testdir/render.sh"
 export root work
-if (( !$# )); then set -- {43..108}; fi
 printf '%s\n' "$@" | xargs -P 6 -n1 bash -ec '
   [[ $1 =~ ^[0-9]+$ && $1 -ge 43 && $1 -le 108 ]]
   cd "$work"
-  ./render-kf "$root/firmware/round66/$1/u2.bin" "$1" > "$1.log" || { cat "$1.log"; exit 1; }
-  gzip -1 -c "$1.raw" > "$output/$1.raw.gz"
-  echo "LVGL $1"
+  image="$root/firmware/round66/$1/u2.bin"
+  if (( baker )); then
+    [[ $1 -ge 67 && $1 -le 78 ]]
+    ./render-kf "$image" "$1" "$1.bar"
+    cp "$1.bar" "$root/doc/round66/assets/$1/speed.bar"
+  else
+    ./render-kf "$image" "$1" > "$1.log" || { cat "$1.log"; exit 1; }
+    gzip -1 -c "$1.raw" > "$output/$1.raw.gz"
+    echo "LVGL $1"
+  fi
 ' _
