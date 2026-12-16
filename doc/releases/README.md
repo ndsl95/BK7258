@@ -4,7 +4,7 @@
 
 ## 2026-12-17 · 43～108 号预发布版
 
-[按编号下载 66 个独立 ZIP 并核对 SHA-256](round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43～108-号独立主题)
+[按编号下载 66 个独立 ZIP 并核对 SHA-256](round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43108-号独立主题)
 
 适用于 PCB1_2、ST77916 圆屏、16 MiB PSRAM 和 8 MiB U2。各主题使用配套资源安装器，无需另装通用 U2 字库。独立编译、LVGL 主机模拟与 66 个公开附件下载校验均已完成，实板和实车验证待完成。
 
