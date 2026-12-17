@@ -3,7 +3,7 @@
 一块 1.8 英寸圆屏，一个滚轮。公开源码保留仪表界面、主题、驻车姿态和显示设置。
 **蚂蚁 ANT 保护板和远驱 FarDriver 控制器的蓝牙连接及协议实现因为是个人反编译官方APK实现,所以不方面公开.不过手搓锂电池常用ANT JK保护板其实在网上具有公开得协议.至于SIF一线通,可以参考本人的SIF项目,也可以用逻辑分析仪自己抓取.不过个人抓取得控制器是远驱72530(蓝徳应该也可以用),如果你的车是原厂控制器,协议可能会有具体区别,建议自己回去验证**
 
-[上手](#快速上手) · [功能](#仪表页面) · [108 套主题](#主题图库) · [新增 66 套](#新增主题) · [按编号下载固件](doc/releases/round66.md) · [装配](#装配动画) · [固件](#固件与烧录) · [进度](#项目进度)
+[上手](#快速上手) · [功能](#仪表页面) · [108 套主题](#主题图库) · [新增 66 套](#新增主题) · [下载固件](doc/releases/README.md) · [装配](#装配动画) · [固件](#固件与烧录) · [进度](#项目进度)
 
 ![三款圆屏仪表的 Blender 渲染，左起为星月夜、富春山居图、神奈川冲浪里](doc/showcase/images/cover.webp)
 
@@ -62,7 +62,7 @@
 
 **01 · 日轮版**（LVGL 主机模拟，尚未上板）　车速越快，右上角的金色日轮越大，外围笔触逐渐舒展。第 7 页设置日轮达到最大尺寸的车速，默认 75 km/h。第 8 页用星空与山脊显示驻车姿态。
 
-[启动动画和状态对照](doc/starry-20261217/README.md) · [首页静帧](doc/starry-20261217/pages/01.png) · [旧六页版](doc/bk7258-starry-night-20261212/README.md)
+[下载星月夜固件](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [烧录步骤](doc/releases/flashing.md#星月夜八页版) · [启动动画和状态对照](doc/starry-20261217/README.md) · [首页静帧](doc/starry-20261217/pages/01.png) · [旧六页版](doc/bk7258-starry-night-20261212/README.md)
 
 | 01<br>行车仪表 | 02<br>电池保护板 | 03<br>保护板连接 |
 | :---: | :---: | :---: |
@@ -98,7 +98,7 @@
 | [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [40 凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md) | [01 星月夜](doc/starry-20261217/README.md) |
 | :---: | :---: | :---: |
 | ![富春山居图，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/fuchun.gif) | ![凯风快晴，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/kaifeng.gif) | ![星月夜八页日轮版，LVGL 主机模拟动画](doc/starry-20261217/home.png) |
-| **作者手动调整**<br>[六页预览](#富春山居图) | **作者手动调整**<br>[八页预览](#凯风快晴) | **AI 自动生成**<br>[八页预览](#星月夜) · 旧版已上板 |
+| **作者手动调整**<br>[六页预览](#富春山居图) | **作者手动调整**<br>[八页预览](#凯风快晴) | **AI 自动生成**<br>[八页预览](#星月夜) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip)<br>旧版已上板，新版待验证 |
 
 [富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [凯风调整前后](doc/showcase/README.md#凯风快晴的山体动效) · [星月夜旧版交互预览文件](doc/bk7258-starry-night-20261212/preview.html)（下载后打开） · [跳到装配动画](#装配动画)
 
@@ -278,10 +278,11 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 | --- | --- | --- |
 | 富春山居图 · 竹叶版 | [源码构建与实板记录](doc/bk7258-fuchun-20261214/RELEASE.md) | 已离线归档，尚未发布 |
 | 凯风快晴 · 火山版 | [八页预览](doc/bk7258-kaifeng-20261214/RELEASE.md) · [启动动画与外置资源实测](doc/bk7258-kaifeng-nor-20261215/README.md) | 已上板，尚未发布 |
+| 01 星月夜 · 八页日轮版 | [页面和状态](doc/starry-20261217/README.md) · [烧录与校验](doc/releases/flashing.md#星月夜八页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-pcb1-2-20261217) |
 | 星月夜 · 旧六页版 | [主题资源](doc/bk7258-starry-night-20261212/README.md) · [分步安装](doc/bk7258-starry-deploy-20261212/README.md) | 历史包已归档，尚未发布 |
 | 43～108 号 | [八页图鉴与状态对照](doc/showcase/round66/README.md) | [66 个独立 ZIP](doc/releases/round66.md) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) |
 
-43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[烧录步骤](doc/releases/flashing.md#43108-号独立主题)依次写入同一个 ZIP 的资源安装器和运行固件。
+星月夜八页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
 
 [版本与校验清单](doc/releases/README.md) · [编译与烧录说明](doc/releases/flashing.md) · [版本记录](doc/releases/changelog.md)
 
@@ -300,4 +301,4 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 [主工程](code/projects/wb5e_lvgl/) · [页面与车速换算](code/projects/wb5e_lvgl/ap/ap_main.c) · [离线接口](code/projects/wb5e_lvgl/ap/bms_ble_offline.c) · [构建脚本](code/scripts/build.sh) · [外壳建模脚本](外壳/bk7258_enclosure.py) · [文档导航与早期测试](doc/README.md)
 
-上游 SDK、工具链和本地网络配置不随仓库提供。43～108 号的固件 ZIP 通过 GitHub Releases 分发。星月夜使用梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) 画作素材，详见[美术资源说明](doc/bk7258-starry-night-20261212/README.md)。
+上游 SDK、工具链和本地网络配置不随仓库提供。01 星月夜八页版及 43～108 号的固件 ZIP 通过 GitHub Releases 分发。星月夜使用梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) 画作素材，详见[美术资源说明](doc/bk7258-starry-night-20261212/README.md)。

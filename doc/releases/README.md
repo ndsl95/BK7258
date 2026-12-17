@@ -2,6 +2,12 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
+## 2026-12-17 · 01 星月夜八页日轮版
+
+[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-pcb1-2-20261217) · [动态预览](../starry-20261217/README.md) · [SHA-256](../../releases/StarryNight/20261217/SHA256SUMS) · [安装步骤](flashing.md#星月夜八页版)
+
+适用 PCB1_2、ST77916 圆屏、16 MiB PSRAM 和 8 MiB U2。使用同包专用安装器，资源 CRC32 为 `501eb7a2`。已独立编译、完成 LVGL 主机模拟并回读公开附件，尚未上板或实车验证。请勿使用旧六页版脚本。
+
 ## 2026-12-17 · 43～108 号预发布版
 
 [按编号下载 66 个独立 ZIP 并核对 SHA-256](round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43108-号独立主题)
@@ -27,7 +33,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Fuchun-PCB1_2-20261214.zip
 
 将结果与对应清单中同名 ZIP 的值逐位对照。解压后可继续核对清单中列出的镜像，富春包也可在包含 `verify.py` 的目录运行 `python verify.py`。若不一致，请先检查包名、版本和来源。
 
-清单只对应所列归档。自行构建时，时间戳等信息会影响散列值。星月夜应使用同包脚本与镜像，其他版本的安装脚本可能校验失败。
+清单只对应所列归档。自行构建时，时间戳等信息会影响散列值。星月夜旧六页版应使用同包脚本与镜像，其他版本的安装脚本可能校验失败。
 
 ## 发布约定
 

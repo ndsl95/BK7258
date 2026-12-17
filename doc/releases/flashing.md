@@ -82,6 +82,8 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 星月夜八页版
 
+[下载 01 星月夜八页固件包](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip)
+
 [01 星月夜 · 八页日轮版](../starry-20261217/README.md)使用 PCB1_2、16 MiB PSRAM 和 8 MiB U2，无需通用 U2 字库。先备份主控和 U2，核对[新版校验清单](../../releases/StarryNight/20261217/SHA256SUMS)。
 
 1. 从主控地址 `0x0` 写入 `01-install-u2.bin`，将覆盖 U2 从 `0x600000` 开始的主题资源。等待串口出现 `KF_NOR_VERIFY PASS`，核对 CRC32 为 `501eb7a2`。失败时停止并检查日志。
