@@ -9,7 +9,7 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/doc/test/common" bench
 ln -s "$root/code" "$work/code"
 cp ../bk7258-kaifeng-nor-20261215/nor_test.h "$work/doc/test/"
-python3 "$root/code/scripts/pack_round66.py" 43 "$work/image.bin" "$work/doc/test" --installer
+python3 "$root/code/scripts/pack_round66.py" "${ROUND_HOST_ID:-43}" "$work/image.bin" "$work/doc/test" --installer
 cp render.c "$source_dir"/render.sh "$work/doc/test"
 if [[ ${1:-} == --gallery ]]; then
     # Use the exact per-theme boot palette and pixels in the shared host
@@ -47,6 +47,10 @@ sed -i '/^trap/d' "$work/doc/test/render.sh"
 export ROUND_WORK=$work
 export ROUND_ART_DIR="$root/doc/round66/assets"
 bash "$work/doc/test/render.sh"
+if [[ ${ROUND_HOST_ID:-43} == 1 ]]; then
+    python3 ../starry-20261217/frames.py "$work/doc/test/board"
+    exit 0
+fi
 mkdir -p "$work/results/43"
 cp "$work/doc/test/board/"page*.raw "$work/results/43/"
 export root work

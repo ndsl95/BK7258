@@ -31,7 +31,7 @@ def indexed(folder, name, size, colors=256):
 
 
 def pack(theme, output, ap, installer=False):
-    if not 43 <= theme <= 108:
+    if theme != 1 and not 43 <= theme <= 108:
         raise ValueError(theme)
     folder = ROOT / 'doc/round66/assets' / str(theme)
     m = json.loads((folder / 'theme.json').read_text())

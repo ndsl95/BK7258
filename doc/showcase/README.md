@@ -20,7 +20,7 @@
 
 [在项目首页浏览全部 108 套主题](../../README.md#主题图库) · [使用图解](guide.md)
 
-主题来源指仪表界面的制作方式。首批 42 套中，项目作者手动调整了富春山居图和凯风快晴，其余 40 套由 AI 自动生成。上板状态单独记录，星月夜、富春山居图和凯风快晴均有实板记录。截图与渲染图中的数值均为模拟数据。
+主题来源指仪表界面的制作方式。首批 42 套中，项目作者手动调整了富春山居图和凯风快晴，其余 40 套由 AI 自动生成。上板状态单独记录，星月夜旧六页版、富春山居图和凯风快晴均有实板记录。截图与渲染图中的数值均为模拟数据。
 
 [新增 43～108 号](round66/README.md) 包括 18 套动漫意象、6 套汽车、12 套摩托车和 30 套女性向设计。AI 使用圆屏仪表 Skill 自动实现，作者通过 Vibe Coding 反馈调整。[按编号下载预发布固件](../releases/round66.md)。每套独立编译，动态首页和[主题状态图标](round66/README.md#状态图标)已同步到运行固件。图库来自 LVGL 模拟，尚未上板。[66 张动态首页](../../README.md#新增主题)用 4 秒循环展示车速、刻度和背景变化。[离线页](round66/index.html?raw=true)可保存动图并对照原版静帧。
 
@@ -52,7 +52,13 @@
 
 ### 星月夜与其他主题
 
-星月夜为 AI 自动生成的主题，已上板。[数字图鉴样图](themes/gallery/01.webp)与[首页展示稿](themes/starry.png)是同一主题的不同预览。画作取自梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp)。固件资源见[星月夜说明](../bk7258-starry-night-20261212/README.md)。
+[星月夜八页日轮版](../starry-20261217/README.md)由 AI 使用圆屏仪表 Skill 绘制。下图来自 LVGL 主机模拟，尚未上板。
+
+| 启动与校验 | 随速日轮 | 驻车姿态 |
+| :---: | :---: | :---: |
+| ![启动进度与金色日轮](../starry-20261217/startup.png) | ![星月夜首页模拟加减速](../starry-20261217/home.png) | ![星月夜模拟横倾与俯仰](../starry-20261217/attitude.png) |
+
+旧六页版已有实板记录。[数字图鉴样图](themes/gallery/01.webp)与[首页展示稿](themes/starry.png)是同一主题的不同预览。画作取自梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp)。旧版固件资源见[星月夜说明](../bk7258-starry-night-20261212/README.md)。
 
 | 六页设计长图 | 对照方式 |
 | --- | --- |

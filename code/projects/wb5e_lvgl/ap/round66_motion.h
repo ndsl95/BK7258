@@ -74,6 +74,17 @@ static void scale_trail(int id,float f){
  }
 }
 static void atmosphere(void){
+#if defined(KF_HOST) || ROUND_THEME_ID==1
+ if(ROUND_ACTIVE_ID==1){
+  float amount=clamp01((float)speed/vent_speed());
+  star_sun(r_meta[FX],r_meta[FY],amount,phase);
+  if(speed>0){
+   star_ray(107,118,2+(int)(amount*(4+2*sinf(phase*TAU66))),GOLD);
+   star_ray(88,189,2+(int)(amount*(4-2*sinf(phase*TAU66))),WHITE);
+  }
+  return;
+ }
+#endif
  if(speed<=0)return;
  const uint16_t *m=r_meta;
  int id=ROUND_ACTIVE_ID,x=m[FX],y=m[FY];

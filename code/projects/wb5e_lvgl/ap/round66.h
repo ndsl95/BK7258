@@ -58,6 +58,9 @@ static void gauge(void){
  if(speed<0)return;
  int limit=m[MAX_KMH]?m[MAX_KMH]:160;
  float f=clamp01((float)speed/limit);
+#if defined(KF_HOST) || ROUND_THEME_ID==1
+ if(id==1){star_gauge(f);return;}
+#endif
  if(id==61){
   float j=20*f;
   for(int k=0;k<2;k++){

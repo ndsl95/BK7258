@@ -34,7 +34,7 @@ async function render(ids){
 if(isMainThread){
  const selected=process.argv.slice(2).map(Number)
  const ids=selected.length?selected:Array.from({length:66},(_,i)=>43+i)
- assert(ids.every(id=>Number.isInteger(id)&&id>=43&&id<=108))
+ assert(ids.every(id=>Number.isInteger(id)&&(id===1||id>=43&&id<=108)))
  const n=Math.min(ids.length,5)
  for(let k=0;k<n;k++)new Worker(__filename,{workerData:ids.filter((_,i)=>i%n===k)})
 }else render(workerData).catch(e=>{throw e})

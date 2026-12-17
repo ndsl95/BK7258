@@ -8,12 +8,18 @@ static void kf_boot_digit(int x,int y,unsigned digit){
   stroke(x+p[0],y+p[1],x+p[2],y+p[3],3,WHITE);
  }
 }
+#if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1)
+#include "starry_round.h"
+#endif
 static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
 #ifdef ROUND66
  const pixel vermilion=RED;
  (void)elapsed;
  for(int y=0;y<360;y++)for(int x=0;x<360;x++)
   dst[y*360+x]=boot_colors[boot_pixels[y*2/3*240+x*2/3]];
+#if ROUND_THEME_ID==1
+ star_boot(percent,elapsed);
+#endif
  for(int y=229;y<313;y++)for(int x=62;x<298;x++){
   pixel *p=dst+y*360+x;
   *p=mix(*p,INK,(42-abs(271-y))*(118-abs(180-x))/170);

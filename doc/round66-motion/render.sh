@@ -26,7 +26,7 @@ sed -i '/^"\$wd\/render-kf"$/d' "$testdir/render.sh"
 bash "$testdir/render.sh"
 export root work
 printf '%s\n' "$@" | xargs -P 6 -n1 bash -ec '
-  [[ $1 =~ ^[0-9]+$ && $1 -ge 43 && $1 -le 108 ]]
+  [[ $1 =~ ^[0-9]+$ && ( $1 == 1 || ( $1 -ge 43 && $1 -le 108 ) ) ]]
   cd "$work"
   image="$root/firmware/round66/$1/u2.bin"
   if (( baker )); then

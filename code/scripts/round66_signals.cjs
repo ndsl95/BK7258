@@ -270,4 +270,4 @@ async function main(){
  console.log('PASS 62 unique symbol sets, 4 originals preserved')
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})
-module.exports={styles,retained,layout}
+module.exports={styles,retained,layout,shapes,pack}
