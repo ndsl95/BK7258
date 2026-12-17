@@ -64,6 +64,21 @@ static void check_link_states(int device){
  bms_bluetooth_update(device,&online);
  assert(!u->focus&&status[device]==1&&footer_clear(buf));
 }
+static void capture_attitude(void){
+  FILE *movie=fopen("attitude.raw","wb");assert(movie);
+  for(int j=0;j<72;j++){
+   float t=j*6.2831853f/72,roll=0.38f*sinf(t),tilt=.19f*sinf(2*t);
+   float x=tanf(roll),y=tanf(tilt),z=1000/sqrtf(1+x*x+y*y);
+   value=(sc7a20_sample_t){.x_mg=lroundf(x*z),.y_mg=lroundf(y*z),.z_mg=lroundf(z)};
+   advance();lv_refr_now(NULL);
+   assert(!imu_note&&abs(roll_deg-lroundf(roll*57.29578f))<=1&&abs(pitch_deg-lroundf(tilt*57.29578f))<=1);
+   assert(fwrite(pixels,1,sizeof pixels,movie)==sizeof pixels);
+  }
+  fclose(movie);
+ }
+#ifdef DASHBOARD_STARRY_FIVE
+#include "host.h"
+#endif
 int main(int argc,char **argv){
  lv_init();
  lv_display_t *d=lv_display_create(360,360);
@@ -132,6 +147,9 @@ int main(int argc,char **argv){
  hyperx_speedometer_set_power(true,1053,true,184);
 
  motor=m;elapsed=0;
+#ifdef DASHBOARD_STARRY_FIVE
+ return test_starry();
+#endif
  {
   for(int i=0;i<4;i++){
    hyperx_speedometer_set_lights(i==0||i==2,i==3?HYPERX_BEAM_OFF:i==0?HYPERX_BEAM_LOW:HYPERX_BEAM_HIGH,i==1||i==2);
@@ -307,18 +325,7 @@ int main(int argc,char **argv){
  s=dashboard_diag_create();dashboard_utility_update(&m,&pack);frame(s,5);
  s=dashboard_settings_create(NULL);dashboard_utility_update(&m,&pack);frame(s,6);
  s=fc_imu_create();advance();frame(s,8);assert(!imu_note && roll_deg==0);
- if(theme==1){
-  FILE *movie=fopen("attitude.raw","wb");assert(movie);
-  for(int j=0;j<72;j++){
-   float t=j*6.2831853f/72,roll=0.38f*sinf(t),tilt=.19f*sinf(2*t);
-   float x=tanf(roll),y=tanf(tilt),z=1000/sqrtf(1+x*x+y*y);
-   value=(sc7a20_sample_t){.x_mg=lroundf(x*z),.y_mg=lroundf(y*z),.z_mg=lroundf(z)};
-   advance();lv_refr_now(NULL);
-   assert(!imu_note&&abs(roll_deg-lroundf(roll*57.29578f))<=1&&abs(pitch_deg-lroundf(tilt*57.29578f))<=1);
-   assert(fwrite(pixels,1,sizeof pixels,movie)==sizeof pixels);
-  }
-  fclose(movie);
- }
+ if(theme==1)capture_attitude();
  value=(sc7a20_sample_t){.x_mg=-208,.y_mg=52,.z_mg=977};advance();frame(s,7);
  assert(roll_deg==-12 && pitch_deg==3 && imu_fresh && xyz[0]==-208 && xyz[1]==52 && xyz[2]==977);
  assert(landscape && SIDE==456);

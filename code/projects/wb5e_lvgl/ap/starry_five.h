@@ -1,0 +1,390 @@
+/* Starry Night 01 only. Keep the eight physical LVGL screen IDs for CLI
+ * compatibility. Several menu views reuse the settings screen's framebuffer. */
+#if !defined(ROUND66) || ROUND_THEME_ID != 1
+#error Starry five-page navigation needs the Starry Night asset pack
+#endif
+enum { SF_HOME=1,SF_CELLS,SF_BMS,SF_FD,SF_STATUS,SF_MENU,SF_IMU,SF_EFFECT };
+enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT };
+static const unsigned sf_order[]={SF_HOME,SF_CELLS,SF_STATUS,SF_IMU,SF_MENU};
+static const char *const sf_names[]={"设置菜单","显示设置","设备管理","系统信息","首页读数","屏幕亮度"};
+static struct {
+ enum sf_view view;
+ int focus,brightness,cal_choice;
+ bool fault,cal,cal_wait,pwm_error;
+ unsigned origin;
+} sf={.focus=-1,.origin=SF_HOME};
+static const pixel sf_lilac=RGB(0xc1bcff);
+static int sf_limit(int v,int a,int b){return v<a?a:v>b?b:v;}
+unsigned star_brightness(void){return sf.view==SF_LIGHT?sf.brightness:star_light();}
+static void star_pref_update(void){
+ static unsigned last;
+ unsigned v=star_light_state() | (vent_save_state()<<3) | (star_light()<<6) | (vent_speed()<<14);
+ if(last!=v){last=v;pref_dirty=true;}
+}
+static void sf_view_set(enum sf_view view,int index){
+ sf.view=view;sf.focus=index;
+ if(view==SF_LIGHT){sf.brightness=star_light();sf.pwm_error=false;}
+}
+static void sf_point(int x,int y,pixel col){
+ for(int i=-6;i<=6;i++){
+  int w=9/(abs(i)+2);
+  rect(x-w-1,y+i,2*w+3,1,INK);
+  rect(x-w,y+i,2*w+1,1,col);
+ }
+ disc(x,y,1,WHITE);
+}
+static void sf_heading(const char *name,const char *parent,pixel color){
+ if(parent)text(180,19,13,color,INK,parent);
+ light(180,parent?43:39,22,name);
+ stroke(130,60,230,60,3,INK);stroke(130,60,230,60,1,color);
+ sf_point(180,60,color);
+}
+static void sf_item(int x,int y,const char *label,bool chosen){
+ text(x,y,18,chosen?GOLD:WHITE,INK,label);
+ if(chosen){
+  stroke(x-25,y+15,x+25,y+15,4,INK);stroke(x-25,y+15,x+25,y+15,2,GOLD);
+ }
+}
+static void sf_icon(int i,int x,int y,pixel color){
+ if(i==0){
+  roundbox(x,y,28,20,3,INK);roundbox(x,y,24,16,2,color);roundbox(x,y,20,12,1,INK);
+  stroke(x,y+7,x,y+12,2,color);stroke(x-7,y+12,x+7,y+12,2,color);
+  stroke(x-6,y+2,x+5,y-3,2,color);
+ }else if(i==1){
+  stroke(x,y-11,x,y+11,3,color);
+  for(int k=-1;k<=1;k+=2){
+   stroke(x,y+11*k,x+7,y+5*k,2,color);stroke(x+7,y+5*k,x-8,y-6*k,2,color);
+  }
+ }else{
+  disc(x,y,13,INK);disc(x,y,11,color);disc(x,y,9,INK);light(x,y,16,"i");
+ }
+}
+static void sf_value_editor(bool effect){
+ int v=effect?vent_draft:sf.brightness,lo=effect?VENT_MIN:STAR_LIGHT_MIN,hi=effect?VENT_MAX:STAR_LIGHT_MAX;
+ if(effect)star_sun(272,175,.63f*v/VENT_MAX,0);
+ number(180,127,v,v>=100?50:65,76);light(180,181,21,effect?"km/h":"%");
+ for(int t=lo;t<=hi;t+=5){
+  int x=82+196*(t-lo)/(hi-lo),h=(t-lo)%10?4:8;
+  rect(x-1,229-h,3,2*h+1,INK);rect(x,230-h,1,2*h-1,t<=v?GOLD:WHITE);
+ }
+ sf_point(82+196*(v-lo)/(hi-lo),229,GOLD);
+ light(51,228,30,"-");light(309,228,30,"+");
+ light(82,253,14,effect?"30":"10");light(278,253,14,effect?"140":"100");
+ gold(180,262,16,!effect&&sf.pwm_error?"调节失败":effect?"每格 5 km/h":"每格 5 %");
+ text(136,302,18,MINT,INK,"保存");light(224,302,18,"取消");
+}
+static const char *sf_save(unsigned state){
+ return state==PREF_RAM?"仅本次有效":state==PREF_PENDING?"保存中":NULL;
+}
+static void sf_settings(void){
+ int f=sf.focus;
+ char b[48];
+ if(sf.view==SF_ROOT){
+  sf_heading(sf_names[0],NULL,GOLD);
+  for(int i=0;i<3;i++){
+   int y=109+65*i;pixel col=f==i?GOLD:WHITE;
+   if(f==i)sf_point(58,y,GOLD);
+   sf_icon(i,82,y,col);sf_item(160,y,sf_names[i+1],f==i);
+   stroke(266,y-6,272,y,3,col);stroke(272,y,266,y+6,3,col);
+  }
+  if(f<0)gold(180,299,16,"短按选择");else sf_item(180,299,"退出选择",f==3);
+  return;
+ }
+ bool third=sf.view>=SF_READING;
+ sf_heading(sf_names[sf.view],third?"显示设置":"设置菜单",third?sf_lilac:MINT);
+ if(sf.view==SF_LIGHT){sf_value_editor(false);return;}
+ if(sf.view==SF_SYSTEM){
+  gold(180,98,24,"星月夜");
+  const char *keys[]={"主控","屏幕","姿态传感器","主题存储"};
+  const char *vals[]={"BK7258","360 x 360","SC7A20","8 MiB U2"};
+  for(int i=0;i<4;i++){gold(111,147+36*i,17,keys[i]);light(243,147+36*i,18,vals[i]);}
+  light(180,310,17,"返回");return;
+ }
+ if(sf.view==SF_DISPLAY){
+  const char *keys[]={"首页读数","屏幕亮度","日轮满幅"};
+  unsigned save[]={display_save_state(),star_light_state(),vent_save_state()};
+  for(int i=0;i<3;i++){
+   int y=107+59*i;
+   if(f==i)sf_point(60,y,GOLD);
+   sf_item(120,y,keys[i],f==i);
+   if(!i)strcpy(b,display_soc()?"剩余电量":"电池电压");
+   else if(i==1)snprintf(b,sizeof b,"%u %%",star_light());
+   else snprintf(b,sizeof b,"%u km/h",vent_speed());
+   text(250,y,17,MINT,INK,b);
+   const char *note=sf_save(save[i]);if(note)gold(246,y+20,14,note);
+  }
+  sf_item(180,288,"返回",f==3);return;
+ }
+ bool reading=sf.view==SF_READING;
+ light(180,93,16,reading?"选择仪表左侧读数":"选择连接设备");
+ for(int i=0;i<2;i++){
+  int y=144+i*66;
+  if(reading){
+   if(i==(int)display_soc())check(65,y,1);
+   if(i&&pack.count)snprintf(b,sizeof b,"%u %%",pack.soc);
+   else if(!i&&(pack.count||motor.voltage_valid)){
+    decimal(b,pack.count?(pack.pack_mv+50)/100:motor.decivolts);strcat(b," V");
+   }else strcpy(b,"--");
+   sf_item(132,y,i?"剩余电量":"电池电压",f==i);
+   text(251,y,18,MINT,INK,b);
+  }else{
+   draw_signal(66,y,i?SIG_FD:SIG_ANT,false);
+   sf_item(132,y,i?"控制器":"保护板",f==i);
+   text(245,y,17,status[i]==1?MINT:GOLD,INK,!links[i].data.has_binding?"未绑定":
+        status[i]==1?"已连接":status[i]==2?"重连中":"离线");
+  }
+ }
+ sf_item(180,280,"返回",f==2);
+}
+static void sf_status(void){
+ char b[44];
+ sf_heading(sf.fault?"故障详情":"车辆状态",sf.fault?"车辆状态":NULL,sf.fault?MINT:GOLD);
+ if(sf.fault){
+  if(motor.motion_valid&&motor.faults)snprintf(b,sizeof b,"FD 0x%04X",motor.faults);
+  else strcpy(b,motor.motion_valid?"无故障":"无故障数据");
+  text(180,105,22,motor.motion_valid&&!motor.faults?MINT:GOLD,INK,b);
+  for(int i=0;i<2;i++){
+   gold(102,165+43*i,17,i?"控制器":"保护板");
+   light(247,165+43*i,18,status[i]==1?"已连接":status[i]==2?"重连中":"未连接");
+  }
+  gold(102,251,17,"电机温度");
+  if(motor.motor_valid)snprintf(b,sizeof b,"%d °C",motor.motor_c);else strcpy(b,"-- °C");
+  light(247,251,18,b);light(180,311,17,"返回");return;
+ }
+ int v=motor.motor_c;
+ for(int i=0;i<=40;i++){
+  float a=(196+i*3.7f)*.017453293f;int r=i%5?108:102;
+  int x=180+r*cosf(a),y=191+r*sinf(a),u=180+115*cosf(a),w=191+115*sinf(a);
+  stroke(x,y,u,w,4,INK);
+  stroke(x,y,u,w,2,motor.motor_valid&&i*3<v?GOLD:WHITE);
+ }
+ light(180,124,17,"电机温度");
+ if(!motor.motor_valid)light(165,170,32,"--");
+ else if(v<0||v>999){snprintf(b,sizeof b,"%d",v);light(162,170,35,b);}
+ else number(167,171,v,v>=100?40:50,60);
+ light(245,161,20,"°C");
+ for(int i=0;i<2;i++){
+  int x=i?255:105,t=i?board:motor.controller_valid?motor.controller_c:255;
+  gold(x,221,16,i?"主板":"控制器");
+  if(t==255)strcpy(b,"-- °C");else snprintf(b,sizeof b,"%d °C",t);
+  light(x,246,22,b);
+ }
+ if(motor.motion_valid&&motor.faults)snprintf(b,sizeof b,"故障 FD 0x%04X",motor.faults);
+ else strcpy(b,motor.motion_valid?"无故障":"无数据");
+ text(180,280,18,motor.motion_valid&&!motor.faults?MINT:GOLD,INK,b);
+ light(180,309,15,"短按查看故障");
+}
+static void sf_link(int fd){
+ connection_t *u=&links[fd];bms_ble_snapshot_t *s=&u->data;
+ const char *parent=sf.origin==SF_MENU?"设备管理":sf.origin==SF_CELLS?"电芯详情":"主仪表";
+ sf_heading(fd?"控制器连接":"保护板连接",parent,sf_lilac);
+ if(u->view!=MAIN){link_page(fd);return;}
+ char b[48];
+ draw_signal(95,97,fd?SIG_FD:SIG_ANT,false);
+ if(s->has_binding)peer_text(b,&s->bound,false);else strcpy(b,"未绑定");
+ light(201,97,strlen(b)>8?16:23,b);
+ if(s->job==BMS_JOB_UNAVAILABLE)strcpy(b,"蓝牙不可用");
+ else if(s->storage_error)strcpy(b,"存储异常");
+ else if(s->state==BMS_LINK_WAITING)snprintf(b,sizeof b,"等待重连，%u 秒",s->seconds);
+ else strcpy(b,s->state==BMS_LINK_FAILED?"连接失败":status[fd]==1?"已连接":status[fd]==2?"重连中":"离线");
+ text(180,134,17,status[fd]==1?MINT:GOLD,INK,b);
+ if(fd){
+  const fd_sample_t *m=&s->motor;
+  if(status[fd]==1&&m->motion_valid)snprintf(b,sizeof b,"%d km/h",(int)fminf(999,dashboard_kmh_from_rpm(m->rpm)+.5f));
+  else strcpy(b,"-- km/h");
+  light(85,165,16,b);
+  if(status[fd]==1&&m->voltage_valid){decimal(b,m->decivolts);strcat(b," V");}else strcpy(b,"-- V");
+  light(187,165,16,b);
+  light(269,165,16,status[fd]==1&&m->motion_valid&&m->gear<4?((const char *[]){"P","1","2","3"})[m->gear]:"--");
+ }else if(s->has_binding){
+  snprintf(b,sizeof b,"地址尾号  %02X:%02X",s->bound.address[1],s->bound.address[0]);light(180,165,16,b);
+ }
+ const int n=choices(u)-1;
+ sf_item(180,207,fd?"搜索控制器":"搜索保护板",u->index==0);
+ if(s->has_binding)sf_item(180,252,"取消绑定",u->index==1);
+ if(s->state==BMS_LINK_FAILED)sf_item(180,207+45*(n-1),"重新连接",u->index==n-1);
+ sf_item(180,n==3?333:297,"返回",u->index==n);
+}
+static void star_draw(int n){
+ bool primary=true;
+ switch(n){
+ case SF_HOME:home();break;
+ case SF_CELLS:sf_heading("电芯详情",NULL,GOLD);cells();break;
+ case SF_BMS:case SF_FD:sf_link(n==SF_FD);primary=false;break;
+ case SF_STATUS:sf_status();primary=!sf.fault;break;
+ case SF_MENU:sf_settings();primary=sf.view==SF_ROOT;break;
+ case SF_EFFECT:sf_heading("日轮满幅车速","显示设置",sf_lilac);sf_value_editor(true);primary=false;break;
+ case SF_IMU:
+  if(!sf.cal){sf_heading("驻车状态",NULL,GOLD);attitude();imu_frames++;break;}
+  primary=false;
+  sf_heading("姿态校准","驻车状态",MINT);
+  sf_point(180,93,GOLD);light(180,128,21,"以当前姿态为零点？");
+  gold(180,164,16,imu_note?imu_note:sf.cal_wait?"等待稳定":"请保持车辆静止");
+  sf_item(180,222,"取消",!sf.cal_choice);sf_item(180,282,"确认归零",sf.cal_choice);break;
+ }
+ if(primary)for(int i=0;i<5;i++){
+  int x=148+16*i;
+  if(n==(int)sf_order[i])sf_point(x,337,GOLD);
+  else{disc(x,337,3,INK);disc(x,337,2,WHITE);}
+ }
+}
+static void sf_reset(void){
+ sf_view_set(SF_ROOT,-1);sf.fault=false;sf.cal=false;sf.cal_wait=false;
+ sf.origin=SF_HOME;vent_draft=-1;detail=-1;
+}
+void star_direct(unsigned screen){
+ sf_reset();
+ if(screen==SF_EFFECT)vent_draft=vent_speed();
+}
+void star_enter(unsigned screen){
+ if(screen==SF_BMS||screen==SF_FD){
+  connection_t *u=&links[screen-SF_BMS];
+  bms_bluetooth_page_enter(screen==SF_FD);
+  u->focus=true;u->index=0;
+ }
+ refresh(screen);
+}
+static bool sf_near(int x,int y,int cx,int cy,int w,int h){
+ return abs(y-cy)<=h&&abs(x-cx)<=w;
+}
+static unsigned sf_edit_input(bool fx,int step,int x,int y){
+ int *draft=fx?&vent_draft:&sf.brightness;
+ int lo=fx?VENT_MIN:STAR_LIGHT_MIN,hi=fx?VENT_MAX:STAR_LIGHT_MAX;
+ bool cancel=false;
+ if(x>=0){
+  if(abs(y-229)<=24){
+   if(x<79||x>281)step=x<79?-1:1;
+   else{
+    int slots=(hi-lo)/5;
+    *draft=lo+5*sf_limit(((x-82)*slots+98)/196,0,slots);
+    return fx?SF_EFFECT:SF_MENU;
+   }
+  }else if(abs(y-302)<=22&&x>=92&&x<=269)cancel=x>=180;
+  else return 0;
+ }
+ if(step){
+  *draft=sf_limit(*draft+step*5,lo,hi);
+  return fx?SF_EFFECT:SF_MENU;
+ }
+ if(!cancel){
+  if(fx)vent_choose(*draft);
+  else if(star_backlight(*draft))star_light_choose(*draft);
+  else{sf.pwm_error=true;return SF_MENU;}
+ }
+ vent_draft=-1;sf_view_set(SF_DISPLAY,fx?2:1);
+ return SF_MENU;
+}
+static unsigned sf_menu_input(int step,int x,int y){
+ const enum sf_view v=sf.view;
+ if(v==SF_LIGHT)return sf_edit_input(false,step,x,y);
+ if(v==SF_SYSTEM){if(step)return 0;sf_view_set(SF_ROOT,2);return SF_MENU;}
+ const int count=(v==SF_ROOT||v==SF_DISPLAY)?4:3;
+ if(step){
+  sf.focus=(sf.focus+count+step)%count;
+  return SF_MENU;
+ }
+ if(x>=0){
+  int choice=-1;
+  for(int i=0;i<count;i++){
+   int cy=v==SF_ROOT?(i==3?299:109+65*i):v==SF_DISPLAY?(i==3?288:107+59*i):i==2?280:144+66*i;
+   if(sf_near(x,y,180,cy,145,23))choice=i;
+  }
+  if(choice<0)return 0;
+  if(v==SF_ROOT&&sf.focus<0&&choice==3){sf.focus=0;return SF_MENU;}
+  sf.focus=choice;
+ }
+ int f=sf.focus;
+ if(v==SF_ROOT){
+  if(f<0)sf.focus=0;
+  else if(f==3)sf.focus=-1;
+  else sf_view_set((enum sf_view)(SF_DISPLAY+f),0);
+ }else if(v==SF_DISPLAY){
+  if(!f)sf_view_set(SF_READING,display_soc());
+  if(f==1)sf_view_set(SF_LIGHT,0);
+  if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
+  if(f==3)sf_view_set(SF_ROOT,0);
+ }else if(v==SF_READING){
+  if(f<2){display_choose(f==1);dirty=true;}
+  sf_view_set(SF_DISPLAY,0);
+ }else if(v==SF_DEVICES){
+  if(f==2)sf_view_set(SF_ROOT,1);
+  else{sf.origin=SF_MENU;return SF_BMS+f;}
+ }
+ return SF_MENU;
+}
+static unsigned sf_link_input(int fd,int step,int x,int y){
+ connection_t *u=&links[fd];
+ int count=choices(u),i=u->index;
+ if(!count)return 0;
+ if(step){
+  u->focus=true;u->index=(i+step+count)%count;redraw_link(fd);return 0;
+ }
+ if(x>=0){
+  i=-1;
+  switch(u->view){
+  case MAIN:
+   for(int j=0;j<count-1;j++)if(sf_near(x,y,180,207+j*45,98,21))i=j;
+   if(sf_near(x,y,180,count==4?333:297,64,count==4?14:21))i=count-1;
+   break;
+  case LIST:
+   for(int j=0;j<visible_peers(u);j++)if(sf_near(x,y,180,135+47*j,126,21))i=j;
+   if(abs(y-278)<=21)i=visible_peers(u)+(x>=181&&count>visible_peers(u)+1);
+   break;
+  case ERROR_VIEW:if(abs(y-249)<=22)i=0;break;
+  default:
+   if(sf_near(x,y,118,255,56,21))i=0;
+   if(sf_near(x,y,242,255,56,21))i=1;
+  }
+ }
+ if(i<0||i>=count)return 0;
+ if(u->view==MAIN&&i==count-1)return sf.origin;
+ activate(fd,i);u->focus=true;redraw_link(fd);
+ return 0;
+}
+/* One dispatcher for both LVGL taps and encoder events. Zero consumes
+ * the event locally, nonzero identifies the screen to enter or redraw. */
+unsigned star_event(unsigned active,int step,bool hold,int x,int y,bool moving){
+ if(hold){sf_reset();return SF_HOME;}
+ if(step)step=step>0?1:-1;
+ if(step&&!sf.fault&&!sf.cal&&sf.view==SF_ROOT&&sf.focus<0){
+  for(int i=0;i<5;i++)if(active==sf_order[i]){
+   sf_reset();return sf_order[(i+step+5)%5];
+  }
+ }
+ switch(active){
+ case SF_HOME:
+  sf.origin=SF_HOME;
+  if(x>=0&&abs(y-link_row66())<26){
+   if(abs(x-link_col66(true))<28)return SF_FD;
+   if(abs(x-link_col66(false))<28)return SF_BMS;
+  }
+  sf_view_set(SF_ROOT,0);return SF_MENU;
+ case SF_CELLS:
+  if(!pack.count&&(x<0||sf_near(x,y,180,260,76,24))){sf.origin=SF_CELLS;return SF_BMS;}
+  return 0;
+ case SF_STATUS:
+  if(step)return 0;
+  sf.fault=!sf.fault;return SF_STATUS;
+ case SF_IMU:
+  if(!sf.cal){
+   sf.cal=true;sf.cal_choice=0;sf.cal_wait=false;
+  }else if(step)sf.cal_choice^=1;
+  else{
+   if(x>=0){
+    if(sf_near(x,y,180,222,90,23))sf.cal_choice=0;
+    else if(sf_near(x,y,180,282,90,23))sf.cal_choice=1;
+    else return 0;
+   }
+   if(sf.cal_choice){
+    zero_notice=false;fc_imu_update(moving,true);
+    if(!zero_notice){sf.cal_wait=true;sf.cal_choice=0;return SF_IMU;}
+   }
+   sf.cal=false;
+  }
+  return SF_IMU;
+ case SF_MENU:return sf_menu_input(step,x,y);
+ case SF_EFFECT:return sf_edit_input(true,step,x,y);
+ case SF_BMS:case SF_FD:return sf_link_input(active==SF_FD,step,x,y);
+ default:return 0;
+ }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星月夜 · 五页圆屏交互预览</title>
+<style>
+:root{color-scheme:dark;--gold:#ffda8a;--line:#26364a;--sub:#a5b7cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 17% 43%,#162943 0,transparent 48%),#080f1b;color:#f6f5ed;font:15px/1.5 "Microsoft YaHei UI",sans-serif;min-height:100vh}
+body>div{max-width:1550px;margin:auto;padding:22px 4vw 30px}header,section,nav,.tools,.cap,.strip,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}h1,h2,p{margin:0}h1{font:700 29px SimSun,serif;letter-spacing:.13em}h1:before{content:'✦';color:var(--gold);margin-right:12px;font-size:25px}h1 span{font:500 15px "Microsoft YaHei";letter-spacing:.06em;margin-left:18px;color:var(--sub)}
+small,footer,.strip{color:var(--sub);font-size:13px}
+main{display:grid;grid-template-columns:39% minmax(0,1fr);gap:5%;align-items:start;padding:26px 0}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;transition:color .15s,border-color .15s}
+button:hover,button:focus-visible,button[aria-current=true],em{color:var(--gold)}button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+em{font-style:normal;font-variant-numeric:tabular-nums}.cap{margin:auto;justify-content:center;font-size:19px;font-weight:600}.cap em{font:15px Georgia,serif;letter-spacing:.07em}
+#case{padding:7px;margin:18px auto 22px;width:min(100%,54vh,490px);aspect-ratio:1;border-radius:100%;background:linear-gradient(137deg,#d4b373,#403520 21%,#867347 40%,#161c2a 57%,#b4935c 76%,#28201b);box-shadow:0 0 0 1px #060911,0 10px 32px #0009,inset 0 0 2px #fff9}
+canvas{width:100%;display:block;border-radius:100%}#watch{box-shadow:0 0 0 4px #080d14;cursor:pointer;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#hint{min-height:24px;color:#e5ecf6;text-align:center;font-size:14px}
+nav,.strip{max-width:446px;margin:14px auto 0}nav{gap:7px}
+nav button,.tools button{padding:9px 4px;border:1px solid #3e526d;border-radius:9px;flex:1;white-space:nowrap;background:#101d2f}nav button:hover,.tools button:hover{border-color:#ecc983}
+nav button:nth-child(2){color:#182233;border-color:#ffda8a;background:#ffda8a;font-weight:700}
+.strip{min-height:34px;justify-content:center;flex-wrap:wrap}.strip button{padding:4px 8px;background:#16263c;border-radius:6px}
+input{accent-color:var(--gold);width:40%;cursor:pointer}output{min-width:70px;text-align:center;color:var(--gold)}
+aside{min-width:0}h2{font-size:16px;letter-spacing:.04em}section{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vw,20px);margin:14px 0 22px}
+.grid:last-child{margin-bottom:0}
+.grid button{padding:0;min-width:0;font-size:14px}.grid canvas{margin:0 auto 10px;max-width:191px;box-shadow:0 0 0 1px #425063}
+.grid button[aria-current=true] canvas,.grid button:hover canvas{box-shadow:0 0 0 2px #0b1420,0 0 0 4px #e5c17d}
+.grid em{font-size:12px;margin-right:7px;color:#eed092}footer{border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
+.tools button{font-size:13px;padding:5px 11px}kbd{color:#e4d8b9;font-family:inherit}
+@media(min-width:951px){article{position:sticky;top:14px}}
+@media(max-width:950px){main{display:block}article{margin:0 auto 30px;max-width:490px}#case{width:min(92%,49vh)}header small{display:none}}
+@media(max-width:550px){body>div{padding:15px 14px}h1{font-size:23px}h1 span{display:block;font-size:12px;margin:4px 0 0 32px;white-space:nowrap}.grid{grid-template-columns:1fr 1fr;gap:14px}.strip{gap:4px}nav button{font-size:14px}main{padding-top:16px}section small{font-size:11px}.tools button{padding:6px}#case{margin:15px auto}footer{font-size:12px}}
+@media(max-width:360px){h1 span{display:none}.tools{gap:3px}nav{gap:4px}nav button{font-size:12px}h1{font-size:20px}}
+main{grid-template-columns:34% minmax(0,1fr);gap:3%;padding:20px 0}
+#tree{position:relative;isolation:isolate;margin:12px 0}
+#map{border-radius:0}
+#tree button{position:absolute;aspect-ratio:1;border-radius:50%;outline-offset:2px}
+#tree button[aria-current=true],#tree button:hover{box-shadow:0 0 0 2px #0a1322,0 0 0 4px var(--gold)}
+#tree button.parent{outline:2px dashed #ffda8aaa}
+#crumb{color:#aeccde;font-size:14px;text-align:center;margin-top:5px;min-height:22px}
+#case{width:min(100%,49vh,456px);margin:16px auto}
+#hint{min-height:28px}
+.trail{font-size:14px;line-height:1.8;color:#b6c8e1}
+.trail b{color:var(--gold)}
+dialog{padding:12px;border-radius:12px;background:#0a1322;border:1px solid #43536c;width:min(98vw,1750px)}
+dialog::backdrop{background:#010613e0}
+#large{display:block;max-width:100%;max-height:84vh;margin:auto}
+@media(max-width:950px){main{display:block}#case{width:min(92%,46vh)}}
+@media(max-width:600px){#tree{margin:14px -10px}.trail{font-size:13px}section{flex-wrap:wrap}h2{font-size:15px}#large{max-width:none;width:920px}dialog .tools{position:sticky;left:0;width:max-content}#tree button[aria-current=true]{box-shadow:0 0 0 2px var(--gold)}}
+</style>
+<div>
+<header><h1>星月夜<span>五页交互预览</span></h1><small>BK7258　/　ST77916　·　360 × 360</small><div class="tools"><button id="reset">重置演示</button><button id="save">保存当前页</button></div></header>
+<main>
+<article>
+<div class="cap"><em id="number"></em><span id="name"></span></div>
+<p id="crumb"></p>
+<div id="case"><canvas id="watch" width="720" height="720" aria-label="星月夜圆屏，滚动切页，点击选中，长按回首页"></canvas></div>
+<p id="hint" aria-live="polite"></p>
+<nav><button data-act="-1">↶ 反转</button><button data-act="0">短按</button><button data-act="1">正转 ↷</button><button data-act="home">长按回首页</button></nav>
+<div class="strip" id="sim"></div>
+</article>
+<aside>
+<section><h2>页面层级</h2><div class="tools"><button id="zoom">放大箭头图</button><button id="connections">查看配对流程</button></div></section>
+<div id="tree"><canvas id="map" aria-label="五个一级页面及下属二级和三级页面，点击表盘跳转"></canvas></div>
+<p class="trail"><b>↔ 转动切页　↓ 短按进入</b>　点击图中的表盘可直接预览。黄色外圈标出当前页，虚线圈标出上级。</p>
+<p class="trail">在设置菜单短按开始选择，转动定位，再短按进入。选「退出选择」后恢复翻页。</p>
+</aside>
+</main>
+<footer><span>在圆屏上滚动或滑动翻页。按住 0.7 秒后松开回首页。</span><span><kbd>← →</kbd> 转动　 <kbd>Enter</kbd> 短按　 <kbd>Esc</kbd> 回首页</span><span>模拟数据 · 本地预览</span></footer>
+</div>
+<dialog><div class="tools"><button id="overview">保存层级图</button><button id="links">保存配对图</button><button id="close">关闭 ×</button></div><img id="large" alt="星月夜页面关系图"></dialog>
+<script>
+const assets=/*ASSETS*/;
+/*SCRIPT*/
+</script>
+</html>
