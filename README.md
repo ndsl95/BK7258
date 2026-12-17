@@ -42,7 +42,7 @@
 | ![富春山居图驻车状态，山脊和地平线随横倾俯仰变化](doc/landscape-five/32/attitude.png) | ![设置菜单的三个入口](doc/landscape-five/32/frames/5.png) | ![首页读数、亮度和江风满幅车速](doc/landscape-five/32/frames/51.png) |
 | [短按校准](doc/landscape-five/32/frames/41.png)<br>静置后确认 | [短按选择](doc/landscape-five/32/frames/50.png)<br>转动定位 | [电压或电量](doc/landscape-five/32/frames/511.png)<br>[屏幕亮度](doc/landscape-five/32/frames/512.png) |
 
-| 江风满幅车速 | [设备管理](doc/landscape-five/32/lists.png) | 系统信息 |
+| 江风满幅 | [设备管理](doc/landscape-five/32/lists.png) | 系统信息 |
 | :---: | :---: | :---: |
 | ![江风满幅车速默认 75 km/h](doc/landscape-five/32/frames/513.png) | ![保护板和控制器连接状态](doc/landscape-five/32/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/landscape-five/32/frames/53.png) |
 | 30–140<br>km/h | [保护板](doc/landscape-five/32/frames/521.png)<br>[控制器](doc/landscape-five/32/frames/522.png) | 硬件信息<br>短按返回 |
