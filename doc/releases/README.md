@@ -2,6 +2,12 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
+## 2026-12-17 · 53 套主题车速指针
+
+[下载指针版](https://github.com/ndsl95/BK7258/releases/tag/round53-pointers-pcb1-2-20261217) · [按编号核对 SHA-256](round66.md) · [查看指针](../showcase/round66/README.md#车速指针)
+
+43～60、62～66、79～108 号更新运行固件和动态预览，53 个公开 ZIP 均已下载并核对 SHA-256。沿用对应主题原版 U2 资源与安装器，硬件要求及[烧录步骤](flashing.md#43108-号独立主题)不变。已通过 LVGL 主机模拟，未上板或实车验证。
+
 ## 2026-12-17 · 01 星月夜八页日轮版
 
 [下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-pcb1-2-20261217) · [动态预览](../starry-20261217/README.md) · [SHA-256](../../releases/StarryNight/20261217/SHA256SUMS) · [安装步骤](flashing.md#星月夜八页版)
@@ -10,7 +16,7 @@
 
 ## 2026-12-17 · 43～108 号预发布版
 
-[按编号下载 66 个独立 ZIP 并核对 SHA-256](round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43108-号独立主题)
+[原版 66 个 ZIP 与校验记录](https://github.com/ndsl95/BK7258/blob/e16d185fe533fe8f4ad33aa4f397b4c0d120a4e9/doc/releases/round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43108-号独立主题)
 
 适用于 PCB1_2、ST77916 圆屏、16 MiB PSRAM 和 8 MiB U2。各主题使用配套资源安装器，无需另装通用 U2 字库。独立编译、LVGL 主机模拟与 66 个公开附件下载校验均已完成，实板和实车验证待完成。
 
