@@ -22,7 +22,7 @@
 
 ## 仪表页面
 
-富春山居图与凯风快晴沿用作者手调的首页构图。下方三套五页版的首页与驻车动图均来自 LVGL 主机模拟，使用模拟数据。新固件尚未上板或实车验证。
+富春山居图与凯风快晴沿用作者手调的首页构图。下方三套五页版的首页与驻车动图均来自 LVGL 主机模拟，使用模拟数据。三套动效车速均可在显示设置中调节，范围为 30–140 km/h，每格 5 km/h。新固件尚未上板或实车验证。
 
 **版本区别**　公开源码默认使用离线接口，无法连接设备。以下五页版预发布 ZIP 已编入设备连接模块。演示读数不能用于行车。
 
@@ -42,10 +42,10 @@
 | ![富春山居图驻车状态，山脊和地平线随横倾俯仰变化](doc/landscape-five/32/attitude.png) | ![设置菜单的三个入口](doc/landscape-five/32/frames/5.png) | ![首页读数、亮度和江风满幅车速](doc/landscape-five/32/frames/51.png) |
 | [短按校准](doc/landscape-five/32/frames/41.png)<br>静置后确认 | [短按选择](doc/landscape-five/32/frames/50.png)<br>转动定位 | [电压或电量](doc/landscape-five/32/frames/511.png)<br>[屏幕亮度](doc/landscape-five/32/frames/512.png) |
 
-| 显示设置 · 江风满幅车速 | [设置菜单 · 设备管理](doc/landscape-five/32/lists.png) | 设置菜单 · 系统信息 |
+| 江风满幅车速 | [设备管理](doc/landscape-five/32/lists.png) | 系统信息 |
 | :---: | :---: | :---: |
 | ![江风满幅车速默认 75 km/h](doc/landscape-five/32/frames/513.png) | ![保护板和控制器连接状态](doc/landscape-five/32/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/landscape-five/32/frames/53.png) |
-| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/landscape-five/32/frames/521.png)<br>[控制器连接](doc/landscape-five/32/frames/522.png) | 硬件信息<br>短按返回 |
+| 30–140<br>km/h | [保护板](doc/landscape-five/32/frames/521.png)<br>[控制器](doc/landscape-five/32/frames/522.png) | 硬件信息<br>短按返回 |
 
 ### 凯风快晴
 
@@ -63,10 +63,10 @@
 | ![凯风快晴驻车状态，山脊和地平线随横倾俯仰变化](doc/landscape-five/40/attitude.png) | ![设置菜单的三个入口](doc/landscape-five/40/frames/5.png) | ![首页读数、亮度和喷发速度](doc/landscape-five/40/frames/51.png) |
 | [短按校准](doc/landscape-five/40/frames/41.png)<br>静置后确认 | [短按选择](doc/landscape-five/40/frames/50.png)<br>转动定位 | [电压或电量](doc/landscape-five/40/frames/511.png)<br>[屏幕亮度](doc/landscape-five/40/frames/512.png) |
 
-| 显示设置 · 喷发速度 | [设置菜单 · 设备管理](doc/landscape-five/40/lists.png) | 设置菜单 · 系统信息 |
+| 喷发速度 | [设备管理](doc/landscape-five/40/lists.png) | 系统信息 |
 | :---: | :---: | :---: |
 | ![喷发速度默认 75 km/h](doc/landscape-five/40/frames/513.png) | ![保护板和控制器连接状态](doc/landscape-five/40/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/landscape-five/40/frames/53.png) |
-| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/landscape-five/40/frames/521.png)<br>[控制器连接](doc/landscape-five/40/frames/522.png) | 硬件信息<br>短按返回 |
+| 30–140<br>km/h | [保护板](doc/landscape-five/40/frames/521.png)<br>[控制器](doc/landscape-five/40/frames/522.png) | 硬件信息<br>短按返回 |
 
 ### 星月夜
 
