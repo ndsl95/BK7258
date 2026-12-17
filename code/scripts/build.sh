@@ -137,7 +137,7 @@ if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     fi
     nor_image="$TASK_ROOT/firmware/kaifeng_nor.bin"
     if [[ -n "${BK7258_ROUND_ID:-}" ]]; then
-        [[ "$BK7258_ROUND_ID" =~ ^([4-9][0-9]|10[0-8])$ ]] || exit 1
+        [[ "$BK7258_ROUND_ID" =~ ^(1|4[3-9]|[5-9][0-9]|10[0-8])$ ]] || exit 1
         nor_image="$TASK_ROOT/firmware/round66/$BK7258_ROUND_ID/u2.bin"
         python3 "$TASK_ROOT/code/scripts/pack_round66.py" "$BK7258_ROUND_ID" \
             "$nor_image" "$project_dir/ap" "${args[@]}"

@@ -10,7 +10,7 @@
 | --- | --- |
 | 仪表已能正常显示目标主题 | 直接看[操作图解](../showcase/guide.md)，无需重新烧录 |
 | U2 已安装配套字库 | 根据下方主题选择对应镜像 |
-| 新板、空白 NOR 或字库情况不明 | 富春山居图、星月夜先核实共用字库。新版凯风快晴内置版可直接运行，外置版使用下方专用安装器 |
+| 新板、空白 NOR 或字库情况不明 | 富春山居图、星月夜旧六页版先核实共用字库。星月夜八页版使用配套安装器。新版凯风快晴内置版可直接运行，外置版使用下方专用安装器 |
 
 共用字库在 **U2 的 0x690000**，载荷 CRC32 为 `5a1099b5`。这属于外部资源存储，不能当作应用烧录地址。通用[资源安装工程](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)会同时处理图片与字库，成功日志含 `FONT_NOR_VERIFY PASS`。完整空白板安装仍待复测，不要在已有主题的板上盲目运行通用安装器。
 
@@ -41,7 +41,7 @@ BK7258_THEME=kaifeng_nor BK7258_FIRMWARE_OUTPUT="$PWD/firmware/install_kaifeng_n
 BK7258_THEME=kaifeng_nor BK7258_PSRAM_MIB=16 BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_kaifeng_nor.bin" \
   bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
 
-# 星月夜 · 图片安装器和运行固件需配套构建
+# 星月夜旧六页版 · 图片安装器和运行固件需配套构建
 BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_install.bin" \
   bash code/scripts/build.sh bk7258_bms_nor_install
 BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin" \
@@ -80,7 +80,16 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 2. 从主控地址 `0x0` 烧录 `01-install-u2.bin`。它会覆盖 U2 从 `0x600000` 开始的主题资源。等待串口输出 `KF_NOR_VERIFY PASS`，核对 CRC32。校验失败时停止，检查资源或恢复备份。仅当现有 U2 数据已确认完全相同时才可跳过。
 3. 从主控地址 `0x0` 烧录**同一 ZIP** 的 `02-all-app.bin`，随后重启。两个文件均为完整主控镜像，分两次烧录，请勿拼接或跨编号混用。第 7 页设置动效满幅速度，第 8 页查看驻车姿态。
 
+### 星月夜八页版
+
+[01 星月夜 · 八页日轮版](../starry-20261217/README.md)使用 PCB1_2、16 MiB PSRAM 和 8 MiB U2，无需通用 U2 字库。先备份主控和 U2，核对[新版校验清单](../../releases/StarryNight/20261217/SHA256SUMS)。
+
+1. 从主控地址 `0x0` 写入 `01-install-u2.bin`，将覆盖 U2 从 `0x600000` 开始的主题资源。等待串口出现 `KF_NOR_VERIFY PASS`，核对 CRC32 为 `501eb7a2`。失败时停止并检查日志。
+2. 从主控地址 `0x0` 写入同包的 `02-all-app.bin`。两个完整镜像分开使用，不拼接。请勿使用旧六页版安装脚本或其他主题资源。
+
 ### 星月夜
+
+以下仅适用于 2026-12-12 旧六页版。
 
 1. 从地址 `0x0` 写入配套的 `all-app_starry_install.bin`。安装期间无仪表界面。
 2. 等待串口出现 `STARRY_VERIFY PASS home=888c0895 bms=7d3e28ef`。若出现 `ASSET_NOR_VERIFY FAIL` 或未确认成功，先排查外部资源，暂停下一步。
@@ -90,4 +99,4 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ## 首次启动检查
 
-转动滚轮走完全部页面（凯风快晴和 43～108 号各八页，富春和星月夜各六页），检查文字与底图。确认首页演示正常，再试一次第 6 页保存和重启。富春或星月夜缺字先查共用字库，星月夜底图异常先核对两处图像校验和应用版本。各版本操作见[图解](../showcase/guide.md)。
+转动滚轮走完全部页面（凯风快晴、星月夜日轮版和 43～108 号各八页，富春和星月夜旧版各六页），检查文字与底图。确认首页演示正常，再试一次第 6 页保存和重启。富春或星月夜旧版缺字先查共用字库，旧版星月夜底图异常先核对两处图像校验和应用版本。各版本操作见[图解](../showcase/guide.md)。

@@ -223,6 +223,17 @@ static void number(int x,int y,int v,int w,int h){
  char buf[12];snprintf(buf,sizeof buf,"%d",v);x-=strlen(buf)*w/2;
  for(char *p=buf;*p;p++,x+=w){
   int base=(*p-'0')*82;
+#if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1)
+  /* A thin ink contour keeps the light numerals clear of the painted stars. */
+  if(r_meta[0]==1)for(int j=0;j<h;j++){
+   int row=j*100/h*820+base;
+   for(int i=0;i<w;i++)if(nib(kf_digits,row+i*82/w)){
+    int u=x+i,v=y-h/2+j;
+    putpixel(u-1,v,INK);putpixel(u+1,v,INK);putpixel(u,v-1,INK);putpixel(u,v+1,INK);
+    if(h>60){putpixel(u-2,v,INK);putpixel(u+2,v,INK);putpixel(u,v-2,INK);putpixel(u,v+2,INK);}
+   }
+  }
+#endif
   for(int j=0;j<h;j++){
    int row=j*100/h*820+base;
    for(int i=0;i<w;i++){
@@ -242,6 +253,15 @@ static void title(int n){
 #ifdef ROUND66
  static const char *const names[]={"","","电池保护板","保护板连接","控制器连接","温度与故障","显示设置","驻车姿态","速度设置"};
  light(180,41,22,names[n]);
+ if(r_meta[0]==1){
+  for(int x=144;x<=216;x+=72){
+   for(int j=-5;j<=5;j++){
+    int w=8/(abs(j)+2)-1;
+    rect(x-w-1,58+j,2*w+3,1,INK);rect(x-w,58+j,2*w+1,1,GOLD);
+   }
+   disc(x,58,1,WHITE);
+  }
+ }
  stroke(155,58,205,58,3,INK);
  stroke(155,58,205,58,1,r_meta[2]);
 #else
@@ -554,11 +574,18 @@ static void link_page(int fd){
  int focus=u->focus?u->index:-1;
  char b[40];
  if(u->view==MAIN){
+#if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1)
+  if(ROUND_ACTIVE_ID==1){
+   draw_signal(77,104,fd?SIG_FD:SIG_ANT,false);
+  }else
+#endif
+  {
   disc(77,104,25,WHITE);disc(77,104,23,INK);
   if(fd)device(77,104,true);
   else {
    stroke(77,91,77,117,2,WHITE);stroke(77,91,84,98,2,WHITE);stroke(84,98,69,112,2,WHITE);
    stroke(69,96,84,110,2,WHITE);stroke(84,110,77,117,2,WHITE);
+  }
   }
   if(s->has_binding)peer_text(b,&s->bound,false);else strcpy(b,"未绑定");
   light(172,104,strlen(b)>7?20:26,b);
@@ -746,6 +773,9 @@ static void vent_page(void){
  bool edit=vent_draft>=0;
  int value=edit?vent_draft:(int)vent_speed();
 #ifdef ROUND66
+#if defined(KF_HOST) || ROUND_THEME_ID==1
+ if(ROUND_ACTIVE_ID==1)star_sun(270,187,.63f*value/VENT_MAX,0);
+#endif
  number(180,121,value,value<100?70:52,value<100?86:76);
  light(180,182,21,"km/h");
 #else

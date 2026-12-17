@@ -81,6 +81,19 @@ int main(int argc,char **argv){
  }
  for(int y=0;y<360;y++)for(int x=0;x<360;x++)bg[y*360+x]=r_page_colors[r_page[y*2/3*240+x*2/3]];
  const int theme=r_meta[ID66];
+ if(theme==1){
+  pixel splash[360*360];dst=splash;
+  FILE *movie=fopen("startup.raw","wb");assert(movie);
+  for(int i=0;i<36;i++){
+   unsigned percent=i<30?(100*i+14)/29:100;
+   kf_boot_draw(percent,1200*percent/100,false);
+   assert(fwrite(splash,1,sizeof splash,movie)==sizeof splash);
+  }
+  fclose(movie);
+  kf_boot_draw(68,816,false);
+  FILE *f=fopen("page0.raw","wb");assert(f);
+  assert(fwrite(splash,1,sizeof splash,f)==sizeof splash);fclose(f);
+ }
  if(!pilot_signals()){
   static uint8_t icons[SIGNAL_BYTES];
   char path[1024];snprintf(path,sizeof path,"%s/%d/signals.rgb",getenv("ROUND_ART_DIR"),theme);
@@ -124,6 +137,15 @@ int main(int argc,char **argv){
  assert((int)(dashboard_kmh_from_rpm(2661)+.5f)==68);
  assert(dashboard_kmh_from_rpm(-2661)==dashboard_kmh_from_rpm(2661));
  assert(dashboard_kmh_from_rpm(0)==0);
+ if(theme==1){
+  hyperx_speedometer_set_status(2,100);refresh(1);frame(s,94);
+  motor.faults=32;hyperx_speedometer_set_speed(138);
+  hyperx_speedometer_set_power(true,1053,true,-1164);
+  refresh(1);frame(s,95);
+  motor=m;hyperx_speedometer_set_speed(68);
+  hyperx_speedometer_set_power(true,1053,true,184);
+  hyperx_speedometer_set_status(2,-2);refresh(1);
+ }
  pixel saved[360*360];memcpy(saved,page[1].buf,sizeof saved);
  /* The raw motor reading can change before a new speed is published. */
  motor.rpm=5000;refresh(1);assert(!memcmp(saved,page[1].buf,sizeof saved));
@@ -144,7 +166,10 @@ int main(int argc,char **argv){
  int test_speeds[]={0,38,75,128,38,0,-1};
  for(int j=0;j<7;j++){
   speed=test_speeds[j];memcpy(dst,paper,sizeof art);atmosphere();
-  if(bike||j==0||j>=5)assert(!memcmp(dst,paper,sizeof art));
+  if(theme==1&&(j==0||j>=5)){
+   if(!j)memcpy(saved,dst,sizeof saved);
+   else assert(!memcmp(dst,saved,sizeof saved));
+  }else if(bike||j==0||j>=5)assert(!memcmp(dst,paper,sizeof art));
   else assert(memcmp(dst,paper,sizeof art));
   if(j==1||j==2)memcpy(art,dst,sizeof art);
   if(j==3&&!(theme>=61&&theme<=66))assert(!memcmp(art,dst,sizeof art));
@@ -275,6 +300,18 @@ int main(int argc,char **argv){
  s=dashboard_diag_create();dashboard_utility_update(&m,&pack);frame(s,5);
  s=dashboard_settings_create(NULL);dashboard_utility_update(&m,&pack);frame(s,6);
  s=fc_imu_create();advance();frame(s,8);assert(!imu_note && roll_deg==0);
+ if(theme==1){
+  FILE *movie=fopen("attitude.raw","wb");assert(movie);
+  for(int j=0;j<72;j++){
+   float t=j*6.2831853f/72,roll=0.38f*sinf(t),tilt=.19f*sinf(2*t);
+   float x=tanf(roll),y=tanf(tilt),z=1000/sqrtf(1+x*x+y*y);
+   value=(sc7a20_sample_t){.x_mg=lroundf(x*z),.y_mg=lroundf(y*z),.z_mg=lroundf(z)};
+   advance();lv_refr_now(NULL);
+   assert(!imu_note&&abs(roll_deg-lroundf(roll*57.29578f))<=1&&abs(pitch_deg-lroundf(tilt*57.29578f))<=1);
+   assert(fwrite(pixels,1,sizeof pixels,movie)==sizeof pixels);
+  }
+  fclose(movie);
+ }
  value=(sc7a20_sample_t){.x_mg=-208,.y_mg=52,.z_mg=977};advance();frame(s,7);
  assert(roll_deg==-12 && pitch_deg==3 && imu_fresh && xyz[0]==-208 && xyz[1]==52 && xyz[2]==977);
  assert(landscape && SIDE==456);
