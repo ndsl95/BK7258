@@ -8,17 +8,17 @@ levels.push(levels[1].flatMap(k=>branches[k]||[]))
 const gallery=levels.flat(),parent={},number={}
 for(const [key,list] of Object.entries(branches))for(const page of list)parent[page]=key
 for(const [i,id] of gallery.entries())number[id]=parent[id]?number[parent[id]]+'.'+(branches[parent[id]].indexOf(id)+1):'0'+(i+1)
-const connectionStates=['scan','bind','unbind']
+const connectionStates=['search','scan','bind','unbind']
 const nodeOf=s=>connectionStates.includes(s.page)?s.device:s.page
 const trail=k=>parent[k]?[...trail(parent[k]),k]:[k]
 const colors=['#ffda82','#82edd6','#c1bcff']
 const levelOf=k=>trail(k).length-1
 
-const titles={home:'主仪表',cells:'电芯详情',status:'车辆状态',imu:'驻车状态',menu:'设置菜单',display:'显示设置',devices:'设备管理',system:'系统信息',cal:'姿态校准',fault:'故障详情',effect:'日轮满幅车速',light:'屏幕亮度',reading:'首页读数',ctrl:'控制器连接',bms:'保护板连接',scan:'搜索结果',bind:'确认绑定',unbind:'取消绑定'}
+const titles={home:'主仪表',cells:'电芯详情',status:'车辆状态',imu:'驻车状态',menu:'设置菜单',display:'显示设置',devices:'设备管理',system:'系统信息',cal:'姿态校准',fault:'故障详情',effect:'日轮满幅车速',light:'屏幕亮度',reading:'首页读数',ctrl:'控制器连接',bms:'保护板连接',search:'正在搜索',scan:'选择设备',bind:'确认绑定',unbind:'取消绑定'}
 const cellValues=Array.from({length:32},(_,i)=>3283+7*i%16)
 cellValues[17]=3282;cellValues[27]=3300
 const volts=(cellValues.reduce((a,b)=>a+b)/1000).toFixed(1)
-const initial=()=>({page:'home',focus:0,speed:68,auto:true,soc:false,light:85,effect:75,draft:75,roll:-12,pitch:9,zero:[0,0],fault:false,device:'bms',links:{bms:'ANT 01',ctrl:'FD 02'},candidate:'',time:0,toast:''})
+const initial=()=>({page:'home',focus:0,scanStart:0,speed:68,auto:true,soc:false,light:85,effect:75,draft:75,roll:-12,pitch:9,zero:[0,0],fault:false,device:'bms',links:{bms:'ANT 01',ctrl:'FD 02'},candidate:'',time:0,toast:''})
 let state=initial(),c,S,hits=[],live=false
 function zone(x,y,w,h,act){if(live)hits.push({x,y,w,h,act})}
 function path(d,color,width=1,fill=false,outline=0){
@@ -90,10 +90,123 @@ function sun(x,y,q,phase){
  }
  circle(0,0,r*.34,'#fffaca');star(0,0,r*.21,'#fff7ab');c.restore()
 }
+// Same spiral centres, brush profiles and phase as round66_motion.h.
+const skyTones=['#103971','#2877ac','#79c9e4','#fbf9d1','#4285b2','#dff5ed','#fffcde']
+const strands=[
+ [-.09,5.10,-.08,2.20,.32,0],[.09,4.35,.05,2.10,.45,1],
+ [.10,4.80,0,1.65,.55,2],[.38,3.46,.04,.90,.68,3],
+ [1.23,2.12,-.04,.80,.70,5],[2.64,1.93,.035,.68,.78,6],
+ [.20,2.83,.11,.92,.62,4],[2.10,2.27,.12,.63,.68,5],
+ [.6,1.65,.15,.55,.66,6],[1.85,1.45,-.13,.75,.54,2],
+ [2.3,1.35,.25,.72,.52,5],[.65,1.74,-.09,.68,.68,5]
+]
+function cloud(cx,cy,radius,hand,f,turn){
+ c.save()
+ for(let arm=0;arm<2;arm++)for(const [k,[angle,span,offset,width,opacity,tone]] of strands.entries()){
+  let seed=48317+arm*2131+k*487
+  const count=Math.floor(span*20),u0=angle+.36*arm
+  c.fillStyle=skyTones[tone]
+  for(let j=0;j<count;j++){
+   if(j%5===0)seed=(Math.imul(1664525,seed)+1013904223)>>>0
+   const noise=((seed>>>24)-128)/128,u=j/count,taper=4*u*(1-u)
+   const a=hand*(turn+u0+arm*2.86+j*.05)
+   const r=radius*(.07+.176*(u0+j*.05)+offset+.016*noise)*(arm?.86:1)
+   const x=cx+r*Math.cos(a),y=cy+.93*r*Math.sin(a)
+   const w=.46+width*taper*(1+.23*noise)
+   c.globalAlpha=f*opacity*(.24+.76*taper)*(arm?.63:1)*(.76+.24*noise)*clamp((x-89)/7,0,1)
+   c.beginPath();c.arc(x,y,w,0,tau);c.fill()
+  }
+ }
+ c.restore()
+}
+function skyStar(x,y,size,f,pulse){
+ const r=1.25+size*f*(1+.055*pulse),h=r*1.76
+ c.save();c.translate(x,y);c.globalAlpha=f
+ const glow=c.createRadialGradient(0,0,0,0,0,h)
+ glow.addColorStop(0,'#ffffe6');glow.addColorStop(.21,'#fffed9')
+ glow.addColorStop(.44,'#ffdf697a');glow.addColorStop(1,'#ffb62c00')
+ circle(0,0,h,glow)
+ for(let i=0;i<28;i++){
+  const a=(i*2.39996+.09*pulse)/rad
+  arc(0,0,r*(.4+i%8*.113),a-13,a+13,i%3?'#ffef98aa':'#ffffe8a0',1.15)
+ }
+ c.scale(h*.09,h*.1);path('M0 -10L1 -1L10 0L1 1L0 10L-1 1L-10 0L-1 -1Z','#ffffda',0,true)
+ c.restore()
+}
+// Share the original brush paths and roof planes with the firmware.
+const villageMasks=new Map()
+function drawBase(ctx,skyOnly){
+ if(skyOnly)ctx.drawImage(art.sky,64,0,641,641,0,0,360,360)
+ else ctx.drawImage(art.home,0,0,360,360)
+}
+function villageMask(skyOnly){
+ if(!villageMasks.has(skyOnly)){
+  const base=document.createElement('canvas')
+  base.width=base.height=360
+  const ctx=base.getContext('2d')
+  drawBase(ctx,skyOnly)
+  const pixels=ctx.getImageData(0,0,360,360).data
+  const mask=new Uint8Array(360*360)
+  for(let i=0;i<mask.length;i++)mask[i]=pixels[4*i+1]>=24
+  villageMasks.set(skyOnly,mask)
+ }
+ return villageMasks.get(skyOnly)
+}
+function landscape(f,t){
+ if(!f)return
+ c.save()
+ for(const [k,{stride,tone,pts,ground}] of skyFlow.paths.entries()){
+  const end=2*(pts.length-1)
+  for(let lane=0;lane<(ground?4:6);lane++){
+   const seed=(k*47+lane*31)%101,offset=ground?(lane-1.5)*1.45:(lane-2.5)*1.86
+   const len=12+seed%16,ink='#'+skyFlow.colors[(tone+[-1,1,-1,0,1,0][lane]+8)%8]
+   const origin=stride*((t+seed*.01)%1)
+   for(let start=origin-stride;start<end;start+=stride)for(let j=0;j<len;j++){
+    const s=start+j
+    if(s<0||s>=end)continue
+    const i=Math.floor(s*.5),w=s*.5-i,p=pts[i],b=pts[i+1],fade=p[4]+w*(b[4]-p[4])
+    if(fade<1)continue
+    const u=j/len,shape=4*u*(1-u),grain=seed+Math.floor(j/3),across=(offset+.9*(u-.5)+(grain%3)*.16)/32
+    const x=.125*(p[0]+w*(b[0]-p[0]))+across*p[2],y=.125*(p[1]+w*(b[1]-p[1]))+across*p[3]
+    const alpha=f*(ground?.55:1)*(fade/32)*shape*(grain%5?.60:.34)
+    c.globalAlpha=alpha
+    circle(x,y,.51+shape*(.42+.18*(seed%4)),ink)
+    if(lane===3&&j%6){c.globalAlpha=alpha*.78;circle(x+p[2]*.048,y+p[3]*.048,.68,'#bcdfdf')}
+   }
+  }
+ }
+ const shift=Math.round(256*t),mask=villageMask(!!S.skyOnly)
+ for(const [top,bottom,x0,x1,x2,x3,light] of skyFlow.roofs){
+  const h=bottom-top
+  for(let y=top;y<bottom;y++){
+   const dy=y-top,left=Math.floor((x0*(h-dy)+x2*dy)/h),right=Math.floor((x1*(h-dy)+x3*dy)/h)
+   for(let x=left;x<=right;x++){
+    if(!mask[360*y+x])continue
+    const u=(4*x+2*y+3*dy-shift+256)&255,shade=104-Math.abs(u-128),edge=-shade
+    if(shade>0){c.globalAlpha=f*light*shade/(32*124);c.fillStyle='#031234'}
+    else if(edge>0){c.globalAlpha=f*light*edge/(32*78);c.fillStyle='#aad5ee'}
+    else continue
+    c.fillRect(x,y,1,1)
+   }
+  }
+ }
+ c.restore()
+}
+function skyMotion(f,a){
+ if(!f)return
+ cloud(106,205,26,-1,f,a+.45+.18*Math.sin(a))
+ cloud(277,173,38,1,f,a+2.15)
+ skyStar(108,119,9.2,f,Math.sin(a));skyStar(95,75,6.4,f,Math.cos(a))
+ skyStar(136,52,4.6,f,-Math.sin(a));skyStar(87,151,3.7,f,-Math.cos(a))
+}
 function home(){
  const v=S.links.ctrl?S.speed:null,q=Math.min(1,(v||0)/S.effect),t=S.time
- c.drawImage(art.home,0,0,360,360)
- sun(237,93,q,t)
+ drawBase(c,S.skyOnly)
+ const a=S.skyAngle??t
+ landscape(q,a/tau)
+ sun(237,93,q,q?a:0)
+ skyMotion(q,a)
+ if(S.skyOnly)return
  if(v!==null){
   const a=151+238*Math.min(1,v/160)
   arc(180,180,163,151,a,gold,3.2,1.6)
@@ -101,7 +214,6 @@ function home(){
   path('M169 0L151 -5L144 0L151 5Z','#ff6545',0,true,3.8)
   path('M169 0L151 -5L144 0L151 5Z',cream,1.3)
   star(155,0,4,cream);c.restore()
-  if(v)star(99,121,3+2*q+Math.sin(t),gold)
  }
  if(v!==null){
   if(v&&Math.sin(t*3.5)>=0)sig(0,102,100,23,21)
@@ -189,7 +301,7 @@ const icons={
  light:'M6 0A6 6 0 1 1-6 0A6 6 0 1 1 6 0M0 -12V-9M0 9V12M9 0H12M-12 0H-9M-9 -9L-7 -7M7 7L9 9M-9 9L-7 7M7 -7L9 -9',
  effect:'M-11 6A12 12 0 1 1 11 6M0 2L7 -5M-8 -1H-6M0 -8V-6M-4 7H4',
  back:'M-3 -8L-11 0L-3 8M-10 0H6Q12 0 10 7',
- scan:'M6 -3A9 9 0 1 1-12 -3A9 9 0 1 1 6 -3M3 4L11 12',
+ search:'M6 -3A9 9 0 1 1-12 -3A9 9 0 1 1 6 -3M3 4L11 12',
  unbind:'M-10 -7H-3L3 7H10M-10 7H-3M3 -7H10',
  ok:'M-9 0L-2 7L10 -7'
 }
@@ -222,24 +334,78 @@ function settingsLanding(){
   zone(88,269,184,54,'0')
  }
 }
+const pageSize=4
+const peers={
+ bms:['01','03','06','08','10','12','14','16','18'],
+ ctrl:['02','05','07','09','11','13','15']
+}
+const scanRows=device=>peers[device].map((n,i)=>['peer',(device==='bms'?'ANT ':'FD ')+n,
+ '-'+(48+4*i)+' dBm','ABCDEFABC'[i]+(6+i)%10+':'+n])
+function scanList(items){
+ const total=items.length-1,offset=Math.floor(S.focus/pageSize)*pageSize
+ const start=S.focus===total?S.scanStart:offset
+ const page=start/pageSize+1,pages=Math.ceil(total/pageSize)
+ heading(S.device==='ctrl'?'选择控制器':'选择保护板')
+ for(let i=start;i<Math.min(start+pageSize,total);i++){
+  const [,name,strength,address]=items[i],y=96+42*(i-start),active=S.focus===i
+  const col=active?gold:snow
+  if(active){star(51,y,7);line(70,y+14,136,y+14,gold,2)}
+  txt(name,103,y,17,col);txt(address,187,y,15,active?gold:cream)
+  txt(strength,268,y,15,mint)
+  zone(39,y-20,282,41,'item:'+i)
+ }
+ if(pages>1){
+  txt(page+' / '+pages,180,267,16,cream)
+  for(const dir of [-1,1]){
+   if(page+dir<1||page+dir>pages)continue
+   const x=180+dir*79
+   txt(dir<0?'↑ 上页':'↓ 下页',x,267,16,mint)
+   zone(x-35,247,70,40,'flip:'+dir)
+  }
+ }
+ const col=S.focus===total?gold:snow
+ icon('back',143,309,col);txt('返回',193,309,17,col)
+ if(S.focus===total)line(171,323,216,323,gold,2)
+ zone(119,288,122,42,'back')
+}
 function rows(){
  const k=S.page
+ if(k==='scan')return [...scanRows(S.device),['back','返回']]
  const list={
  menu:[...branches.menu.map(id=>[id,titles[id]]),['back','退出选择']],
  display:[['reading','首页读数',S.soc?'剩余电量':'电池电压'],['light','屏幕亮度',S.light+' %'],['effect','日轮满幅',S.effect+' km/h'],['back','返回']],
  devices:[['bms','保护板',S.links.bms||'未绑定'],['ctrl','控制器',S.links.ctrl||'未绑定'],['back','返回']],
  reading:[['volts','电池电压',volts+' V'],['soc','剩余电量','76 %'],['back','返回']],
- scan:[['first',S.device==='bms'?'ANT 01':'FD 02','−48 dBm'],['second',S.device==='bms'?'ANT 03':'FD 05','−65 dBm'],['back','返回']],
+ search:[['back','取消搜索']],
  bind:[['back','返回列表'],['ok','连接并绑定']],
  unbind:[['back','保留绑定'],['ok','确认解绑']],
  cal:[['back','取消'],['ok','确认归零']]
  }
- if(['ctrl','bms'].includes(k))return [['scan','搜索'+(k==='ctrl'?'控制器':'保护板')],...(S.links[k]?[['unbind','取消绑定']]:[]),['back','返回']]
+ if(['ctrl','bms'].includes(k))return [['search','搜索'+(k==='ctrl'?'控制器':'保护板')],...(S.links[k]?[['unbind','取消绑定']]:[]),['back','返回']]
  return list[k]||[]
 }
 function menu(){
  const k=S.page,items=rows(),confirm=items.length===2&&['cal','bind','unbind'].includes(k)
+ if(k==='scan')return scanList(items)
  heading(titles[k])
+ if(k==='search'){
+  // A sweep around the device keeps the search state distinct from the result list.
+  const angle=S.time*180
+  for(const r of [38,63])arc(180,158,r,0,360,blue,1.4,1)
+  for(let i=0;i<12;i++){
+   const a=(angle-6*i)*rad
+   c.save();c.globalAlpha=1-i/12
+   arc(180,158,63,angle-6*i-6,angle-6*i,gold,4,1)
+   if(!i)star(180+63*Math.cos(a),158+63*Math.sin(a),9)
+   c.restore()
+  }
+  for(const a of [25,151,243]){
+   const v=a*rad
+   star(180+49*Math.cos(v),158+49*Math.sin(v),6,mint)
+  }
+  icon(S.device,180,158,cream)
+  txt(S.device==='ctrl'?'正在搜索控制器':'正在搜索保护板',180,248,18,mint)
+ }
  if(confirm){
   if(k==='cal'){
    icon('cal',180,91,gold);txt('以当前姿态为零点？',180,129,21)
@@ -258,8 +424,7 @@ function menu(){
  }
  if(k==='devices')txt('选择连接设备',180,91,16,mint)
  if(k==='reading')txt('选择仪表左侧读数',180,94,16,cream)
- if(k==='scan')txt(S.device==='ctrl'?'控制器':'电池保护板',180,95,17,gold)
- const [start,step]=device?[210,46]:confirm?[222,60]:items.length===5?[100,50]:items.length===4?[107,59]:[144,66]
+ const [start,step]=k==='search'?[298,0]:device?[210,46]:confirm?[222,60]:items.length===5?[100,50]:items.length===4?[107,59]:[144,66]
  items.forEach(([key,title,value],i)=>{
   const y=start+step*i,pick=S.focus===i
   const col=pick?gold:key==='unbind'?coral:snow
@@ -330,7 +495,7 @@ function render(canvas,data,interactive=false){
  else if(k==='effect'||k==='light')editValue()
  else if(['fault','system'].includes(k))details()
  else menu()
- if(topIds.includes(k))pageDots(topIds.indexOf(k))
+ if(topIds.includes(k)&&!(k==='home'&&S.skyOnly))pageDots(topIds.indexOf(k))
  if(S.toast)txt(S.toast,180,310,17,mint)
  arc(180,180,179,0,360,colors[levelOf(nodeOf(S))],1.4,1.3)
  c.restore()

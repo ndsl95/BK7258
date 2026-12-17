@@ -1,8 +1,20 @@
 # 01 星月夜 · 五页固件试用版
 
-[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
+[下载已发布五页版（不含四行列表和卷云动效）](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
 
 仅用于 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。一个固件只包含星月夜。五页预发布包已编入设备连接模块，公开源码默认使用离线接口。尚未上板或实车验证。
+
+## 流动星空与村庄光影
+
+| 交互稿 · 只看星空 | 固件 · LVGL 主机模拟 |
+| :---: | :---: |
+| ![四颗星和两处反向旋转的云](../sky.png) | ![五页版动态仪表](1.png) |
+
+左侧四颗星随车速放大，左下卷云逆时针旋转，右下卷云顺时针旋转。天空的蓝色笔触沿 12 条曲线流动。山坡上的 7 组笔触更淡，云影依次掠过村庄的 18 个局部区域，房屋和教堂尖塔保持固定。[查看村庄局部放大动图](../village.png)。
+
+匀速时保持流动，停车或车速数据丢失时恢复静态。动效沿用「显示设置 → 日轮满幅车速」，默认 75 km/h 达到最大变化，刻度仍为 0–160 km/h。
+
+在交互稿点击「只看星空」，拖动车速滑块可固定速度。点击「显示仪表」检查三位数和灯光状态。两列分别用浏览器画布和固件 RGB565 绘制，细节略有差异。[查看五页操作动图](../walkthrough.png)。
 
 ## 怎样操作
 
@@ -24,9 +36,25 @@
 | 设备管理 | 保护板连接、控制器连接。搜索、翻页、绑定、解绑、重试在连接页内完成。绑定和解绑先选中确认项再短按 |
 | 系统信息 | 只读，短按返回 |
 
+## 搜索与选择设备
+
+两种设备分别从自己的连接页进入搜索。下图来自流动星空版的 LVGL 主机模拟，名称、地址尾号和信号强度均为示例。
+
+每页最多 4 台，下拉看下一页，上滑回上一页。也可点底部「上页」「下页」。转动滚轮逐台选择，跨页时自动翻页。从绑定确认返回时保留原页和焦点。
+
+[查看两种设备的前两页](lists.png) · [保护板第 3 页](frames/591.png)
+
+| 保护板 · 搜索中 | 选择保护板 | 确认绑定 |
+| :---: | :---: | :---: |
+| ![搜索保护板](frames/571.png) | ![选择 ANT 03](frames/541.png) | ![确认绑定 ANT 03](frames/551.png) |
+| **控制器 · 搜索中** | **选择控制器** | **确认绑定** |
+| ![搜索控制器](frames/572.png) | ![选择 FD 05](frames/542.png) | ![确认绑定 FD 05](frames/552.png) |
+
+搜索完成后自动显示列表，转动滚轮选择设备，短按进入确认。确认页默认选中返回，转动选中「确认绑定」后再短按。返回列表时可重选设备。长按 0.7 秒后松开回主仪表。
+
 ## 镜像与验证
 
-[校验清单](../../../releases/StarryNight/20261217-five/SHA256SUMS)包含 ZIP、安装器和运行镜像。构建输出位于 `firmware/starry-five/BK7258-PCB1_2-001-StarryNight-5.zip`。按包内 README 和 SHA256SUMS 操作，先备份主控与 U2。复用星月夜八页日轮版安装器，U2 资源逐字节相同，载荷 CRC32 为 `501eb7a2`。核实设备已有相同资源后可只更新运行镜像。新中文字符随运行固件存放。旧六页版安装脚本不适用。
+[校验清单](../../../releases/StarryNight/20261217-five/SHA256SUMS)对应已发布版本。[流动星空版校验清单](../../../releases/StarryNight/20261218-flow/SHA256SUMS)记录新包及内容。本地流动星空版输出位于 `firmware/starry-five/flow/BK7258-PCB1_2-001-StarryNight-5-Flow.zip`，使用同目录的 SHA256SUMS。按包内 README 和 SHA256SUMS 操作，先备份主控与 U2。复用星月夜八页日轮版安装器，U2 资源逐字节相同，载荷 CRC32 为 `501eb7a2`。核实设备已有相同资源后可只更新运行镜像。新中文字符随运行固件存放。旧六页版安装脚本不适用。
 
 - SDK 独立编译运行镜像，检查分区上限、安装器、主题头、分段 CRC、图标和新菜单文本。保留内部屏幕 ID，一级页对应 `dash_page` 的 1、2、5、7、6。
 - LVGL 主机测试覆盖双向循环、焦点、返回、长按分支、触摸坐标、保存与取消、设备操作、故障与校准保护。输入从事件分发层注入。43～108 号原主机测试另行通过。
@@ -39,7 +67,8 @@
 
 ```bash
 export BK7258_THEME=kaifeng_nor BK7258_ROUND_ID=1 BK7258_PSRAM_MIB=16
-out=firmware/starry-five
+node doc/starry-five/build.cjs  # 根据 flow.cjs 同步生成交互稿和固件所用的 starry_flow.h
+out=firmware/starry-five/flow
 mkdir -p "$out" firmware/round66/1
 for p in bk7258_bms_nor_install wb5e_lvgl_pcb1_2_bms_nor; do
   BK7258_FIRMWARE_OUTPUT="$PWD/$out/$p.bin" bash code/scripts/build.sh "$p"
@@ -50,5 +79,6 @@ ROUND_HOST_ID=1 bash doc/round66/host.sh
 node doc/starry-20261217/motion.cjs doc/starry-five/firmware
 ROUND_HOST_ID=1 ROUND_FRAME_DIR="$PWD/$out" bash doc/round66-motion/render.sh 1
 ROUND_FRAME_DIR="$out" ROUND_APNG_DIR=doc/starry-five/firmware node doc/round66-motion/export.cjs 1
+node doc/starry-five/check.cjs --motion
 python3 doc/starry-five/firmware/package.py
 ```

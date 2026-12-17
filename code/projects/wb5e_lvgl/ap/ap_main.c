@@ -176,6 +176,7 @@ typedef struct {
     bool wheel, long_press;
 #ifdef DASHBOARD_STARRY_FIVE
     unsigned touch_screen;
+    int list_page;
     int x, y;
 #endif
 } dashboard_page_request_t;
@@ -257,6 +258,17 @@ static void dashboard_swipe(lv_indev_t *indev, const lv_indev_data_t *sample, bo
     default: break;
     }
 
+#ifdef DASHBOARD_STARRY_FIVE
+    unsigned screen = active_dashboard_page();
+    if ((screen == DASH_BLUETOOTH || screen == DASH_CONTROLLER) &&
+        abs(dy) > abs(dx) && abs(dy) > 12) {
+        lv_indev_reset(indev, NULL); /* A drag must never select a peer. */
+        if (abs(dy) >= DASH_SWIPE_MIN_PX)
+            queue_page((dashboard_page_request_t){.source="list", .touch_screen=screen,
+                       .list_page=dy > 0 ? 1 : -1});
+        return;
+    }
+#endif
     /* Require a clear horizontal stroke. Switch only on finger release. */
     if (abs(dx) < DASH_SWIPE_MIN_PX || abs(dx) * 2 < abs(dy) * 3) return;
     lv_indev_reset(indev, NULL); /* A horizontal swipe cannot also click. */
@@ -357,6 +369,10 @@ static void present_page_request(void)
     } else {
         unsigned active = active_dashboard_page();
         if (request.touch_screen && request.touch_screen != active) return;
+        if (request.list_page) {
+            star_list_page(active, request.list_page);
+            return;
+        }
         page = star_event(active, request.step, request.long_press,
                           request.touch_screen ? request.x : -1, request.y,
                           motor_bound && (!motor.motion_valid || motor.rpm != 0));

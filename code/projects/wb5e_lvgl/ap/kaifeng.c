@@ -559,17 +559,28 @@ typedef struct {
  bms_ble_peer_t choice;
  enum view view;
  int index,offset;
+#ifdef DASHBOARD_STARRY_FIVE
+ int selected_row;
+#endif
  bool focus,pending;
  uint32_t revision;
 } connection_t;
 static connection_t links[2];
+#ifdef DASHBOARD_STARRY_FIVE
+enum { SF_ROWS=4 };
+#endif
 static int visible_peers(connection_t *u){
  if(u->pending||u->data.job!=BMS_JOB_SCAN_DONE)return 0;
  int left=(int)u->data.count-u->offset;
+#ifdef DASHBOARD_STARRY_FIVE
+ return left<0?0:left>SF_ROWS?SF_ROWS:left;
+#else
  return left<0?0:left>3?3:left;
+#endif
 }
 static int choices(connection_t *u){
 #ifdef DASHBOARD_STARRY_FIVE
+ if(u->view==LIST)return visible_peers(u)+1;
  if(u->view==MAIN)return 2+(int)u->data.has_binding+(int)(u->data.state==BMS_LINK_FAILED);
 #endif
  if(u->view==MAIN)return 1+(int)u->data.has_binding+(int)(u->data.state==BMS_LINK_FAILED);
@@ -687,7 +698,9 @@ static void activate(int fd,int i){
   int n=visible_peers(u);
   if(i<n){u->choice=u->data.results[u->offset+i];u->view=BIND;}
   else if(i==n)u->view=MAIN;
+#ifndef DASHBOARD_STARRY_FIVE
   else {u->offset+=3;if(u->offset>=u->data.count)u->offset=0;}
+#endif
   break;}
  case BIND:case REMOVE:
   if(i){a=u->view==BIND?BMS_BLE_BIND:BMS_BLE_UNBIND;u->view=BUSY;}
@@ -746,6 +759,9 @@ void bms_bluetooth_update(bool fd,const bms_ble_snapshot_t *s){
    else if(s->job==BMS_JOB_BIND_ERROR||s->job==BMS_JOB_UNBIND_ERROR||s->job==BMS_JOB_UNAVAILABLE)u->view=ERROR_VIEW;
   }
  }
+#ifdef DASHBOARD_STARRY_FIVE
+ if(u->view==LIST&&u->offset>=u->data.count)u->offset=u->index=0;
+#endif
  if(u->index>=choices(u))u->index=0;
 #ifdef DASHBOARD_STARRY_FIVE
  if(link_change){refresh(5);refresh(6);}
