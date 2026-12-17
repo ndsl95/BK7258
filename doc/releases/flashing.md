@@ -82,7 +82,7 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 星月夜五页版
 
-[五页操作与预览](../starry-five/firmware/README.md) · [SHA-256 校验清单](../../releases/StarryNight/20261217-five/SHA256SUMS)
+[下载星月夜五页固件包](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [五页操作与预览](../starry-five/firmware/README.md) · [SHA-256 校验清单](../../releases/StarryNight/20261217-five/SHA256SUMS)
 
 适用 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。先备份主控和 U2，核对 ZIP 与包内两个镜像的 SHA-256。五页版已编译和模拟，尚未上板验证。
 
