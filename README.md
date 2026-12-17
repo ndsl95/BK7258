@@ -69,15 +69,15 @@
 | 01<br>主仪表 | 02<br>电芯详情 | 03<br>车辆状态 |
 | :---: | :---: | :---: |
 | ![星月夜主仪表，日轮与指针随车速变化](doc/starry-five/firmware/1.png) | ![32 串电压及最高最低值](doc/starry-five/firmware/frames/2.png) | ![电机、控制器与主板温度](doc/starry-five/firmware/frames/3.png) |
-| 转向、灯光与挡位<br>短按直达设置 | 32 串电芯同屏<br>标出高低值和压差 | 温度与故障<br>[短按看故障详情](doc/starry-five/firmware/frames/31.png) |
+| 灯光与挡位<br>短按进设置 | 32 串同屏<br>压差与极值 | 温度与故障<br>[短按看详情](doc/starry-five/firmware/frames/31.png) |
 | **04<br>驻车状态** | **05<br>设置菜单** | **设置菜单<br>显示设置** |
 | ![星月夜驻车状态，山脊和地平线随横倾俯仰变化](doc/starry-five/firmware/attitude.png) | ![设置菜单的三个入口](doc/starry-five/firmware/frames/5.png) | ![首页读数、亮度和日轮满幅车速](doc/starry-five/firmware/frames/51.png) |
-| [短按进入姿态校准](doc/starry-five/firmware/frames/41.png)<br>静置后确认归零 | [短按开始选择](doc/starry-five/firmware/frames/50.png)<br>退出选择后继续翻页 | [切换电压或电量](doc/starry-five/firmware/frames/511.png)<br>[调整屏幕亮度](doc/starry-five/firmware/frames/512.png) |
+| [短按校准](doc/starry-five/firmware/frames/41.png)<br>静置后确认 | [短按选择](doc/starry-five/firmware/frames/50.png)<br>转动定位 | [电压或电量](doc/starry-five/firmware/frames/511.png)<br>[屏幕亮度](doc/starry-five/firmware/frames/512.png) |
 
 | 显示设置 · 日轮满幅车速 | 设置菜单 · 设备管理 | 设置菜单 · 系统信息 |
 | :---: | :---: | :---: |
 | ![日轮满幅车速默认 75 km/h](doc/starry-five/firmware/frames/513.png) | ![保护板和控制器连接状态](doc/starry-five/firmware/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/starry-five/firmware/frames/53.png) |
-| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/starry-five/firmware/frames/521.png)<br>[控制器连接](doc/starry-five/firmware/frames/522.png) | 查看硬件信息<br>短按返回设置菜单 |
+| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/starry-five/firmware/frames/521.png)<br>[控制器连接](doc/starry-five/firmware/frames/522.png) | 硬件信息<br>短按返回 |
 
 完整版按远驱转速、90/100-18 轮胎和 4.7∶1 减速比估算车速。其他配置需重新标定。蓝牙在线与重连仍待实车验证，驻车姿态仅供静止时参考。
 
