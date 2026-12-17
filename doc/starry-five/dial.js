@@ -78,8 +78,8 @@ function badge(dev,x,y){
  sig(dev==='ctrl'?3:4,x,y,34,dev==='ctrl'?34:28)
  sig(S.links[dev]?6:5,x+15,y+9,19)
 }
-function sun(x,y,q,phase){
- const r=9+24*q
+function sun(x,y,q,phase,scale=1){
+ const r=(9+24*q)*scale
  c.save();c.translate(x,y);c.rotate(.04*Math.sin(phase))
  const halo=c.createRadialGradient(0,0,1,0,0,r*1.55)
  halo.addColorStop(0,'#ffffce');halo.addColorStop(.38,'#fff177');halo.addColorStop(.59,'#ffb91fea');halo.addColorStop(.8,'#ffc54877');halo.addColorStop(1,'#ffbf2100')
@@ -91,33 +91,36 @@ function sun(x,y,q,phase){
  circle(0,0,r*.34,'#fffaca');star(0,0,r*.21,'#fff7ab');c.restore()
 }
 // Same spiral centres, brush profiles and phase as round66_motion.h.
-const skyTones=['#103971','#2877ac','#79c9e4','#fbf9d1','#4285b2','#dff5ed','#fffcde']
-const strands=[
- [-.09,5.10,-.08,2.20,.32,0],[.09,4.35,.05,2.10,.45,1],
- [.10,4.80,0,1.65,.55,2],[.38,3.46,.04,.90,.68,3],
- [1.23,2.12,-.04,.80,.70,5],[2.64,1.93,.035,.68,.78,6],
- [.20,2.83,.11,.92,.62,4],[2.10,2.27,.12,.63,.68,5],
- [.6,1.65,.15,.55,.66,6],[1.85,1.45,-.13,.75,.54,2],
- [2.3,1.35,.25,.72,.52,5],[.65,1.74,-.09,.68,.68,5]
-]
-function cloud(cx,cy,radius,hand,f,turn){
- c.save()
- for(let arm=0;arm<2;arm++)for(const [k,[angle,span,offset,width,opacity,tone]] of strands.entries()){
-  let seed=48317+arm*2131+k*487
-  const count=Math.floor(span*20),u0=angle+.36*arm
-  c.fillStyle=skyTones[tone]
-  for(let j=0;j<count;j++){
-   if(j%5===0)seed=(Math.imul(1664525,seed)+1013904223)>>>0
-   const noise=((seed>>>24)-128)/128,u=j/count,taper=4*u*(1-u)
-   const a=hand*(turn+u0+arm*2.86+j*.05)
-   const r=radius*(.07+.176*(u0+j*.05)+offset+.016*noise)*(arm?.86:1)
-   const x=cx+r*Math.cos(a),y=cy+.93*r*Math.sin(a)
-   const w=.46+width*taper*(1+.23*noise)
-   c.globalAlpha=f*opacity*(.24+.76*taper)*(arm?.63:1)*(.76+.24*noise)*clamp((x-89)/7,0,1)
-   c.beginPath();c.arc(x,y,w,0,tau);c.fill()
-  }
+// Read immutable paint patches at dial resolution, also in the enlarged preview.
+const paintPatches=new Map()
+function driftPaint(cx,cy,rx,ry,turn,f,phase){
+ const key=cx+':'+!!S.skyOnly,w=2*rx+1,h=2*ry+1,pad=8,stride=w+2*pad
+ if(!paintPatches.has(key)){
+  const base=document.createElement('canvas'),tile=document.createElement('canvas')
+  base.width=base.height=360;tile.width=w;tile.height=h
+  const ctx=base.getContext('2d'),pen=tile.getContext('2d')
+  drawBase(ctx,S.skyOnly)
+  const src=ctx.getImageData(cx-rx-pad,cy-ry-pad,stride,h+2*pad).data
+  paintPatches.set(key,{src,tile,pen,frame:pen.createImageData(w,h)})
  }
- c.restore()
+ const {src,tile,pen,frame}=paintPatches.get(key),dst=frame.data
+ const t=phase-Math.floor(phase),u=(t+.5)%1,weight=.5+.5*Math.cos(tau*t)
+ function sample(x,y,ch){
+  const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,k=(j*stride+i)*4+ch
+  return (1-b)*((1-a)*src[k]+a*src[k+4])+b*((1-a)*src[k+4*stride]+a*src[k+4*stride+4])
+ }
+ for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){
+  const nx=x/rx,ny=y/ry,r2=nx*nx+ny*ny
+  if(r2>=1)continue
+  const edge=clamp((1-r2)*2.1,0,1),k=turn*f*edge*edge*(3-2*edge)
+  const dx=-ny*k,dy=nx*k,X=x+rx+pad,Y=y+ry+pad,i=4*((y+ry)*w+x+rx)
+  for(let ch=0;ch<3;ch++){
+   const a=sample(X-dx*(t-.5),Y-dy*(t-.5),ch),b=sample(X-dx*(u-.5),Y-dy*(u-.5),ch)
+   dst[i+ch]=a+(b-a)*weight
+  }
+  dst[i+3]=255*edge
+ }
+ pen.putImageData(frame,0,0);c.drawImage(tile,cx-rx,cy-ry)
 }
 function skyStar(x,y,size,f,pulse){
  const r=1.25+size*f*(1+.055*pulse),h=r*1.76
@@ -148,9 +151,39 @@ function villageMask(skyOnly){
   const pixels=ctx.getImageData(0,0,360,360).data
   const mask=new Uint8Array(360*360)
   for(let i=0;i<mask.length;i++)mask[i]=pixels[4*i+1]>=24
-  villageMasks.set(skyOnly,mask)
+  villageMasks.set(skyOnly,{mask,pixels})
  }
  return villageMasks.get(skyOnly)
+}
+function nightLight(f,shift,pixels){
+ function wave(pos,span){
+  const d=((pos&255)-128)/span
+  return Math.max(0,1-d*d)**2
+ }
+ for(const [x,top,bottom,k] of skyFlow.strips){
+  c.fillStyle=['#73cef5','#72ada8','#ffcc80'][k]
+  for(let y=top;y<bottom;y++){
+   const i=4*(360*y+x),g=pixels[i+1]>>2,b=pixels[i+2]>>3
+   if(g<4||(k===0&&b<7)||(k===1&&(g>21||b>13)))continue
+   const edge=Math.min(4,y-top,bottom-1-y)
+   const a=k===0?wave(3*x+2*(y-top)-shift,65):k===1?wave(x-2*y-shift,76):wave(2*(x-181)+y-311-shift,72)
+   const grain=Math.min(32,k===0?g+b:k===1?2*g:g)
+   c.globalAlpha=f*a*edge*grain*(k===0?13:k===1?11:16)/4096
+   if(c.globalAlpha>.01)c.fillRect(x,y,1,1)
+  }
+ }
+ c.fillStyle='#ffe694'
+ for(const [x,y,rx,ry,delay] of skyFlow.panes){
+  const pulse=wave(delay-shift,86)
+  for(let j=-ry;j<=ry;j++)for(let h=-rx;h<=rx;h++){
+   const i=4*(360*(y+j)+x+h)
+   if(pixels[i]<48||pixels[i+1]<48||pixels[i]<=pixels[i+2])continue
+   const fall=64-48*(h*h/(rx*rx)+j*j/(ry*ry))
+   if(fall<=0)continue
+   c.globalAlpha=f*fall*(5+23*pulse)/2048
+   c.fillRect(x+h,y+j,1,1)
+  }
+ }
 }
 function landscape(f,t){
  if(!f)return
@@ -175,7 +208,8 @@ function landscape(f,t){
    }
   }
  }
- const shift=Math.round(256*t),mask=villageMask(!!S.skyOnly)
+ const shift=Math.round(256*t),{mask,pixels}=villageMask(!!S.skyOnly)
+ if(!S.skyOnly)nightLight(f,shift,pixels)
  for(const [top,bottom,x0,x1,x2,x3,light] of skyFlow.roofs){
   const h=bottom-top
   for(let y=top;y<bottom;y++){
@@ -194,17 +228,77 @@ function landscape(f,t){
 }
 function skyMotion(f,a){
  if(!f)return
- cloud(106,205,26,-1,f,a+.45+.18*Math.sin(a))
- cloud(277,173,38,1,f,a+2.15)
  skyStar(108,119,9.2,f,Math.sin(a));skyStar(95,75,6.4,f,Math.cos(a))
  skyStar(136,52,4.6,f,-Math.sin(a));skyStar(87,151,3.7,f,-Math.cos(a))
+}
+function starReading(x,value,unit){
+ const right=unit==='A',valid=value!=='--'
+ const accent=!valid?'#b6c7d7':right?'#62e6ff':'#ffcc54'
+ const face=!valid?accent:right?'#d3f8ff':'#ffedb2'
+ c.save();c.translate(x,263);c.scale(57,18)
+ const wash=c.createRadialGradient(0,0,0,0,0,1)
+ wash.addColorStop(0,'#03152ca0');wash.addColorStop(1,'#03152c00')
+ circle(0,0,1,wash);c.restore()
+ c.save()
+ let size=25,w
+ for(;size>=13;size--){
+  c.font='700 '+size+'px Arial'
+  w=c.measureText(value).width
+  if(w<=87)break
+ }
+ txt(value,x-9,263,size,face)
+ txt(unit,x+w/2+3,266,17,accent)
+ c.restore()
+ if(right)star(180,277,6,gold)
+}
+const windTiles=new Map()
+function paintedWind(q,angle){
+ if(!q)return
+ const key=!!S.skyOnly
+ if(!windTiles.has(key)){
+  const tile=document.createElement('canvas')
+  tile.width=360;tile.height=264
+  const ctx=tile.getContext('2d')
+  windTiles.set(key,{tile,ctx,frame:ctx.createImageData(360,264),xy:new Float32Array(skyFlow.wind.length*2)})
+ }
+ const {tile,ctx,frame,xy}=windTiles.get(key),dst=frame.data,src=villageMask(key).pixels
+ const ca=q*Math.cos(angle)/32,sa=q*Math.sin(angle)/32
+ for(let i=0;i<skyFlow.wind.length;i++){
+  const [ax,ay,bx,by]=skyFlow.wind[i]
+  xy[2*i]=ca*ax+sa*bx;xy[2*i+1]=ca*ay+sa*by
+ }
+ for(let y=0;y<264;y++){
+  const h=(y%4)/4
+  let dx=0,dy=0
+  for(let i=1;i<=90;i++){
+   const n=2*((y>>2)*91+i)
+   const ex=(1-h)*xy[n]+h*xy[n+182],ey=(1-h)*xy[n+1]+h*xy[n+183]
+   if(dx||dy||ex||ey)for(let r=0;r<4;r++){
+    const x=4*(i-1)+r,X=x+dx+(ex-dx)*r/4,Y=y+dy+(ey-dy)*r/4
+    if(X<0||X>=359||Y<0||Y>=359)continue
+    const a=X-(X|0),b=Y-(Y|0),k=4*((Y|0)*360+(X|0)),o=4*(y*360+x)
+    for(let ch=0;ch<3;ch++){
+     const m=k+ch
+     dst[o+ch]=(1-b)*((1-a)*src[m]+a*src[m+4])+b*((1-a)*src[m+1440]+a*src[m+1444])
+    }
+    dst[o+3]=255
+   }
+   dx=ex;dy=ey
+  }
+ }
+ ctx.putImageData(frame,0,0);c.drawImage(tile,0,0)
 }
 function home(){
  const v=S.links.ctrl?S.speed:null,q=Math.min(1,(v||0)/S.effect),t=S.time
  drawBase(c,S.skyOnly)
  const a=S.skyAngle??t
+ paintedWind(q,a)
  landscape(q,a/tau)
- sun(237,93,q,q?a:0)
+ if(q){
+  driftPaint(120,192,31,34,-10,q,a/tau)
+  driftPaint(274,169,43,38,14,q,a/tau+.27)
+ }
+ sun(237,93,q,q?a:0,.75)
  skyMotion(q,a)
  if(S.skyOnly)return
  if(v!==null){
@@ -220,8 +314,8 @@ function home(){
   sig(1,131,100,26,24);txt(v?'2':'P',161,100,25)
   digits(v,180,178,v>=100?80:88)
  }else txt('--',180,178,66,cream)
- txt(S.links.bms?(S.soc?'76 %':volts+' V'):'--',116,266,23)
- txt(S.links.bms?(v===null?'--':(v?18.4:0).toFixed(1)+' A'):'--',241,266,23)
+ starReading(118,S.links.bms?(S.soc?'76':String(volts)):'--',S.soc?'%':'V')
+ starReading(240,S.links.bms&&v!==null?(v?18.4:0).toFixed(1):'--','A')
  for(const [k,x] of [['ctrl',117],['bms',243]]){badge(k,x,306);zone(x-26,282,57,47,k)}
  if(S.fault&&S.links.ctrl)txt('电机温度高',180,303,14,coral)
 }

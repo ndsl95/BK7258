@@ -1,6 +1,6 @@
 """Build one fixed-layout round dashboard U2 package and its paired AP header."""
 import argparse
-import json
+from theme_catalog import metadata
 import re
 import struct
 import zlib
@@ -31,11 +31,7 @@ def indexed(folder, name, size, colors=256):
 
 
 def pack(theme, output, ap, installer=False):
-    if theme not in (1, 32, 40) and not 43 <= theme <= 108:
-        raise ValueError(theme)
-    folder = ROOT / 'doc/round66/assets' / str(theme)
-    m = json.loads((folder / 'theme.json').read_text())
-    assert m['id'] == theme
+    folder, m = metadata(theme)
     payload = bytearray()
     views = []
 

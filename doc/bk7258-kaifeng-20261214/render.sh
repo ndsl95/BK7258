@@ -23,7 +23,7 @@ typedef struct {struct {int cmd;} hdr; uint32_t param1,param2;} mb_chnl_cmd_t;
 #define mb_chnl_open(...) 0
 #define mb_chnl_ctrl(...) 0
 EOF
-gcc -include stdlib.h -Dpsram_malloc=malloc -Dpsram_realloc=realloc -g -O1 -I"$wd/lvgl" -I"$wd" -I"$ap" -I. -DLV_CONF_INCLUDE_SIMPLE -DDASHBOARD_KAIFENG -DKF_HOST -DDASHBOARD_PCB1_2 -DDASHBOARD_BMS_NOR -ffunction-sections -Wl,--gc-sections render.c "$wd/lvgl/src/stdlib/lv_mem.c" "$wd/liblv.a" -lm -o "$wd/render-kf"
+gcc -include stdlib.h -Dpsram_malloc=malloc -Dpsram_realloc=realloc -g -O1 -I"$wd/lvgl" -I"$wd" -I"$ap" -I. -DLV_CONF_INCLUDE_SIMPLE -DDASHBOARD_KAIFENG -DKF_HOST -DDASHBOARD_PCB1_2 -DDASHBOARD_BMS_NOR -ffunction-sections -Wl,--gc-sections render.c ${ROUND_MOTION_SOURCE:+"$ap/themes/001-starry-night/motion.c"} "$wd/lvgl/src/stdlib/lv_mem.c" "$wd/liblv.a" -lm -o "$wd/render-kf"
 mkdir -p board
 cd board
 "$wd/render-kf"

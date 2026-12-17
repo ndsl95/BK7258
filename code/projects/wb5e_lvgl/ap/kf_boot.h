@@ -9,7 +9,7 @@ static void kf_boot_digit(int x,int y,unsigned digit){
  }
 }
 #if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1)
-#include "starry_round.h"
+#include "themes/001-starry-night/dial.h"
 #endif
 static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
 #ifdef ROUND66

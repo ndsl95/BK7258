@@ -102,10 +102,17 @@ static void gauge(void){
 #endif
 }
 
+#if defined(DASHBOARD_STARRY_FIVE) && ROUND_THEME_ID==1
+#include "themes/001-starry-night/readings.h"
+#endif
 static void reading(int x,int y,int size,const char *s,const char *unit){
+#if defined(DASHBOARD_STARRY_FIVE) && ROUND_THEME_ID==1
+ star_reading(x,s,unit);
+#else
  char value[26];snprintf(value,sizeof value,"%s %s",s,unit);
  if(strlen(s)>5)size=size*4/5;
  text(x,y,size,r_meta[PALE]?INK:WHITE,r_meta[PALE]?WHITE:INK,value);
+#endif
 }
 static void home(void){
  const uint16_t *m=r_meta;

@@ -2,6 +2,10 @@
 
 路径从仓库根目录算起。先看本次任务对应的行，再打开相关文件核对。**同一项变更涉及的说明、图片和代码尽量一起提交。** 纯内部调整且用户可见行为不变时，无需重写首页。
 
+## 固件开发入口
+
+先看 [代码目录与测试](../../code/README.md)。新增外置主题时核对 `code/scripts/theme_catalog.py`、资源描述、固件绘制实现及主机检查。修改 AP 编译依赖时检查 `ap/cmake/sources.cmake`。协议实现和构建产物不进仓库。
+
 ## 改了什么，跟着改哪里
 
 | 本次变化 | 直接维护的文件 | 同步检查 |
@@ -19,9 +23,9 @@
 - **制作方式与验证进度分开记。** 作者确认首批 42 套中，**32 富春山居图、40 凯风快晴**由作者手动调整，其余 40 套为 AI 自动生成。**01 星月夜**是 AI 生成且已上板的例子。后续以作者确认及实际验证记录为准，不能从上板、提交者或文件时间推断制作方式。
 - 新主题编号至少两位。先查 `doc/showcase/themes/gallery/` 的首批 42 套和 [43～108 号主题](../showcase/round66/README.md)，取未占用的新号。调整已有主题保留编号。同一主题在首页图库中只展示一次。移入已上板组时从预览组移除，同时改组标题、总数和图注。
 - 43～108 号从本地 LVGL 模拟结果导出。[公开图鉴](../showcase/round66/README.md)的 `home/` 存[首页动图](../round66-motion/README.md)（编号.png）及原版静帧（编号.webp），`sheets/` 存分组图和总览，`index.html` 内嵌离线预览。[逐套下载索引](../releases/round66.md)关联 GitHub Release 附件，校验清单在 `releases/Round<编号>/SHA256SUMS`，目录编号沿用原图编号，附件名用三位编号。[车速指针](../showcase/round66/README.md#车速指针)的图案由 `code/scripts/round66_pointers.cjs` 生成，`round66_pointer.h` 绘制，`doc/round66-pointers/` 存边界检查和放大对照。53 套指针版更新后，原版校验保留在对应目录的 `original-20261217/SHA256SUMS`。状态图标对照见同目录 `signals-*.png`。仪表代码为 `round66.h`、`round66_motion.h` 和 `round66_icons.h`，主题资源在 `doc/round66/assets/`，构建流程见[动效说明](../round66-motion/README.md#生成与核对)。原图 ZIP 在 `doc/round66/gallery/`，只收录 PNG。更新时同步核对编号、分类、页面顺序和下载内容，保留首批 39 套 APNG。
-- 星月夜五页试用版见 [操作和构建](../starry-five/firmware/README.md)。页面逻辑在 `starry_five.h`，主机测试用 `ROUND_HOST_ID=1`，流动星空版由 `doc/starry-five/flow.cjs` 同步生成交互稿用的路径和固件用的 `starry_flow.h`。本地包单放 `firmware/starry-five/flow/`，固件动图见 `doc/starry-five/firmware/1.png` 和 `attitude.png`，纯背景和局部见 `doc/starry-five/sky.png` 和 `village.png`。校验存入 `releases/StarryNight/20261218-flow/`，首版五页校验保留在 `20261217-five/`。八页版附件和校验仍对应原发布记录。
+- 星月夜五页试用版见 [操作和构建](../starry-five/firmware/README.md)。页面逻辑在 `ui/five_page/navigation.h`，主机测试用 `ROUND_HOST_ID=1`，流动星空版由 `doc/starry-five/flow.cjs` 同步生成交互稿用的路径和固件用的 `themes/001-starry-night/generated/flow.inc`。本地包单放 `firmware/starry-five/flow/`，固件动图见 `doc/starry-five/firmware/1.png` 和 `attitude.png`，纯背景和局部见 `doc/starry-five/sky.png` 和 `village.png`。校验存入 `releases/StarryNight/20261218-flow/`，首版五页校验保留在 `20261217-five/`。八页版附件和校验仍对应原发布记录。
 - 首页 39 套设计预览使用 `doc/showcase/themes/gallery/NN.png`（循环 APNG），同编号的 `NN.webp` 保留为早期静态图。修改动效后按[导出说明](../bk7258-motion-gallery-20261214/README.md#首页动态图库)更新对应 PNG，核对动画播放、透明边缘和编号。凯风快晴静帧用 `doc/showcase/themes/kaifeng.png`，星月夜旧版静帧用 `doc/showcase/themes/starry.png`。星月夜已撤下旧八页图，`doc/starry-20261217/` 保留资源脚本和历史版本入口。校验清单按日期存入 `releases/StarryNight/` 子目录。旧六页版的实板记录与新版分开。保留图鉴原稿 `gallery/40.webp`、`gallery/32.webp` 和 `gallery/01.webp` 作对照。**页码与主题编号是两套编号。**
-- 富春山居图、凯风快晴两套作者手调主题的新版各用一张三列表，保持和星月夜相同的五页顺序。动图、箭头图、构建和验证见 [五页版](../landscape-five/README.md)。编译编号为 32、40，交互共用 `starry_five.h`，动效在 `landscape_five.h` 和 `kaifeng.c`。校验按主题存到 `releases/Fuchun/20261218-five/` 和 `releases/Kaifeng/20261218-five/`。同步检查首页、操作图解、调整对照与版本记录。
+- 富春山居图、凯风快晴两套作者手调主题的新版各用一张三列表，保持和星月夜相同的五页顺序。动图、箭头图、构建和验证见 [五页版](../landscape-five/README.md)。编译编号为 32、40，交互共用 `ui/five_page/navigation.h`，动效在 `themes/landscape/motion.h` 和 `kaifeng.c`。校验按主题存到 `releases/Fuchun/20261218-five/` 和 `releases/Kaifeng/20261218-five/`。同步检查首页、操作图解、调整对照与版本记录。
 - 历史富春六页、凯风八页的 GIF 和静帧保留在原路径，仅供旧版构建、实板记录和操作对照。
 - `01-18.webp` 和 `19-42.webp` 是首批六页设计长图，位于 `doc/showcase/themes/`。第二张的行号加 18 才是主题编号。新增主题不会自动进入旧长图，按实际收录范围标注。
 
