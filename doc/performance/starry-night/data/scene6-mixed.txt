@@ -1,0 +1,24 @@
+DASH_TEST scenario=4 ap_core=1
+DASH_SCAN busy=1
+DASH_SCAN busy=0
+DASH_SCAN busy=1
+DASH_SCAN busy=0
+LATENCY irq_gap_us n=596 p50=16844 p95=19281 p99=26344 max=31906 over25=8 streak=1
+TRACE matched=596/597 tick_irq_us p50=17719 p95=21219 p99=25718 max=28688 acquire_max=10282 draw_max=18219 changes=595 delayed_changes=20 input_max=28688 reusable=20
+TAP_RESULT mode=4 ready=1 us=10009313 sent=597 n=597 draw=7390 bg=1199 lcdms=6383
+DUAL cpu=1 bg=288 unique=116 detail=288 late=20 worker_us=23914 switches=33 reused=172 blended=26 peak=109843 dma=192
+CACHE direct=597 hits=43 misses=131 reads=330 retries=0 errors=0 check=1
+TAP_DONE mode=4
+DASH_TEST scenario=0 ap_core=1
+DASH_TEST scenario=4 ap_core=1
+DASH_SCAN busy=1
+DASH_SCAN busy=0
+DASH_SCAN busy=1
+DASH_SCAN busy=0
+LATENCY irq_gap_us n=597 p50=16812 p95=19063 p99=26188 max=31156 over25=7 streak=1
+TRACE matched=597/598 tick_irq_us p50=17781 p95=24063 p99=26563 max=27844 acquire_max=10344 draw_max=17407 changes=596 delayed_changes=17 input_max=27875 reusable=17
+TAP_RESULT mode=4 ready=1 us=10002594 sent=598 n=598 draw=7675 bg=1413 lcdms=6343
+DUAL cpu=1 bg=291 unique=117 detail=291 late=17 worker_us=24153 switches=32 reused=174 blended=44 peak=109843 dma=145
+CACHE direct=598 hits=58 misses=122 reads=540 retries=0 errors=0 check=1
+TAP_DONE mode=4
+DASH_TEST scenario=0 ap_core=1
