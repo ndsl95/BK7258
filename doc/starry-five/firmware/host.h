@@ -13,6 +13,39 @@ static void capture(int id){refresh(current);frame(page[current].root,id);}
 static void wheel(int step){input(step,false,-1,0,false);}
 static void tap(int x,int y){star_queue_touch(current,x,y,false);}
 static void hold(void){input(0,true,-1,0,false);assert(current==1&&sf.focus<0&&!sf.cal&&!sf.fault&&vent_draft==-1);}
+#if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
+static void check_painted_sky(void){
+ static pixel first[360*360];
+ int save=speed;float t=phase;
+ dst=page[1].buf;
+ for(int v=-1;v<=0;v++){
+  speed=v;memcpy(dst,paper,sizeof first);atmosphere();assert(!memcmp(dst,paper,sizeof first));
+ }
+ speed=80;
+#if ROUND_THEME_ID==40
+ for(int j=0;j<110;j++)volcano_step(40);
+ assert(pressure>1);
+ speed=72;volcano_step(40);assert(pressure>1);
+ speed=71;for(int j=0;j<40;j++)volcano_step(40);
+ assert(pressure<1);
+#endif
+ int high=0,low=0;
+ for(int frame=0;frame<72;frame++){
+  memcpy(dst,paper,sizeof first);phase=frame/72.f;atmosphere();
+  if(!frame)memcpy(first,dst,sizeof first);
+  if(frame==18)for(int j=0;j<360*360;j++)if(first[j]!=dst[j]){
+   if(j<130*360)high++;
+   if(j>190*360)low++;
+  }
+#if ROUND_THEME_ID==32
+  for(int y=244;y<262;y++)assert(!memcmp(dst+360*y+213,paper+360*y+213,52*sizeof(pixel)));
+#endif
+ }
+ printf("Landscape %d: %d upper and %d lower pixels changed\n",ROUND_THEME_ID,high,low);
+ assert(high>120&&low>100);
+ speed=save;phase=t;refresh(1);
+}
+#else
 static void check_painted_sky(void){
  static pixel sky[360*360];
  int prior=speed;float old_phase=phase;
@@ -56,6 +89,7 @@ static void check_painted_sky(void){
  speed=prior;phase=old_phase;refresh(1);
  puts("PASS stationary, missing speed, capped sky, two moving clouds and clean deceleration");
 }
+#endif
 static int test_starry(void){
  check_painted_sky();
  bms_sample_t cells_data={.count=32,.soc=76,.pack_mv=105250,.spread_mv=18,.deciamps=184,.low_index=17,.high_index=27};
@@ -148,6 +182,6 @@ static int test_starry(void){
  assert(star_brightness()==10);tap(224,301);assert(star_brightness()==90);
  wheel(0);for(int i=0;i<4;i++)wheel(1);
  assert(star_brightness()==100);star_queue_touch(current,133,301,true);assert(current==1&&star_brightness()==90);
- puts("PASS Starry five-page wheel, touch, hold, links, preferences, IMU, missing data and fault states");
+ puts("PASS five-page wheel, touch, hold, links, preferences, IMU, missing data and fault states");
  return 0;
 }

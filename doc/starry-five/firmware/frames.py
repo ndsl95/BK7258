@@ -2,8 +2,13 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 import sys, gzip
-out=Path(__file__).resolve().parent/'frames'
-out.mkdir(exist_ok=True)
+import os
+theme=os.environ.get("ROUND_HOST_ID","1")
+folder=Path(__file__).resolve().parent
+if theme in ("32","40"):
+    folder=folder.parents[1]/"landscape-five"/theme
+out=folder/'frames'
+out.mkdir(parents=True,exist_ok=True)
 mask=Image.new('L',(360,360))
 ImageDraw.Draw(mask).ellipse((0,0,359,359),fill=255)
 for name in ('startup','attitude'):

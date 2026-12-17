@@ -917,7 +917,7 @@ static void wb5e_start(void)
     LOGI("KF_SPLASH sent=%u\r\n", (unsigned)display_frames_sent());
     if (!kf_boot_read()) return;
 #ifdef DASHBOARD_STARRY_FIVE
-    LOGI("DASH_THEME starry top=5 order=1,2,5,7,6 assets=U2\r\n");
+    LOGI("DASH_THEME %s top=5 order=1,2,5,7,6 assets=U2\r\n",star_theme_name());
 #else
     LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=U2 vent_default=%u\r\n",VENT_DEFAULT);
 #endif

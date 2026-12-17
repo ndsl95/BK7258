@@ -1,5 +1,7 @@
 # 40 凯风快晴 · 火山版
 
+> 本页保留旧版实板记录。新版已改用[五页导航与独立资源](../landscape-five/README.md)，请按[新版烧录步骤](../releases/flashing.md#富春与凯风五页版)操作。
+
 [主题图库](../../README.md#主题图库) · [操作图解](../showcase/guide.md) · [编译与烧录](../releases/flashing.md)
 
 2026-12-15，PCB1_2，ST77916 360 × 360 圆屏。沿用[图鉴 40 号](../showcase/themes/gallery/40.webp)。以下是主机运行固件绘制代码生成的模拟画面。在线设备、温度和电芯读数均为测试数据。

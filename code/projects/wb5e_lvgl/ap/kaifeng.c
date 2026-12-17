@@ -240,14 +240,15 @@ static void number(int x,int y,int v,int w,int h){
  char buf[12];snprintf(buf,sizeof buf,"%d",v);x-=strlen(buf)*w/2;
  for(char *p=buf;*p;p++,x+=w){
   int base=(*p-'0')*82;
-#if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1)
+#if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1 || ROUND_THEME_ID==32)
   /* A thin ink contour keeps the light numerals clear of the painted stars. */
-  if(r_meta[0]==1)for(int j=0;j<h;j++){
+  if(r_meta[0]==1 || (r_meta[0]==32 && dst!=page[1].buf))for(int j=0;j<h;j++){
    int row=j*100/h*820+base;
    for(int i=0;i<w;i++)if(nib(kf_digits,row+i*82/w)){
     int u=x+i,v=y-h/2+j;
-    putpixel(u-1,v,INK);putpixel(u+1,v,INK);putpixel(u,v-1,INK);putpixel(u,v+1,INK);
-    if(h>60){putpixel(u-2,v,INK);putpixel(u+2,v,INK);putpixel(u,v-2,INK);putpixel(u,v+2,INK);}
+    pixel edge=r_meta[0]==32?WHITE:INK;
+    putpixel(u-1,v,edge);putpixel(u+1,v,edge);putpixel(u,v-1,edge);putpixel(u,v+1,edge);
+    if(h>60&&r_meta[0]==1){putpixel(u-2,v,INK);putpixel(u+2,v,INK);putpixel(u,v-2,INK);putpixel(u,v+2,INK);}
    }
   }
 #endif
@@ -308,7 +309,7 @@ static int speed,gear=255,soc=-2,volts,amps;
 static bool left,right,has_v,has_a,paused,dirty=true;
 static hyperx_beam_t beam;
 static uint32_t elapsed;
-#ifndef ROUND66
+#if !defined(ROUND66) || ROUND_THEME_ID==40
 static float pressure,history[80];
 static unsigned hist;
 #endif
@@ -325,7 +326,36 @@ static void glow(int x,int y,int r,pixel col,int weight){
  }
 }
 static unsigned randomish(unsigned n){n=n*747796405u+2891336453u;n=((n>>((n>>28)+4))^n)*277803737u;return (n>>22)^n;}
-#ifndef ROUND66
+#if !defined(ROUND66) || ROUND_THEME_ID==40
+static bool volcano_step(uint32_t dt){
+ static bool latched,erupting;
+ static unsigned tail,remain;
+ if(speed<0){latched=false;pressure=0;tail=0;memset(history,0,sizeof history);}
+#if ROUND_THEME_ID==40
+ if(speed<=0){latched=false;pressure=0;remain=tail=0;memset(history,0,sizeof history);return false;}
+#endif
+ bool prior=latched;
+ static int last_limit;
+ int limit=vent_speed();
+ if(limit!=last_limit){latched=false;last_limit=limit;}
+ latched=speed>=limit||(latched&&speed>limit-VENT_RELEASE);
+ float goal=latched?1.08f+.27f*clamp01((speed-limit)/fminf(28.f,160.f-limit)):.98f*clamp01((float)speed/limit);
+
+ remain+=dt;
+ while(remain>=40){
+  remain-=40;
+  float delta=goal-pressure;
+  pressure+=fminf(.0152f,fmaxf(-.0184f,delta*.31f));
+  hist=(hist+1)%80;history[hist]=pressure;
+ }
+ if(pressure>.1f)tail=3100;else tail=tail>dt?tail-dt:0;
+ if(prior!=latched)BK_LOGI("kf","KF_VENT target=%d speed=%d level=%d limit=%d\r\n",latched,speed,(int)(pressure*100),limit);
+ if((pressure>=1)!=erupting){
+  erupting=pressure>=1;
+  BK_LOGI("kf","KF_ERUPTION active=%d level=%d speed=%d\r\n",erupting,(int)(pressure*100),speed);
+ }
+ return tail!=0;
+}
 static float past(int ms){return history[(hist+80-(ms/40)%80)%80];}
 static void volcano(void){
  if(speed<0)return;
@@ -448,29 +478,8 @@ static void tick(lv_timer_t *timer){
  if(paused)return;
  uint32_t dt=lv_tick_elaps(last_tick);last_tick=lv_tick_get();
  if(dt>160)dt=160;
- static bool latched,erupting;
- static unsigned tail,remain;
- if(speed<0){latched=false;pressure=0;tail=0;memset(history,0,sizeof history);}
- bool prior=latched;
- static int last_limit;
- int limit=vent_speed();
- if(limit!=last_limit){latched=false;last_limit=limit;}
- latched=speed>=limit||(latched&&speed>limit-VENT_RELEASE);
- float goal=latched?1.08f+.27f*clamp01((speed-limit)/fminf(28.f,160.f-limit)):.98f*clamp01((float)speed/limit);
  unsigned old=elapsed;elapsed+=dt;
- remain+=dt;
- while(remain>=40){
-  remain-=40;
-  float delta=goal-pressure;
-  pressure+=fminf(.0152f,fmaxf(-.0184f,delta*.31f));
-  hist=(hist+1)%80;history[hist]=pressure;
- }
- if(pressure>.1f)tail=3100;else tail=tail>dt?tail-dt:0;
- if(prior!=latched)BK_LOGI("kf","KF_VENT target=%d speed=%d level=%d limit=%d\r\n",latched,speed,(int)(pressure*100),limit);
- if((pressure>=1)!=erupting){
-  erupting=pressure>=1;
-  BK_LOGI("kf","KF_ERUPTION active=%d level=%d speed=%d\r\n",erupting,(int)(pressure*100),speed);
- }
+ bool tail=volcano_step(dt);
  if(dirty||tail||((left||right)&&((old%1060<590)!=(elapsed%1060<590))))refresh(1);
  dirty=false;
 }

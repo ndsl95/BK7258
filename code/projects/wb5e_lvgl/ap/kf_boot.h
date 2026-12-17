@@ -19,6 +19,25 @@ static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
   dst[y*360+x]=boot_colors[boot_pixels[y*2/3*240+x*2/3]];
 #if ROUND_THEME_ID==1
  star_boot(percent,elapsed);
+#elif ROUND_THEME_ID==32
+ // Ink birds cross the open sky above the mist as the NOR reader advances.
+ for(int j=0;j<5;j++){
+  int x=84+percent*3/2-j*12,y=62+j*5;
+  int wing=(elapsed/100+j)%6-3;
+  stroke(x-5,y-2+wing,x,y,1,RGB(0x463826));
+  stroke(x,y,x+5,y-3+wing,1,RGB(0x463826));
+ }
+#elif ROUND_THEME_ID==40
+ // Morning light grows over the skyline. No U2 access before verification.
+ int cy=86-(int)percent/3;
+ for(int j=-23;j<=23;j++){
+  int w=(int)sqrtf(529-j*j);
+  rect(138-w,cy+j,2*w+1,1,mix(GOLD,RGB(0xdf4023),(j+23)*28/46));
+ }
+ for(int j=0;j<4;j++){
+  int x=93+percent/4+8*j;
+  stroke(x,76+4*j,x+34,76+4*j,2,WHITE);
+ }
 #endif
  for(int y=229;y<313;y++)for(int x=62;x<298;x++){
   pixel *p=dst+y*360+x;
