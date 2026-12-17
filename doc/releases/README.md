@@ -2,6 +2,17 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
+## 2026-12-18 · 富春山居图与凯风快晴五页版
+
+[GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) · [按键、动图与构建](../landscape-five/README.md) · [烧录步骤](flashing.md#富春与凯风五页版)
+
+| 主题 | 独立固件 | 界面 | 校验 |
+| --- | --- | --- | --- |
+| 32 富春山居图 | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) | [动态预览](../landscape-five/32/32.png) · [操作图](../landscape-five/32/navigation.png) | [SHA-256](../../releases/Fuchun/20261218-five/SHA256SUMS) |
+| 40 凯风快晴 | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip) | [动态预览](../landscape-five/40/40.png) · [操作图](../landscape-five/40/navigation.png) | [SHA-256](../../releases/Kaifeng/20261218-five/SHA256SUMS) |
+
+适用 PCB1_2、ST77916、16 MiB PSRAM 和 8 MiB U2。每套均含配套资源安装器和运行固件。两份公开 ZIP 及包内文件均已下载核验。SDK 编译和 LVGL 主机模拟通过，尚未上板或实车验证。
+
 ## 2026-12-18 · 01 星月夜五页流动星空版
 
 [下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-flow-pcb1-2-20261218) · [动态预览](../starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261218-flow/SHA256SUMS) · [安装步骤](flashing.md#星月夜五页版)
