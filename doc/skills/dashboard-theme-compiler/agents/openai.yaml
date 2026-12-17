@@ -1,0 +1,4 @@
+interface:
+  display_name: "仪表主题预渲染编译"
+  short_description: "将原画和动效编译成可校验的图块、精灵与统一绘制表并做像素回归"
+  default_prompt: "请用 $dashboard-theme-compiler 追踪星月夜刻度改动会影响哪些资源，在独立输出中重建并逐帧对照。"

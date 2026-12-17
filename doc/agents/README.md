@@ -4,6 +4,9 @@
 
 ## 固件开发入口
 
+[仪表开发技能索引](../skills/README.md) · [星月夜双核仪表接手指南](../performance/starry-night/README.md) · [性能基准与日志](../performance/starry-night/benchmarks.md)
+
+
 先看 [代码目录与测试](../../code/README.md)。新增外置主题时核对 `code/scripts/theme_catalog.py`、资源描述、固件绘制实现及主机检查。修改 AP 编译依赖时检查 `ap/cmake/sources.cmake`。协议实现和构建产物不进仓库。
 
 ## 改了什么，跟着改哪里

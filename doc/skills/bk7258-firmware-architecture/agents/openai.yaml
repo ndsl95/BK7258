@@ -1,0 +1,4 @@
+interface:
+  display_name: "BK7258 固件架构与交付"
+  short_description: "规划公共引擎和主题边界，核对编译开关、资源布局与公开交付范围"
+  default_prompt: "请用 $bk7258-firmware-architecture 核对主题专用代码、公共引擎和 SDK 补丁的边界，给出最小改动与回归矩阵。"

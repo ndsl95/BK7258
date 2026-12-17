@@ -1,0 +1,58 @@
+overflows=0
+overflows=0
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=517 start_to_irq=10543 irq_to_task=20 stop=25 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10016468 sent=600 n=601 draw=9942 bg=43 lcdms=6295
+QPROBE n=600 start_to_irq=10543 irq_to_task=22 stop=23 us/frame irqs=4
+TIMING hud=9358 submit=580
+DUAL cpu=1 bg=301 unique=175 detail=301 late=0 worker_us=23093 switches=6
+CACHE direct=601 hits=173 misses=19 reads=258 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=76 start_to_irq=10547 irq_to_task=18 stop=24 us/frame irqs=4
+TAP_RESULT mode=3 ready=1 us=10000782 sent=600 n=600 draw=9380 bg=42 lcdms=6334
+QPROBE n=600 start_to_irq=10543 irq_to_task=21 stop=23 us/frame irqs=4
+JITTER spans_milli=110,110,110 peak_step_milli=1090
+TIMING hud=8912 submit=464
+DUAL cpu=1 bg=300 unique=127 detail=300 late=0 worker_us=23127 switches=2
+CACHE direct=600 hits=194 misses=5 reads=362 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=2x leg=2500 ms
+overflows=0
+QPROBE n=76 start_to_irq=10547 irq_to_task=22 stop=23 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10016750 sent=601 n=601 draw=9967 bg=44 lcdms=6281
+QPROBE n=601 start_to_irq=10547 irq_to_task=20 stop=24 us/frame irqs=4
+TIMING hud=9385 submit=578
+DUAL cpu=1 bg=300 unique=170 detail=300 late=0 worker_us=23260 switches=12
+CACHE direct=601 hits=132 misses=28 reads=508 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=77 start_to_irq=10546 irq_to_task=19 stop=23 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10000782 sent=600 n=600 draw=9820 bg=39 lcdms=6294
+QPROBE n=600 start_to_irq=10546 irq_to_task=20 stop=23 us/frame irqs=4
+TIMING hud=9287 submit=530
+DUAL cpu=1 bg=300 unique=175 detail=300 late=0 worker_us=23102 switches=6
+CACHE direct=600 hits=183 misses=6 reads=639 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=78 start_to_irq=10542 irq_to_task=19 stop=26 us/frame irqs=4
+TAP_RESULT mode=3 ready=1 us=10016750 sent=600 n=601 draw=9368 bg=43 lcdms=6337
+QPROBE n=600 start_to_irq=10544 irq_to_task=20 stop=23 us/frame irqs=4
+JITTER spans_milli=230,216,110 peak_step_milli=1092
+TIMING hud=8893 submit=471
+DUAL cpu=1 bg=301 unique=130 detail=301 late=0 worker_us=23110 switches=2
+CACHE direct=601 hits=194 misses=5 reads=742 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+overflows=0

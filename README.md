@@ -120,6 +120,8 @@
 
 ### AI 自动生成的 39 套设计预览
 
+[圆屏开发 Skills](doc/skills/README.md) · [星月夜双核渲染与性能优化案例](doc/performance/starry-night/README.md)
+
 **这 39 套预览由 AI 使用[圆屏仪表设计 Skill（`round-dashboard-ui`）](doc/skills/round-dashboard-ui/SKILL.md) 自动实现，再由项目作者通过 Vibe Coding 逐轮调整。**
 
 Skill 指导 AI 根据原画留白安排读数，沿画面轮廓布置刻度，并让景物随车速变化。以《奔马图》为例，AI 先把车速放在左下角，给马身留出空间。作者再用截图圈注和自然语言提出修改，AI 据此改写动画代码，让马蹄落地扬尘、蹬地飞墨。

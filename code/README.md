@@ -2,6 +2,8 @@
 
 从仓库根目录执行下面的命令。先看 [硬件与构建依赖](../doc/releases/flashing.md)，准备独立的 Beken SDK 工作目录。原有 `build.sh` 入口继续支持早期工程。
 
+[双核渲染实验与验证步骤](../doc/performance/starry-night/reproduction.md) · [固件开发技能索引](../doc/skills/README.md)
+
 ## 选一套主题
 
 [主题目录工具](scripts/theme_catalog.py)覆盖 PCB1_2 外置 NOR 工程的 69 套主题。01、32、40 用五页导航，43–108 沿用八页。其他画廊作品保留原流程。编号在命令行可写成 001 或 1。

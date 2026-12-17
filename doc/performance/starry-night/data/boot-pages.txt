@@ -1,0 +1,27 @@
+I(1105):KF_NOR rc=0 bytes=526848 crc=501eb7a2 ms=389 hz=20000000
+I(1184):FIRST_HOME_FRAME sent, backlight=P24
+I(2690):DETAIL_READY smooth=1 bytes=1839568
+I(2707):RIM_READY planes=2069 bytes=539976
+I(2725):DUAL_WORKER cpu=2
+I(2725):TAP_READY bytes=919464 retries=0 ms=1543 sent=16
+I(2872):TAP_CHECK mismatch=0
+KF_PSRAM display_total=11993088 free=3327008 largest=3327008 heap_total=2752512 free=763664 min=763664
+DASH_FRAMES sent=3838 perf_monitor=0
+DASH_PAGE page=2 ap_core=0 source=cli
+DASH_PAGE page=5 ap_core=0 source=cli
+DASH_PAGE page=7 ap_core=0 source=cli
+KF_IMU frames=28 fresh=1 xyz=95,123,1104 valid=1 roll=-1 pitch=0
+KF_IMU frames=55 fresh=1 xyz=96,121,1110 valid=1 roll=-1 pitch=0
+DASH_PAGE page=6 ap_core=0 source=cli
+DASH_PAGE page=2 ap_core=0 source=cli
+DASH_PAGE page=5 ap_core=0 source=cli
+DASH_PAGE page=7 ap_core=0 source=cli
+KF_IMU frames=109 fresh=1 xyz=97,118,1103 valid=1 roll=0 pitch=0
+KF_IMU frames=136 fresh=1 xyz=91,126,1109 valid=1 roll=-1 pitch=0
+DASH_PAGE page=6 ap_core=0 source=cli
+DASH_PAGE page=1 ap_core=0 source=cli
+KF_PSRAM display_total=11993088 free=2133232 largest=2133232 heap_total=2752512 free=763664 min=763664
+DASH_FRAMES sent=4139 perf_monitor=0
+TAP_STATUS ready=1 stage=99 live=1 test=0
+KF_PSRAM display_total=11993088 free=2133232 largest=2133232 heap_total=2752512 free=763664 min=763664
+DASH_FRAMES sent=4277 perf_monitor=0
