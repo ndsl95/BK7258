@@ -148,11 +148,13 @@ Skill 指导 AI 根据原画留白安排读数，沿画面轮廓布置刻度，�
 
 AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘制，项目作者通过 Vibe Coding 逐轮调整。以下 66 张动态 PNG（APNG）每 4 秒循环演示一次加速和减速。观察车速、刻度、转向灯和电流，也可以留意樱花飘落、彗星划过和水面泛起的波纹。
 
-**[按编号下载固件](doc/releases/round66.md) · [烧录步骤](doc/releases/flashing.md#43108-号独立主题) · [状态图标对照](doc/showcase/round66/README.md#状态图标)**
+**[按编号下载固件](doc/releases/round66.md) · [烧录步骤](doc/releases/flashing.md#43108-号独立主题) · [指针对照](doc/showcase/round66/README.md#车速指针) · [状态图标对照](doc/showcase/round66/README.md#状态图标)**
 
-每套主题对应一份独立运行固件。车速驱动指针、刻度带与背景，转向、远近光和两端连接图标也随主题变化。动图由固件的 LVGL 绘制代码在主机上生成，尚未上板或实车验证。表格里的「下载固件」可直接获取对应主题的预发布 ZIP。
+**53 套主题换上了专属车速指针。** 玫瑰金的时针沿表盘转向，猫咪日记的橘猫、草莓蛋糕的草莓沿刻度移动并保持正立。61 号宝马保留双色横标，12 套摩托车沿刻度带整段填色。
 
-[查看八页图鉴和原图下载](doc/showcase/round66/README.md) · [下载离线预览页](doc/showcase/round66/index.html?raw=true)（约 69 MiB，保存后用浏览器打开）
+每套主题对应一份独立运行固件。动图由固件的 LVGL 绘制代码在主机上生成，尚未上板或实车验证。表格里的「下载固件」可直接获取对应主题的预发布 ZIP。
+
+[查看八页图鉴和原图下载](doc/showcase/round66/README.md) · [下载离线预览页](doc/showcase/round66/index.html?raw=true)（约 71 MiB，保存后用浏览器打开）
 
 [经典动漫 18](#经典动漫) · [汽车品牌 6](#汽车品牌) · [摩托车品牌 12](#摩托车品牌) · [女性向设计 30](#女性向设计)
 

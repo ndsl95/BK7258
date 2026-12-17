@@ -16,6 +16,7 @@ static unsigned r_bar_words;
 #endif
 #include "round66_motion.h"
 #include "round66_icons.h"
+#include "round66_pointer.h"
 static int link_row66(void){return r_meta[LINK_Y]-(ROUND_ACTIVE_ID==85?19:0);}
 static int link_col66(bool fd){
  return ROUND_ACTIVE_ID==85?(fd?142:218):r_meta[fd?FD_X:ANT_X];
@@ -41,7 +42,7 @@ static void indicators(void){
  * the asset uses the standard 160 km/h scale. */
 static void gauge(void){
  const uint16_t *m=r_meta;
- int id=ROUND_ACTIVE_ID,n=m[MARKS];
+ int id=ROUND_ACTIVE_ID;
 #if defined(KF_HOST) || (ROUND_THEME_ID>=67 && ROUND_THEME_ID<=78)
  if(id>=67&&id<=78){
   /* Start from clean paper on every redraw. Sorted events reconstruct
@@ -70,33 +71,29 @@ static void gauge(void){
   }
   return;
  }
+#if defined(KF_HOST) || defined(ROUND_POINTER)
  if(id==66){
   for(int k=0;k<2;k++){
-   int x=48+54*f,y=159-89*f;
+   int x=lroundf(41+54*f),y=lroundf(159-89*f);
    if(k)x=360-x;
-   disc(x,y,6,INK);disc(x,y,5,WHITE);disc(x,y,4,RED);
+   pointer_head(x,y);
   }
   return;
  }
- int end=(int)ceilf(n*f);
- for(int j=0;j<=end;j++){
-  int x=r_points[2*j],y=r_points[2*j+1];
-  float u=j==end?f:(float)j/n;
-  if(j==end&&j>0){
-   float remainder=j-n*f;
-   x=lroundf(x+(r_points[2*j-2]-x)*remainder);
-   y=lroundf(y+(r_points[2*j-1]-y)*remainder);
-  }
-  if(j==end){
-   if(id==62||id==64){
-    int a=180+(x-180)*9/10,b=180+(y-180)*9/10;
-    stroke(a,b,x,y,5,WHITE);stroke(a,b,x,y,3,RED);
-   }
-   disc(x,y,6,INK);disc(x,y,5,WHITE);disc(x,y,4,RED);
-  }else{
-   disc(x,y,3,INK);disc(x,y,2,m[TINT]);
-  }
+ /* Interpolate between the original marks. Draw the head last so no
+  * passed tick can punch through a petal, arrow or needle. */
+ int n=m[MARKS],pos=(speed<limit?speed:limit)*n;
+ int k=pos/limit,rem=pos%limit;
+ if(id<62||id>65){
+  for(int j=0;j<k+(rem!=0);j++)passed_mark(r_points[2*j],r_points[2*j+1]);
  }
+ int x=r_points[2*k],y=r_points[2*k+1];
+ if(rem){
+  x=(x*(limit-rem)+r_points[2*k+2]*rem+limit/2)/limit;
+  y=(y*(limit-rem)+r_points[2*k+3]*rem+limit/2)/limit;
+ }
+ pointer_head(x,y);
+#endif
 }
 
 static void reading(int x,int y,int size,const char *s,const char *unit){

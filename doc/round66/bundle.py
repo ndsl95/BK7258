@@ -55,6 +55,9 @@ def export(i):
     if 67 <= i <= 78:
         events=(HERE/'assets'/str(i)/'speed.bar').read_bytes()
         assert events[:32]==blob[:32] and b.count(events[32:])==1
+    if i!=61 and not 67<=i<=78:
+        pointer=(HERE/'assets'/str(i)/'pointer.rgb').read_bytes()
+        assert len(pointer)==7745 and pointer[0]==i and b.count(pointer)==1
     pilot = i in (47,72,79,85)
     if not pilot:
         icons=(HERE/'assets'/str(i)/'signals.rgb').read_bytes()
