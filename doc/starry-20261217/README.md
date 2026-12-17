@@ -1,6 +1,6 @@
 # 01 星月夜 · 八页日轮版
 
-[返回首页](../../README.md#星月夜) · [安装步骤](../releases/flashing.md#星月夜八页版) · [校验清单](../../releases/StarryNight/20261217/SHA256SUMS) · [九宫格总览](overview.png) · [旧六页版](../bk7258-starry-night-20261212/README.md)
+[返回首页](../../README.md#星月夜) · [下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [安装步骤](../releases/flashing.md#星月夜八页版) · [校验清单](../../releases/StarryNight/20261217/SHA256SUMS) · [九宫格总览](overview.png) · [旧六页版](../bk7258-starry-night-20261212/README.md)
 
 **PCB1_2 · ST77916 360 × 360 · 16 MiB PSRAM · 8 MiB U2**。2026-12-17 预发布版，已独立编译并完成 LVGL 主机模拟。旧六页版有实板记录，本次八页版尚未上板或实车验证。
 
