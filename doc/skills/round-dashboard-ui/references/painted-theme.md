@@ -6,7 +6,7 @@
 
 1. 对齐原图、静止首页和运动帧。按顺序检查底图、程序绘制的景物、读数与前景。用户说“像贴上去的”时，先关掉可疑绘制层，确认原画中已有的景物。只移除多余图层，保留其余效果。
 2. 记录上一版确认的范围。逐轮锁定中心、尺寸、速度曲线和遮挡。缩放月亮时说明按直径还是面积，光晕一起缩放。主页和启动页共用函数时，给首页单独传比例，避免连带改变开机画面或设置预览。
-3. 在 BK7258 仓库查找主题编号与当前分支实现。原图见 `doc/round66/assets/1/home.png`，网页绘制见 `doc/starry-five/dial.js`。在 `code/projects/wb5e_lvgl/ap/` 中查 `round66_motion.h`、`starry_round.h` 和 `round66.h`。共享路径或遮罩改 `doc/starry-five/flow.cjs` 后重新生成头文件及离线页。用主题编号限制共享代码的影响范围。
+3. 在 BK7258 仓库查找主题编号与当前分支实现。原图见 `doc/round66/assets/1/home.png`，网页绘制见 `doc/starry-five/dial.js`。在 `code/projects/wb5e_lvgl/ap/` 中查 `themes/001-starry-night/` 的动效、刻度和读数，以及公共的 `round66.h`。共享路径或遮罩改 `doc/starry-five/flow.cjs` 后重新生成头文件及离线页。用主题编号限制共享代码的影响范围。
 
 ## 让原有笔触流动
 

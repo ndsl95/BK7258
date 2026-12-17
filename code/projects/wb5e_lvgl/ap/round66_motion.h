@@ -74,149 +74,10 @@ static void scale_trail(int id,float f){
  }
 }
 #if defined(KF_HOST) || ROUND_THEME_ID==1
-/* Two independent sets of curved brush marks. Keep the cypress, scale
- * and village on the original layer. One sine/cosine pair per strand,
- * then step along the spiral with an incremental rotation. */
-static void sky_brush(float x,float y,float w,pixel color,float opacity){
- int x0=(int)(x-w),y0=(int)(y-w),x1=(int)(x+w+1),y1=(int)(y+w+1);
- float inner=w*w-w+.25f,outer=inner+2*w;
- for(int j=y0;j<=y1;j++)for(int i=x0;i<=x1;i++){
-  float d=(j-y)*(j-y)+(i-x)*(i-x);
-  if(d<outer)dab(i,j,color,opacity*(d<inner?1:(outer-d)/(2*w)));
- }
-}
-#include "starry_flow.h"
-/* A travelling brush leaves a broken, tapered band along each curve.
- * Shift by one brush spacing per cycle, not a whole trip across the sky. */
-static void sky_streams(float f,float t){
- if(f<=0)return;
- for(unsigned k=0;k<sizeof sky_paths/sizeof *sky_paths;k++){
-  const struct sky_path *path=sky_paths+k;
-  const struct sky_knot *p=sky_knots+path->start;
-  int end=2*(path->count-1);
-  for(int lane=0;lane<(path->ground?4:6);lane++){
-   int seed=(k*47+lane*31)%101;
-   float offset=path->ground?(lane-1.5f)*1.45f:(lane-2.5f)*1.86f;
-   int len=12+seed%16;
-   int tone=(path->tone+(int[]){-1,1,-1,0,1,0}[lane]+8)%8;
-   float origin=path->stride*wrap66(t+seed*.01f);
-   for(float start=origin-path->stride;start<end;start+=path->stride){
-    for(int j=0;j<len;j++){
-     float s=start+j;
-     if(s<0||s>=end)continue;
-     int i=(int)s/2;
-     float w=s*.5f-i;
-     float fade=p[i].fade+w*(p[i+1].fade-p[i].fade);
-     if(fade<1)continue;
-     float u=(float)j/len,shape=4*u*(1-u);
-     float across=(offset+.9f*(u-.5f)+((seed+j/3)%3)*.16f)/32;
-     float x=.125f*(p[i].x+w*(p[i+1].x-p[i].x))+across*p[i].nx;
-     float y=.125f*(p[i].y+w*(p[i+1].y-p[i].y))+across*p[i].ny;
-     float a=f*(path->ground?.55f:1.f)*(fade/32)*shape*((seed+j/3)%5?.60f:.34f);
-     sky_brush(x,y,.51f+shape*(.42f+.18f*(seed%4)),sky_blues[tone],a);
-     if(lane==3&&j%6!=0)
-      sky_brush(x+p[i].nx*.048f,y+p[i].ny*.048f,.68f,sky_blues[4],a*.78f);
-    }
-   }
-  }
- }
-}
-/* A moving penumbra runs along the roof planes. Only their illumination
- * changes. The outline, window lights and steeple stay put. */
-static void village_light(float f,float t){
- if(f<=0)return;
- int shift=lroundf(256*t);
- for(unsigned k=0;k<sizeof roofs/sizeof *roofs;k++){
-  const struct roof_plane *r=roofs+k;
-  int h=r->bottom-r->top;
-  for(int y=r->top;y<r->bottom;y++){
-   int dy=y-r->top;
-   int left=(r->x0*(h-dy)+r->x2*dy)/h;
-   int right=(r->x1*(h-dy)+r->x3*dy)/h;
-   for(int x=left;x<=right;x++){
-    pixel *p=&dst[y*360+x];
-    int u=(4*x+2*y+3*dy-shift+256)&255;
-    // Two lobes meet at zero, including across the phase wrap.
-    int shade=104-abs(u-128),edge=abs(u-128)-104;
-    // Keep ink strokes dark, including those within the roof mask.
-    int light=(*p>>5)&63;
-    if(light<6)continue;
-    int weight=lroundf(f*r->light);
-    if(shade>0)*p=mix(*p,RGB(0x031234),shade*weight/124);
-    else if(edge>0)*p=mix(*p,RGB(0xaad5ee),edge*weight/78);
-   }
-  }
- }
-}
-static void sky_eddy(int cx,int cy,float radius,int hand,float f,float turn){
- static const pixel tones[]={RGB(0x103971),RGB(0x2877ac),RGB(0x79c9e4),RGB(0xfbf9d1),
-                             RGB(0x4285b2),RGB(0xdff5ed),RGB(0xfffcde)};
- // Each strand has a different angular start, length, radius and pigment.
- static const struct {float angle,span,offset,width,alpha;int tone;} strand[]={
-  {-.09f,5.10f,-.08f,2.20f,.32f,0},{.09f,4.35f,.05f,2.10f,.45f,1},
-  {.10f,4.80f,.00f,1.65f,.55f,2},{.38f,3.46f,.04f,.90f,.68f,3},
-  {1.23f,2.12f,-.04f,.80f,.70f,5},{2.64f,1.93f,.035f,.68f,.78f,6},
-  {.20f,2.83f,.11f,.92f,.62f,4},{2.10f,2.27f,.12f,.63f,.68f,5},
-  {.6f,1.65f,.15f,.55f,.66f,6},{1.85f,1.45f,-.13f,.75f,.54f,2},
-  {2.3f,1.35f,.25f,.72f,.52f,5},{.65f,1.74f,-.09f,.68f,.68f,5}
- };
- for(int arm=0;arm<2;arm++)for(unsigned k=0;k<sizeof strand/sizeof *strand;k++){
-  float u0=strand[k].angle+.36f*arm;
-  float a=hand*(turn+u0+arm*2.86f);
-  float cs=cosf(a),sn=sinf(a);
-  int count=(int)(strand[k].span*20);
-  unsigned seed=48317+arm*2131+k*487;
-  for(int j=0;j<count;j++){
-   if(!(j%5))seed=1664525u*seed+1013904223u;
-   float noise=((int)(seed>>24)-128)/128.f;
-   float u=(float)j/count,taper=4*u*(1-u);
-   float r=radius*(.07f+.176f*(u0+j*.05f)+strand[k].offset+.016f*noise)*(arm?.86f:1.f);
-   float x=cx+r*cs,y=cy+.93f*r*sn;
-   float w=.46f+strand[k].width*taper*(1+.23f*noise);
-   float alpha=f*strand[k].alpha*(.24f+.76f*taper)*(arm?.63f:1)*(.76f+.24f*noise);
-   if(x<96)alpha*=clamp01((x-89)/7); /* The cypress is in front. */
-   sky_brush(x,y,w,tones[strand[k].tone],alpha);
-   float next=cs*.99875026f-hand*sn*.04997917f;
-   sn=sn*.99875026f+hand*cs*.04997917f;cs=next;
-  }
- }
-}
-static void sky_star(int x,int y,float size,float f,float pulse){
- float r=1.25f+size*f*(1+.055f*pulse),h=1.76f*r;
- int bound=(int)h+1;
- for(int j=-bound;j<=bound;j++)for(int i=-bound;i<=bound;i++){
-  float d2=i*i+j*j;
-  if(d2>=h*h)continue;
-  float d=sqrtf(d2)/r;
-  pixel col=d<.37f?RGB(0xfffee2):d<.8f?RGB(0xffdf69):RGB(0xffb62c);
-  dab(x+i,y+j,col,f*(d<.37f?1.f:.78f*(1-d/1.76f)));
- }
- for(int k=0;k<28;k++){
-  float a=k*2.39996f+.09f*pulse,cs=cosf(a),sn=sinf(a),rr=r*(.4f+(k%8)*.113f);
-  for(int j=-2;j<=2;j++){
-   float u=j*rr*.117f;
-   sky_brush(x+rr*cs-u*sn,y+rr*sn+u*cs,.58f,
-             k%3?RGB(0xffef98):RGB(0xffffe8),f*(.56f-.1f*abs(j)));
-  }
- }
- for(int k=-bound;k<=bound;k++){
-  float a=f*(1-(float)abs(k)/bound);
-  dab(x+k,y,RGB(0xffffdc),a*.9f);dab(x,y+k,WHITE,a);
- }
-}
-static void star_sky(float f,float t){
- if(f<=0)return;
- float a=t*TAU66;
- sky_eddy(106,205,26,-1,f,a+.45f+.18f*sinf(a));
- sky_eddy(277,173,38, 1,f,a+2.15f);
- sky_star(108,119,9.2f,f,sinf(a));
- sky_star( 95, 75,6.4f,f,cosf(a));
- sky_star(136, 52,4.6f,f,-sinf(a));
- sky_star( 87,151,3.7f,f,-cosf(a));
-}
+#include "themes/001-starry-night/motion.h"
 #endif
 #if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
-#include "landscape_five.h"
+#include "themes/landscape/motion.h"
 #endif
 static void atmosphere(void){
 #if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
@@ -226,10 +87,7 @@ static void atmosphere(void){
 #if defined(KF_HOST) || ROUND_THEME_ID==1
  if(ROUND_ACTIVE_ID==1){
   float amount=clamp01((float)speed/vent_speed());
-  sky_streams(amount,phase);
-  village_light(amount,phase);
-  star_sun(r_meta[FX],r_meta[FY],amount,phase);
-  star_sky(amount,phase);
+  starry_background(dst,paper,amount,phase,r_meta[FX],r_meta[FY]);
   return;
  }
 #endif

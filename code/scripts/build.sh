@@ -1,11 +1,16 @@
 #!/bin/bash
-# 编译 WB5E 工程并导出固件到 H:\BK7258\firmware
+# 编译 WB5E 工程并导出固件到仓库的 firmware 目录。
 # 用法: bash build.sh [wb5e_lvgl|wb5e_lvgl_pcb1_2|wb5e_lvgl_pcb1_2_bms_nor|bk7258_bms_nor_install]
 set -euo pipefail
 PROJ=${1:-wb5e_lvgl}
 TASK_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 SDK_ROOT=${BK7258_SDK_ROOT:-/root/bk7258}
 firmware_output=$(realpath -m -- "${BK7258_FIRMWARE_OUTPUT:-$TASK_ROOT/firmware/all-app_$PROJ.bin}")
+round_pages=
+if [[ "${BK7258_THEME:-}" == kaifeng_nor && -n "${BK7258_ROUND_ID:-}" ]]; then
+    [[ "$BK7258_ROUND_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+    round_pages=$(python3 "$TASK_ROOT/code/scripts/theme_catalog.py" pages "$BK7258_ROUND_ID")
+fi
 source_proj=$PROJ
 if [[ "$PROJ" == wb5e_lvgl_pcb1_2 || "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
     source_proj=wb5e_lvgl
@@ -76,6 +81,7 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
             continue
         fi
         case "$relative_file" in
+            ap/device_links/*|ap/device_links.cmake|ap/pcb1_2.cmake|ap/ant_status.[ch]|ap/fardriver.[ch]|ap/binding_store.[ch]|ap/bms_ble.c) continue ;;
             partitions/bk7258/ram_regions_16m.csv) continue ;;
             partitions/bk7258/ram_regions.csv) source_file="$TASK_ROOT/code/projects/$source_proj/$ram_csv" ;;
         esac
@@ -135,15 +141,14 @@ if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     else
         echo "Kaifeng NOR requires PCB1_2 or the asset installer"; exit 1
     fi
-    if [[ "${BK7258_ROUND_ID:-}" =~ ^(1|32|40)$ && "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+    if [[ "$round_pages" == 5 && "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
         # This project config is restored from the source tree on every build.
-        printf 'set(dashboard_starry_five ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+        printf 'set(dashboard_round_id %s)\nset(dashboard_starry_five ON)\n' "$BK7258_ROUND_ID" >> "$project_dir/ap/pcb1_2.cmake"
         sed -i 's/^# CONFIG_PWM is not set$/CONFIG_PWM=y/' "$project_dir/ap/config/bk7258_ap/config"
         grep -qx 'CONFIG_PWM=y' "$project_dir/ap/config/bk7258_ap/config"
     fi
     nor_image="$TASK_ROOT/firmware/kaifeng_nor.bin"
     if [[ -n "${BK7258_ROUND_ID:-}" ]]; then
-        [[ "$BK7258_ROUND_ID" =~ ^(1|32|40|4[3-9]|[5-9][0-9]|10[0-8])$ ]] || exit 1
         nor_image="$TASK_ROOT/firmware/round66/$BK7258_ROUND_ID/u2.bin"
         python3 "$TASK_ROOT/code/scripts/pack_round66.py" "$BK7258_ROUND_ID" \
             "$nor_image" "$project_dir/ap" "${args[@]}"
@@ -221,6 +226,12 @@ if [[ "$source_proj" == wb5e_lvgl && ( "${BK7258_THEME:-}" == kaifeng_nor || "${
     if ! grep -q " $required$" <<< "$symbols" || ! grep -Fxq "$device" <<< "$objects" ||
        grep -Eq '^(hyperx_.*|dashboard_font_nor_assets|bms_bluetooth_font_nor|fuchun)\.c\.obj$' <<< "$objects"; then
         echo "Stale SDK build for $BK7258_THEME (device links: $links), refusing export" >&2
+        exit 1
+    fi
+    if [[ "$BK7258_THEME" == kaifeng_nor && "${BK7258_ROUND_ID:-}" == 1 ]]; then
+        grep -q ' starry_background$' <<< "$symbols" || { echo "Missing Starry renderer" >&2; exit 1; }
+    elif grep -q ' starry_background$' <<< "$symbols"; then
+        echo "Unexpected Starry renderer in another theme" >&2
         exit 1
     fi
     echo ">>> verified $BK7258_THEME ($required, $device)"

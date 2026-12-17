@@ -1,4 +1,4 @@
-/* Red Fuji. All rendering and event dispatch happens on the LVGL thread. */
+/* Shared LVGL renderer for the round dashboards. All rendering and event dispatch happens on the LVGL thread. */
 #include "kaifeng.h"
 #include "bms_page.h"
 #include "display_pref.h"
@@ -22,10 +22,7 @@ typedef struct { uint16_t ch,adv; uint32_t pos; } kf_glyph_t;
 #include "kaifeng_assets.inc"
 #endif
 #define N(a) (sizeof(a)/sizeof((a)[0]))
-#define RGB(v) ((((v)>>8)&0xf800)|(((v)>>5)&0x7e0)|(((v)>>3)&31))
-enum { INK=RGB(0x061f38), WHITE=RGB(0xfffcf1), GOLD=RGB(0xffcf83),
-       RED=RGB(0xad2816), MINT=RGB(0x79ffd3), JADE=RGB(0x006754) };
-typedef uint16_t pixel;
+#include "graphics/rgb565.h"
 typedef struct {lv_obj_t *root,*image;lv_image_dsc_t desc;pixel *buf;} page_t;
 static page_t page[9];
 static pixel *dst,*paper;
@@ -72,11 +69,6 @@ static lv_obj_t *create(int n,lv_obj_t *root){
  BK_LOGI("kf","KF_READY page=%d\r\n",n);
  refresh(n);
  return root;
-}
-static inline pixel mix(pixel a,pixel b,int w){
- uint32_t x=(a|(uint32_t)a<<16)&0x07e0f81f,y=(b|(uint32_t)b<<16)&0x07e0f81f;
- x=(((y-x)*w>>5)+x)&0x07e0f81f;
- return (pixel)(x|(x>>16));
 }
 static inline void putpixel(int x,int y,pixel col){
  if((unsigned)x<360&&(unsigned)y<360)dst[y*360+x]=col;
@@ -180,7 +172,7 @@ static unsigned nextchar(const char **p){
  return a;
 }
 #ifdef DASHBOARD_STARRY_FIVE
-#include "starry_five_font.h"
+#include "ui/five_page/font.h"
 #endif
 static const kf_glyph_t *lookup(int sz,unsigned ch){
  const kf_glyph_t *g=sz==30?kf_glyphs30:sz==22?kf_glyphs22:kf_glyphs16;
@@ -315,7 +307,7 @@ static unsigned hist;
 #endif
 static int status[2];
 
-static float clamp01(float v){return v<0?0:v>1?1:v;}
+
 static float rise(float x){x=clamp01(x);return x*x*(3-2*x);}
 static void glow(int x,int y,int r,pixel col,int weight){
  if(!weight)return;
@@ -1141,7 +1133,7 @@ void fc_imu_update(bool moving,bool zero)
 }
 
 #ifdef DASHBOARD_STARRY_FIVE
-#include "starry_five.h"
+#include "ui/five_page/navigation.h"
 #endif
 static void refresh(int n){
  page_t *p=&page[n];if(!p->image)return;

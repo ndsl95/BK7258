@@ -81,13 +81,12 @@ static void check_painted_sky(void){
  // Check the full cycle, including the ends of each moving brush.
  for(int frame=0;frame<72;frame++){
   memcpy(dst,paper,sizeof sky);
-  sky_streams(1,frame/72.f);
-  village_light(1,frame/72.f);
+  starry_background(dst,paper,1,frame/72.f,237,93);
   for(int y=239;y<=282;y++)assert(!memcmp(dst+y*360+215,paper+y*360+215,8*sizeof(pixel)));
   for(int y=223;y<=238;y++)assert(!memcmp(dst+y*360+155,paper+y*360+155,51*sizeof(pixel)));
  }
  speed=prior;phase=old_phase;refresh(1);
- puts("PASS stationary, missing speed, capped sky, two moving clouds and clean deceleration");
+ puts("PASS stationary, missing speed, capped sky, painted sky and clean deceleration");
 }
 #endif
 static int test_starry(void){
@@ -103,6 +102,24 @@ static int test_starry(void){
  value=(sc7a20_sample_t){.x_mg=-205,.y_mg=156,.z_mg=966};advance();
  assert(roll_deg<0&&pitch_deg>0);
  capture(1);
+#if ROUND_THEME_ID==1
+ // Optional raw frames for cross-build comparisons. Never write into the gallery.
+ const char *preview=getenv("STARRY_RGB565");
+ if(preview && *preview){
+  const int previous=speed;
+  const float saved=phase;
+  FILE *out=fopen(preview,"wb");
+  assert(out);
+  speed=75;
+  for(int i=0;i<60;i++){
+   phase=i/60.f; refresh(1);
+   size_t n=fwrite(page[1].buf,sizeof(pixel),360*360,out);
+   assert(n==360*360);
+  }
+  fclose(out);
+  phase=saved;speed=previous;refresh(1);
+ }
+#endif
  const unsigned ring[]={1,2,5,7,6};
  for(int i=1;i<=5;i++){wheel(1);assert(current==ring[i%5]);}
  for(int i=4;i>=0;i--){wheel(-1);assert(current==ring[i]);}

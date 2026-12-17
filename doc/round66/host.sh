@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 root=$(realpath ../..)
+round_pages=$(python3 "$root/code/scripts/theme_catalog.py" pages "${ROUND_HOST_ID:-43}")
 source_dir="$root/doc/bk7258-kaifeng-20261214"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -11,7 +12,7 @@ ln -s "$root/code" "$work/code"
 cp ../bk7258-kaifeng-nor-20261215/nor_test.h "$work/doc/test/"
 python3 "$root/code/scripts/pack_round66.py" "${ROUND_HOST_ID:-43}" "$work/image.bin" "$work/doc/test" --installer
 cp render.c "$source_dir"/render.sh "$work/doc/test"
-if [[ ${ROUND_HOST_ID:-43} =~ ^(1|32|40)$ ]]; then
+if [[ $round_pages == 5 ]]; then
     cp ../starry-five/firmware/host.h "$work/doc/test/"
     sed -i '1i#define DASHBOARD_STARRY_FIVE 1' "$work/doc/test/render.c"
 fi
@@ -49,9 +50,11 @@ sed -n '/^static const uint8_t image/,/^static void task/{ /^static void task/!p
 sed -i '/^wd=/c wd="$ROUND_WORK"' "$work/doc/test/render.sh"
 sed -i '/^trap/d' "$work/doc/test/render.sh"
 export ROUND_WORK=$work
+export ROUND_MOTION_SOURCE=1
 export ROUND_ART_DIR="$root/doc/round66/assets"
 bash "$work/doc/test/render.sh"
-if [[ ${ROUND_HOST_ID:-43} =~ ^(1|32|40)$ ]]; then
+if [[ ${1:-} == --check ]]; then exit 0; fi
+if [[ $round_pages == 5 ]]; then
     python3 ../starry-five/firmware/frames.py "$work/doc/test/board"
     exit 0
 fi

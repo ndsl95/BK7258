@@ -4,6 +4,14 @@
 
 仅用于 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。一个固件只包含星月夜。五页预发布包已编入设备连接模块，公开源码默认使用离线接口。尚未上板或实车验证。
 
+## 本分支的全星空开发版
+
+[星月夜模块](../../../code/projects/wb5e_lvgl/ap/themes/001-starry-night/)使用独立的 RGB565 绘制代码。原画的天空纹理随车速流动，右上月亮与光晕缩为原来的 75%，山脊有冷光，窗户与墙面有暖光。电压与电流分色，去掉下划线。动图为模拟数据。
+
+![全星空开发版](full-sky.gif)
+
+[编译和主机验证](../../../code/README.md)。重构前的开发固件在 16 MiB U2 的样板上通过启动及双向翻页检查。本分支重新编译的镜像未上板。下文的历史动图和发布包保留原版效果。
+
 ## 流动星空与村庄光影
 
 | 交互稿 · 只看星空 | 固件 · LVGL 主机模拟 |
@@ -69,7 +77,7 @@
 
 ```bash
 export BK7258_THEME=kaifeng_nor BK7258_ROUND_ID=1 BK7258_PSRAM_MIB=16
-node doc/starry-five/build.cjs  # 根据 flow.cjs 同步生成交互稿和固件所用的 starry_flow.h
+node doc/starry-five/build.cjs  # 根据 flow.cjs 同步生成交互稿和固件所用的 themes/001-starry-night/generated/flow.inc
 out=firmware/starry-five/flow
 mkdir -p "$out" firmware/round66/1
 for p in bk7258_bms_nor_install wb5e_lvgl_pcb1_2_bms_nor; do
