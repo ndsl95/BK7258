@@ -1,8 +1,21 @@
-/* Starry Night 01 only. Keep the eight physical LVGL screen IDs for CLI
+/* Shared wheel contract for independently compiled five-page themes. Keep the eight physical LVGL screen IDs for CLI
  * compatibility. Several menu views reuse the settings screen's framebuffer. */
-#if !defined(ROUND66) || ROUND_THEME_ID != 1
-#error Starry five-page navigation needs the Starry Night asset pack
+#if !defined(ROUND66) || (ROUND_THEME_ID != 1 && ROUND_THEME_ID != 32 && ROUND_THEME_ID != 40)
+#error Unsupported five-page theme
+#elif ROUND_THEME_ID == 32
+#define SF_NAME "富春山居图"
+#define SF_EFFECT_NAME "江风满幅"
+#define SF_EFFECT_TITLE "江风满幅车速"
+#elif ROUND_THEME_ID == 40
+#define SF_NAME "凯风快晴"
+#define SF_EFFECT_NAME "喷发速度"
+#define SF_EFFECT_TITLE "喷发速度"
+#else
+#define SF_NAME "星月夜"
+#define SF_EFFECT_NAME "日轮满幅"
+#define SF_EFFECT_TITLE "日轮满幅车速"
 #endif
+const char *star_theme_name(void){return SF_NAME;}
 enum { SF_HOME=1,SF_CELLS,SF_BMS,SF_FD,SF_STATUS,SF_MENU,SF_IMU,SF_EFFECT };
 enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT };
 static const unsigned sf_order[]={SF_HOME,SF_CELLS,SF_STATUS,SF_IMU,SF_MENU};
@@ -26,12 +39,23 @@ static void sf_view_set(enum sf_view view,int index){
  if(view==SF_LIGHT){sf.brightness=star_light();sf.pwm_error=false;}
 }
 static void sf_point(int x,int y,pixel col){
+#if ROUND_THEME_ID==32
+ river_leaf(x+7,y-1,.74f,.09f,INK);
+ river_leaf(x+6,y-1,.62f,.09f,col);
+#elif ROUND_THEME_ID==40
+ for(int i=-5;i<=5;i++){
+  int w=(i+5)*2/3;
+  rect(x-w-1,y+i,2*w+3,1,INK);
+  if(w)rect(x-w,y+i,2*w+1,1,i<0?WHITE:col);
+ }
+#else
  for(int i=-6;i<=6;i++){
   int w=9/(abs(i)+2);
   rect(x-w-1,y+i,2*w+3,1,INK);
   rect(x-w,y+i,2*w+1,1,col);
  }
  disc(x,y,1,WHITE);
+#endif
 }
 static void sf_heading(const char *name,const char *parent,pixel color){
  if(parent)text(180,19,13,color,INK,parent);
@@ -61,7 +85,13 @@ static void sf_icon(int i,int x,int y,pixel color){
 }
 static void sf_value_editor(bool effect){
  int v=effect?vent_draft:sf.brightness,lo=effect?VENT_MIN:STAR_LIGHT_MIN,hi=effect?VENT_MAX:STAR_LIGHT_MAX;
+#if ROUND_THEME_ID==1
  if(effect)star_sun(272,175,.63f*v/VENT_MAX,0);
+#elif ROUND_THEME_ID==32
+ if(effect)river_leaf(284,176,.6f,-.28f,JADE);
+#else
+ if(effect)glow(270,169,9+v/8,RGB(0xff7012),25);
+#endif
  number(180,127,v,v>=100?50:65,76);light(180,181,21,effect?"km/h":"%");
  for(int t=lo;t<=hi;t+=5){
   int x=82+196*(t-lo)/(hi-lo),h=(t-lo)%10?4:8;
@@ -94,14 +124,14 @@ static void sf_settings(void){
  sf_heading(sf_names[sf.view],third?"显示设置":"设置菜单",third?sf_lilac:MINT);
  if(sf.view==SF_LIGHT){sf_value_editor(false);return;}
  if(sf.view==SF_SYSTEM){
-  gold(180,98,24,"星月夜");
+  gold(180,98,24,SF_NAME);
   const char *keys[]={"主控","屏幕","姿态传感器","主题存储"};
   const char *vals[]={"BK7258","360 x 360","SC7A20","8 MiB U2"};
   for(int i=0;i<4;i++){gold(111,147+36*i,17,keys[i]);light(243,147+36*i,18,vals[i]);}
   light(180,310,17,"返回");return;
  }
  if(sf.view==SF_DISPLAY){
-  const char *keys[]={"首页读数","屏幕亮度","日轮满幅"};
+  const char *keys[]={"首页读数","屏幕亮度",SF_EFFECT_NAME};
   unsigned save[]={display_save_state(),star_light_state(),vent_save_state()};
   for(int i=0;i<3;i++){
    int y=107+59*i;
@@ -265,7 +295,7 @@ static void star_draw(int n){
  case SF_BMS:case SF_FD:sf_link(n==SF_FD);primary=false;break;
  case SF_STATUS:sf_status();primary=!sf.fault;break;
  case SF_MENU:sf_settings();primary=sf.view==SF_ROOT;break;
- case SF_EFFECT:sf_heading("日轮满幅车速","显示设置",sf_lilac);sf_value_editor(true);primary=false;break;
+ case SF_EFFECT:sf_heading(SF_EFFECT_TITLE,"显示设置",sf_lilac);sf_value_editor(true);primary=false;break;
  case SF_IMU:
   if(!sf.cal){sf_heading("驻车状态",NULL,GOLD);attitude();imu_frames++;break;}
   primary=false;

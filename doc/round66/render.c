@@ -96,7 +96,7 @@ int main(int argc,char **argv){
  }
  for(int y=0;y<360;y++)for(int x=0;x<360;x++)bg[y*360+x]=r_page_colors[r_page[y*2/3*240+x*2/3]];
  const int theme=r_meta[ID66];
- if(theme==1){
+ if(theme==1||theme==32||theme==40){
   pixel splash[360*360];dst=splash;
   FILE *movie=fopen("startup.raw","wb");assert(movie);
   for(int i=0;i<36;i++){

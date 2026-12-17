@@ -215,7 +215,14 @@ static void star_sky(float f,float t){
  sky_star( 87,151,3.7f,f,-cosf(a));
 }
 #endif
+#if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
+#include "landscape_five.h"
+#endif
 static void atmosphere(void){
+#if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
+ if(speed>0)landscape_flow(clamp01((float)speed/vent_speed()),phase);
+ return;
+#endif
 #if defined(KF_HOST) || ROUND_THEME_ID==1
  if(ROUND_ACTIVE_ID==1){
   float amount=clamp01((float)speed/vent_speed());

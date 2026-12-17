@@ -26,7 +26,7 @@ sed -i '/^"\$wd\/render-kf"$/d' "$testdir/render.sh"
 bash "$testdir/render.sh"
 export root work
 printf '%s\n' "$@" | xargs -P 6 -n1 bash -ec '
-  [[ $1 =~ ^[0-9]+$ && ( $1 == 1 || ( $1 -ge 43 && $1 -le 108 ) ) ]]
+  [[ $1 =~ ^[0-9]+$ && ( $1 == 1 || $1 == 32 || $1 == 40 || ( $1 -ge 43 && $1 -le 108 ) ) ]]
   cd "$work"
   image="$root/firmware/round66/$1/u2.bin"
   if (( baker )); then
@@ -36,6 +36,7 @@ printf '%s\n' "$@" | xargs -P 6 -n1 bash -ec '
   else
     ./render-kf "$image" "$1" > "$1.log" || { cat "$1.log"; exit 1; }
     gzip -1 -c "$1.raw" > "$output/$1.raw.gz"
+    if [[ $1 == 32 || $1 == 40 ]]; then gzip -1 -c background.raw > "$output/$1-bg.raw.gz";fi
     echo "LVGL $1"
   fi
 ' _

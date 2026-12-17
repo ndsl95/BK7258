@@ -41,6 +41,12 @@ static void indicators(void){
 /* All scale indicators follow the same displayed speed. A zero limit in
  * the asset uses the standard 160 km/h scale. */
 static void gauge(void){
+#if ROUND_THEME_ID==32
+ river_scale();
+ return;
+#elif ROUND_THEME_ID==40
+ return; /* The original Fuji has a summit in place of a speed arc. */
+#endif
  const uint16_t *m=r_meta;
  int id=ROUND_ACTIVE_ID;
 #if defined(KF_HOST) || (ROUND_THEME_ID>=67 && ROUND_THEME_ID<=78)
@@ -104,8 +110,18 @@ static void reading(int x,int y,int size,const char *s,const char *unit){
 static void home(void){
  const uint16_t *m=r_meta;
  atmosphere();gauge();indicators();
+#if ROUND_THEME_ID==32
+ dark(181,132,17,"km/h");
+#elif ROUND_THEME_ID==40
+ light(speed>=100?132:126,181,22,"km/h");
+ stroke(180,251,180,275,1,INK);
+#endif
  if(speed<0)light(m[SX],m[SY],m[SH]*2/3,"--");
+#if ROUND_THEME_ID==40
+ else number(speed>=100?132:126,115,speed,speed>=100?60:82,speed>=100?86:100);
+#else
  else number(m[SX],m[SY],speed,m[SW]/(speed>=100?3:2),m[SH]*11/10);
+#endif
  char b[20]="--";
  if(soc>=0)snprintf(b,sizeof b,"%d",soc);else if(soc==-2&&has_v)decimal(b,volts);
  reading(m[BX],m[BY],m[RH],b,soc==-2?"V":"%");
@@ -127,6 +143,10 @@ static void tick(lv_timer_t *timer){
  if(dt>160)dt=160;
  uint32_t old=elapsed;elapsed+=dt;
  bool moving=speed>0&&(ROUND_ACTIVE_ID<61||ROUND_ACTIVE_ID>78);
+#if ROUND_THEME_ID==40
+ bool tail=volcano_step(dt);
+ moving=moving||tail;
+#endif
  if(moving){
   /* One cycle takes 8 s at low speed and 2.67 s at full effect. */
   phase=wrap66(phase+dt*(1+2*clamp01((float)speed/vent_speed()))/8000.f);

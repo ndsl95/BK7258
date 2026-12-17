@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #ifdef DASHBOARD_STARRY_FIVE
 unsigned star_event(unsigned active, int step, bool hold, int x, int y, bool moving);
+const char *star_theme_name(void);
 void star_enter(unsigned screen);
 void star_list_page(unsigned screen, int direction);
 void star_direct(unsigned screen);
