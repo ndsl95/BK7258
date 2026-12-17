@@ -31,7 +31,7 @@
 
 | 要核对的内容 | 先看这里 |
 | --- | --- |
-| 圆屏仪表设计技能 | [技能入口](../skills/round-dashboard-ui/SKILL.md) 和 [IMU 驻车姿态页绘制](../skills/round-dashboard-ui/references/imu-attitude.md)。姿态页的取样和刻度变换对照 `kaifeng.c`，模拟帧见 `doc/bk7258-kaifeng-20261214/imu-pitch.png` 和 `imu-status.png` |
+| 圆屏仪表设计技能 | [技能入口](../skills/round-dashboard-ui/SKILL.md)、[原画动效与读数改版](../skills/round-dashboard-ui/references/painted-theme.md) 和 [IMU 驻车姿态页绘制](../skills/round-dashboard-ui/references/imu-attitude.md)。姿态页的取样和刻度变换对照 `kaifeng.c`，模拟帧见 `doc/bk7258-kaifeng-20261214/imu-pitch.png` 和 `imu-status.png` |
 | 翻页、长短按、车速、演示 | `ap_main.c`、`dashboard_model.c`、`hyperx_speedometer.c`，编码器输入见 [wheel_test.c](../../code/projects/bk7258_screen_test/ap/wheel_test.c) |
 | 电池、控制器、诊断、设置 | `bms_page.c`、`bms_bluetooth_page.c`、`display_pref.c`。公开版使用 `bms_ble.h` 和 `bms_ble_offline.c`。设备通信和绑定存储在仓库外，构建时通过 `BK7258_PROTOCOL_DIR` 显式指定，禁止提交私有实现及 SDK 副本 |
 | 凯风快晴 | `kaifeng.c`、[主题资源与验证](../bk7258-kaifeng-20261214/RELEASE.md)。外置版见[启动验证](../bk7258-kaifeng-nor-20261215/README.md)、`kf_boot.h`、`code/scripts/pack_kaifeng_nor.py` 和 `code/projects/bk7258_bms_nor_install/ap/kaifeng_install.c`。PSRAM 分区和双核校验见[16 MiB 实板记录](../bk7258-psram16-20261215/README.md)。旧版单独保存八页图。第 8 页沿用 ui-07.png，方形山景由 pack-terrain.py 打包为 kaifeng_terrain.inc，通用图解仍以富春为例 |
