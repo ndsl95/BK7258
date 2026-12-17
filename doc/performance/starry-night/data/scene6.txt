@@ -1,0 +1,43 @@
+overflows=0
+overflows=0
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=601 p50=16875 p95=20562 p99=21438 max=23031 over25=0 streak=0
+TRACE matched=601/601 tick_irq_us p50=19688 p95=22000 p99=22750 max=23407 acquire_max=6750 draw_max=13000 changes=320 delayed_changes=0 input_max=31375 reusable=0
+TAP_RESULT mode=2 ready=1 us=10016344 sent=602 n=601 draw=9217 bg=1582 lcdms=6357
+DUAL cpu=1 bg=300 unique=152 detail=300 late=0 worker_us=22178 switches=6 reused=148 blended=100 peak=26563 dma=9
+CACHE direct=601 hits=135 misses=83 reads=182 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=599 p50=16875 p95=18469 p99=18781 max=19937 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=18907 p95=21000 p99=21907 max=22782 acquire_max=6375 draw_max=12313 changes=319 delayed_changes=0 input_max=28875 reusable=0
+TAP_RESULT mode=3 ready=1 us=10015562 sent=600 n=601 draw=8578 bg=1258 lcdms=6306
+JITTER spans_milli=124,160,125 peak_step_milli=1094
+DUAL cpu=1 bg=301 unique=130 detail=301 late=0 worker_us=24585 switches=2 reused=171 blended=165 peak=26157 dma=9
+CACHE direct=601 hits=194 misses=4 reads=287 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=2x leg=2500 ms
+overflows=0
+LATENCY irq_gap_us n=599 p50=16813 p95=18656 p99=19968 max=21375 over25=0 streak=0
+TRACE matched=599/600 tick_irq_us p50=19563 p95=21657 p99=22094 max=22937 acquire_max=5625 draw_max=12469 changes=584 delayed_changes=0 input_max=30062 reusable=0
+TAP_RESULT mode=2 ready=1 us=10000657 sent=600 n=600 draw=9082 bg=1664 lcdms=6373
+DUAL cpu=1 bg=300 unique=167 detail=300 late=0 worker_us=23105 switches=12 reused=133 blended=93 peak=26563 dma=10
+CACHE direct=600 hits=128 misses=35 reads=436 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=600 p50=16844 p95=18313 p99=18843 max=19750 over25=0 streak=0
+TRACE matched=601/601 tick_irq_us p50=19594 p95=21375 p99=21937 max=22187 acquire_max=5719 draw_max=11750 changes=320 delayed_changes=0 input_max=29250 reusable=0
+TAP_RESULT mode=2 ready=1 us=10016593 sent=601 n=601 draw=9058 bg=1686 lcdms=6337
+DUAL cpu=1 bg=300 unique=175 detail=300 late=0 worker_us=23511 switches=6 reused=125 blended=120 peak=26500 dma=10
+CACHE direct=601 hits=156 misses=6 reads=569 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+overflows=0

@@ -1,0 +1,71 @@
+overflows=0
+overflows=0
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=600 p50=16875 p95=20719 p99=21968 max=23187 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=19531 p95=21750 p99=22625 max=22907 acquire_max=5125 draw_max=12438 changes=319 delayed_changes=0 input_max=32594 reusable=0
+TAP_RESULT mode=2 ready=1 us=10016250 sent=601 n=601 draw=9019 bg=1394 lcdms=6344
+DUAL cpu=1 bg=301 unique=143 detail=301 late=0 worker_us=21512 switches=6 reused=158 blended=86 peak=26000 dma=6
+CACHE direct=601 hits=98 misses=125 reads=189 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+ANCHORS_READY ms=13812 reads=195
+LATENCY irq_gap_us n=600 p50=16844 p95=18406 p99=19000 max=19844 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=19531 p95=21250 p99=22031 max=23500 acquire_max=5281 draw_max=13032 changes=320 delayed_changes=9 input_max=29156 reusable=18
+TAP_RESULT mode=4 ready=1 us=10016687 sent=601 n=601 draw=8864 bg=1654 lcdms=6300
+DUAL cpu=1 bg=292 unique=170 detail=292 late=18 worker_us=24193 switches=6 reused=122 blended=114 peak=107906 dma=170
+CACHE direct=601 hits=174 misses=8 reads=320 retries=0 errors=0 check=1
+TAP_DONE mode=4
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=600 p50=16750 p95=21875 p99=23094 max=23500 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=24469 p95=30625 p99=31468 max=31812 acquire_max=438 draw_max=21375 changes=320 delayed_changes=0 input_max=32875 reusable=0
+TAP_RESULT mode=5 ready=1 us=10015688 sent=601 n=601 draw=15154 bg=8177 lcdms=6293
+DUAL cpu=1 bg=301 unique=175 detail=301 late=0 worker_us=23829 switches=6 reused=126 blended=119 peak=30312 dma=8117
+CACHE direct=601 hits=170 misses=9 reads=444 retries=0 errors=0 check=1
+TAP_DONE mode=5
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=599 p50=17000 p95=19625 p99=20625 max=21343 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=18938 p95=21063 p99=22157 max=23000 acquire_max=5281 draw_max=12563 changes=320 delayed_changes=0 input_max=30468 reusable=0
+TAP_RESULT mode=6 ready=1 us=10016656 sent=600 n=601 draw=8291 bg=1280 lcdms=6339
+DUAL cpu=1 bg=301 unique=177 detail=301 late=0 worker_us=21262 switches=6 reused=124 blended=0 peak=26125 dma=8
+CACHE direct=601 hits=179 misses=7 reads=570 retries=0 errors=0 check=1
+TAP_DONE mode=6
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=599 p50=16844 p95=18375 p99=18625 max=19813 over25=0 streak=0
+TRACE matched=599/600 tick_irq_us p50=18813 p95=20906 p99=21563 max=21969 acquire_max=5500 draw_max=11532 changes=319 delayed_changes=0 input_max=28875 reusable=0
+TAP_RESULT mode=3 ready=1 us=10000687 sent=600 n=600 draw=8456 bg=1159 lcdms=6294
+JITTER spans_milli=231,169,192 peak_step_milli=1083
+DUAL cpu=1 bg=300 unique=131 detail=300 late=0 worker_us=24337 switches=2 reused=169 blended=162 peak=25938 dma=7
+CACHE direct=600 hits=188 misses=8 reads=676 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=2x leg=2500 ms
+overflows=0
+LATENCY irq_gap_us n=599 p50=16844 p95=18468 p99=19625 max=20031 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=19532 p95=21031 p99=21781 max=22157 acquire_max=5313 draw_max=11688 changes=586 delayed_changes=0 input_max=29187 reusable=0
+TAP_RESULT mode=2 ready=1 us=10015593 sent=600 n=601 draw=8911 bg=1551 lcdms=6285
+DUAL cpu=1 bg=301 unique=173 detail=301 late=0 worker_us=23116 switches=12 reused=128 blended=98 peak=26063 dma=8
+CACHE direct=601 hits=159 misses=26 reads=824 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+LATENCY irq_gap_us n=601 p50=16844 p95=18312 p99=18718 max=20406 over25=0 streak=0
+TRACE matched=601/601 tick_irq_us p50=19563 p95=20907 p99=21750 max=22000 acquire_max=5781 draw_max=11563 changes=320 delayed_changes=0 input_max=29125 reusable=0
+TAP_RESULT mode=2 ready=1 us=10016687 sent=602 n=601 draw=8815 bg=1535 lcdms=6318
+DUAL cpu=1 bg=301 unique=175 detail=301 late=0 worker_us=23293 switches=6 reused=126 blended=119 peak=26313 dma=7
+CACHE direct=601 hits=181 misses=5 reads=956 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+overflows=0
