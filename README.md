@@ -19,6 +19,8 @@
 2. **查看驻车姿态。** 第 5 页短按进入，保持静止并长按归零，短按返回。
 3. **切换电压或电量。** 第 6 页短按，转动切换，再短按保存。长按取消。未选中时长按回首页。
 
+使用星月夜时，短按主仪表进入[设置选择](doc/showcase/guide.md#星月夜五页试用版)。驻车校准需要短按后确认，长按回首页。
+
 使用凯风快晴时，从首页反向翻一页进入[第 8 页驻车姿态](doc/showcase/guide.md#凯风快晴的驻车姿态)，再反向翻一页可[调节喷发速度](doc/showcase/guide.md#调节喷发速度)，默认 75 km/h。
 
 [滚轮操作与版本区别](doc/showcase/guide.md) · [查看完整版连接图标](doc/bk7258-fuchun-20261214/link.png)
@@ -27,7 +29,7 @@
 
 富春山居图和凯风快晴由项目作者手动调整。这两套的行车首页 GIF 使用同一组模拟数据，每 10 秒循环一次，方便对比同一车速下的竹叶刻度和火山动效。富春山居图有六个主页面，凯风快晴增加了第 7 页「喷发速度」和第 8 页「驻车姿态」。
 
-**版本区别**　下图使用模拟数据。公开源码默认使用离线接口，第 3、4 页无法连接设备。星月夜八页预发布固件编入了设备连接模块，实车连接待验证。
+**版本区别**　下图使用模拟数据。公开源码默认使用离线接口，无法连接设备。星月夜五页预发布固件编入了设备连接模块，实车连接待验证。
 
 ### 富春山居图
 
@@ -60,22 +62,22 @@
 
 ### 星月夜
 
-**01 · 日轮版**（LVGL 主机模拟，尚未上板）　车速越快，右上角的金色日轮越大，外围笔触逐渐舒展。第 7 页设置日轮达到最大尺寸的车速，默认 75 km/h。第 8 页用星空与山脊显示驻车姿态。
+**01 · 五页日轮版**（LVGL 主机模拟，尚未上板）　车速越快，右上角的金色日轮越大。滚轮在五个一级页面间循环，短按进入，长按 0.7 秒后松开回首页。
 
-[下载星月夜固件](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [烧录步骤](doc/releases/flashing.md#星月夜八页版) · [启动动画和状态对照](doc/starry-20261217/README.md) · [首页静帧](doc/starry-20261217/pages/01.png) · [旧六页版](doc/bk7258-starry-night-20261212/README.md)
+[下载星月夜固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [烧录步骤](doc/releases/flashing.md#星月夜五页版) · [页面层级图](doc/starry-five/overview.png) · [启动动画和状态对照](doc/starry-five/firmware/README.md) · [首页静帧](doc/starry-five/firmware/frames/1.png)
 
-| 01<br>行车仪表 | 02<br>电池保护板 | 03<br>保护板连接 |
+| 01<br>主仪表 | 02<br>电芯详情 | 03<br>车辆状态 |
 | :---: | :---: | :---: |
-| ![星月夜首页，车速上升时日轮和金色刻度同步变化](doc/starry-20261217/home.png) | ![星月夜电芯电压与压差](doc/starry-20261217/pages/02.png) | ![星月夜保护板连接](doc/starry-20261217/pages/03.png) |
-| 金色日轮与指针<br>转向、灯光与挡位 | 32 串电芯<br>[短按看单串](doc/starry-20261217/pages/state-14.png) | [搜索保护板](doc/starry-20261217/pages/state-10.png)<br>绑定与解绑 |
-| **04<br>控制器连接** | **05<br>温度与故障** | **06<br>显示设置** |
-| ![星月夜控制器连接及车速](doc/starry-20261217/pages/04.png) | ![星月夜温度与故障](doc/starry-20261217/pages/05.png) | ![星月夜显示设置](doc/starry-20261217/pages/06.png) |
-| [搜索控制器](doc/starry-20261217/pages/state-11.png)<br>车速、电压与挡位 | [故障示例](doc/starry-20261217/pages/state-18.png)<br>短按回首页 | 切换电压<br>或剩余电量 |
+| ![星月夜主仪表，日轮与指针随车速变化](doc/starry-five/firmware/1.png) | ![32 串电压及最高最低值](doc/starry-five/firmware/frames/2.png) | ![电机、控制器与主板温度](doc/starry-five/firmware/frames/3.png) |
+| 转向、灯光与挡位<br>短按直达设置 | 32 串电芯同屏<br>标出高低值和压差 | 温度与故障<br>[短按看故障详情](doc/starry-five/firmware/frames/31.png) |
+| **04<br>驻车状态** | **05<br>设置菜单** | **设置菜单<br>显示设置** |
+| ![星月夜驻车状态，山脊和地平线随横倾俯仰变化](doc/starry-five/firmware/attitude.png) | ![设置菜单的三个入口](doc/starry-five/firmware/frames/5.png) | ![首页读数、亮度和日轮满幅车速](doc/starry-five/firmware/frames/51.png) |
+| [短按进入姿态校准](doc/starry-five/firmware/frames/41.png)<br>静置后确认归零 | [短按开始选择](doc/starry-five/firmware/frames/50.png)<br>退出选择后继续翻页 | [切换电压或电量](doc/starry-five/firmware/frames/511.png)<br>[调整屏幕亮度](doc/starry-five/firmware/frames/512.png) |
 
-| 07 · 日轮满幅车速 | 调节中 | 08 · 驻车姿态 |
+| 显示设置 · 日轮满幅车速 | 设置菜单 · 设备管理 | 设置菜单 · 系统信息 |
 | :---: | :---: | :---: |
-| ![默认满幅车速 75 km/h](doc/starry-20261217/pages/07.png) | ![滚轮调至 80 km/h 等待确认](doc/starry-20261217/pages/state-27.png) | ![星月夜 IMU 模拟，山脊与地平线随横倾俯仰变化](doc/starry-20261217/attitude.png) |
-| 30–140 km/h<br>每格 5 km/h | 短按保存<br>长按取消 | 固定金色双翼<br>静置后长按归零 |
+| ![日轮满幅车速默认 75 km/h](doc/starry-five/firmware/frames/513.png) | ![保护板和控制器连接状态](doc/starry-five/firmware/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/starry-five/firmware/frames/53.png) |
+| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/starry-five/firmware/frames/521.png)<br>[控制器连接](doc/starry-five/firmware/frames/522.png) | 查看硬件信息<br>短按返回设置菜单 |
 
 完整版按远驱转速、90/100-18 轮胎和 4.7∶1 减速比估算车速。其他配置需重新标定。蓝牙在线与重连仍待实车验证，驻车姿态仅供静止时参考。
 
@@ -87,20 +89,20 @@
 | 新增 36 套 | [经典动漫 18](#经典动漫) · [汽车品牌 6](#汽车品牌) · [摩托车品牌 12](#摩托车品牌) |
 | 女性向 30 套 | [花卉与自然 6](#花卉与自然) · [轻奢珠宝 6](#轻奢珠宝) · [可爱治愈 6](#可爱治愈) · [国风雅韵 6](#国风雅韵) · [酷飒女性 6](#酷飒女性) |
 
-**首批 42 套主题中，富春山居图和凯风快晴由项目作者手动调整，其余 40 套由 AI 自动生成。** 其中富春山居图、凯风快晴和星月夜旧六页版已有实板记录。星月夜八页版已完成主机模拟，尚未上板。新增的 [43～108 号主题](doc/showcase/round66/README.md) 已分别编译并完成 LVGL 主机模拟，尚未上板。每个固件对应一套主题，换主题需要配套的固件和资源。
+**首批 42 套主题中，富春山居图和凯风快晴由项目作者手动调整，其余 40 套由 AI 自动生成。** 其中富春山居图、凯风快晴和星月夜旧六页版已有实板记录。星月夜五页版已完成主机模拟，尚未上板。新增的 [43～108 号主题](doc/showcase/round66/README.md) 已分别编译并完成 LVGL 主机模拟，尚未上板。每个固件对应一套主题，换主题需要配套的固件和资源。
 
 [40 套随速动效](doc/bk7258-motion-gallery-20261214/README.md) · [下载离线交互页](doc/bk7258-motion-gallery-20261214/index.html?raw=true) · [36 套新动效连播](doc/bk7258-motion-gallery-20261214/gallery.mp4) · [七页自由布局图鉴](doc/bk7258-free-dials-20261214/README.md)
 
-下载交互页后用浏览器打开，拖动车速即可观察浪头倾泻、马蹄扬尘和灯塔扫光。交互页保留早期浏览器模拟稿，星月夜当前固件画面见[八页日轮版](#星月夜)。
+下载交互页后用浏览器打开，拖动车速即可观察浪头倾泻、马蹄扬尘和灯塔扫光。交互页保留早期浏览器模拟稿，星月夜当前固件画面见[五页日轮版](#星月夜)。
 
 ### 已上板的三套主题
 
-| [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [40 凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md) | [01 星月夜](doc/starry-20261217/README.md) |
+| [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [40 凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md) | [01 星月夜](doc/starry-five/firmware/README.md) |
 | :---: | :---: | :---: |
-| ![富春山居图，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/fuchun.gif) | ![凯风快晴，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/kaifeng.gif) | ![星月夜八页日轮版，LVGL 主机模拟动画](doc/starry-20261217/home.png) |
-| **作者手动调整**<br>[六页预览](#富春山居图) | **作者手动调整**<br>[八页预览](#凯风快晴) | **AI 自动生成**<br>[八页预览](#星月夜) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip)<br>旧版已上板，新版待验证 |
+| ![富春山居图，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/fuchun.gif) | ![凯风快晴，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/kaifeng.gif) | ![星月夜五页日轮版，LVGL 主机模拟动画](doc/starry-five/firmware/1.png) |
+| **作者手动调整**<br>[六页预览](#富春山居图) | **作者手动调整**<br>[八页预览](#凯风快晴) | **AI 自动生成**<br>[五页预览](#星月夜) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip)<br>旧版已上板，新版待验证 |
 
-[富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [凯风调整前后](doc/showcase/README.md#凯风快晴的山体动效) · [星月夜旧版交互预览文件](doc/bk7258-starry-night-20261212/preview.html)（下载后打开） · [跳到装配动画](#装配动画)
+[富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [凯风调整前后](doc/showcase/README.md#凯风快晴的山体动效) · [星月夜五页交互预览](doc/starry-five/index.html?raw=true)（下载后打开） · [跳到装配动画](#装配动画)
 
 ### AI 自动生成的 39 套设计预览
 
@@ -274,17 +276,16 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 ## 固件与烧录
 
-适用主板为 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD、ST77916 圆屏（360 × 360，QSPI1）和 LVGL 9。富春山居图和星月夜旧六页版需要 U2 共用字库。星月夜八页版使用独立主题资源。新版凯风快晴使用独立字形，外置版需先安装配套资源。
+适用主板为 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD、ST77916 圆屏（360 × 360，QSPI1）和 LVGL 9。富春山居图和星月夜旧六页版需要 U2 共用字库。星月夜五页版使用独立主题资源。新版凯风快晴使用独立字形，外置版需先安装配套资源。
 
 | 主题 | 当前可用资料 | 固件包 |
 | --- | --- | --- |
 | 富春山居图 · 竹叶版 | [源码构建与实板记录](doc/bk7258-fuchun-20261214/RELEASE.md) | 已离线归档，尚未发布 |
 | 凯风快晴 · 火山版 | [八页预览](doc/bk7258-kaifeng-20261214/RELEASE.md) · [启动动画与外置资源实测](doc/bk7258-kaifeng-nor-20261215/README.md) | 已上板，尚未发布 |
-| 01 星月夜 · 八页日轮版 | [页面和状态](doc/starry-20261217/README.md) · [烧录与校验](doc/releases/flashing.md#星月夜八页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-pcb1-2-20261217) |
-| 星月夜 · 旧六页版 | [主题资源](doc/bk7258-starry-night-20261212/README.md) · [分步安装](doc/bk7258-starry-deploy-20261212/README.md) | 历史包已归档，尚未发布 |
+| 01 星月夜 · 五页日轮版 | [页面和状态](doc/starry-five/firmware/README.md) · [烧录与校验](doc/releases/flashing.md#星月夜五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-pcb1-2-20261217) |
 | 43～108 号 | [八页图鉴与状态对照](doc/showcase/round66/README.md) | [66 个独立 ZIP](doc/releases/round66.md) · [53 套指针版](https://github.com/ndsl95/BK7258/releases/tag/round53-pointers-pcb1-2-20261217) · [原版 66 套](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) |
 
-星月夜八页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
+星月夜五页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
 
 [版本与校验清单](doc/releases/README.md) · [编译与烧录说明](doc/releases/flashing.md) · [版本记录](doc/releases/changelog.md)
 
@@ -295,7 +296,7 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 | 实板已检查 | 未绑定开机演示、六页切换、驻车归零、显示偏好重启保留。部分滚轮操作通过串口注入验证 |
 | 凯风快晴实板 | 外置版默认使用 [16 MiB PSRAM](doc/bk7258-psram16-20261215/README.md)，八页加载后显示池余量约 6.80 MiB。五次复位平均 2.03 秒发完首页首帧。串口模拟滚轮完成八页切换，核对 SC7A20 实时读数和姿态归零。喷发速度重启后保留。未绑定时车速为模拟值 |
 | 完整版主机模拟已检查 | ANT 与远驱绑定、掉线重试、首页图标和页面跳转 |
-| 星月夜 · 八页日轮版 | 独立编译和 LVGL 主机模拟通过。已核对资源、随速日轮与驻车姿态，待实板验证 |
+| 星月夜 · 五页日轮版 | 独立编译和 LVGL 主机模拟通过。已核对资源、随速日轮与驻车姿态，待实板验证 |
 | 新增 66 套主题 | 已发布 [66 份独立预发布固件](doc/releases/round66.md)，其中 53 套已更新车速指针。完成 LVGL 主机模拟，待实板验证 |
 | 待实测 | 双设备实车连接与回连、车速标定、新外壳装配与实拍、空白板完整安装 |
 
@@ -303,4 +304,4 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 [主工程](code/projects/wb5e_lvgl/) · [页面与车速换算](code/projects/wb5e_lvgl/ap/ap_main.c) · [离线接口](code/projects/wb5e_lvgl/ap/bms_ble_offline.c) · [构建脚本](code/scripts/build.sh) · [外壳建模脚本](外壳/bk7258_enclosure.py) · [文档导航与早期测试](doc/README.md)
 
-上游 SDK、工具链和本地网络配置不随仓库提供。01 星月夜八页版及 43～108 号的固件 ZIP 通过 GitHub Releases 分发。星月夜使用梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) 画作素材，详见[美术资源说明](doc/bk7258-starry-night-20261212/README.md)。
+上游 SDK、工具链和本地网络配置不随仓库提供。01 星月夜五页版及 43～108 号的固件 ZIP 通过 GitHub Releases 分发。星月夜使用梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) 画作素材，详见[美术资源说明](doc/bk7258-starry-night-20261212/README.md)。
