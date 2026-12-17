@@ -1,6 +1,6 @@
 # 01 星月夜 · 五页固件试用版
 
-[下载已发布五页版（不含四行列表和卷云动效）](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
+[下载五页流动星空版固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
 
 仅用于 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。一个固件只包含星月夜。五页预发布包已编入设备连接模块，公开源码默认使用离线接口。尚未上板或实车验证。
 
@@ -54,7 +54,9 @@
 
 ## 镜像与验证
 
-[校验清单](../../../releases/StarryNight/20261217-five/SHA256SUMS)对应已发布版本。[流动星空版校验清单](../../../releases/StarryNight/20261218-flow/SHA256SUMS)记录新包及内容。本地流动星空版输出位于 `firmware/starry-five/flow/BK7258-PCB1_2-001-StarryNight-5-Flow.zip`，使用同目录的 SHA256SUMS。按包内 README 和 SHA256SUMS 操作，先备份主控与 U2。复用星月夜八页日轮版安装器，U2 资源逐字节相同，载荷 CRC32 为 `501eb7a2`。核实设备已有相同资源后可只更新运行镜像。新中文字符随运行固件存放。旧六页版安装脚本不适用。
+[流动星空版校验清单](../../../releases/StarryNight/20261218-flow/SHA256SUMS)对应 2026-12-18 发布的 ZIP 和包内文件。已从 GitHub 下载并逐项核对 SHA-256。[上一版校验清单](../../../releases/StarryNight/20261217-five/SHA256SUMS)仅适用于 12 月 17 日的五页包。
+
+本地流动星空版输出位于 `firmware/starry-five/flow/BK7258-PCB1_2-001-StarryNight-5-Flow.zip`，使用同目录的 SHA256SUMS。按包内 README 和 SHA256SUMS 操作，先备份主控与 U2。复用星月夜八页日轮版安装器，U2 资源逐字节相同，载荷 CRC32 为 `501eb7a2`。核实设备已有相同资源后可只更新运行镜像。新中文字符随运行固件存放。旧六页版安装脚本不适用。
 
 - SDK 独立编译运行镜像，检查分区上限、安装器、主题头、分段 CRC、图标和新菜单文本。保留内部屏幕 ID，一级页对应 `dash_page` 的 1、2、5、7、6。
 - LVGL 主机测试覆盖双向循环、焦点、返回、长按分支、触摸坐标、保存与取消、设备操作、故障与校准保护。输入从事件分发层注入。43～108 号原主机测试另行通过。
