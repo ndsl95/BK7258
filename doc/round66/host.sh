@@ -11,6 +11,10 @@ ln -s "$root/code" "$work/code"
 cp ../bk7258-kaifeng-nor-20261215/nor_test.h "$work/doc/test/"
 python3 "$root/code/scripts/pack_round66.py" "${ROUND_HOST_ID:-43}" "$work/image.bin" "$work/doc/test" --installer
 cp render.c "$source_dir"/render.sh "$work/doc/test"
+if [[ ${ROUND_HOST_ID:-43} == 1 ]]; then
+    cp ../starry-five/firmware/host.h "$work/doc/test/"
+    sed -i '1i#define DASHBOARD_STARRY_FIVE 1' "$work/doc/test/render.c"
+fi
 if [[ ${1:-} == --gallery ]]; then
     # Use the exact per-theme boot palette and pixels in the shared host
     # executable. The firmware header and target build are left untouched.
@@ -48,7 +52,7 @@ export ROUND_WORK=$work
 export ROUND_ART_DIR="$root/doc/round66/assets"
 bash "$work/doc/test/render.sh"
 if [[ ${ROUND_HOST_ID:-43} == 1 ]]; then
-    python3 ../starry-20261217/frames.py "$work/doc/test/board"
+    python3 ../starry-five/firmware/frames.py "$work/doc/test/board"
     exit 0
 fi
 mkdir -p "$work/results/43"

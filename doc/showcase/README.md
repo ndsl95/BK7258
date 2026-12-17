@@ -52,11 +52,11 @@
 
 ### 星月夜与其他主题
 
-[星月夜八页日轮版](../starry-20261217/README.md)由 AI 使用圆屏仪表 Skill 绘制。下图来自 LVGL 主机模拟，尚未上板。
+[星月夜五页版](../starry-five/firmware/README.md)由 AI 使用圆屏仪表 Skill 绘制。下图来自 LVGL 主机模拟，尚未上板。
 
 | 启动与校验 | 随速日轮 | 驻车姿态 |
 | :---: | :---: | :---: |
-| ![启动进度与金色日轮](../starry-20261217/startup.png) | ![星月夜首页模拟加减速](../starry-20261217/home.png) | ![星月夜模拟横倾与俯仰](../starry-20261217/attitude.png) |
+| ![启动进度与金色日轮](../starry-five/firmware/startup.png) | ![星月夜首页模拟加减速](../starry-five/firmware/1.png) | ![星月夜模拟横倾与俯仰](../starry-five/firmware/attitude.png) |
 
 旧六页版已有实板记录。[数字图鉴样图](themes/gallery/01.webp)与[首页展示稿](themes/starry.png)是同一主题的不同预览。画作取自梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp)。旧版固件资源见[星月夜说明](../bk7258-starry-night-20261212/README.md)。
 

@@ -64,7 +64,10 @@ static lv_obj_t *create(int n,lv_obj_t *root){
  p->desc=(lv_image_dsc_t){.header={.magic=LV_IMAGE_HEADER_MAGIC,.cf=LV_COLOR_FORMAT_RGB565,.w=360,.h=360,.stride=720},.data_size=360*720,.data=(const uint8_t *)p->buf};
  p->image=lv_image_create(root);lv_image_set_src(p->image,&p->desc);
  lv_obj_add_flag(p->image,LV_OBJ_FLAG_CLICKABLE);
- if(n==7)lv_obj_add_event_cb(p->image,touch,LV_EVENT_PRESSED,(void *)(uintptr_t)n);
+#ifndef DASHBOARD_STARRY_FIVE
+ if(n==7)
+#endif
+ lv_obj_add_event_cb(p->image,touch,LV_EVENT_PRESSED,(void *)(uintptr_t)n);
  lv_obj_add_event_cb(p->image,touch,LV_EVENT_CLICKED,(void *)(uintptr_t)n);
  BK_LOGI("kf","KF_READY page=%d\r\n",n);
  refresh(n);
@@ -176,10 +179,20 @@ static unsigned nextchar(const char **p){
  while(count--){unsigned b=(unsigned char)**p;if((b&192)!=128)return '?';a=(a<<6)|(b&63);++*p;}
  return a;
 }
+#ifdef DASHBOARD_STARRY_FIVE
+#include "starry_five_font.h"
+#endif
 static const kf_glyph_t *lookup(int sz,unsigned ch){
  const kf_glyph_t *g=sz==30?kf_glyphs30:sz==22?kf_glyphs22:kf_glyphs16;
  unsigned l=0,u=sz==30?N(kf_glyphs30):sz==22?N(kf_glyphs22):N(kf_glyphs16);
  while(l<u){unsigned m=(l+u)/2;if(g[m].ch==ch)return &g[m];if(g[m].ch<ch)l=m+1;else u=m;}
+#ifdef DASHBOARD_STARRY_FIVE
+ if(sz==16||sz==22){
+  g=sz==16?sf_glyphs16:sf_glyphs22;
+  l=0;u=sz==16?N(sf_glyphs16):N(sf_glyphs22);
+  while(l<u){unsigned m=(l+u)/2;if(g[m].ch==ch)return &g[m];if(g[m].ch<ch)l=m+1;else u=m;}
+ }
+#endif
  return ch=='?'?NULL:lookup(16,'?');
 }
 static inline unsigned nib(const uint8_t *b,unsigned k){return (b[k/2]>>((k&1)*4))&15;}
@@ -206,7 +219,11 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
    unsigned row=j*sz/size*pitch;
    for(int i=0;i<pitch*size/sz;i++){
     int xx=start+i;if((unsigned)xx>=360)continue;
+#ifdef DASHBOARD_STARRY_FIVE
+    unsigned k=nib((g->pos & 0x80000000u ? sf_bits : bits)+(g->pos & 0x7fffffffu),row+i*sz/size);
+#else
     unsigned k=nib(bits+g->pos,row+i*sz/size);
+#endif
     if(!k)continue;
     pixel *d=&dst[yy*360+xx];
     *d=k<6?mix(*d,edge,k*5):blend[k];
@@ -475,6 +492,7 @@ void bms_bluetooth_home_icon_pause(bool pause){(void)pause;}
 
 static void cells(void){
  char b[36];
+#ifndef DASHBOARD_STARRY_FIVE
  if(pack.count&&detail>=0&&detail<pack.count){
   int v=pack.cell_mv[detail];
   snprintf(b,sizeof b,"第 %02d 串",detail+1);light(133,89,22,b);
@@ -484,6 +502,7 @@ static void cells(void){
   if(pack.high_index<pack.count){snprintf(b,sizeof b,"最高   %u mV",pack.cell_mv[pack.high_index]);dark(180,249,18,b);}
   light(180,311,16,"上一串 · 总览 · 下一串");return;
  }
+#endif
  const char *labels[]={"总压 V","电量 %","电流 A"};
  for(int i=0;i<3;i++){
   gold(90+90*i,73,15,labels[i]);
@@ -550,6 +569,9 @@ static int visible_peers(connection_t *u){
  return left<0?0:left>3?3:left;
 }
 static int choices(connection_t *u){
+#ifdef DASHBOARD_STARRY_FIVE
+ if(u->view==MAIN)return 2+(int)u->data.has_binding+(int)(u->data.state==BMS_LINK_FAILED);
+#endif
  if(u->view==MAIN)return 1+(int)u->data.has_binding+(int)(u->data.state==BMS_LINK_FAILED);
  if(u->view==LIST)return visible_peers(u)+1+(int)(visible_peers(u)>0&&u->data.count>3);
  return u->view==BUSY?0:u->view==ERROR_VIEW?1:2;
@@ -654,7 +676,11 @@ static void activate(int fd,int i){
  switch(u->view){
  case MAIN:
   if(i==0){u->offset=0;u->view=LIST;a=BMS_BLE_SCAN;}
+#ifdef DASHBOARD_STARRY_FIVE
+  else if(i==1&&u->data.has_binding)u->view=REMOVE;
+#else
   else if(i==1)u->view=REMOVE;
+#endif
   else a=BMS_BLE_RETRY;
   break;
  case LIST:{
@@ -699,6 +725,9 @@ void bms_bluetooth_page_enter(bool fd){
 uint32_t bms_bluetooth_page_revision(bool fd){return links[fd].revision;}
 void bms_bluetooth_update(bool fd,const bms_ble_snapshot_t *s){
  connection_t *u=&links[fd];
+#ifdef DASHBOARD_STARRY_FIVE
+ bool link_change=s->state!=u->data.state||s->has_binding!=u->data.has_binding;
+#endif
  bool job=s->job_revision!=u->data.job_revision;
  bool repaint=job||s->job!=u->data.job||s->state!=u->data.state||s->seconds!=u->data.seconds||s->has_binding!=u->data.has_binding||
   s->count!=u->data.count||memcmp(&u->data.bound,&s->bound,sizeof s->bound)||
@@ -718,6 +747,9 @@ void bms_bluetooth_update(bool fd,const bms_ble_snapshot_t *s){
   }
  }
  if(u->index>=choices(u))u->index=0;
+#ifdef DASHBOARD_STARRY_FIVE
+ if(link_change){refresh(5);refresh(6);}
+#endif
  if(repaint)redraw_link(fd);
 }
 void bms_bluetooth_unavailable(void){links[0].data.job=links[1].data.job=BMS_JOB_UNAVAILABLE;}
@@ -834,10 +866,16 @@ static void vent_tap(int x,int y){
  else if(vent_draft<0&&((x<220&&y>70&&y<200)||y>=286))kf_vent_wheel(0,false);
 }
 static unsigned pref_state;
+#ifdef DASHBOARD_STARRY_FIVE
+static void star_pref_update(void);
+#endif
 void dashboard_utility_update(const fd_sample_t *fd,const bms_sample_t *s){
  if(page[8].image&&(last_vent_state!=vent_save_state()||last_vent_speed!=vent_speed())){
   last_vent_state=vent_save_state();last_vent_speed=vent_speed();refresh(8);
  }
+#ifdef DASHBOARD_STARRY_FIVE
+ star_pref_update();
+#endif
  int temp=kf_board_temp();
  bool changed=temp!=board||memcmp(&motor,fd,sizeof motor);
  bool mode=pref_state!=display_save_state()||pack.pack_mv!=s->pack_mv||pack.soc!=s->soc;
@@ -1005,7 +1043,11 @@ static void attitude(void){
   else strcpy(b,"--");
   light(x,281,22,b);
  }
+#ifdef DASHBOARD_STARRY_FIVE
+ light(180,308,16,imu_note?(!imu_fresh?"等待传感器恢复":"静止时显示"):zero_notice?"角度已归零":"短按校准");
+#else
  light(180,317,16,imu_note?(!imu_fresh?"等待传感器恢复":"静止时显示"):zero_notice?"角度已归零":"长按归零");
+#endif
 }
 lv_obj_t *fc_imu_create(void){
  unpack_terrain();
@@ -1073,6 +1115,9 @@ void fc_imu_update(bool moving,bool zero)
     }
 }
 
+#ifdef DASHBOARD_STARRY_FIVE
+#include "starry_five.h"
+#endif
 static void refresh(int n){
  page_t *p=&page[n];if(!p->image)return;
  dst=p->buf;
@@ -1083,6 +1128,9 @@ static void refresh(int n){
  }else
 #endif
  if(n==7)terrain_draw();else memcpy(dst,paper,360*360*2);
+#ifdef DASHBOARD_STARRY_FIVE
+ star_draw(n);
+#else
  if(n>1)title(n);
  switch(n){
  case 1:home();break;
@@ -1093,10 +1141,19 @@ static void refresh(int n){
  case 7:attitude();imu_frames++;break;
  case 8:vent_page();break;
  }
+#endif
  lv_obj_invalidate(p->image);
 }
 static void touch(lv_event_t *e){
  int n=(int)(uintptr_t)lv_event_get_user_data(e);
+#ifdef DASHBOARD_STARRY_FIVE
+ static uint32_t started;
+ if(lv_event_get_code(e)==LV_EVENT_PRESSED){started=lv_tick_get();return;}
+ lv_indev_t *input=lv_indev_active();if(!input)return;
+ lv_point_t point;lv_indev_get_point(input,&point);
+ star_queue_touch(n,point.x,point.y,lv_tick_elaps(started)>=700);
+ return;
+#else
  if(n==7){
   static uint32_t pressed_at;
   if(lv_event_get_code(e)==LV_EVENT_PRESSED)pressed_at=lv_tick_get();
@@ -1145,4 +1202,5 @@ static void touch(lv_event_t *e){
   if(abs(y-90)<30||abs(y-194)<30){editing=y>142;refresh(6);}
   else if(y>288&&editing>=0)dashboard_settings_wheel(0,x>=180);
  }else if(navigate&&n==5)navigate(1,"tap");
+#endif
 }

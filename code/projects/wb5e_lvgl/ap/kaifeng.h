@@ -1,5 +1,13 @@
 #pragma once
 #include <stdbool.h>
+#ifdef DASHBOARD_STARRY_FIVE
+unsigned star_event(unsigned active, int step, bool hold, int x, int y, bool moving);
+void star_enter(unsigned screen);
+void star_direct(unsigned screen);
+void star_queue_touch(unsigned screen, int x, int y, bool hold);
+bool star_backlight(unsigned value);
+unsigned star_brightness(void);
+#endif
 #ifdef DASHBOARD_KAIFENG_NOR
 void kf_wait_splash_frame(void);
 bool kf_boot_begin(void);

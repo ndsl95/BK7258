@@ -84,6 +84,38 @@ static uint32_t display_frames_sent(void)
     return frames;
 }
 
+#ifdef DASHBOARD_STARRY_FIVE
+#include <driver/pwm.h>
+/* PCB1_2 P24 = PWM4, active low. 26 MHz / 13000 = 2 kHz. */
+bool star_backlight(unsigned value)
+{
+    static bool started;
+    static unsigned applied;
+    if (value == applied && started) return true;
+    if (value < 10 || value > 100) return false;
+    const unsigned duty = (100-value)*130;
+    if (!started) {
+        pwm_init_config_t init = {.period_cycle=13000,.duty_cycle=duty};
+        if (bk_pwm_driver_init()!=BK_OK || bk_pwm_init(4,&init)!=BK_OK ||
+            bk_pwm_start(4)!=BK_OK) goto fail;
+        started=true;
+    } else {
+        pwm_period_duty_config_t cfg = {.period_cycle=13000,.duty_cycle=duty};
+        if (bk_pwm_set_period_duty(4,&cfg)!=BK_OK) goto fail;
+    }
+    applied=value;
+    return true;
+fail:
+    LOGE("STAR_PWM_FAILED P24 value=%u\r\n",value);
+    if (started) bk_pwm_stop(4);
+    started=false;
+    gpio_dev_unmap(LCD_BL_PIN);
+    bk_gpio_enable_output(LCD_BL_PIN);
+    bk_gpio_set_output_low(LCD_BL_PIN);
+    return false;
+}
+#endif
+
 static void lcd_backlight_on(void)
 {
     gpio_dev_unmap(LCD_BL_PIN);
@@ -142,6 +174,10 @@ typedef struct {
     int step; /* +1 = left swipe, -1 = right swipe, 0 = direct page */
     uint32_t requested_ms;
     bool wheel, long_press;
+#ifdef DASHBOARD_STARRY_FIVE
+    unsigned touch_screen;
+    int x, y;
+#endif
 } dashboard_page_request_t;
 
 static void queue_page(dashboard_page_request_t request)
@@ -150,6 +186,14 @@ static void queue_page(dashboard_page_request_t request)
         LOGE("Dashboard page queue unavailable or full\r\n");
     }
 }
+
+#ifdef DASHBOARD_STARRY_FIVE
+void star_queue_touch(unsigned screen, int x, int y, bool hold)
+{
+    queue_page((dashboard_page_request_t){.source="touch",.touch_screen=screen,
+               .x=x,.y=y,.long_press=hold});
+}
+#endif
 
 static void request_page(unsigned page, const char *source)
 {
@@ -307,6 +351,17 @@ static void present_page_request(void)
     if (dashboard_sliding_to || !page_commands) return;
     if (!waiting_for_bms && rtos_pop_from_queue(&page_commands, &request, BEKEN_NO_WAIT) != BK_OK) return;
     unsigned page = request.page;
+#ifdef DASHBOARD_STARRY_FIVE
+    if (page) {
+        star_direct(page); /* keep the original CLI screen IDs */
+    } else {
+        unsigned active = active_dashboard_page();
+        if (request.touch_screen && request.touch_screen != active) return;
+        page = star_event(active, request.step, request.long_press,
+                          request.touch_screen ? request.x : -1, request.y,
+                          motor_bound && (!motor.motion_valid || motor.rpm != 0));
+    }
+#else
     if (request.wheel) {
         unsigned active = active_dashboard_page();
         if ((active == DASH_BLUETOOTH || active == DASH_CONTROLLER) &&
@@ -348,6 +403,7 @@ static void present_page_request(void)
         page = DASH_HOME + (current - DASH_HOME + request.step + DASH_PAGE_COUNT) % DASH_PAGE_COUNT;
 #endif
     }
+#endif
     if (page < DASH_HOME || page > DASH_TOTAL) return;
 #if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
     if (page == DASH_BMS && bms_nor_prefetch_pending()) {
@@ -359,21 +415,30 @@ static void present_page_request(void)
     waiting_for_bms = false;
     lv_obj_t *next = ensure_page(page);
     if (!next) return;
+#ifdef DASHBOARD_STARRY_FIVE
+    star_enter(page);
+#endif
     if (lv_screen_active() != next) {
 #ifdef DASHBOARD_KAIFENG
         if(page == DASH_BMS) kf_cell_enter();
+#ifndef DASHBOARD_STARRY_FIVE
         if(page == DASH_VENT) kf_vent_enter();
+#endif
 #endif
 #ifdef DASHBOARD_ART
         if (page == DASH_IMU) fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
 #endif
+#ifndef DASHBOARD_STARRY_FIVE
         if (page == DASH_SETTINGS) dashboard_settings_enter();
+#endif
         if (page == DASH_SETTINGS || page == DASH_DIAG) dashboard_utility_update(&motor, &battery);
         dashboard_pause_home(true);
 #if LV_USE_SYSMON && LV_USE_PERF_MONITOR
         lv_sysmon_hide_performance(lv_display_get_default());
 #endif
+#ifndef DASHBOARD_STARRY_FIVE
         if (page == DASH_BLUETOOTH || page == DASH_CONTROLLER) bms_bluetooth_page_enter(page == DASH_CONTROLLER);
+#endif
         if (request.step) {
             dashboard_sliding_to = next;
 #if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
@@ -479,6 +544,9 @@ static void dashboard_present(lv_timer_t *timer)
     if (now - utility_at >= 150) {
         utility_at = now;
         dashboard_utility_update(&motor, &battery);
+#ifdef DASHBOARD_STARRY_FIVE
+        star_backlight(star_brightness());
+#endif
 #if defined(DASHBOARD_ART) && !defined(DASHBOARD_KAIFENG)
         if (active_dashboard_page() == DASH_IMU)
             fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
@@ -832,7 +900,11 @@ static void wb5e_start(void)
     lcd_backlight_on();
     LOGI("KF_SPLASH sent=%u\r\n", (unsigned)display_frames_sent());
     if (!kf_boot_read()) return;
+#ifdef DASHBOARD_STARRY_FIVE
+    LOGI("DASH_THEME starry top=5 order=1,2,5,7,6 assets=U2\r\n");
+#else
     LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=U2 vent_default=%u\r\n",VENT_DEFAULT);
+#endif
 #elif defined(DASHBOARD_KAIFENG)
     LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=embedded vent_default=%u\r\n",VENT_DEFAULT);
 #elif defined(DASHBOARD_FUCHUN)

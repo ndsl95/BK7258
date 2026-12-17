@@ -135,6 +135,12 @@ if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     else
         echo "Kaifeng NOR requires PCB1_2 or the asset installer"; exit 1
     fi
+    if [[ "${BK7258_ROUND_ID:-}" == 1 && "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
+        # This project config is restored from the source tree on every build.
+        printf 'set(dashboard_starry_five ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+        sed -i 's/^# CONFIG_PWM is not set$/CONFIG_PWM=y/' "$project_dir/ap/config/bk7258_ap/config"
+        grep -qx 'CONFIG_PWM=y' "$project_dir/ap/config/bk7258_ap/config"
+    fi
     nor_image="$TASK_ROOT/firmware/kaifeng_nor.bin"
     if [[ -n "${BK7258_ROUND_ID:-}" ]]; then
         [[ "$BK7258_ROUND_ID" =~ ^(1|4[3-9]|[5-9][0-9]|10[0-8])$ ]] || exit 1

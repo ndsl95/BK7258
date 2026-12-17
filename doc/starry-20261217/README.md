@@ -39,6 +39,8 @@ AI 使用 [round-dashboard-ui](../skills/round-dashboard-ui/SKILL.md) 绘制，�
 
 ## 单独构建
 
+以下命令对应八页版发布时的源码。当前 01 号构建和主机测试已切到[五页试用版](../starry-five/firmware/README.md)。复现八页版请使用发布时的提交，保留原版校验清单。
+
 沿用外置资源构建入口，固定 `BK7258_ROUND_ID=1`。运行固件只包含星月夜。请先按[编译说明](../releases/flashing.md)配置 WSL 和 SDK。公开源码默认使用离线蓝牙接口。发布包编入设备连接模块，私有协议实现不随源码提供。与旧六页版的 `BK7258_THEME=starry` 构建和安装脚本分开使用。
 
 ```bash

@@ -1,7 +1,7 @@
 // Encode only the host captures. Preserve the same APNG palette and round mask as 43–108.
 const fs=require('node:fs'),zlib=require('node:zlib')
 const {paletteFor,quantizer,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
-process.chdir(__dirname)
+process.chdir(process.argv[2] || __dirname)
 async function run(){
  for(const [name,count,fps] of [['startup',36,24],['attitude',72,18]]){
   const data=zlib.gunzipSync(fs.readFileSync(name+'.raw.gz'))

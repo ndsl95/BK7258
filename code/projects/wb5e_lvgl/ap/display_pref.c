@@ -25,6 +25,14 @@ static preference_t vent = {
 };
 #endif
 
+#ifdef DASHBOARD_STARRY_FIVE
+/* U10 bank 0x55, offsets 0x40 / 0x50. Never overwrite a foreign record. */
+static preference_t brightness = {
+    .magic="SBL1", .first=4, .minimum=STAR_LIGHT_MIN, .maximum=STAR_LIGHT_MAX,
+    .step=STAR_LIGHT_STEP, .active=-1, .selection=STAR_LIGHT_DEFAULT, .completed=STAR_LIGHT_DEFAULT
+};
+#endif
+
 static bool allowed(const preference_t *p, unsigned value)
 {
     return value >= p->minimum && value <= p->maximum && (value-p->minimum)%p->step == 0;
@@ -41,6 +49,11 @@ static void choose(preference_t *p, unsigned value)
     uint32_t rev = __atomic_load_n(&p->selection, __ATOMIC_RELAXED);
     __atomic_store_n(&p->selection, ((rev & ~255u) + 256u) | value, __ATOMIC_RELEASE);
 }
+#ifdef DASHBOARD_STARRY_FIVE
+unsigned star_light(void) { return __atomic_load_n(&brightness.selection,__ATOMIC_ACQUIRE) & 255; }
+void star_light_choose(unsigned value) { choose(&brightness,value); }
+unsigned star_light_state(void) { return state(&brightness); }
+#endif
 bool display_soc(void) { return __atomic_load_n(&display.selection, __ATOMIC_ACQUIRE) & 1; }
 unsigned display_save_state(void) { return state(&display); }
 void display_choose(bool soc) { choose(&display,soc); }
@@ -116,6 +129,9 @@ void display_pref_load(void)
 {
 #ifdef DASHBOARD_PCB1_2
     load_pref(&display,0);
+#ifdef DASHBOARD_STARRY_FIVE
+    load_pref(&brightness,STAR_LIGHT_DEFAULT);
+#endif
     BK_LOGI("display","PREF_LOAD slot=%d soc=%u\r\n",display.active,(unsigned)display_soc());
 #ifdef DASHBOARD_KAIFENG
     load_pref(&vent,VENT_DEFAULT);
@@ -140,6 +156,9 @@ static void flush_pref(preference_t *p, const char *label)
 void display_pref_flush(void)
 {
     flush_pref(&display,"PREF_SAVE soc");
+#ifdef DASHBOARD_STARRY_FIVE
+    flush_pref(&brightness,"PREF_SAVE brightness");
+#endif
 #ifdef DASHBOARD_KAIFENG
     flush_pref(&vent,"VENT_SAVE speed");
 #endif
