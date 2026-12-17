@@ -1,6 +1,6 @@
 # 43～108 号圆屏仪表图鉴
 
-[返回项目首页](../../../README.md#主题图库) · [按编号下载预发布固件](../../releases/round66.md) · [下载离线预览页](index.html?raw=true)（约 69 MiB） · [下载原图](#原图下载)
+[返回项目首页](../../../README.md#主题图库) · [按编号下载预发布固件](../../releases/round66.md) · [下载离线预览页](index.html?raw=true)（约 71 MiB） · [下载原图](#原图下载)
 
 AI 使用 [round-dashboard-ui](../../skills/round-dashboard-ui/SKILL.md) 自动绘制，项目作者通过 Vibe Coding 逐轮调整。以下是 66 套仪表的 LVGL 模拟截图，每套主题独立编译，尚未上板或实车验证。
 
@@ -9,6 +9,14 @@ AI 使用 [round-dashboard-ui](../../skills/round-dashboard-ui/SKILL.md) 自动�
 下载 HTML 后用浏览器打开，默认播放动态首页。可按编号或名称搜索，点开主题后能保存动图、切换八个功能页和八种测试状态。左右方向键切换主题。
 
 动效与图标已同步到各套运行固件。摩托车表盘沿刻度带整段填色。下方图鉴和原图包保留了原版静帧，方便对照。
+
+## 车速指针
+
+43～60、62～66、79～108 号共 53 套主题重绘了车速指针。时针、箭头随刻度转向，花果和动物保持正立。图中的大图案表示当前速度，小刻度标出已经走过的位置。61 号宝马保留双色横标，67～78 号摩托车保留整段填色。
+
+[动漫与汽车指针 23 套](../../round66-pointers/animation-auto.png) · [女性向指针 30 套](../../round66-pointers/women.png) · [设计规则](../../skills/round-dashboard-ui/SKILL.md#让车速指针属于这幅画)
+
+![68 km/h 下玫瑰金、钻石之心、翡翠之恋、猫咪日记等 12 套车速指针局部放大](../../round66-pointers/featured.png)
 
 ## 状态图标
 

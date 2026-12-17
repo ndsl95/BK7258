@@ -125,6 +125,15 @@ def pack(theme, output, ap, installer=False):
         for i in range(0,len(data),48):
             code.append(numbers(data[i:i+48])+',')
         code += ['};', '#endif']
+    if not installer and (43 <= theme <= 60 or 62 <= theme <= 66 or 79 <= theme <= 108):
+        data = (folder/'pointer.rgb').read_bytes()
+        if len(data)!=7745 or data[0]!=theme or data[1]>1 or max(data[4::3])>32:
+            raise ValueError(f'Regenerate pointer.rgb for {theme} using round66_pointers.cjs')
+        code += ['#if !defined(KF_INSTALLER) && !defined(KF_HOST)',
+                 '#define ROUND_POINTER 1','static const uint8_t r_pointer[] = {']
+        for i in range(0,len(data),48):
+            code.append(numbers(data[i:i+48])+',')
+        code += ['};', '#endif']
     ap.mkdir(parents=True,exist_ok=True)
     (ap/'kaifeng_nor_pack.h').write_text('\n'.join(code)+'\n')
     if installer:

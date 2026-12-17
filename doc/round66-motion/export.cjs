@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib')
 const {Worker,isMainThread,workerData}=require('node:worker_threads')
 const assert=require('node:assert/strict')
+const input=process.env.ROUND_FRAME_DIR||path.join(__dirname,'frames')
 const output=process.env.ROUND_APNG_DIR||path.join(__dirname,'../showcase/round66/home')
 fs.mkdirSync(output,{recursive:true})
 const count=72,fps=18,size=360*360
@@ -12,7 +13,7 @@ async function render(ids){
   lut[v*3]=(v>>11)*255/31;lut[v*3+1]=((v>>5)&63)*255/63;lut[v*3+2]=(v&31)*255/31
  }
  for(const id of ids){
-  const data=zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'frames',id+'.raw.gz')))
+  const data=zlib.gunzipSync(fs.readFileSync(path.join(input,id+'.raw.gz')))
   assert.equal(data.length,count*size*2)
   const frames=Array.from({length:count},(_,n)=>{
    const rgb=Buffer.allocUnsafe(size*3)

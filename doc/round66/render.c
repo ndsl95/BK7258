@@ -94,6 +94,13 @@ int main(int argc,char **argv){
   FILE *f=fopen("page0.raw","wb");assert(f);
   assert(fwrite(splash,1,sizeof splash,f)==sizeof splash);fclose(f);
  }
+ if(theme>=43&&theme!=61&&!(theme>=67&&theme<=78)){
+  static uint8_t pointer[POINTER_BYTES];
+  char path[1024];snprintf(path,sizeof path,"%s/%d/pointer.rgb",getenv("ROUND_ART_DIR"),theme);
+  FILE *file=fopen(path,"rb");assert(file);
+  assert(fread(pointer,1,sizeof pointer,file)==sizeof pointer&&fgetc(file)==EOF&&pointer[0]==theme);
+  fclose(file);r_pointer=pointer;
+ }
  if(!pilot_signals()){
   static uint8_t icons[SIGNAL_BYTES];
   char path[1024];snprintf(path,sizeof path,"%s/%d/signals.rgb",getenv("ROUND_ART_DIR"),theme);
