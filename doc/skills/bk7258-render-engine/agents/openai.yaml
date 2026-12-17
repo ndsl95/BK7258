@@ -1,0 +1,4 @@
+interface:
+  display_name: "BK7258 双核图形渲染"
+  short_description: "处理圆屏背景合成、前景独立刷新、DMA 交接和切页残影"
+  default_prompt: "请用 $bk7258-render-engine 背景偶发迟到时，检查指针能否继续更新并设计一个无残影的对照测试。"

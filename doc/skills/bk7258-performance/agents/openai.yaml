@@ -1,0 +1,4 @@
+interface:
+  display_name: "BK7258 仪表性能测试"
+  short_description: "复算发屏和背景帧率，定位双核耗时、缓存、内存与启动退化"
+  default_prompt: "请用 $bk7258-performance 分析现有测速日志，分别报告显示、背景、过渡帧和等待时间，并列出最值得验证的瓶颈。"

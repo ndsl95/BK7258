@@ -1,0 +1,47 @@
+overflows=0
+overflows=0
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=479 start_to_irq=10552 irq_to_task=23 stop=22 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10000531 sent=599 n=599 draw=15469 bg=7677 lcdms=6250
+QPROBE n=599 start_to_irq=10547 irq_to_task=25 stop=22 us/frame irqs=4
+TIMING hud=14792 submit=673
+DUAL cpu=1 bg=300 unique=170 detail=300 late=0 worker_us=23029 switches=6 reused=130 blended=98 peak=29719 dma=4575
+CACHE direct=599 hits=150 misses=24 reads=262 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=77 start_to_irq=10549 irq_to_task=21 stop=23 us/frame irqs=4
+TAP_RESULT mode=3 ready=1 us=10000625 sent=600 n=600 draw=15501 bg=8284 lcdms=6309
+QPROBE n=600 start_to_irq=10547 irq_to_task=23 stop=22 us/frame irqs=4
+JITTER spans_milli=215,122,261 peak_step_milli=1089
+TIMING hud=15009 submit=488
+DUAL cpu=1 bg=300 unique=131 detail=300 late=0 worker_us=26998 switches=2 reused=169 blended=166 peak=30469 dma=4405
+CACHE direct=600 hits=195 misses=6 reads=365 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=2x leg=2500 ms
+overflows=0
+QPROBE n=77 start_to_irq=10550 irq_to_task=21 stop=23 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10016657 sent=601 n=601 draw=15369 bg=7750 lcdms=6245
+QPROBE n=601 start_to_irq=10550 irq_to_task=25 stop=20 us/frame irqs=4
+TIMING hud=14781 submit=584
+DUAL cpu=1 bg=300 unique=173 detail=300 late=0 worker_us=23862 switches=12 reused=127 blended=101 peak=28968 dma=4541
+CACHE direct=601 hits=163 misses=23 reads=513 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=76 start_to_irq=10544 irq_to_task=26 stop=22 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10016625 sent=601 n=601 draw=15332 bg=7827 lcdms=6285
+QPROBE n=601 start_to_irq=10550 irq_to_task=24 stop=20 us/frame irqs=4
+TIMING hud=14758 submit=569
+DUAL cpu=1 bg=301 unique=172 detail=301 late=0 worker_us=24096 switches=6 reused=129 blended=121 peak=30469 dma=4556
+CACHE direct=601 hits=186 misses=4 reads=646 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+overflows=0

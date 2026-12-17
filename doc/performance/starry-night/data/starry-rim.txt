@@ -1,0 +1,47 @@
+overflows=0
+overflows=0
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=260 start_to_irq=10560 irq_to_task=25 stop=24 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10016469 sent=519 n=519 draw=10386 bg=42 lcdms=5458
+QPROBE n=519 start_to_irq=10553 irq_to_task=25 stop=23 us/frame irqs=4
+TIMING hud=9761 submit=624
+DUAL cpu=1 bg=259 unique=150 detail=259 late=82 worker_us=32319 switches=6
+CACHE direct=519 hits=123 misses=13 reads=252 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=76 start_to_irq=10552 irq_to_task=24 stop=23 us/frame irqs=4
+TAP_RESULT mode=3 ready=1 us=10015688 sent=519 n=519 draw=9997 bg=44 lcdms=5513
+QPROBE n=519 start_to_irq=10555 irq_to_task=26 stop=22 us/frame irqs=4
+JITTER spans_milli=208,256,228 peak_step_milli=1619
+TIMING hud=9571 submit=424
+DUAL cpu=1 bg=260 unique=129 detail=260 late=82 worker_us=32479 switches=2
+CACHE direct=519 hits=170 misses=2 reads=367 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=2x leg=2500 ms
+overflows=0
+QPROBE n=75 start_to_irq=10557 irq_to_task=25 stop=24 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10016781 sent=512 n=512 draw=10223 bg=45 lcdms=5410
+QPROBE n=512 start_to_irq=10550 irq_to_task=26 stop=23 us/frame irqs=4
+TIMING hud=9680 submit=542
+DUAL cpu=1 bg=256 unique=167 detail=256 late=89 worker_us=32421 switches=12
+CACHE direct=512 hits=130 misses=12 reads=520 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=76 start_to_irq=10551 irq_to_task=24 stop=22 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10000781 sent=525 n=524 draw=10199 bg=41 lcdms=5540
+QPROBE n=525 start_to_irq=10553 irq_to_task=23 stop=23 us/frame irqs=4
+TIMING hud=9665 submit=532
+DUAL cpu=1 bg=262 unique=156 detail=262 late=76 worker_us=32307 switches=6
+CACHE direct=524 hits=134 misses=8 reads=659 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+overflows=0

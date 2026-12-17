@@ -1,0 +1,47 @@
+overflows=0
+overflows=0
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=3105 start_to_irq=10553 irq_to_task=26 stop=23 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10000344 sent=600 n=600 draw=10766 bg=38 lcdms=6237
+QPROBE n=600 start_to_irq=10551 irq_to_task=26 stop=22 us/frame irqs=4
+TIMING hud=10171 submit=591
+DUAL cpu=1 bg=300 unique=176 detail=300 late=0 worker_us=29484
+CACHE direct=600 hits=147 misses=18 reads=753 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=76 start_to_irq=10557 irq_to_task=31 stop=24 us/frame irqs=4
+TAP_RESULT mode=3 ready=1 us=10016782 sent=601 n=601 draw=11080 bg=43 lcdms=6231
+QPROBE n=601 start_to_irq=10553 irq_to_task=25 stop=23 us/frame irqs=4
+JITTER spans_milli=125,125,125 peak_step_milli=1101
+TIMING hud=10420 submit=656
+DUAL cpu=1 bg=301 unique=189 detail=301 late=0 worker_us=29102
+CACHE direct=601 hits=108 misses=84 reads=908 retries=0 errors=0 check=1
+TAP_DONE mode=3
+overflows=0
+ANIM requested=2x leg=2500 ms
+overflows=0
+QPROBE n=77 start_to_irq=10551 irq_to_task=27 stop=25 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10000719 sent=600 n=600 draw=10874 bg=39 lcdms=6243
+QPROBE n=600 start_to_irq=10550 irq_to_task=25 stop=24 us/frame irqs=4
+TIMING hud=10254 submit=616
+DUAL cpu=1 bg=300 unique=179 detail=300 late=0 worker_us=29476
+CACHE direct=600 hits=158 misses=28 reads=1054 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+QPROBE n=76 start_to_irq=10553 irq_to_task=28 stop=23 us/frame irqs=4
+TAP_RESULT mode=2 ready=1 us=10000781 sent=600 n=600 draw=10766 bg=40 lcdms=6243
+QPROBE n=600 start_to_irq=10551 irq_to_task=26 stop=22 us/frame irqs=4
+TIMING hud=10187 submit=575
+DUAL cpu=1 bg=300 unique=176 detail=300 late=0 worker_us=29485
+CACHE direct=600 hits=146 misses=12 reads=1186 retries=0 errors=0 check=1
+TAP_DONE mode=2
+overflows=0
+ANIM requested=1x leg=5000 ms
+overflows=0
+overflows=0
