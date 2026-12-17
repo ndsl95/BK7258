@@ -3,6 +3,7 @@
 #ifdef DASHBOARD_STARRY_FIVE
 unsigned star_event(unsigned active, int step, bool hold, int x, int y, bool moving);
 void star_enter(unsigned screen);
+void star_list_page(unsigned screen, int direction);
 void star_direct(unsigned screen);
 void star_queue_touch(unsigned screen, int x, int y, bool hold);
 bool star_backlight(unsigned value);

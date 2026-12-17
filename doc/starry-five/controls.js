@@ -6,8 +6,14 @@ function paint(){
  watch.style.filter='brightness('+(.45+(state.page==='light'?state.draft:state.light)*.55/85)+')'
 }
 function toast(msg){state.toast=msg;toastUntil=performance.now()+1350;paint()}
+let searchTimer
 function show(k,focus=0){
+ clearTimeout(searchTimer)
+ // Replace the transient search screen so Back from results returns to the connection.
+ if(k==='search')searchTimer=setTimeout(()=>show('scan'),2200)
  state.page=k;state.focus=focus;state.toast=''
+ if(k!=='home')state.skyOnly=false
+ if(k==='scan')state.scanStart=Math.floor(focus/pageSize)*pageSize
  if(k==='light'||k==='effect')state.draft=state[k]
  if(k==='reading')state.focus=state.soc?1:0
  if(k==='bms'||k==='ctrl')state.device=k
@@ -25,11 +31,14 @@ function show(k,focus=0){
   status:'短按查看故障详情',
   imu:'静置示例 · 短按进入姿态校准',
   menu:focus<0?'短按开始选择，继续正转回到主仪表':'转动选项，短按进入 · 选「退出选择」恢复翻页',
+  search:'搜索完成后自动显示列表 · 短按取消搜索',
+  scan:'下拉下一页，上滑上一页 · 转动逐台选，短按确认',
+  bind:'默认返回列表 · 转动选择连接并绑定',
   fault:'短按返回车辆状态',system:'短按返回设置菜单',
   light:'转动调亮度，短按保存',effect:'转动调节日轮满幅车速，短按保存',
   cal:'默认取消 · 正转一格后短按归零'
  })[k]||'转动移动焦点，短按选择'
- updateMap(node)
+ updateMap(node,k)
  simControls();paint()
 }
 function jump(k,select=false){
@@ -46,13 +55,25 @@ function backOne(){
  show(...(historyStack.pop()||['home',0]))
 }
 function refreshCards(){drawMap();paint()}
+function flipScan(dir){
+ if(state.page!=='scan')return
+ const next=state.scanStart+dir*pageSize
+ if(next<0||next>=peers[state.device].length)return
+ state.focus=state.scanStart=next
+ paint()
+}
 function turn(step){
  const k=state.page
  if(topIds.includes(k)&&(k!=='menu'||state.focus<0)){
   const n=topIds.length
   return jump(topIds[(topIds.indexOf(k)+step+n)%n])
  }
- if(k==='effect'||k==='light'){
+ if(k==='scan'){
+  const n=peers[state.device].length
+  if(state.focus===n)state.focus=step>0?state.scanStart:Math.min(n,state.scanStart+pageSize)-1
+  else state.focus=state.focus+step<0?n:state.focus+step
+  if(state.focus<n)state.scanStart=Math.floor(state.focus/pageSize)*pageSize
+ }else if(k==='effect'||k==='light'){
   const fx=k==='effect';state.draft=clamp(state.draft+step*5,fx?30:10,fx?140:100)
  }else{
   const n=rows().length
@@ -89,6 +110,7 @@ function command(a,x){
  const [op,value]=String(a).split(':')
  if(op==='home')return jump('home')
  if(op==='back')return backOne()
+ if(op==='flip')return flipScan(Number(value))
  if(op==='turn')return turn(Number(value))
  if(op==='item'){state.focus=Number(value);return activate()}
  if(op==='range'){
@@ -114,6 +136,7 @@ function simControls(){
   if(!state.links.ctrl){btn('控制器未绑定 · 前往连接',()=>openPage('ctrl'));return}
   range('模拟车速',0,160,state.speed,' km/h',v=>{state.speed=v;state.auto=false;el.querySelector('button').textContent='自动调速'})
   btn(state.auto?'暂停调速':'自动调速',()=>{state.auto=!state.auto;if(state.auto)phase=Math.acos(clamp(1-state.speed/55,-1,1));simControls()})
+  btn(state.skyOnly?'显示仪表':'只看星空',()=>{state.skyOnly=!state.skyOnly;simControls();paint()})
  }else if(k==='imu'){
   range('模拟横倾',-30,30,state.roll,'°',v=>{state.roll=v})
   btn('恢复初始姿态',()=>{state.roll=-12;state.pitch=9;state.zero=[0,0];simControls();refreshCards()})
@@ -127,13 +150,18 @@ let start=null
 watch.oncontextmenu=e=>e.preventDefault()
 watch.onpointerdown=e=>{
  if(e.button!==0)return
- watch.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,performance.now()]
+ watch.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,performance.now(),state.page]
 }
 watch.onpointercancel=()=>start=null
 watch.onpointerup=e=>{
  if(!start)return
- const [sx,sy,at]=start;start=null
+ const [sx,sy,at,origin]=start;start=null
+ if(origin!==state.page)return
  const dx=e.clientX-sx,dy=e.clientY-sy
+ if(state.page==='scan'&&Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>12){
+  if(Math.abs(dy)*360/watch.getBoundingClientRect().height>=40)flipScan(Math.sign(dy))
+  return
+ }
  if(Math.max(Math.abs(dx),Math.abs(dy))>24)return turn((Math.abs(dx)>Math.abs(dy)?dx:dy)<0?1:-1)
  if(performance.now()-at>=700)return jump('home')
  const box=watch.getBoundingClientRect(),x=(sx-box.x)/box.width*360,y=(sy-box.y)/box.height*360
@@ -187,13 +215,18 @@ function init(){
  let prev=performance.now()
  setInterval(()=>{
   const now=performance.now(),dt=Math.min((now-prev)/1000,.15);prev=now
-  if(state.page==='home'&&state.auto&&state.links.ctrl){
-   phase+=dt*tau/9
-   state.speed=Math.round(55*(1-Math.cos(phase)))
+  if(state.page==='home'&&state.links.ctrl){
+   if(state.auto){
+    phase+=dt*tau/9
+    state.speed=Math.round(55*(1-Math.cos(phase)))
+    $('#sim input').value=state.speed;$('#sim output').textContent=state.speed+' km/h'
+   }
+   const f=Math.min(1,state.speed/state.effect)
+   state.skyAngle=f?((state.skyAngle||0)+dt*tau*(1+2*f)/8)%tau:0
    state.time+=dt*2.1
-   $('#sim input').value=state.speed;$('#sim output').textContent=state.speed+' km/h'
-   paint()
-  }else if(state.toast)paint()
+   if(state.auto||f)paint()
+  }else if(state.page==='search'){state.time+=dt;paint()}
+  else if(state.toast)paint()
  },50)
 }
 Promise.all(Object.entries(assets).map(async([k,url])=>{

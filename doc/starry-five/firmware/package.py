@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 here=Path(__file__).resolve().parent
 root=here.parents[2]
-build=root/'firmware/starry-five'
+build=root/'firmware/starry-five/flow'
 sys.path.insert(0,str(root/'doc/round66'))
 from bundle import extract_ap,sha
 if not __debug__:
@@ -26,7 +26,7 @@ app=extract_ap(files['02-all-app.bin'])
 signals=(root/'doc/round66/assets/1/signals.rgb').read_bytes()
 assert installer.count(data)==1 and app.count(data[:32])==1 and app.count(checks)==1 and data not in app
 assert signals[0]==1 and app.count(signals)==1
-for label in ('设置菜单','退出选择','屏幕亮度','主仪表','驻车状态','确认归零','日轮满幅车速','STAR_PWM_FAILED'):
+for label in ('设置菜单','退出选择','屏幕亮度','主仪表','驻车状态','确认归零','日轮满幅车速','STAR_PWM_FAILED','选择保护板','选择控制器','上页','下页'):
     assert label.encode() in app,label
 for label in ('转速 rpm','上一串','长按归零'):
     assert label.encode() not in app,label
@@ -38,8 +38,9 @@ with Image.open(here/'1.png') as im:
         assert im.convert('RGBA').getpixel((0,0))[3]==0
         ticks+=im.info['duration']
     assert abs(ticks-4000)<.1
+files['lists.png']=(here/'lists.png').read_bytes()
 files['overview.png']=(here/'overview.png').read_bytes()
-files['README.txt']=f"""BK7258 · 01 星月夜 · 五页版
+files['README.txt']=f"""BK7258 · 01 星月夜 · 五页版 · 流动星空与村庄光影 · 四行设备列表
 PCB1_2 / ST77916 360×360 / 16 MiB PSRAM / U2 8 MiB SPI NOR
 仅完成 SDK 编译和 LVGL 主机模拟，尚未上板或实车验证。预览使用模拟数据。
 核对硬件与 SHA-256，先备份主控和 U2。不要与旧六页版脚本或其他主题混用。
@@ -52,12 +53,14 @@ PCB1_2 / ST77916 360×360 / 16 MiB PSRAM / U2 8 MiB SPI NOR
    驻车状态短按进入校准，默认取消。静止后选择确认归零并短按。
    翻到设置菜单短按开始选择，转动定位，短按进入。退出选择后继续翻页。
    显示设置可改首页读数、亮度、日轮满幅车速。设备管理可连接保护板或控制器。
+   日轮满幅车速同时控制星光、卷云、天空与山坡的笔触和屋顶光影。停车或车速丢失时恢复静态。
+   设备列表每页最多 4 台。下拉下一页，上滑上一页。转动跨页选择，短按进入绑定确认。
    短按保存，点取消放弃修改。任意页长按 0.7 秒后松开，放弃未保存修改并回首页。
 """.encode()
 def sums(entries):
     return ''.join(f'{sha(v)}  {k}\n' for k,v in entries.items()).encode()
 files['SHA256SUMS']=sums(files)
-out=build/'BK7258-PCB1_2-001-StarryNight-5.zip'
+out=build/'BK7258-PCB1_2-001-StarryNight-5-Flow.zip'
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
     for k,v in files.items():
         z.writestr(k,v)

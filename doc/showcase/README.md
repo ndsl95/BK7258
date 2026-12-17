@@ -52,9 +52,9 @@
 
 ### 星月夜与其他主题
 
-[星月夜五页版](../starry-five/firmware/README.md)由 AI 使用圆屏仪表 Skill 绘制。下图来自 LVGL 主机模拟，尚未上板。
+[星月夜五页版](../starry-five/firmware/README.md)由 AI 使用圆屏仪表 Skill 绘制。日轮和星光随车速放大，卷云、蓝色笔触与屋顶光影在匀速时持续流动。可对照[纯背景](../starry-five/sky.png)和[村庄局部](../starry-five/village.png)。下图来自 LVGL 主机模拟，尚未上板。
 
-| 启动与校验 | 随速日轮 | 驻车姿态 |
+| 启动与校验 | 流动星空 | 驻车姿态 |
 | :---: | :---: | :---: |
 | ![启动进度与金色日轮](../starry-five/firmware/startup.png) | ![星月夜首页模拟加减速](../starry-five/firmware/1.png) | ![星月夜模拟横倾与俯仰](../starry-five/firmware/attitude.png) |
 

@@ -1,6 +1,14 @@
 // The diagram and the live wheel share the same page tree and dashboard renderer.
-const canvasMap=$('#map'),buttons={},mapW=1720,mapH=1160
+const canvasMap=$('#map'),buttons={},mapW=1720,mapH=1558
 const mx=i=>330+302*i, my=j=>126+j*409,diam=232
+const pairing=['search','scan','bind']
+const paths=['bms','ctrl'].map((device,i)=>({
+ device,label:i?'控制器':'保护板',candidate:i?'FD 05':'ANT 03',
+ color:i?blue:mint,x:n=>152+854*i+281*n,y:1386,d:212
+}))
+function pairingSample(path,k){
+ return {device:path.device,candidate:path.candidate,focus:k==='scan'?1:0}
+}
 function sample(k,base=initial(),more={}){
  return {...base,page:k,time:.36,toast:'',focus:k==='menu'?-1:0,
    speed:68,draft:k==='light'?base.light:base.effect,...more}
@@ -64,6 +72,19 @@ function diagram(output,base){
  branch('menu',76,colors[1],'选择')
  branch('display',34,colors[2],'选择')
  branch('devices',34,'#8dcaff','选择')
+ for(const [i,path] of paths.entries()){
+  const {device,label,color,x,y,d}=path
+  const from=mx(levels[2].indexOf(device)),via=1137+i*36
+  wire([[from,my(2)+181],[from,via],[x(1),via],[x(1),1204]],color)
+  tip(x(1),1209,Math.PI/2,color)
+  text(number[device]+'  '+label+'配对',x(1),1240,31,color)
+  for(const [j,k] of pairing.entries()){
+   face(k,x(j),y,d,base,pairingSample(path,k))
+   text(['搜索'+label,'选择'+label,'确认绑定'][j],x(j),y+143,27,snow)
+   if(j<2)arrow(x(j)+117,x(j+1)-117,y,color)
+  }
+ }
+ wire([[860,1216],[860,1541]],'#304662',2)
 }
 function diagramFile(){
  const src=document.createElement('canvas');diagram(src,initial())
@@ -79,34 +100,47 @@ function diagramFile(){
  return out.toDataURL()
 }
 function linkFile(){
- const out=document.createElement('canvas'),{text,wire,arrow,face}=pen(out,1720,1110)
+ const out=document.createElement('canvas'),{text,wire,arrow,face}=pen(out,1890,1056)
  text('星月夜   /   设备管理',42,50,38,gold,'left')
- text('三级连接页内的操作 · 两个设备各自独立',1675,54,25,snow,'right')
- wire([[45,100],[1675,100]],'#2d435e',2)
- for(const [j,device] of ['bms','ctrl'].entries()){
-  const y=323+j*456,dev=device==='bms'?'保护板':'控制器'
-  const x=i=>213+i*430
-  for(const [i,k] of ['unbind',device,'scan','bind'].entries()){
-   face(k,x(i),y,316,initial(),{device,candidate:device==='bms'?'ANT 03':'FD 05',focus:k==='scan'?1:0})
-   text([dev+'解绑确认',number[device]+'  '+titles[device],'选择'+dev,'确认绑定'][i],x(i),y+193,29,i===1?colors[2]:cream)
+ text('先搜索，再从列表选择设备，最后确认绑定',1845,54,26,snow,'right')
+ wire([[45,100],[1845,100]],'#2d435e',2)
+ for(const [j,path] of paths.entries()){
+  const {device,label,color}=path,y=287+j*427,x=i=>190+i*377
+  for(const [i,k] of ['unbind',device,...pairing].entries()){
+   face(k,x(i),y,274,initial(),pairingSample(path,k))
+   text([label+'解绑确认',number[device]+'  '+titles[device],'搜索'+label,'选择'+label,'确认绑定'][i],x(i),y+177,28,i===1?color:cream)
   }
-  for(const i of [0,1,2]){
-   const a=x(i)+170,b=x(i+1)-170
-   arrow(i? a:b,i? b:a,y,i?mint:coral)
-   text(['解绑','搜索','选中'][i],(a+b)/2,y-30,24,i?mint:coral)
+  for(const i of [0,1,2,3]){
+   const a=x(i)+148,b=x(i+1)-148
+   arrow(i?a:b,i?b:a,y,i?color:coral)
+   text(['解绑','搜索','完成','选中'][i],(a+b)/2,y-32,23,i?color:coral)
   }
  }
- text('从中间的连接页向右看绑定流程，向左看解绑确认。确认后回到对应的连接页。',860,1061,26,'#c9d8ef')
+ wire([[45,956],[1845,956]],'#2d435e',2)
+ text('搜索中可取消。选中设备后默认返回列表，转动选择「连接并绑定」并短按，才会更换绑定。',945,1006,25,'#c9d8ef')
  return out.toDataURL()
+}
+function mapButton(key,label,x,y,d,go){
+ const b=document.createElement('button')
+ b.type='button';b.setAttribute('aria-label',label)
+ b.style.cssText='left:'+100*(x-d/2)/mapW+'%;top:'+100*(y-d/2)/mapH+'%;width:'+100*d/mapW+'%;'
+ b.onclick=()=>{go();if(innerWidth<=950)$('article').scrollIntoView({behavior:'smooth'})}
+ $('#tree').append(b);buttons[key]=b
 }
 function buildMap(){
  for(const [j,ids] of levels.entries()){
   for(const [i,k] of ids.entries()){
-   const b=document.createElement('button')
-   b.type='button';b.setAttribute('aria-label',trail(k).map(id=>titles[id]).join(' → '))
-   b.style.cssText='left:'+100*(mx(i)-diam/2)/mapW+'%;top:'+100*(my(j)-diam/2)/mapH+'%;width:'+100*diam/mapW+'%;'
-   b.onclick=()=>{jump(k);if(innerWidth<=950)$('article').scrollIntoView({behavior:'smooth'})}
-   $('#tree').append(b);buttons[k]=b
+   mapButton(k,trail(k).map(id=>titles[id]).join(' → '),mx(i),my(j),diam,()=>jump(k))
+  }
+ }
+ for(const path of paths){
+  for(const [i,k] of pairing.entries()){
+   mapButton(path.device+'-'+k,titles[path.device]+' → '+titles[k],path.x(i),path.y,path.d,()=>{
+    jump(path.device)
+    if(k==='search')return openPage(k)
+    openPage('scan',1)
+    if(k==='bind')activate()
+   })
   }
  }
  for(const [id,label] of [['overview','保存层级图'],['links','保存配对图']]){
@@ -122,9 +156,13 @@ function buildMap(){
  $('#close').onclick=()=>$('dialog').close()
 }
 function drawMap(){diagram(canvasMap,state)}
-function updateMap(id){
+function updateMap(id,view){
+ const current=pairing.includes(view)?id+'-'+view:id
+ const parents=trail(id).slice(0,-1)
+ if(current!==id)parents.push(id)
+ if(view==='bind')parents.push(id+'-scan')
  for(const [k,b] of Object.entries(buttons)){
-  b.setAttribute('aria-current',k===id)
-  b.classList.toggle('parent',trail(id).slice(0,-1).includes(k))
+  b.setAttribute('aria-current',k===current)
+  b.classList.toggle('parent',parents.includes(k))
  }
 }

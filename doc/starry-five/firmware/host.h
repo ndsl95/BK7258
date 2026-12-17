@@ -13,7 +13,51 @@ static void capture(int id){refresh(current);frame(page[current].root,id);}
 static void wheel(int step){input(step,false,-1,0,false);}
 static void tap(int x,int y){star_queue_touch(current,x,y,false);}
 static void hold(void){input(0,true,-1,0,false);assert(current==1&&sf.focus<0&&!sf.cal&&!sf.fault&&vent_draft==-1);}
+static void check_painted_sky(void){
+ static pixel sky[360*360];
+ int prior=speed;float old_phase=phase;
+ dst=page[1].buf;
+ for(int pass=0;pass<6;pass++){
+  speed=(int[]){0,-1,75,160,75,0}[pass];
+  phase=pass==4?.25f:0;
+  memcpy(dst,paper,sizeof sky);atmosphere();
+  if(pass==0||pass==2)memcpy(sky,dst,sizeof sky);
+  if(pass==1||pass==3)assert(!memcmp(sky,dst,sizeof sky));
+  if(pass==4){
+   int left_cloud=0,right_cloud=0,sky_strokes=0,hills=0,buildings=0;
+   for(int y=0;y<360;y++)for(int x=0;x<360;x++){
+    if(sky[360*y+x]==dst[360*y+x])continue;
+    if(abs(x-106)<26&&abs(y-205)<26)left_cloud++;
+    if(abs(x-277)<36&&abs(y-173)<36)right_cloud++;
+    if(x>145&&x<195&&y>65&&y<158)sky_strokes++;
+    if(y>244&&y<280)hills++;
+    if(y>=290)buildings++;
+    assert(!(x>=215&&x<=222&&y>=239&&y<=282));
+    assert(!(x>=155&&x<=205&&y>=223&&y<=238));
+   }
+   assert(left_cloud>400&&right_cloud>800);
+   printf("Blue flow: %d central, %d hills, %d village pixels changed\n",sky_strokes,hills,buildings);
+   assert(sky_strokes>300&&hills>200&&buildings>200);
+  }
+  if(pass==5){
+   for(int y=0;y<360;y++)for(int x=0;x<360;x++){
+    if(abs(x-237)>55||abs(y-93)>55)assert(dst[360*y+x]==paper[360*y+x]);
+   }
+  }
+ }
+ // Check the full cycle, including the ends of each moving brush.
+ for(int frame=0;frame<72;frame++){
+  memcpy(dst,paper,sizeof sky);
+  sky_streams(1,frame/72.f);
+  village_light(1,frame/72.f);
+  for(int y=239;y<=282;y++)assert(!memcmp(dst+y*360+215,paper+y*360+215,8*sizeof(pixel)));
+  for(int y=223;y<=238;y++)assert(!memcmp(dst+y*360+155,paper+y*360+155,51*sizeof(pixel)));
+ }
+ speed=prior;phase=old_phase;refresh(1);
+ puts("PASS stationary, missing speed, capped sky, two moving clouds and clean deceleration");
+}
 static int test_starry(void){
+ check_painted_sky();
  bms_sample_t cells_data={.count=32,.soc=76,.pack_mv=105250,.spread_mv=18,.deciamps=184,.low_index=17,.high_index=27};
  for(int j=0;j<32;j++)cells_data.cell_mv[j]=3283+j*7%16;
  cells_data.cell_mv[17]=3282;cells_data.cell_mv[27]=3300;
@@ -55,11 +99,37 @@ static int test_starry(void){
   wheel(0);assert(current==3+fd);capture(521+fd);
   connection_t *u=&links[fd];bms_ble_snapshot_t s=u->data;
   wheel(1);wheel(0);assert(u->view==REMOVE&&!u->index);capture(531+fd);wheel(0);
-  wheel(0);assert(u->view==LIST);
-  s.job=BMS_JOB_SCAN_DONE;s.job_revision++;s.count=2;
-  strcpy(s.results[0].name,fd?"FD 02":"ANT 01");strcpy(s.results[1].name,fd?"FD 05":"ANT 03");
-  bms_bluetooth_update(fd,&s);wheel(1);capture(541+fd);wheel(0);assert(u->view==BIND&&!u->index);
-  capture(551+fd);wheel(0);wheel(-1);wheel(0);assert(u->view==MAIN);
+  wheel(0);assert(u->view==LIST&&u->pending&&!visible_peers(u));capture(571+fd);
+  s.job=BMS_JOB_SCAN_DONE;
+  for(int j=0;j<BMS_BLE_RESULTS;j++){
+   bms_ble_peer_t *peer=&s.results[j];
+   int id=j==0?(fd?2:1):j==1?(fd?5:3):2*j+2+fd;
+   snprintf(peer->name,sizeof peer->name,"%s %02d",fd?"FD":"ANT",id);
+   peer->address[0]=id/10*16+id%10;peer->address[1]=0xa0+16*(j%6)+(6+j)%10;
+   peer->rssi=-48-4*j;
+  }
+  for(int n=0;n<=BMS_BLE_RESULTS;n++){
+   s.job_revision++;s.count=n;bms_bluetooth_update(fd,&s);
+   assert(!u->pending&&visible_peers(u)==(n>4?4:n));
+   assert(choices(u)==visible_peers(u)+1);
+   star_list_page(current,1);
+   assert(u->offset==(n>4?4:0));
+   if(n>4)assert(visible_peers(u)==(n>8?4:n-4));
+   star_list_page(current,-1);assert(!u->offset);
+  }
+  s.job_revision++;s.count=fd?7:9;bms_bluetooth_update(fd,&s);
+  wheel(1);capture(541+fd);wheel(0);assert(u->view==BIND&&!u->index);
+  capture(551+fd);wheel(0);assert(u->view==LIST&&u->index==1);
+  wheel(1);wheel(1);wheel(1);assert(u->offset==4&&u->index==0);
+  capture(581+fd);wheel(-1);assert(u->offset==0&&u->index==3);
+  tap(258,267);assert(u->offset==4&&u->index==0);
+  tap(180,138);assert(u->view==BIND&&u->choice.address[0]==s.results[5].address[0]);
+  wheel(0);assert(u->view==LIST&&u->offset==4&&u->index==1);
+  star_list_page(current,1);assert(u->offset==(fd?4:8));
+  capture(591+fd);tap(180,222);assert(u->view==LIST);
+  tap(180,96);assert(u->view==BIND&&u->choice.address[0]==s.results[fd?4:8].address[0]);
+  wheel(0);tap(101,267);assert(u->offset==(fd?0:4));
+  tap(180,309);assert(u->view==MAIN);
   wheel(-1);wheel(0);assert(current==6&&sf.view==SF_DEVICES&&sf.focus==fd);
  }
  wheel(1);wheel(0);wheel(1);wheel(0);assert(sf.view==SF_SYSTEM);capture(53);

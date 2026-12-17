@@ -13,9 +13,9 @@ for f in Path(sys.argv[1]).glob('page*.raw'):
     image=Image.frombytes('RGB',(360,360),f.read_bytes(),'raw','BGR;16')
     image.putalpha(mask)
     image.save(out/(f.stem[4:]+'.png'))
-for key,ids in [('overview',[1,2,3,4,5,31,41,51,52,53,511,512,513,521,522]),('more',[50,32,42,43,531,541,551,561,532,542,552,562])]:
-    cols=5 if key=='overview' else 4
-    grid=Image.new('RGB',(cols*360,3*360),'#0a1322')
+for key,ids in [('overview',[1,2,3,4,5,31,41,51,52,53,511,512,513,521,522]),('more',[50,32,42,43,531,541,551,561,532,542,552,562]),('lists',[541,581,542,582])]:
+    cols={'overview':5,'more':4,'lists':2}[key]
+    grid=Image.new('RGB',(cols*360,(len(ids)//cols)*360),'#0a1322')
     for j,i in enumerate(ids):
         im=Image.open(out/f'{i}.png')
         grid.paste(im,(360*(j%cols),360*(j//cols)),im)

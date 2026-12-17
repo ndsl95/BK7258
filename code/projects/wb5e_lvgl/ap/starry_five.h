@@ -174,8 +174,60 @@ static void sf_status(void){
  text(180,280,18,motor.motion_valid&&!motor.faults?MINT:GOLD,INK,b);
  light(180,309,15,"短按查看故障");
 }
+enum { SF_ROW_Y=96, SF_ROW_H=42, SF_PAGE_Y=267, SF_BACK_Y=309 };
+static void sf_peer_list(int fd){
+ connection_t *u=&links[fd];
+ bms_ble_snapshot_t *s=&u->data;
+ int n=visible_peers(u),pages=(s->count+SF_ROWS-1)/SF_ROWS;
+ char b[32];
+ sf_heading(fd?"选择控制器":"选择保护板",fd?"控制器连接":"保护板连接",sf_lilac);
+ for(int i=0;i<n;i++){
+  const bms_ble_peer_t *peer=&s->results[u->offset+i];
+  int y=SF_ROW_Y+i*SF_ROW_H;
+  bool selected=i==u->index;
+  if(selected){
+   sf_point(51,y,GOLD);
+   stroke(70,y+14,136,y+14,4,INK);stroke(70,y+14,136,y+14,2,GOLD);
+  }
+  peer_text(b,peer,false);
+  int width=0;
+  for(const char *p=b;*p;){
+   const kf_glyph_t *g=lookup(16,nextchar(&p));if(g)width+=g->adv;
+  }
+  text(103,y,width>79?84*16/width:17,selected?GOLD:WHITE,INK,b);
+  snprintf(b,sizeof b,"%02X:%02X",peer->address[1],peer->address[0]);
+  text(187,y,15,selected?GOLD:WHITE,INK,b);
+  if(peer->rssi<0)snprintf(b,sizeof b,"%d dBm",peer->rssi);
+  else strcpy(b,"-- dBm");
+  text(268,y,15,MINT,INK,b);
+ }
+ if(pages>1){
+  snprintf(b,sizeof b,"%d / %d",u->offset/SF_ROWS+1,pages);
+  light(180,SF_PAGE_Y,16,b);
+  for(int dir=-1;dir<=1;dir+=2){
+   int next=u->offset+dir*SF_ROWS;
+   if(next<0||next>=s->count)continue;
+   int x=180+dir*79;
+   text(x+8,SF_PAGE_Y,16,MINT,INK,dir<0?"上页":"下页");
+   int ax=x-18,ay=SF_PAGE_Y+dir*6;
+   stroke(ax,ay,ax,ay-12*dir,2,MINT);
+   for(int side=-1;side<=1;side+=2)stroke(ax,ay,ax+side*5,ay-5*dir,2,MINT);
+  }
+ }
+ sf_item(180,SF_BACK_Y,"返回",u->index==n);
+}
+void star_list_page(unsigned screen,int direction){
+ if(screen!=SF_BMS&&screen!=SF_FD)return;
+ int fd=screen==SF_FD;
+ connection_t *u=&links[fd];
+ if(u->view!=LIST||!visible_peers(u))return;
+ int next=u->offset+direction*SF_ROWS;
+ if(next<0||next>=u->data.count)return;
+ u->offset=next;u->index=0;u->focus=true;redraw_link(fd);
+}
 static void sf_link(int fd){
  connection_t *u=&links[fd];bms_ble_snapshot_t *s=&u->data;
+ if(u->view==LIST&&visible_peers(u)){sf_peer_list(fd);return;}
  const char *parent=sf.origin==SF_MENU?"设备管理":sf.origin==SF_CELLS?"电芯详情":"主仪表";
  sf_heading(fd?"控制器连接":"保护板连接",parent,sf_lilac);
  if(u->view!=MAIN){link_page(fd);return;}
@@ -317,6 +369,14 @@ static unsigned sf_link_input(int fd,int step,int x,int y){
  int count=choices(u),i=u->index;
  if(!count)return 0;
  if(step){
+  if(u->view==LIST&&count>1&&i<count-1){
+   if(step>0&&i==count-2&&u->offset+SF_ROWS<u->data.count){
+    star_list_page(SF_BMS+fd,1);return 0;
+   }
+   if(step<0&&!i&&u->offset){
+    u->offset-=SF_ROWS;u->index=SF_ROWS-1;redraw_link(fd);return 0;
+   }
+  }
   u->focus=true;u->index=(i+step+count)%count;redraw_link(fd);return 0;
  }
  if(x>=0){
@@ -327,8 +387,12 @@ static unsigned sf_link_input(int fd,int step,int x,int y){
    if(sf_near(x,y,180,count==4?333:297,64,count==4?14:21))i=count-1;
    break;
   case LIST:
-   for(int j=0;j<visible_peers(u);j++)if(sf_near(x,y,180,135+47*j,126,21))i=j;
-   if(abs(y-278)<=21)i=visible_peers(u)+(x>=181&&count>visible_peers(u)+1);
+   if(count==1){if(abs(y-278)<=21)i=0;break;}
+   for(int j=0;j<count-1;j++)if(sf_near(x,y,180,SF_ROW_Y+SF_ROW_H*j,141,20))i=j;
+   if(sf_near(x,y,180,SF_BACK_Y,61,21))i=count-1;
+   for(int dir=-1;dir<=1;dir+=2)if(sf_near(x,y,180+dir*79,SF_PAGE_Y,35,20)){
+    star_list_page(SF_BMS+fd,dir);return 0;
+   }
    break;
   case ERROR_VIEW:if(abs(y-249)<=22)i=0;break;
   default:
@@ -338,7 +402,11 @@ static unsigned sf_link_input(int fd,int step,int x,int y){
  }
  if(i<0||i>=count)return 0;
  if(u->view==MAIN&&i==count-1)return sf.origin;
- activate(fd,i);u->focus=true;redraw_link(fd);
+ if(u->view==LIST&&i<count-1)u->selected_row=i;
+ bool resume=u->view==BIND&&!i;
+ activate(fd,i);
+ if(resume&&u->selected_row<visible_peers(u))u->index=u->selected_row;
+ u->focus=true;redraw_link(fd);
  return 0;
 }
 /* One dispatcher for both LVGL taps and encoder events. Zero consumes
