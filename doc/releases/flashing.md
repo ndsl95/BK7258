@@ -82,11 +82,11 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 星月夜五页版
 
-[下载星月夜五页固件包](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [五页操作与预览](../starry-five/firmware/README.md) · [SHA-256 校验清单](../../releases/StarryNight/20261217-five/SHA256SUMS)
+[下载星月夜五页固件包](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [五页操作与预览](../starry-five/firmware/README.md) · [SHA-256 校验清单](../../releases/StarryNight/20261218-flow/SHA256SUMS)
 
 适用 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。先备份主控和 U2，核对 ZIP 与包内两个镜像的 SHA-256。五页版已编译和模拟，尚未上板验证。
 
-1. 从主控地址 `0x0` 写入 `01-install-u2.bin`，它会覆盖 U2 自 `0x600000` 起的主题资源。等待串口输出 `KF_NOR_VERIFY PASS`，确认 CRC32 为 `501eb7a2`。失败时停止并检查日志。已核实 U2 与八页日轮版资源完全相同的设备可跳过这一步。
+1. 从主控地址 `0x0` 写入 `01-install-u2.bin`，它会覆盖 U2 自 `0x600000` 起的主题资源。等待串口输出 `KF_NOR_VERIFY PASS`，确认 CRC32 为 `501eb7a2`。失败时停止并检查日志。已核实 U2 与 12 月 17 日五页或八页日轮版资源完全相同的设备可跳过这一步。
 2. 从主控地址 `0x0` 单独写入同包的 `02-all-app.bin`。不要拼接镜像或使用旧六页版脚本。
 3. 检查五页正反转和长按回首页。进入「设置菜单 → 显示设置」，调整亮度后取消，再保存一次并重启核实。
 

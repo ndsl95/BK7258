@@ -2,9 +2,15 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
+## 2026-12-18 · 01 星月夜五页流动星空版
+
+[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-flow-pcb1-2-20261218) · [动态预览](../starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261218-flow/SHA256SUMS) · [安装步骤](flashing.md#星月夜五页版)
+
+新增随速星光、卷云、天空和山脊笔触、村庄光影。保护板和控制器各有搜索与选择页，每页最多 4 台。适用 PCB1_2、ST77916、16 MiB PSRAM 和 8 MiB U2。U2 资源沿用前版。编译和 LVGL 主机模拟通过，公开 ZIP 已下载并逐项核对 SHA-256，尚未上板或实车验证。
+
 ## 2026-12-17 · 01 星月夜五页日轮版
 
-[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-pcb1-2-20261217) · [动态预览](../starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261217-five/SHA256SUMS) · [安装步骤](flashing.md#星月夜五页版)
+[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-pcb1-2-20261217) · [原版动态预览](https://github.com/ndsl95/BK7258/blob/697d61d82d789f08c80ef517c183a41957d55ce0/doc/starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261217-five/SHA256SUMS) · [原版安装步骤](https://github.com/ndsl95/BK7258/blob/697d61d82d789f08c80ef517c183a41957d55ce0/doc/releases/flashing.md#星月夜五页版)
 
 主仪表、电芯详情、车辆状态、驻车状态和设置菜单循环翻页。长按 0.7 秒后松开回首页。适用 PCB1_2、ST77916、16 MiB PSRAM 和 8 MiB U2。已编译并通过 LVGL 主机模拟，公开 ZIP 已下载并核对校验值。尚未上板或实车验证。
 
