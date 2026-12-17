@@ -56,6 +56,8 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 富春与凯风五页版
 
+[下载 32 富春山居图](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) · [下载 40 凯风快晴](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip)
+
 仅适用于 PCB1_2、ST77916、16 MiB PSRAM、8 MiB U2。新版各用独立资源，不需要另装共用字库。**不能沿用旧六页或八页的安装脚本、AP 分区镜像或其他主题的资源。** 先备份主控和 U2，再核对同一个包的 ZIP 与两个镜像的 SHA-256。
 
 | 主题 | 资源载荷 CRC32 | 校验 |

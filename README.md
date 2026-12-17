@@ -11,54 +11,62 @@
 
 ## 快速上手
 
-以下操作以 **PCB1_2 · 富春山居图竹叶版**为例。已烧录的仪表可直接操作，首次制作请先看[硬件与固件要求](doc/releases/flashing.md)。
+以下操作适用于 **32 富春山居图、40 凯风快晴和 01 星月夜的五页版**。首次制作请先核对[硬件与烧录要求](doc/releases/flashing.md)。
 
-> **公开源码默认构建仅供演示。** 开机后首页自动演示，车速等模拟读数不能用作行车数据。第 3、4 页显示蓝牙服务不可用，不会读取已有绑定或自动连接设备。
+1. 转动滚轮或左右滑动，依次切换 **主仪表 ↔ 电芯详情 ↔ 车辆状态 ↔ 驻车状态 ↔ 设置菜单**。长按 0.7 秒后松开回首页。
+2. 首页短按直达设置选择。进入显示设置可改电压或电量、亮度和主题动效车速。转动调节，短按保存，长按放弃并回首页。
+3. 首页点左下图标连接控制器，右下连接保护板。也可从设备管理进入。搜索结果每页最多 4 台，下拉下一页，上滑上一页，滚轮也可跨页选择。
+4. 驻车状态下短按进入校准。保持车辆静止，选中「确认归零」再短按。默认选中取消。
 
-1. **转动滚轮翻页。** 第 3 页和第 4 页保留设备界面，搜索按钮已禁用。
-2. **查看驻车姿态。** 第 5 页短按进入，保持静止并长按归零，短按返回。
-3. **切换电压或电量。** 第 6 页短按，转动切换，再短按保存。长按取消。未选中时长按回首页。
-
-使用星月夜时，短按主仪表进入[设置选择](doc/showcase/guide.md#星月夜五页试用版)。驻车校准需要短按后确认，长按回首页。
-
-使用凯风快晴时，从首页反向翻一页进入[第 8 页驻车姿态](doc/showcase/guide.md#凯风快晴的驻车姿态)，再反向翻一页可[调节喷发速度](doc/showcase/guide.md#调节喷发速度)，默认 75 km/h。
-
-[滚轮操作与版本区别](doc/showcase/guide.md) · [查看完整版连接图标](doc/bk7258-fuchun-20261214/link.png)
+[滚轮操作与版本区别](doc/showcase/guide.md) · [富春六页旧版](doc/bk7258-fuchun-20261214/RELEASE.md) · [凯风八页旧版](doc/bk7258-kaifeng-20261214/RELEASE.md)
 
 ## 仪表页面
 
-富春山居图和凯风快晴由项目作者手动调整。这两套的行车首页 GIF 使用同一组模拟数据，每 10 秒循环一次，方便对比同一车速下的竹叶刻度和火山动效。富春山居图有六个主页面，凯风快晴增加了第 7 页「喷发速度」和第 8 页「驻车姿态」。
+富春山居图与凯风快晴沿用作者手调的首页构图。下方三套五页版的首页与驻车动图均来自 LVGL 主机模拟，使用模拟数据。新固件尚未上板或实车验证。
 
-**版本区别**　下图使用模拟数据。公开源码默认使用离线接口，无法连接设备。星月夜五页预发布固件编入了设备连接模块，实车连接待验证。
+**版本区别**　公开源码默认使用离线接口，无法连接设备。以下五页版预发布 ZIP 已编入设备连接模块。演示读数不能用于行车。
 
 ### 富春山居图
 
-**32 · 竹叶版**　车速升高时，右侧竹叶从下往上逐片点亮，降速时依次熄灭。[首页静帧](doc/showcase/pages/01.png) · [驻车姿态](doc/showcase/pages/tilt.png)
+**32 · 五页江风竹影版**　竹叶从下往上逐片点亮，远山薄雾和江面水纹随车速变化。芦苇迎风摆动，渔舟和屋舍保持静止。
 
-| 01<br>行车仪表 | 02<br>电池保护板 | 03<br>保护板连接 |
+[下载富春山居图固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) · [烧录步骤](doc/releases/flashing.md#富春与凯风五页版) · [页面层级图](doc/landscape-five/32/navigation.png) · [启动动画](doc/landscape-five/32/startup.png) · [首页静帧](doc/landscape-five/32/frames/1.png)
+
+[纯背景动图](doc/landscape-five/32/32-bg.png) · [四行设备列表](doc/landscape-five/32/lists.png) · [异常和确认状态](doc/landscape-five/32/more.png)
+
+| 01<br>主仪表 | 02<br>电芯详情 | 03<br>车辆状态 |
 | :---: | :---: | :---: |
-| ![富春山居图行车首页，模拟车速与竹叶刻度同步变化](doc/showcase/animations/fuchun.gif) | ![电芯详情](doc/showcase/pages/02.png) | ![保护板连接](doc/showcase/pages/03.png) |
-| 车速与挡位<br>电流与电压 | 单体电压<br>最大压差 | ANT 搜索<br>绑定与解绑 |
-| **04<br>控制器连接** | **05<br>温度与故障** | **06<br>显示设置** |
-| ![远驱控制器连接](doc/showcase/pages/04.png) | ![温度与故障](doc/showcase/pages/05.png) | ![显示设置](doc/showcase/pages/06.png) |
-| 远驱转速<br>连接状态 | 短按进入<br>驻车姿态 | 切换电压<br>或剩余电量 |
+| ![富春山居图主仪表，薄雾、芦苇与舟下涟漪随车速变化](doc/landscape-five/32/32.png) | ![32 串电压及最高最低值](doc/landscape-five/32/frames/2.png) | ![电机、控制器与主板温度](doc/landscape-five/32/frames/3.png) |
+| 灯光与挡位<br>短按进设置 | 32 串同屏<br>压差与极值 | 温度与故障<br>[短按看详情](doc/landscape-five/32/frames/31.png) |
+| **04<br>驻车状态** | **05<br>设置菜单** | **设置菜单<br>显示设置** |
+| ![富春山居图驻车状态，山脊和地平线随横倾俯仰变化](doc/landscape-five/32/attitude.png) | ![设置菜单的三个入口](doc/landscape-five/32/frames/5.png) | ![首页读数、亮度和江风满幅车速](doc/landscape-five/32/frames/51.png) |
+| [短按校准](doc/landscape-five/32/frames/41.png)<br>静置后确认 | [短按选择](doc/landscape-five/32/frames/50.png)<br>转动定位 | [电压或电量](doc/landscape-five/32/frames/511.png)<br>[屏幕亮度](doc/landscape-five/32/frames/512.png) |
+
+| 显示设置 · 江风满幅车速 | [设置菜单 · 设备管理](doc/landscape-five/32/lists.png) | 设置菜单 · 系统信息 |
+| :---: | :---: | :---: |
+| ![江风满幅车速默认 75 km/h](doc/landscape-five/32/frames/513.png) | ![保护板和控制器连接状态](doc/landscape-five/32/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/landscape-five/32/frames/53.png) |
+| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/landscape-five/32/frames/521.png)<br>[控制器连接](doc/landscape-five/32/frames/522.png) | 硬件信息<br>短按返回 |
 
 ### 凯风快晴
 
-**40 · 火山版**　加速时山脊逐渐亮起。默认达到 75 km/h 后开始向喷发过渡，降至 71 km/h 或以下时逐渐回落。下方动图演示 80 km/h 设置。[首页静帧](doc/showcase/themes/kaifeng.png) · [单串详情](doc/bk7258-kaifeng-20261214/cell.png) · [驻车姿态](doc/bk7258-kaifeng-20261214/ui-07.png)
+**40 · 五页赤富士版**　云带掠过山脊，山脚光影流动。默认达到 75 km/h 后山口蓄热喷发，降至 71 km/h 或以下时逐渐回落。
 
-| 01<br>行车仪表 | 02<br>电池保护板 | 03<br>保护板连接 |
-| :---: | :---: | :---: |
-| ![凯风快晴行车首页，模拟加速时山体升温并喷发，减速后回落](doc/showcase/animations/kaifeng.gif) | ![凯风快晴电芯电压](doc/bk7258-kaifeng-20261214/ui-02.png) | ![凯风快晴保护板连接](doc/bk7258-kaifeng-20261214/ui-03.png) |
-| 车速与挡位<br>火山动效 | 32 串电芯<br>短按看详情 | [搜索保护板](doc/showcase/guide.md#凯风快晴的连接页)<br>绑定与解绑 |
-| **04<br>控制器连接** | **05<br>温度与故障** | **06<br>显示设置** |
-| ![凯风快晴远驱控制器](doc/bk7258-kaifeng-20261214/ui-04.png) | ![凯风快晴温度与故障](doc/bk7258-kaifeng-20261214/ui-05.png) | ![凯风快晴显示设置](doc/bk7258-kaifeng-20261214/ui-06.png) |
-| [搜索控制器](doc/showcase/guide.md#凯风快晴的连接页)<br>远驱转速与连接状态 | 短按回首页 | 切换电压<br>或剩余电量 |
+[下载凯风快晴固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip) · [烧录步骤](doc/releases/flashing.md#富春与凯风五页版) · [页面层级图](doc/landscape-five/40/navigation.png) · [启动动画](doc/landscape-five/40/startup.png) · [首页静帧](doc/landscape-five/40/frames/1.png)
 
-| 07 · 喷发速度 | 调节中 | 08 · 驻车姿态 |
+[纯背景动图](doc/landscape-five/40/40-bg.png) · [四行设备列表](doc/landscape-five/40/lists.png) · [异常和确认状态](doc/landscape-five/40/more.png)
+
+| 01<br>主仪表 | 02<br>电芯详情 | 03<br>车辆状态 |
 | :---: | :---: | :---: |
-| ![默认喷发速度 75 km/h](doc/bk7258-kaifeng-20261214/vent-speed.png) | ![调到 80 km/h，等待确认](doc/bk7258-kaifeng-20261214/vent-adjust.png) | ![固定车身标记、随角度变化的山景和三轴加速度](doc/bk7258-kaifeng-20261214/ui-07.png) |
-| [短按开始调节](doc/showcase/guide.md#调节喷发速度)<br>30–140 km/h，每格 5 km/h | 短按保存<br>长按取消 | [静置后长按归零](doc/showcase/guide.md#凯风快晴的驻车姿态)<br>短按回首页 |
+| ![凯风快晴主仪表，云带、山火与熔岩随车速变化](doc/landscape-five/40/40.png) | ![32 串电压及最高最低值](doc/landscape-five/40/frames/2.png) | ![电机、控制器与主板温度](doc/landscape-five/40/frames/3.png) |
+| 灯光与挡位<br>短按进设置 | 32 串同屏<br>压差与极值 | 温度与故障<br>[短按看详情](doc/landscape-five/40/frames/31.png) |
+| **04<br>驻车状态** | **05<br>设置菜单** | **设置菜单<br>显示设置** |
+| ![凯风快晴驻车状态，山脊和地平线随横倾俯仰变化](doc/landscape-five/40/attitude.png) | ![设置菜单的三个入口](doc/landscape-five/40/frames/5.png) | ![首页读数、亮度和喷发速度](doc/landscape-five/40/frames/51.png) |
+| [短按校准](doc/landscape-five/40/frames/41.png)<br>静置后确认 | [短按选择](doc/landscape-five/40/frames/50.png)<br>转动定位 | [电压或电量](doc/landscape-five/40/frames/511.png)<br>[屏幕亮度](doc/landscape-five/40/frames/512.png) |
+
+| 显示设置 · 喷发速度 | [设置菜单 · 设备管理](doc/landscape-five/40/lists.png) | 设置菜单 · 系统信息 |
+| :---: | :---: | :---: |
+| ![喷发速度默认 75 km/h](doc/landscape-five/40/frames/513.png) | ![保护板和控制器连接状态](doc/landscape-five/40/frames/52.png) | ![主控、屏幕、姿态传感器和主题存储信息](doc/landscape-five/40/frames/53.png) |
+| 30–140 km/h<br>每格 5 km/h | [保护板连接](doc/landscape-five/40/frames/521.png)<br>[控制器连接](doc/landscape-five/40/frames/522.png) | 硬件信息<br>短按返回 |
 
 ### 星月夜
 
@@ -91,7 +99,7 @@
 | 新增 36 套 | [经典动漫 18](#经典动漫) · [汽车品牌 6](#汽车品牌) · [摩托车品牌 12](#摩托车品牌) |
 | 女性向 30 套 | [花卉与自然 6](#花卉与自然) · [轻奢珠宝 6](#轻奢珠宝) · [可爱治愈 6](#可爱治愈) · [国风雅韵 6](#国风雅韵) · [酷飒女性 6](#酷飒女性) |
 
-**首批 42 套主题中，富春山居图和凯风快晴由项目作者手动调整，其余 40 套由 AI 自动生成。** 其中富春山居图、凯风快晴和星月夜旧六页版已有实板记录。星月夜五页版已完成主机模拟，尚未上板。新增的 [43～108 号主题](doc/showcase/round66/README.md) 已分别编译并完成 LVGL 主机模拟，尚未上板。每个固件对应一套主题，换主题需要配套的固件和资源。
+**首批 42 套主题中，富春山居图和凯风快晴由项目作者手动调整，其余 40 套由 AI 自动生成。** 富春和星月夜旧六页版、凯风旧八页版已有实板记录。三套五页版已完成主机模拟，尚未上板。新增的 [43～108 号主题](doc/showcase/round66/README.md) 已分别编译并完成 LVGL 主机模拟，尚未上板。每个固件对应一套主题，换主题需要配套的固件和资源。
 
 [40 套随速动效](doc/bk7258-motion-gallery-20261214/README.md) · [下载离线交互页](doc/bk7258-motion-gallery-20261214/index.html?raw=true) · [36 套新动效连播](doc/bk7258-motion-gallery-20261214/gallery.mp4) · [七页自由布局图鉴](doc/bk7258-free-dials-20261214/README.md)
 
@@ -99,10 +107,10 @@
 
 ### 已上板的三套主题
 
-| [32 富春山居图](doc/bk7258-fuchun-20261214/RELEASE.md) | [40 凯风快晴](doc/bk7258-kaifeng-20261214/RELEASE.md) | [01 星月夜](doc/starry-five/firmware/README.md) |
+| [32 富春山居图](#富春山居图) | [40 凯风快晴](#凯风快晴) | [01 星月夜](doc/starry-five/firmware/README.md) |
 | :---: | :---: | :---: |
-| ![富春山居图，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/fuchun.gif) | ![凯风快晴，项目作者手动调整，已上板，首页模拟动画](doc/showcase/animations/kaifeng.gif) | ![星月夜五页流动星空版，LVGL 主机模拟动画](doc/starry-five/firmware/1.png) |
-| **作者手动调整**<br>[六页预览](#富春山居图) | **作者手动调整**<br>[八页预览](#凯风快晴) | **AI 自动生成**<br>[五页预览](#星月夜) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip)<br>旧版已上板，新版待验证 |
+| ![富春山居图五页版，LVGL 主机模拟动画](doc/landscape-five/32/32.png) | ![凯风快晴五页版，LVGL 主机模拟动画](doc/landscape-five/40/40.png) | ![星月夜五页流动星空版，LVGL 主机模拟动画](doc/starry-five/firmware/1.png) |
+| **作者手动调整**<br>[五页预览](#富春山居图) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip)<br>旧版已上板，新版待验证 | **作者手动调整**<br>[五页预览](#凯风快晴) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip)<br>旧版已上板，新版待验证 | **AI 自动生成**<br>[五页预览](#星月夜) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip)<br>旧版已上板，新版待验证 |
 
 [富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [凯风调整前后](doc/showcase/README.md#凯风快晴的山体动效) · [星月夜五页交互预览](doc/starry-five/index.html?raw=true)（下载后打开） · [跳到装配动画](#装配动画)
 
@@ -278,16 +286,16 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 ## 固件与烧录
 
-适用主板为 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD、ST77916 圆屏（360 × 360，QSPI1）和 LVGL 9。富春山居图和星月夜旧六页版需要 U2 共用字库。星月夜五页版使用独立主题资源。新版凯风快晴使用独立字形，外置版需先安装配套资源。
+适用主板为 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD、ST77916 圆屏（360 × 360，QSPI1）和 LVGL 9。旧六页富春与星月夜需要 U2 共用字库。三套五页版各有独立主题资源，必须使用对应 ZIP 的安装器。
 
 | 主题 | 当前可用资料 | 固件包 |
 | --- | --- | --- |
-| 富春山居图 · 竹叶版 | [源码构建与实板记录](doc/bk7258-fuchun-20261214/RELEASE.md) | 已离线归档，尚未发布 |
-| 凯风快晴 · 火山版 | [八页预览](doc/bk7258-kaifeng-20261214/RELEASE.md) · [启动动画与外置资源实测](doc/bk7258-kaifeng-nor-20261215/README.md) | 已上板，尚未发布 |
+| 32 富春山居图 · 五页江风竹影版 | [页面和状态](doc/landscape-five/README.md) · [烧录与校验](doc/releases/flashing.md#富春与凯风五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) |
+| 40 凯风快晴 · 五页赤富士版 | [页面和状态](doc/landscape-five/README.md) · [烧录与校验](doc/releases/flashing.md#富春与凯风五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) |
 | 01 星月夜 · 五页流动星空版 | [页面和状态](doc/starry-five/firmware/README.md) · [烧录与校验](doc/releases/flashing.md#星月夜五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-flow-pcb1-2-20261218) |
 | 43～108 号 | [八页图鉴与状态对照](doc/showcase/round66/README.md) | [66 个独立 ZIP](doc/releases/round66.md) · [53 套指针版](https://github.com/ndsl95/BK7258/releases/tag/round53-pointers-pcb1-2-20261217) · [原版 66 套](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) |
 
-星月夜五页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
+三套五页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
 
 [版本与校验清单](doc/releases/README.md) · [编译与烧录说明](doc/releases/flashing.md) · [版本记录](doc/releases/changelog.md)
 
@@ -295,9 +303,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 | 状态 | 内容 |
 | --- | --- |
-| 实板已检查 | 未绑定开机演示、六页切换、驻车归零、显示偏好重启保留。部分滚轮操作通过串口注入验证 |
-| 凯风快晴实板 | 外置版默认使用 [16 MiB PSRAM](doc/bk7258-psram16-20261215/README.md)，八页加载后显示池余量约 6.80 MiB。五次复位平均 2.03 秒发完首页首帧。串口模拟滚轮完成八页切换，核对 SC7A20 实时读数和姿态归零。喷发速度重启后保留。未绑定时车速为模拟值 |
+| 旧六页实板 | 未绑定开机演示、六页切换、驻车归零、显示偏好重启保留。部分滚轮操作通过串口注入验证 |
+| 凯风快晴旧八页实板 | 外置版默认使用 [16 MiB PSRAM](doc/bk7258-psram16-20261215/README.md)，八页加载后显示池余量约 6.80 MiB。五次复位平均 2.03 秒发完首页首帧。串口模拟滚轮完成八页切换，核对 SC7A20 实时读数和姿态归零。喷发速度重启后保留。未绑定时车速为模拟值 |
 | 完整版主机模拟已检查 | ANT 与远驱绑定、掉线重试、首页图标和页面跳转 |
+| 富春与凯风 · 五页版 | 两套分别完成编译和 LVGL 主机模拟，公开附件已逐包下载校验，待实板验证 |
 | 星月夜 · 五页流动星空版 | 独立编译和 LVGL 主机模拟通过。已核对分层动效、四行设备列表及公开固件包，待实板验证 |
 | 新增 66 套主题 | 已发布 [66 份独立预发布固件](doc/releases/round66.md)，其中 53 套已更新车速指针。完成 LVGL 主机模拟，待实板验证 |
 | 待实测 | 双设备实车连接与回连、车速标定、新外壳装配与实拍、空白板完整安装 |
@@ -306,4 +315,4 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 [主工程](code/projects/wb5e_lvgl/) · [页面与车速换算](code/projects/wb5e_lvgl/ap/ap_main.c) · [离线接口](code/projects/wb5e_lvgl/ap/bms_ble_offline.c) · [构建脚本](code/scripts/build.sh) · [外壳建模脚本](外壳/bk7258_enclosure.py) · [文档导航与早期测试](doc/README.md)
 
-上游 SDK、工具链和本地网络配置不随仓库提供。01 星月夜五页版及 43～108 号的固件 ZIP 通过 GitHub Releases 分发。星月夜使用梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) 画作素材，详见[美术资源说明](doc/bk7258-starry-night-20261212/README.md)。
+上游 SDK、工具链和本地网络配置不随仓库提供。01、32、40 五页版及 43～108 号的固件 ZIP 通过 GitHub Releases 分发。星月夜使用梵高的 [The Starry Night](https://commons.wikimedia.org/wiki/File:Starry_Night.webp) 画作素材，详见[美术资源说明](doc/bk7258-starry-night-20261212/README.md)。
