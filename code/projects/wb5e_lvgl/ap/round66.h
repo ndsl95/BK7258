@@ -264,7 +264,10 @@ static void tick(lv_timer_t *timer){
  unsigned next=sky_band(band_now,moon.value);
  if(next!=band_now){band_switches++;band_now=next;}
  if(before>0&&moon.value==0){reset_pipeline();dirty=true;}
- orbit=wrap66(orbit+dt*(1+.8f*moon.value)/4800.f);
+ // Only advance artwork faster. Keep vehicle filtering, blinkers and scheduling on real time.
+ float art_dt=dt;
+ if(ROUND_ACTIVE_ID==1)art_dt*=animation_rate()*.5f;
+ orbit=wrap66(orbit+art_dt*(1+.8f*moon.value)/4800.f);
  bool moving=(moon.value>0||speed>0)&&(ROUND_ACTIVE_ID<61||ROUND_ACTIVE_ID>78);
 #else
  bool moving=speed>0&&(ROUND_ACTIVE_ID<61||ROUND_ACTIVE_ID>78);
@@ -276,9 +279,9 @@ static void tick(lv_timer_t *timer){
  moving=moving||tail;
 #endif
  if(moving){
-  /* One cycle takes 8 s at low speed and 2.67 s at full effect. */
+  /* At 1x one cycle takes 8 s at low speed and 2.67 s at full effect. */
 #ifdef DASHBOARD_DUAL_PLAYER
-  phase=wrap66(phase+dt*(1+2*(ROUND_ACTIVE_ID==1?moon.value:target))/8000.f);
+  phase=wrap66(phase+art_dt*(1+2*(ROUND_ACTIVE_ID==1?moon.value:target))/8000.f);
 #else
   phase=wrap66(phase+dt*(1+2*clamp01((float)speed/vent_speed()))/8000.f);
 #endif

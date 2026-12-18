@@ -3,6 +3,10 @@
 #include "native_index.inc"
 #ifdef DASHBOARD_THEME_HTTP
 void theme_wifi_request(void){}
+static unsigned preview_rate=2;
+unsigned animation_rate(void){return preview_rate;}
+void animation_rate_choose(unsigned value){preview_rate=value;}
+unsigned animation_rate_state(void){return 0;}
 bool sky_enabled(void){return true;}
 void sky_choose(bool e){(void)e;}
 unsigned sky_save_state(void){return 0;}
