@@ -1,44 +1,33 @@
-# Agent 主题编辑器
+# 原生 C 主题接入
 
-在 BK7258 仓库根目录操作。入口是 [agent.py](agent.py)，无需启动网页或连接模型服务。先读 [圆屏设计技能](../../../doc/skills/round-dashboard-ui/SKILL.md)，找出原画需要保留的主体、可排字的留白和可以随车速变化的区域。
+目标是交付可编辑的 C 工程、五页模拟结果和配套固件。工具在 BK7258 仓库根目录运行，不连接在线模型，不操作主板。请在 Linux 或 WSL 配好 Python 3.10+、Pillow 和现有 LVGL 主机编译环境。build 另需 Beken SDK。原生 C 会在本机编译执行，先审查外部工程。
 
-## 两条命令
+## 1　看原画，再选基准
+
+先看 [界面技能](../../../doc/skills/round-dashboard-ui/SKILL.md) 与 [编译技能](../../../doc/skills/dashboard-theme-compiler/SKILL.md)。参考素材固定来自仓库 doc/round66/assets/，默认 32。32、40 是作者手调构图，1 是 Scene21 性能基准。查看 [三个工程的 API](../../../themes/README.md)。
 
 ```sh
-python3 -B code/tools/theme_compiler/agent.py init build/my-dial --image landscape.jpg
-# 编辑 build/my-dial/layout.json 和图像，再运行
-python3 -B code/tools/theme_compiler/agent.py build build/my-dial --preview
+python3 -B code/tools/theme_compiler/agent.py init build/river --base 32
 ```
 
-省略 --image 可从原版富春山居图起步。init 只创建新目录。第一步生成的布局是起点，请按原画调整。第二步可反复运行。依赖 Python 3.10+ 和 Pillow。若 build/native/032.bktheme 不存在，工具按仓库原始资源生成基包，参考 Pillow 12.3.0。无需构建其他主题。
+换一张图时可在 init 后追加 --image /path/to/photo.png。只处理裁剪与辅助页压暗，不推断风格。新工程写入全新目录，保留原素材。不要在 doc/round66/assets 里直接试验。
 
---preview 在已配置 [LVGL 主机环境](../../../doc/theme-wifi/native.md) 的 Linux 或 WSL 下运行。输出 out/theme.bktheme、五页 PNG、停车和高速 PNG、motion.webp。首页用 68 km/h，动画用 104 km/h，快速档用 138 km/h。去掉 --preview 可单独打包，不更新旧预览。只分发同一轮生成的结果。
+## 2　写 C，检查五页
 
-## 编辑什么
+改 theme.c 中的 project_paint，按原画设计运动区域和刻度。可用 project_home 接管完整首页，或用 project_underlay 绘制辅助页。编辑 assets/ 下的画面、数字图与原生打包参数。先确认构图、静止主体和留白，避免将山雾、竹叶、熔岩套在无关原画上。
 
-| 工程文件 | 内容 |
-|---|---|
-| home.png | 360×360 首页原画。避免画死数字、故障状态或光标 |
-| scene.png | 456×456 驻车姿态图。中心 360×360 对齐首页，四周留足旋转和俯仰余量 |
-| page.png | 240×240 电芯、车辆、设置和启动共用底图 |
-| nums.png | 820×100 透明数字图，0 到 9 横排，每格 82×100。可用工坊字体编辑器导出的 PNG。换图后按原画重选字体 |
-| layout.json | 屏幕坐标原点在左上，坐标和尺寸用整数。保持 version 为 1 |
+```sh
+python3 -B code/tools/theme_compiler/agent.py preview build/river
+```
 
-| 字段 | 含义 |
-|---|---|
-| speed | 中心 x、y，基准高度 24–115、总宽 36–240。显示高度为基准的 1.1 倍，单字宽为总宽除以 2 或 3 |
-| unit、gear | 各自为中心 x、y、字号。单位 12–32，档位 12–40 |
-| lamp、devices | 灯组中心 x、y。两个设备图标依次为控制器 x、BMS x、共用 y |
-| read | 电压或电量 x、y，电流 x、y，共用字号 12–32 |
-| light | 亮底用 true，深底用 false。控制文字对比度 |
-| gauge、points | none、leaves、dots、line 四选一。按从低到高的车速排列 2–96 个 [x,y] 点，坐标 0–359 |
-| max_kmh、accent、hot | 满刻度 1–999，刻度色和当前指示色为 #RRGGBB。原版 24 叶和原配色在 160 km/h 量程保留手调渐变 |
-| motion、focus | still 静止，ripple 在 focus 的 [x,y] 处绘制局部涟漪。river 的山雾、水纹和芦苇位置只适合富春山居图原构图 |
+打开 build/projects/river/preview/ 的 home.png、cells.png、vehicle.png、imu.png、settings.png、park.png、fast.png、motion.webp。看 0、68、138 km/h 的数字边缘和灯位，检查告警、遮挡、姿态边缘和五页返回路径。动图为 104 km/h 的模拟数据，不代表板上帧率。001 普通主机预览走基础路径，双核合成请另验 Scene21。
 
-## 交付
+## 3　编译交付
 
-1. 检查五页、停车、三位数、灯光、告警位置、姿态边缘和数字辨识度。发现遮挡先改工程，重新生成。坐标校验不能代替目视检查。
-2. 交付完整可编辑目录和 out/theme.bktheme。包使用 BKN2 标志 3，适用于支持 Agent 布局的 BK7258_THEME_NATIVE=1 固件。通过 [WiFi 主题页](../../../doc/theme-wifi/native.md) 安装到 U2。也可通过离线分区工具生成配套 U2 文件。固件不执行用户脚本。
-3. 改图、排版、刻度和内置动效选择不需要再编译固件。新增绘制算法或改变其他四页的控件布局需另改固件。没有授权时只生成文件，不操作设备。
+```sh
+python3 -B code/tools/theme_compiler/agent.py build build/river
+```
 
-回归入口为 python3 -B code/tests/agent_theme.py。模拟安装时把新包追加在 build/testnative build/native/*.bktheme 命令后。
+build 会先模拟，再串行构建离线应用和安装固件。结果在 build/projects/river/build/，可用 --output 指向独立输出目录。对照 manifest.json，交付项目源文件、预览、app.bin、installer.bin 及 u2.bin。001 还需要配套动画资源，见 [Scene21 指南](../../../doc/performance/starry-night/scene21.md)。
+
+新 C 代码需重新编译应用。WiFi 只切换已编入多主题固件的资源。单主题安装程序与多主题分区不同，切勿混写。没有用户授权时只产出文件，不刷板、不推送。

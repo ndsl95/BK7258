@@ -21,7 +21,11 @@ project_dir="$SDK_ROOT/projects/$PROJ"
 dual=${BK7258_DUAL_PLAYER:-0}
 web=${BK7258_THEME_HTTP:-0}
 native=${BK7258_THEME_NATIVE:-0}
-if [[ "$native" == 1 ]]; then web=1; elif [[ "$native" != 0 ]]; then exit 1; fi
+if [[ "$native" == 1 ]]; then web=1
+elif [[ "$native" != 0 || "$web" != 0 ]]; then
+    echo "The background-only editor is retired. Use BK7258_THEME_NATIVE=1 for the compiled catalog." >&2
+    exit 1
+fi
 if [[ "$web" != 0 && ( "$web" != 1 || "$dual" != 1 ) ]]; then
     echo "BK7258_THEME_HTTP=1 requires the 16 MiB 001 dual player"; exit 1
 fi
@@ -162,6 +166,10 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
 fi
 if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     args=()
+    if [[ -n "${BK7258_PROJECT_THEME:-}" ]]; then
+        [[ "$native" == 0 && "$round_pages" == 5 && -n "${BK7258_NOR_OUTPUT:-}" ]] || exit 1
+        args+=(--project "$BK7258_PROJECT_THEME")
+    fi
     if [[ "$PROJ" == bk7258_bms_nor_install ]]; then
         args+=(--installer)
         sync_file "$TASK_ROOT/code/projects/$PROJ/ap/kaifeng_install.c" "$project_dir/ap/ap_main.c"
@@ -178,7 +186,7 @@ if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     fi
     nor_image="$TASK_ROOT/firmware/kaifeng_nor.bin"
     if [[ -n "${BK7258_ROUND_ID:-}" ]]; then
-        nor_image="$TASK_ROOT/firmware/round66/$BK7258_ROUND_ID/u2.bin"
+        nor_image="${BK7258_NOR_OUTPUT:-$TASK_ROOT/firmware/round66/$BK7258_ROUND_ID/u2.bin}"
         python3 "$TASK_ROOT/code/scripts/pack_round66.py" "$BK7258_ROUND_ID" \
             "$nor_image" "$project_dir/ap" "${args[@]}"
     else

@@ -341,15 +341,7 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
 #define light(x,y,z,s) text(x,y,z,WHITE,INK,s)
 #define dark(x,y,z,s) text(x,y,z,INK,WHITE,s)
 #define gold(x,y,z,s) text(x,y,z,GOLD,INK,s)
-#ifdef NATIVE_CAPTURE
-static bool omit_speed;
-static int proof_fill=-1;
-static int32_t proof_digit[5];
-#endif
 static void number(int x,int y,int v,int w,int h){
-#ifdef NATIVE_CAPTURE
- if(omit_speed){proof_digit[0]=x;proof_digit[1]=y;proof_digit[2]=v;proof_digit[3]=w;proof_digit[4]=h;return;}
-#endif
  if(v<0){light(x,y,50,"--");return;}
  char buf[12];snprintf(buf,sizeof buf,"%d",v);
 #ifdef DASHBOARD_NATIVE
@@ -1358,9 +1350,6 @@ static void refresh(int n){
 #endif
  else memcpy(dst,paper,360*360*2);
 #ifdef DASHBOARD_STARRY_FIVE
-#ifdef NATIVE_CAPTURE
- if(proof_fill>=0)memset(dst,proof_fill,259200);
-#endif
  star_draw(n);
 #ifdef DASHBOARD_NATIVE
  if(!native_id)for(unsigned j=0;j<129600;j++){

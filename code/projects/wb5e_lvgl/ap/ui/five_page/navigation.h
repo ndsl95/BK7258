@@ -349,10 +349,21 @@ static void sf_link(int fd){
  if(s->state==BMS_LINK_FAILED)sf_item(180,207+45*(n-1),"重新连接",u->index==n-1);
  sf_item(180,n==3?333:297,"返回",u->index==n);
 }
+#ifdef ROUND_PROJECT
+// Project functions are compiled in this translation unit, on both LVGL host and AP.
+#include "project_theme.inc"
+#endif
 static void star_draw(int n){
+#ifdef ROUND_PROJECT
+ if(n!=SF_HOME)project_underlay(n);
+#endif
  bool primary=true;
  switch(n){
- case SF_HOME:home();break;
+ case SF_HOME:
+#ifdef ROUND_PROJECT
+  if(project_home())break;
+#endif
+  home();break;
  case SF_CELLS:sf_heading("电芯详情",NULL,GOLD);cells();break;
  case SF_BMS:case SF_FD:sf_link(n==SF_FD);primary=false;break;
  case SF_STATUS:sf_status();primary=!sf.fault;break;

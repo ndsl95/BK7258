@@ -1,5 +1,6 @@
 """Build one fixed-layout round dashboard U2 package and its paired AP header."""
 import argparse
+import json
 from theme_catalog import metadata
 import re
 import struct
@@ -30,8 +31,21 @@ def indexed(folder, name, size, colors=256):
     return table, data
 
 
-def pack(theme, output, ap, installer=False):
+def pack(theme, output, ap, installer=False, project=None):
     folder, m = metadata(theme)
+    if project:
+        spec=json.loads((project/'project.json').read_text(encoding='utf-8-sig'))
+        if theme not in (1,32,40) or spec != {'api':1,'base':theme}:
+            raise ValueError('Project and base mismatch')
+        if (project/'assets').is_dir():
+            folder=project/'assets'
+            m=json.loads((folder/'theme.json').read_text(encoding='utf-8-sig'))
+        if m['id']!=theme or (theme==32 and len(m['points'])!=24):
+            raise ValueError('Do not change base ID or bamboo point count')
+        if any(len(p)!=2 or any(not 0<=x<360 for x in p) for p in m['points']):
+            raise ValueError('Scale coordinates outside 360 px')
+        if not (24<=m['speed'][2]<=120 and 36<=m['speed'][3]<=240):
+            raise ValueError('Invalid speed geometry')
     payload = bytearray()
     views = []
 
@@ -136,6 +150,9 @@ def pack(theme, output, ap, installer=False):
             code.append(numbers(data[i:i+48])+',')
         code += ['};', '#endif']
     ap.mkdir(parents=True,exist_ok=True)
+    if project:
+        code.append('#define ROUND_PROJECT 1')
+        (ap/'project_theme.inc').write_bytes((project/'theme.c').read_bytes())
     (ap/'kaifeng_nor_pack.h').write_text('\n'.join(code)+'\n')
     if installer:
         blob = header+payload
@@ -149,5 +166,6 @@ if __name__ == '__main__':
     parser.add_argument('theme',type=int)
     parser.add_argument('output',type=Path)
     parser.add_argument('ap',type=Path)
+    parser.add_argument('--project',type=Path)
     parser.add_argument('--installer',action='store_true')
     pack(**vars(parser.parse_args()))

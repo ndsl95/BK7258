@@ -10,7 +10,12 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/doc/test/common" bench
 ln -s "$root/code" "$work/code"
 cp ../bk7258-kaifeng-nor-20261215/nor_test.h "$work/doc/test/"
-python3 "$root/code/scripts/pack_round66.py" "${ROUND_HOST_ID:-43}" "$work/image.bin" "$work/doc/test" --installer
+project_args=()
+if [[ ${1:-} == --project ]]; then
+    [[ $round_pages == 5 && $# == 3 && "$2" == /* && "$3" == /* ]] || exit 1
+    project_args=(--project "$2")
+fi
+python3 "$root/code/scripts/pack_round66.py" "${ROUND_HOST_ID:-43}" "$work/image.bin" "$work/doc/test" --installer "${project_args[@]}"
 cp render.c "$source_dir"/render.sh "$work/doc/test"
 if [[ $round_pages == 5 ]]; then
     cp ../starry-five/firmware/host.h "$work/doc/test/"
@@ -60,6 +65,18 @@ sed -i '/^trap/d' "$work/doc/test/render.sh"
 export ROUND_WORK=$work
 export ROUND_MOTION_SOURCE=1
 export ROUND_ART_DIR="$root/doc/round66/assets"
+cp five_capture.h "$work/doc/test/"
+if [[ ${1:-} == --project ]]; then
+    if [[ -d "$2/assets" ]]; then
+        mkdir "$work/assets"
+        ln -s "$2/assets" "$work/assets/$ROUND_HOST_ID"
+        export ROUND_ART_DIR="$work/assets"
+    fi
+    sed -i '/^gcc /s/gcc /gcc -DPROJECT_CAPTURE /; /^mkdir -p board/,$d' "$work/doc/test/render.sh"
+    bash "$work/doc/test/render.sh"
+    (cd "$work"; ./render-kf "$work/image.bin" "$3")
+    exit 0
+fi
 if [[ ${1:-} == --native ]]; then
     [[ ${ROUND_HOST_ID:-} == 1 && -z ${SCENE21_PREVIEW:-} ]] || exit 1
     mkdir -p "$root/build/native/frames"

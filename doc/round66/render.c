@@ -82,6 +82,9 @@ static void capture_attitude(void){
 #ifdef NATIVE_CAPTURE
 #include "native_capture.h"
 #endif
+#if defined(NATIVE_CAPTURE) || defined(PROJECT_CAPTURE)
+#include "five_capture.h"
+#endif
 int main(int argc,char **argv){
  lv_init();
  lv_display_t *d=lv_display_create(360,360);
@@ -157,7 +160,7 @@ int main(int argc,char **argv){
  hyperx_speedometer_set_power(true,1053,true,184);
 
  motor=m;elapsed=0;
-#ifdef NATIVE_CAPTURE
+#if defined(NATIVE_CAPTURE) || defined(PROJECT_CAPTURE)
  return native_capture(argv[2]);
 #endif
 #ifdef DASHBOARD_STARRY_FIVE
