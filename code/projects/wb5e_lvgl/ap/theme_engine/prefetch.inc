@@ -43,11 +43,17 @@ static void tap_task(beken_thread_arg_t arg){
  frame_buffer_t *store=frame_buffer_display_malloc(POOL_SIZE);
  if(!store)goto fail;
  pool=store->frame;
+#ifndef DASHBOARD_NATIVE
  if(!async_read)preload_local();
+#endif
 
  if(bms_spi_nor_open(BMS_SPI_NOR_DEFAULT_CLOCK_HZ,&capacity))goto fail;
  opened=1;
  if(capacity!=0x1000000||bms_spi_nor_set_clock(20000000))goto fail;
+#ifdef DASHBOARD_NATIVE
+ preload_local();
+ if(!sprite_store||!plane_store)goto fail;
+#endif
  if(!load_span(pool,0,HEADER_BYTES))goto fail;
  // Convert the immutable image and tile palettes once, never the tile IDs.
  uint16_t *p=(uint16_t*)(pool+24);

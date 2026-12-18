@@ -2,6 +2,18 @@
  * compatibility. Several menu views reuse the settings screen's framebuffer. */
 #if !defined(ROUND66) || (ROUND_THEME_ID != 1 && ROUND_THEME_ID != 32 && ROUND_THEME_ID != 40)
 #error Unsupported five-page theme
+#elif defined(DASHBOARD_NATIVE)
+static const char *native_name(void){
+ static char label[12];
+ if(!ROUND_ACTIVE_ID)return "BASIC";
+ if(ROUND_ACTIVE_ID==1)return "星月夜";
+ if(ROUND_ACTIVE_ID==32)return "富春山居图";
+ if(ROUND_ACTIVE_ID==40)return "凯风快晴";
+ snprintf(label,sizeof label,"No. %03u",ROUND_ACTIVE_ID);return label;
+}
+#define SF_NAME native_name()
+#define SF_EFFECT_NAME (ROUND_ACTIVE_ID==32?"江风满幅":ROUND_ACTIVE_ID==40?"喷发速度":ROUND_ACTIVE_ID==1?"日轮满幅":"满幅车速")
+#define SF_EFFECT_TITLE (ROUND_ACTIVE_ID==32?"江风满幅车速":SF_EFFECT_NAME)
 #elif ROUND_THEME_ID == 32
 #define SF_NAME "富春山居图"
 #define SF_EFFECT_NAME "江风满幅"
@@ -40,8 +52,13 @@ static void star_pref_update(void){
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
 #ifdef DASHBOARD_THEME_HTTP
 extern void theme_wifi_request(void);
+#ifdef DASHBOARD_NATIVE
+#define DISPLAY_BACK (native_id==1?5:native_id?4:3)
+static int display_row(int i){return 93+i*(200/DISPLAY_BACK);}
+#else
 enum { DISPLAY_BACK=5 };
 static int display_row(int i){return 89+i*41;}
+#endif
 #else
 enum { DISPLAY_BACK=4 };
 static int display_row(int i){return i==4?299:96+i*49;}
@@ -55,23 +72,27 @@ static void sf_view_set(enum sf_view view,int index){
  if(view==SF_LIGHT){sf.brightness=star_light();sf.pwm_error=false;}
 }
 static void sf_point(int x,int y,pixel col){
-#if ROUND_THEME_ID==32
+#if ROUND_THEME_ID==32 || defined(DASHBOARD_NATIVE)
+ if(ROUND_ACTIVE_ID==32){
  river_leaf(x+7,y-1,.74f,.09f,INK);
  river_leaf(x+6,y-1,.62f,.09f,col);
-#elif ROUND_THEME_ID==40
+ return;}
+#endif
+#if ROUND_THEME_ID==40 || defined(DASHBOARD_NATIVE)
+ if(ROUND_ACTIVE_ID==40){
  for(int i=-5;i<=5;i++){
   int w=(i+5)*2/3;
   rect(x-w-1,y+i,2*w+3,1,INK);
   if(w)rect(x-w,y+i,2*w+1,1,i<0?WHITE:col);
  }
-#else
+ return;}
+#endif
  for(int i=-6;i<=6;i++){
   int w=9/(abs(i)+2);
   rect(x-w-1,y+i,2*w+3,1,INK);
   rect(x-w,y+i,2*w+1,1,col);
  }
  disc(x,y,1,WHITE);
-#endif
 }
 static void sf_heading(const char *name,const char *parent,pixel color){
  if(parent)text(180,19,13,color,INK,parent);
@@ -101,7 +122,11 @@ static void sf_icon(int i,int x,int y,pixel color){
 }
 static void sf_value_editor(bool effect){
  int v=effect?vent_draft:sf.brightness,lo=effect?VENT_MIN:STAR_LIGHT_MIN,hi=effect?VENT_MAX:STAR_LIGHT_MAX;
-#if ROUND_THEME_ID==1
+#ifdef DASHBOARD_NATIVE
+ if(effect&&ROUND_ACTIVE_ID==32)river_leaf(284,176,.6f,-.28f,JADE);
+ if(effect&&ROUND_ACTIVE_ID==40)glow(270,169,9+v/8,RGB(0xff7012),25);
+ if(effect&&ROUND_ACTIVE_ID==1)star_sun(272,175,.63f*v/VENT_MAX,0);
+#elif ROUND_THEME_ID==1
  if(effect)star_sun(272,175,.63f*v/VENT_MAX,0);
 #elif ROUND_THEME_ID==32
  if(effect)river_leaf(284,176,.6f,-.28f,JADE);
@@ -153,6 +178,9 @@ static void sf_settings(void){
   const char *keys[]={"首页读数","屏幕亮度",SF_EFFECT_NAME};
   unsigned save[]={display_save_state(),star_light_state(),vent_save_state()};
   for(int i=0;i<3;i++){
+#ifdef DASHBOARD_NATIVE
+   if(!native_id&&i==2)break;
+#endif
    int y=display_row(i);
    if(f==i)sf_point(60,y,GOLD);
    sf_item(120,y,keys[i],f==i);
@@ -163,14 +191,19 @@ static void sf_settings(void){
    const char *note=sf_save(save[i]);if(note)gold(246,y+20,14,note);
   }
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+#ifdef DASHBOARD_NATIVE
+  if(native_id==1)
+#endif
+  {
   int y=display_row(3);
   if(f==3)sf_point(60,y,GOLD);
   sf_item(120,y,"天空笔触",f==3);
   text(250,y,17,MINT,INK,sky_enabled()?"开启":"关闭");
   const char *note=sf_save(sky_save_state());if(note)gold(246,y+20,14,note);
+  }
 #endif
 #ifdef DASHBOARD_THEME_HTTP
-  sf_item(180,display_row(4),"WiFi",f==4);
+  sf_item(180,display_row(DISPLAY_BACK-1),"WiFi",f==DISPLAY_BACK-1);
 #endif
   sf_item(180,display_row(DISPLAY_BACK),"返回",f==DISPLAY_BACK);return;
  }
@@ -412,12 +445,12 @@ static unsigned sf_menu_input(int step,int x,int y){
  }else if(v==SF_DISPLAY){
   if(!f)sf_view_set(SF_READING,display_soc());
   if(f==1)sf_view_set(SF_LIGHT,0);
+#ifdef DASHBOARD_THEME_HTTP
+  if(f==DISPLAY_BACK-1){theme_wifi_request();return SF_MENU;}
+#endif
   if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
-  if(f==3){sky_choose(!sky_enabled());dirty=true;}
-#endif
-#ifdef DASHBOARD_THEME_HTTP
-  if(f==4)theme_wifi_request();
+  if(f==3&&f<DISPLAY_BACK){sky_choose(!sky_enabled());dirty=true;}
 #endif
   if(f==DISPLAY_BACK)sf_view_set(SF_ROOT,0);
  }else if(v==SF_READING){

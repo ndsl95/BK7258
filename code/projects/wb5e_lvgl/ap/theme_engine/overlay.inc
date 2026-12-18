@@ -45,7 +45,12 @@ static beken_semaphore_t local_ready;
 static int read_local(uint8_t *dst,unsigned addr,unsigned size,uint32_t crc){
  for(unsigned j=0;j<size;j+=sizeof(local_block)){
   unsigned n=size-j<sizeof(local_block)?size-j:sizeof(local_block);
+#ifdef DASHBOARD_NATIVE
+  unsigned base=NATIVE_ANIMATION+TOTAL+(addr==DETAIL_SLOT?0:SKY_BYTES);
+  if(bms_spi_nor_read(base+j,local_block,n))return 0;
+#else
   if(bk_flash_read_bytes(addr+j,local_block,n))return 0;
+#endif
   memcpy(dst+j,local_block,n);
  }
  return digest(dst,size)==crc;

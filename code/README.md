@@ -1,6 +1,6 @@
 # BK7258 仪表开发
 
-[星月夜 Scene21 基准、构建和回归](../doc/performance/starry-night/scene21.md) · [十步优化摘要](../README.md#星月夜十步优化) · [可选 HTTP 主题服务](../doc/theme-wifi/README.md)
+[星月夜 Scene21 基准、构建和回归](../doc/performance/starry-night/scene21.md) · [十步优化摘要](../README.md#星月夜十步优化) · [完整主题工坊](../doc/theme-wifi/native.md) · [旧版轻量 HTTP 服务](../doc/theme-wifi/README.md)
 
 从仓库根目录执行下面的命令。先看 [硬件与构建依赖](../doc/releases/flashing.md)，准备独立的 Beken SDK 工作目录。原有 `build.sh` 入口继续支持早期工程。
 

@@ -1,12 +1,14 @@
 # BK7258 手机换主题 · 试验版
 
-[主题编译器](../../code/tools/theme_compiler/README.md) · [离线页面源码](../../code/tools/theme_compiler/theme.html) · [Scene21 资源基线](../performance/starry-night/scene21.md)
+本文仅适用于旧版轻量背景。完整主题与内置黑白五页请看 [BKN2 工坊](native.md)。
+
+[主题编译器](../../code/tools/theme_compiler/README.md) · [离线页面源码](../../code/tools/theme_compiler/background.html) · [Scene21 资源基线](../performance/starry-night/scene21.md)
 
 适用 PCB1_2、360 × 360、16 MiB PSRAM、16 MiB 外置 U2，基于 001 五页双核固件。现阶段只更换主仪表背景，沿用原来的指针、字形、布局、告警和其他页面。公开构建沿用离线设备接口，不包含控制器或 BMS 私有协议。已通过主机测试与 SDK 编译，尚未验证实板热点、手机浏览器、SPI 写入、断电和重启。正式使用前核对 U2 分区和原装资源，保留配套应用及资源备份。
 
 ## 电脑和手机怎么用
 
-1. 电脑上直接打开 `code/tools/theme_compiler/theme.html`。选择 PNG、JPEG 或 WebP，调整缩放、位置和亮度，导出 `.bktheme`。也可导入轻量动画包预览满速档。圆形预览不绘制实时数据，建议车速、读数和指示灯附近保持足够对比度。
+1. 电脑上直接打开 `code/tools/theme_compiler/background.html`。选择 PNG、JPEG 或 WebP，调整缩放、位置和亮度，导出 `.bktheme`。也可导入轻量动画包预览满速档。圆形预览不绘制实时数据，建议车速、读数和指示灯附近保持足够对比度。
 2. 安装支持 HTTP 的测试固件后，停车进入 **设置菜单 → 显示设置 → WiFi**。仪表显示本次热点名、随机密码、网址和 6 位确认码。热点限一台手机，约 5 分钟后关闭，长按滚轮可以退出。写入已经开始时请保持供电至完成。
 3. 手机连接该热点，选择保持无互联网连接，在浏览器打开 `http://192.168.10.1/`。可直接导入照片，或选择编译好的轻量包。输入确认码，点「上传并应用」。校验写入成功后自动重启。电脑离线页面只提供预览和导出。
 4. 「恢复原装星月夜」写入一个恢复标记，再次启用原装资源。原有 U2 基础资源、Scene21 动画和片内资源必须完好。若底层资源受损，网页恢复标记不能修复它们。

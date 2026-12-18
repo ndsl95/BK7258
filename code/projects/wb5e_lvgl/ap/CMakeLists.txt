@@ -13,6 +13,9 @@ if ("${ARMINO_SOC}" STREQUAL "bk7258_ap")
     endif()
 endif()
 
+if(dashboard_native)
+    list(APPEND priv_req psa_mbedtls)
+endif()
 if(dashboard_theme_http)
     list(APPEND priv_req lwip_intf_v2_1 bk_wifi bk_netif)
 endif()
@@ -20,6 +23,9 @@ armino_component_register(SRCS "${srcs}" INCLUDE_DIRS "${incs}" PRIV_REQUIRES "$
 )
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-unused-variable -O3)
+if(dashboard_native)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE DASHBOARD_NATIVE)
+endif()
 if(dashboard_theme_http)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE DASHBOARD_THEME_HTTP)
     # Keep Scene21's renderer at -O3. Fit the service without moving partitions.

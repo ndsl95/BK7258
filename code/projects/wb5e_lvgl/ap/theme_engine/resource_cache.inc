@@ -78,7 +78,13 @@ static int load_span(uint8_t *dest,unsigned off,unsigned size){
     rtos_delay_milliseconds(1);
     rtos_lock_mutex(&tap_guard);
    }
-   int rc=bms_spi_nor_read(SLOT+base,block,n);
+   int rc=bms_spi_nor_read(
+#ifdef DASHBOARD_NATIVE
+       NATIVE_ANIMATION+base,
+#else
+       SLOT+base,
+#endif
+       block,n);
    rtos_unlock_mutex(&tap_guard);
    if(!rc&&digest(block,n)==sums[base/2048])break;
    retries++;

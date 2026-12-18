@@ -36,6 +36,10 @@ static bool wifi_client(int fd){
             return false;
         }
         if((op==INSTALL||op==RESTORE)&&count<=size){
+#ifdef DASHBOARD_NATIVE
+            ok=native_upload(fd,op==RESTORE,(const uint8_t*)body,count,size);
+            result=ok?"OK":native_dirty?"更新中断，将重启到基础仪表":"请核对主题版本、U2 分区和剩余电量";
+#else
             uint8_t *buf=psram_malloc(size);
             if(!buf)result="可用内存不足";
             else{
@@ -54,6 +58,7 @@ static bool wifi_client(int fd){
                 }
                 psram_free(buf);
             }
+#endif
         }
     }
     wifi_reply(fd,ok,result,strlen(result),false);

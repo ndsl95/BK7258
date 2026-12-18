@@ -1,6 +1,8 @@
 # 多主题 TAP1 背景编译入口
 
-**轻量主题编辑和手机上传**　下载或在本地打开 [theme.html](theme.html)，可裁切图片、调节亮度、导出静态主题和预览轻量动画。用 [wifi_pack.py](wifi_pack.py) 从现有 TAP1 动画生成可上传的轻量包。详见[单槽预算、构建与黑白恢复界面](../../../doc/theme-wifi/README.md)。
+**完整主题工坊**　按[构建与分区说明](../../../doc/theme-wifi/native.md)生成工坊后，打开 build/native/index.html。原画、字体、指针和动画按主题配套，69 套可导出，39 套仅预览。
+
+**旧版轻量主题编辑和手机上传**　下载或在本地打开 [background.html](background.html)，可裁切图片、调节亮度、导出静态主题和预览轻量动画。用 [wifi_pack.py](wifi_pack.py) 从现有 TAP1 动画生成可上传的轻量包。详见[单槽预算、构建与黑白恢复界面](../../../doc/theme-wifi/README.md)。
 
 **完整复现星月夜**　运行 `python -B code/tools/theme_compiler/compile_theme.py 1 --scene21`。需要 Python 3.10+、NumPy、Pillow、GCC 和 Node.js。此模式只接受默认的 001 原画和帧数，校验三份资源和 1040 帧像素。默认输出 build/themes/001-starry-night，目录须为空。使用 `--output` 隔离生成时，给后续构建设置同一目录的绝对路径 `BK7258_SCENE_DIR`。详见 [完整实测与构建](../../../doc/performance/starry-night/scene21.md)。
 

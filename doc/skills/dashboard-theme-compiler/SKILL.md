@@ -5,6 +5,8 @@ description: 为圆屏主题离线生成或验证 RGB565 资源，处理 TAP1 �
 
 # 仪表主题预渲染编译
 
+[完整主题工坊](../../theme-wifi/native.md)用 BKN2 保存配套素材。先确认原主题绘制路径和资源摘要，再用 host.sh --native 检验五页与同帧对照。轻量 TAP1 只用于换背景。
+
 先确定改动影响哪一份素材，保留可重复的旧图、生成参数和已验证资源摘要。仓库内以 `code/tools/theme_compiler/` 为工具根目录。对照其 README 和 smooth/README 中的实际命令，生成目录与板上安装分开管理。
 
 ## 先选择编译路径

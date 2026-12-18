@@ -1,13 +1,14 @@
-/* Single layout read from the verified U2 image, never a theme chooser.
+/* One verified layout is active until the next reboot.
  * Field offsets follow pack_round66.py. Scale geometry stays independent
  * of the rider's animation threshold. */
 enum { ID66, PALE, TINT, HOT, SX,SY,SH,SW, LX,LY,LK, GX,GY,GH,
        BX,BY,AX,AY,RH, FD_X,ANT_X,LINK_Y, FX,FY,MAX_KMH,MARKS };
 static uint32_t last_tick;
 static float phase;
-/* The host loads U2 images in separate processes. On the board the ID
- * is constant, so unrelated themes are discarded by the compiler. */
-#ifdef KF_HOST
+/* Single-theme builds discard other renderers. Native builds dispatch by verified ID. */
+#ifdef DASHBOARD_NATIVE
+#define ROUND_ACTIVE_ID r_meta[ID66]
+#elif defined(KF_HOST)
 #define ROUND_ACTIVE_ID r_meta[ID66]
 static const uint16_t *r_bar;
 static unsigned r_bar_words;
@@ -47,7 +48,10 @@ static void indicators(void){
 /* All scale indicators follow the same displayed speed. A zero limit in
  * the asset uses the standard 160 km/h scale. */
 static void gauge(void){
-#if ROUND_THEME_ID==32
+#ifdef DASHBOARD_NATIVE
+ if(ROUND_ACTIVE_ID==32){river_scale();return;}
+ if(ROUND_ACTIVE_ID==40)return;
+#elif ROUND_THEME_ID==32
  river_scale();
  return;
 #elif ROUND_THEME_ID==40
@@ -55,7 +59,7 @@ static void gauge(void){
 #endif
  const uint16_t *m=r_meta;
  int id=ROUND_ACTIVE_ID;
-#if defined(KF_HOST) || (ROUND_THEME_ID>=67 && ROUND_THEME_ID<=78)
+#if defined(KF_HOST) || defined(DASHBOARD_NATIVE) || (ROUND_THEME_ID>=67 && ROUND_THEME_ID<=78)
  if(id>=67&&id<=78){
   /* Start from clean paper on every redraw. Sorted events reconstruct
    * the whole band for any speed, including jumps, deceleration and 0. */
@@ -113,18 +117,54 @@ static void gauge(void){
 #endif
 static void reading(int x,int y,int size,const char *s,const char *unit){
 #if defined(DASHBOARD_STARRY_FIVE) && ROUND_THEME_ID==1
- star_reading(x,s,unit);
-#else
+ if(ROUND_ACTIVE_ID==1){star_reading(x,s,unit);return;}
+#endif
+#if !defined(DASHBOARD_STARRY_FIVE) || ROUND_THEME_ID!=1 || defined(DASHBOARD_NATIVE)
  char value[26];snprintf(value,sizeof value,"%s %s",s,unit);
  if(strlen(s)>5)size=size*4/5;
  text(x,y,size,r_meta[PALE]?INK:WHITE,r_meta[PALE]?WHITE:INK,value);
 #endif
 }
+#ifdef DASHBOARD_NATIVE
+static void basic_home(void){
+ char s[24];
+ for(int i=0;i<=80;i++){
+  float a=(151+238*i/80.f)*.017453293f;
+  int r=i%10?156:145;
+  stroke(180+r*cosf(a),180+r*sinf(a),180+162*cosf(a),180+162*sinf(a),i%10?1:3,WHITE);
+  if(!(i%20)){snprintf(s,sizeof s,"%d",i*2);light(180+129*cosf(a),180+129*sinf(a),14,s);}
+ }
+ if(speed>=0){
+  float a=(151+238*LV_MIN(speed,160)/160.f)*.017453293f;
+  stroke(180+135*cosf(a),180+135*sinf(a),180+168*cosf(a),180+168*sinf(a),6,WHITE);
+  number(180,165,speed,53,86);
+ }else light(180,165,74,"--");
+ light(180,225,17,"km/h");
+ light(180,91,21,gear>=0&&gear<4?((const char*[]){"P","1","2","3"})[gear]:"--");
+ if(elapsed%1060<590){
+  if(left)light(108,94,22,"<");
+  if(right)light(252,94,22,">");
+ }
+ if(beam)light(145,93,16,beam==HYPERX_BEAM_HIGH?"HI":"LO");
+ if(soc>=0)snprintf(s,sizeof s,"%d",soc);else if(soc==-2&&has_v)decimal(s,volts);else strcpy(s,"--");
+ reading(117,264,21,s,soc==-2?"V":"%");
+ if(has_a)decimal(s,amps);else strcpy(s,"--");
+ reading(245,264,21,s,"A");
+ for(int fd=0;fd<2;fd++){
+  snprintf(s,sizeof s,"%s %s",fd?"FD":"BMS",status[fd]==1?"OK":status[fd]==2?"...":"--");
+  light(link_col66(fd),link_row66(),15,s);
+ }
+ if(motor.motion_valid&&motor.faults)light(180,301,24,"!");
+}
+#endif
 static void home(void){
+#ifdef DASHBOARD_NATIVE
+ if(!native_id){basic_home();return;}
+#endif
  const uint16_t *m=r_meta;
 #ifdef DASHBOARD_DUAL_PLAYER
  static int baked;
- if(!panel&&!baked){bake_ticks();baked=1;}
+ if(ROUND_ACTIVE_ID==1&&!panel&&!baked){bake_ticks();baked=1;}
  atmosphere();if(measuring)bg_us+=now_us()-startdraw;
  extern void tap_finish_tail(void);
  // Validated theme 001. Fall back to the synchronous path for unfamiliar geometry.
@@ -138,14 +178,23 @@ static void home(void){
 #else
  atmosphere();gauge();indicators();
 #endif
-#if ROUND_THEME_ID==32
+#ifdef DASHBOARD_NATIVE
+ if(ROUND_ACTIVE_ID==32)dark(181,132,17,"km/h");
+ if(ROUND_ACTIVE_ID==40){
+  light(speed>=100?132:126,181,22,"km/h");
+  stroke(180,251,180,275,1,INK);
+ }
+#elif ROUND_THEME_ID==32
  dark(181,132,17,"km/h");
 #elif ROUND_THEME_ID==40
  light(speed>=100?132:126,181,22,"km/h");
  stroke(180,251,180,275,1,INK);
 #endif
  if(speed<0)light(m[SX],m[SY],m[SH]*2/3,"--");
-#if ROUND_THEME_ID==40
+#ifdef DASHBOARD_NATIVE
+ else if(ROUND_ACTIVE_ID==40)number(speed>=100?132:126,115,speed,speed>=100?60:82,speed>=100?86:100);
+ else number(m[SX],m[SY],speed,m[SW]/(speed>=100?3:2),m[SH]*11/10);
+#elif ROUND_THEME_ID==40
  else number(speed>=100?132:126,115,speed,speed>=100?60:82,speed>=100?86:100);
 #else
  else number(m[SX],m[SY],speed,m[SW]/(speed>=100?3:2),m[SH]*11/10);
@@ -212,14 +261,16 @@ static void tick(lv_timer_t *timer){
 #else
  bool moving=speed>0&&(ROUND_ACTIVE_ID<61||ROUND_ACTIVE_ID>78);
 #endif
-#if ROUND_THEME_ID==40
+#ifdef DASHBOARD_NATIVE
+ if(ROUND_ACTIVE_ID==40){bool tail=volcano_step(dt);moving=moving||tail;}
+#elif ROUND_THEME_ID==40
  bool tail=volcano_step(dt);
  moving=moving||tail;
 #endif
  if(moving){
   /* One cycle takes 8 s at low speed and 2.67 s at full effect. */
 #ifdef DASHBOARD_DUAL_PLAYER
-  phase=wrap66(phase+dt*(1+2*moon.value)/8000.f);
+  phase=wrap66(phase+dt*(1+2*(ROUND_ACTIVE_ID==1?moon.value:target))/8000.f);
 #else
   phase=wrap66(phase+dt*(1+2*clamp01((float)speed/vent_speed()))/8000.f);
 #endif
