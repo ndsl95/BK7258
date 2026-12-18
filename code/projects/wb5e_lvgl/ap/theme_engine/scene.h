@@ -3,6 +3,31 @@
 typedef struct { uint32_t pos; uint16_t source; uint8_t len,kind; } plane_run;
 _Static_assert(sizeof(plane_run)==8,"plane record layout");
 
+// Records do not overlap, and restore always precedes the sprite pass.
+enum { WARM_LIMIT=3200, HOT_TILES=1024 };
+static inline void scene_order(plane_run *dest,const plane_run *source,unsigned order){
+ static const unsigned sequence[][6]={{0,1,2,3,4,5},{4,2,3,0,1,5},{2,3,4,0,1,5}};
+ unsigned section_id=0;
+
+ unsigned at=0;
+ for(unsigned group=0;group<6;group++){
+  unsigned pick=sequence[order][group];
+  for(unsigned j=0;j<PLANE_RECORDS;j++){
+   plane_run r=source[j];
+   unsigned g=r.kind==32?4:r.kind==64?5:r.pos<215*360?(r.kind==31?0:1):r.pos<270*360?2:3;
+   if(g==pick)dest[at++]=r;
+  }
+#ifdef THEME_BENCH
+  if(!pick)clean_end=at;
+  else{
+   phase_map[section_id]=pick-1;
+   if(section_id<4)ends[section_id]=at;
+   section_id++;
+  }
+#endif
+ }
+ (void)section_id;
+}
 // Owned exclusively by the worker. A cached key refers to decoded pixels,
 // never to a streaming slot. k=31 stores the interpolator's next texture,
 // k=15 stores clean source pixels underneath animated sprites.
@@ -13,6 +38,9 @@ typedef struct {
  const pixel *rim_art;
  const uint16_t *history;
  unsigned flags,under_key,still,was_still;
+ const uint8_t *warm;
+ unsigned warm_key,partial;
+ uint32_t *local_pairs;
 } sky_cache;
 // Keep the intermediate RGB565 components separated between both mixes.
 static inline uint32_t lanes565(uint32_t x){return (x|(x<<16))&0x07e0f81fu;}
@@ -66,11 +94,12 @@ static void compose_cached(pixel *out,const pixel *previous,const pixel *art,
  if(cache&&cache->runs)list=cache->runs;
  const pixel *a=poses+((t>>5)&15)*PLANE_N,*b=poses+(((t>>5)+1)&15)*PLANE_N;
  int w=t&31,alpha=lroundf(amount*32);
+ unsigned local=0;
  for(unsigned j=0;j<PLANE_RECORDS;j++){
 #ifdef THEME_BENCH
   if(cache && profiling && j==clean_end)clean_us=(unsigned)bk_aon_rtc_get_us()-mark;
   if(cache && profiling && section<4 && j==ends[section]){
-   split_bg(section);section++;
+   split_bg(phase_map[section]);section++;
   }
 #endif
   unsigned p=list[j].pos,i=list[j].source,n=list[j].len,k=list[j].kind;
@@ -91,6 +120,9 @@ static void compose_cached(pixel *out,const pixel *previous,const pixel *art,
     // This rectangle is covered by the moon/stars each frame. Keep clean
     // pairs in the unused k=15 portion of the prefetch cache.
     uint32_t *pair=cache->pairs+2*i;
+    if(cache->local_pairs&&local+n<=HOT_TILES){
+     pair=cache->local_pairs+2*local;local+=n;
+    }
     if(cache->under_key==key){
      for(;n;n--,d+=2,pair+=2){
       *(uint32_t*)d=pair[0];*(uint32_t*)(d+360)=pair[1];
@@ -105,7 +137,9 @@ static void compose_cached(pixel *out,const pixel *previous,const pixel *art,
     const uint8_t *next=ahead+i*2;
     const pixel *last=previous+p;
     uint32_t *pair=cacheable?cache->pairs+i*2:NULL;
-    if((flags&128)&&hit){
+    int ready=hit;
+    if(cacheable&&cache->partial&&cache->partial==next_key&&i<WARM_LIMIT)ready=1;
+    if((flags&128)&&ready){
      for(;n;n--,d+=2,last+=2,pair+=2){
       *(uint32_t*)d=pair_half(*(const uint32_t*)last,pair[0]);
       *(uint32_t*)(d+360)=pair_half(*(const uint32_t*)(last+360),pair[1]);
@@ -171,6 +205,22 @@ static void compose_cached(pixel *out,const pixel *previous,const pixel *art,
  if(cacheable){
   if(still)cache->key=0;
   else if(ahead&&previous)cache->key=next_key;
+  cache->partial=0;
+  // Both sides use the run start, so a run crossing WARM_LIMIT is never split.
+  // Warm a prefix on fresh frames only. No partially overwritten full-key hit.
+  if(cache->warm&&!still&&!previous){
+   for(unsigned j=0;j<PLANE_RECORDS;j++){
+    unsigned i=list[j].source;
+    if(list[j].kind!=31||list[j].pos>=215*360||i>=WARM_LIMIT)continue;
+    for(unsigned x=0;x<list[j].len;x++,i++){
+     const pixel *lut=pal+i*16;
+     unsigned u=cache->warm[i*2],v=cache->warm[i*2+1];
+     cache->pairs[2*i]=lut[u&15]|((uint32_t)lut[u>>4]<<16);
+     cache->pairs[2*i+1]=lut[v&15]|((uint32_t)lut[v>>4]<<16);
+    }
+   }
+   cache->key=0;cache->partial=cache->warm_key;
+  }
   cache->under_key=(!still&&(flags&128))?key:0;
  }
 }

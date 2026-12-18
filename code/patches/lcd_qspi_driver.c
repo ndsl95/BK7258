@@ -70,6 +70,11 @@ static lcd_qspi_disp_t s_qspi_disp[SOC_QSPI_UNIT_NUM] = {
 static volatile uint32_t probe_start[2], probe_irq[2], probe_irqs[2];
 static volatile uint32_t probe_n, probe_dma_us, probe_wake_us, probe_stop_us, probe_irq_n;
 #ifdef THEME_BENCH
+#include "dma_ll.h"
+unsigned trial_bus=8;
+static unsigned trial_applied;
+void trial_bus_set(unsigned config){__atomic_store_n(&trial_bus,config,__ATOMIC_RELEASE);}
+unsigned trial_bus_read(void){return __atomic_load_n(&trial_applied,__ATOMIC_ACQUIRE);}
 // Single display task writer. Reader snapshots completed entries only.
 static uint32_t irq_trace[704],irq_head;
 static uintptr_t irq_buffer[704],active_frame[2];
@@ -645,6 +650,25 @@ bk_err_t bk_lcd_qspi_frame_display(qspi_id_t qspi_id, const lcd_device_t *device
         bk_dma_set_src_burst_len(s_qspi_disp[qspi_id].dma_id, BURST_LEN_INC8);
         bk_dma_set_dest_burst_len(s_qspi_disp[qspi_id].dma_id, BURST_LEN_INC16);
     }
+#ifdef THEME_BENCH
+    // PCB1_2 uses QSPI1. Keep the destination and other channels unchanged.
+    if(qspi_id==QSPI_ID_1){
+        dma_id_t channel=s_qspi_disp[qspi_id].dma_id;
+        static int initial=-1;
+        unsigned cfg=__atomic_load_n(&trial_bus,__ATOMIC_ACQUIRE);
+        dma_hw_t *hw=(dma_hw_t*)DMA_LL_REG_BASE(channel/SOC_DMA_CHAN_NUM_PER_UNIT);
+        unsigned ch=channel%SOC_DMA_CHAN_NUM_PER_UNIT;
+        if(initial<0)initial=bk_dma_get_src_burst_len(channel);
+        int burst=(cfg&64)?BURST_LEN_INC4:(cfg&128)?BURST_LEN_INC16:(cfg&512)?BURST_LEN_INC8:initial;
+        if(!hw->config_group[ch].ctrl.enable&&initial>=0&&initial<=BURST_LEN_INC16){
+            dma_ll_set_chan_prio(hw,ch,(cfg&256)?3:0);
+            bk_dma_set_src_burst_len(channel,burst);
+        }
+        unsigned value=1000+hw->config_group[ch].ctrl.chan_prio*100+
+            bk_dma_get_dest_burst_len(channel)*10+bk_dma_get_src_burst_len(channel);
+        __atomic_store_n(&trial_applied,value,__ATOMIC_RELEASE);
+    }
+#endif
 
     if (device->qspi->refresh_method == LCD_QSPI_REFRESH_BY_LINE) {
         for (uint16_t i = 0; i < device->qspi->refresh_config.vsw; i++) {

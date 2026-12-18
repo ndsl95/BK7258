@@ -94,15 +94,19 @@ void tap_cmd(char *out,int len,int argc,char **argv){
    if(argv[1][1]<'0'||argv[1][1]>'9'||argv[1][2])return;
    mode=mode*10+argv[1][1]-'0';
   }
-  if(mode<=12||mode==15||(mode>=17&&mode<=27)||(mode>=32&&mode<=36))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
+  if(mode<=12||mode==15||(mode>=17&&mode<=27)||(mode>=32&&mode<=36)||(mode>=40&&mode<=91))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
  }
- BK_LOGI("kf","COPY_DEFAULT tap=%u\r\n",OVERLAP_MOON);
+ BK_LOGI("kf","COPY_DEFAULT tap=%u\r\n",78u);
  BK_LOGI("kf","TAP_STATUS ready=%u stage=%u live=%u test=%u\r\n",tap_loaded,tap_stage,tap_live,testmode);
 }
 static void tap_poll(void){
  uint32_t f,m,x;
  if(!testmode){
   testmode=__atomic_exchange_n(&testreq,0,__ATOMIC_RELAXED);
+  if(testmode){
+   extern void trial_bus_set(unsigned);
+   trial_bus_set(bus_trial());
+  }
   if(testmode){low[0]=low[1]=low[2]=100;high[0]=high[1]=high[2]=max_jump=0;jitter_start=now_us();prior_size=moon.value;tap_live=testmode!=1;t0=now_us();}
  }else if(!measuring&&now_us()-t0>=1000000){
   wb5e_profile_dump();wb5e_qspi_probe_dump();
@@ -112,6 +116,7 @@ static void tap_poll(void){
   memset(bg_parts,0,sizeof bg_parts);memset(fg_parts,0,sizeof fg_parts);
   ride_stats(1);
   one=two=longer=max_hold=throttled=0;
+  memset(fg_hist,0,sizeof fg_hist);memset(bg_hist,0,sizeof bg_hist);
   sprite_count=sprite_us=0;
   blends=reuse=peak=copies=copytime=band_switches=0;fg_us=sub_us=0;detail_updates=updates=changes=late=worktime=0;
   count=draw_us=bg_us=direct_count=cache_hits=cache_misses=0;
@@ -136,6 +141,10 @@ static void tap_poll(void){
   BK_LOGI("kf","DUAL cpu=%d bg=%u unique=%u detail=%u late=%u worker_us=%u switches=%u reused=%u blended=%u peak=%u dma=%u\r\n",rtos_get_core_id(),updates,changes,detail_updates,late,updates?worktime/updates:0,band_switches,reuse,blends,peak,copies?copytime/copies:0);
   BK_LOGI("kf","CADENCE hz=%u one=%u two=%u longer=%u max=%u skip=%u\r\n",scene_rate(),one,two,longer,max_hold,throttled);
   BK_LOGI("kf","CACHE direct=%u hits=%u misses=%u reads=%u retries=%u errors=%u check=%u\r\n",direct_count,cache_hits,cache_misses,streamed,retries,errors,checked);
+  extern void trial_bus_set(unsigned);
+  extern unsigned trial_bus_read(void);
+  BK_LOGI("kf","BUS cfg=%u cache=%u channel=%u worker95=%u draw95=%u\r\n",bus_trial(),trial_cache_state,trial_bus_read(),upper95(bg_hist,updates),upper95(fg_hist,count));
+  trial_bus_set(PRODUCTION_PLAN);
   BK_LOGI("kf","TAP_DONE mode=%u\r\n",testmode);testmode=0;tap_live=1;
  }
 }

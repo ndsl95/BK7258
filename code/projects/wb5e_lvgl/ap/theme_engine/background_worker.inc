@@ -1,14 +1,14 @@
 #include "scene.h"
 typedef struct {
  frame_buffer_t *frame;
- const uint8_t *codes,*ahead;
+ const uint8_t *codes,*ahead,*warm;
  unsigned still;
  // Keep ownership and phase together across queued frames and policy changes.
  unsigned front,overlap;
  unsigned next_key,state,repeat,issued,generation,delay_ms,key,elapsed,level,detail,blended;
 #ifdef THEME_BENCH
  // Snapshot ownership per queued frame so switching trials cannot mix phases.
- unsigned small_stars;
+ unsigned small_stars,trial;
  unsigned cost[10],clean,kind;
 #endif
  float t,amount,wind_phase;
@@ -49,27 +49,26 @@ static void compose(pixel *out,const pixel *prev,const uint8_t *codes,float f,fl
  }else compose_scene(out,prev,paper,base,base+129600+15720,codes,scene,f,phase,ahead);
  if(detail_ok)sky_draw(out,NULL,f,t);
 }
+// 78 in the bench table. Keep the shared frame buffers non-cacheable.
+enum { RIM_FIRST=1, WARM_NEXT=4, TIGHT_BANDS=8, HOT_SRAM=16,
+       PRODUCTION_PLAN=RIM_FIRST|WARM_NEXT|TIGHT_BANDS|HOT_SRAM };
+static plane_run hot_list[PLANE_RECORDS];
+static void order_runs(unsigned order){
+ scene_order(hot_list,scene,order);
+}
+#ifdef THEME_BENCH
+#include "bus_trial.inc"
+#endif
 static void background_task(beken_thread_arg_t arg){
  BK_LOGI("kf","DUAL_WORKER cpu=%d\r\n",rtos_get_core_id());
- static plane_run hot_list[PLANE_RECORDS];
- // Non-overlapping records allow stable partitioning for separate timers.
- unsigned at=0;
- for(unsigned group=0;group<6;group++){
-  for(unsigned j=0;j<PLANE_RECORDS;j++){
-   plane_run r=scene[j];
-   unsigned g=r.kind==32?4:r.kind==64?5:r.pos<215*360?(r.kind==31?0:1):r.pos<270*360?2:3;
-   if(g==group)hot_list[at++]=r;
-  }
-#ifdef THEME_BENCH
-  if(group)ends[group-1]=at;else clean_end=at;
-#endif
- }
+ order_runs(PRODUCTION_PLAN&3);
  static pixel rim_art[PLANE_N];
  for(unsigned j=0;j<PLANE_RECORDS;j++){
   plane_run r=hot_list[j];
   if(r.kind==32)memcpy(rim_art+r.source,paper+r.pos,r.len*2);
  }
- sky_cache cache={.runs=hot_list,.rim_art=rim_art};
+ static uint32_t fast[2*HOT_TILES];
+ sky_cache cache={.runs=hot_list,.rim_art=rim_art,.local_pairs=fast};
  frame_buffer_t *storage=frame_buffer_display_malloc(15720*8);
  if(storage)cache.pairs=(uint32_t*)storage->frame;
  static sprite_scratch scratch;
@@ -82,6 +81,17 @@ static void background_task(beken_thread_arg_t arg){
    rtos_get_semaphore(&wake_bg,BEKEN_WAIT_FOREVER);
    continue;
   }
+#ifdef THEME_BENCH
+  static unsigned active=PRODUCTION_PLAN;
+  if(active!=b->trial){
+   order_runs(b->trial&3);
+   cache.key=cache.under_key=cache.partial=0;
+   cache.local_pairs=(b->trial&16)?fast:NULL;
+   if((active^b->trial)&32)trial_cache(cache.pairs,!!(b->trial&32));
+   active=b->trial;
+  }
+#endif
+  cache.warm=b->warm;cache.warm_key=b->next_key;
   uint32_t t=bk_aon_rtc_get_us();
   const pixel *prev=b->repeat?(pixel*)old->frame->frame:NULL;
   const pixel *base=(const pixel*)(pool+24);
@@ -100,7 +110,7 @@ static void background_task(beken_thread_arg_t arg){
   compose_cached(out,prev,paper,base,base+129600+15720,b->codes,scene,b->amount,
                  b->wind_phase,b->ahead,&cache,b->key,b->next_key);
 #ifdef THEME_BENCH
-  split_bg(4);profiling=0;b->clean=clean_us;
+  split_bg(phase_map[4]);profiling=0;b->clean=clean_us;
   for(unsigned j=0;j<b->front;j++)part[5+j]=0;
 #endif
   unsigned end=SPRITE_COUNT;
@@ -144,7 +154,20 @@ bad:
 enum {
  FRONT_MOON=22, FRONT_PAIR, FRONT_ALL, OVERLAP_MOON, OVERLAP_ALL, OVERLAP_SMALL
 };
+static unsigned bus_trial(void){
+#ifdef THEME_BENCH
+ // order B/C, warm, bands, SRAM, CPU2 cache, QSPI INC4/16, priority.
+ static const unsigned cfg[]={0,1,2,4,8,16,32,64,128,256,
+                              9,10,24,40,48,56,17,18,33,34,25,26,41,42,57,58,72,136,264,12,
+                              512,65,129,513,257,5,21,13,29,49,
+                              81,145,529,273,73,137,521,265,89,153,537,281};
+ if(testmode>=40&&testmode<40+sizeof(cfg)/sizeof(*cfg))return cfg[testmode-40];
+ if(testmode&&testmode!=3&&testmode!=4&&testmode!=6)return 0;
+#endif
+ return PRODUCTION_PLAN;
+}
 static unsigned sprite_policy(void){
+ if(testmode>=40)return OVERLAP_MOON;
  if(testmode>=32)return testmode-10;
  if((unsigned)testmode>=FRONT_MOON)return testmode;
  // Keep historical copy trials on CPU2. Ordinary and stress runs use E.
@@ -163,6 +186,7 @@ static void schedule_bg(unsigned id,float f,float t){
  back[id].generation++;
 #ifdef THEME_BENCH
  // Tap 27 keeps the two large stars on CPU2. CPU1 owns sprites 0, 3 and 4.
+ back[id].trial=bus_trial();
  back[id].small_stars=policy==OVERLAP_SMALL;
  if(back[id].small_stars)back[id].overlap=1;
  back[id].delay_ms=0;
@@ -180,7 +204,7 @@ static void schedule_bg(unsigned id,float f,float t){
  back[id].key=resolved_key+1;
  back[id].repeat=(has_scene||pending)&&back[id].still==back[prev].still&&back[prev].key==back[id].key;
  const uint8_t *neighbor=NULL;
- if(!back[id].still&&testmode!=6&&back[id].repeat && resolved_key==frame_key(f,t)){
+ if(!back[id].still&&testmode!=6&&(back[id].repeat||(bus_trial()&WARM_NEXT)) && resolved_key==frame_key(f,t)){
   unsigned k=resolved_key+1;
   if(k==levels[l+1])k=levels[l];
   back[id].next_key=k+1;
@@ -191,8 +215,9 @@ static void schedule_bg(unsigned id,float f,float t){
    if(hit>=0)neighbor=slot_ptr(ANCHORS+hit);
   }
  }
- back[id].blended=neighbor!=NULL;
- back[id].ahead=neighbor;
+ back[id].warm=!back[id].repeat?neighbor:NULL;
+ back[id].blended=back[id].repeat&&neighbor!=NULL;
+ back[id].ahead=back[id].repeat?neighbor:NULL;
  back[id].issued=ticks;
  pinned[id][0]=active_codes;pinned[id][1]=neighbor;
  pending++;
@@ -217,7 +242,7 @@ static void reset_pipeline(void){
 }
 extern void tap_copy_scene(void *src,unsigned gen,bool split,bool crop);
 // Add 10 to a copy or sprite trial to bypass the home timer gate.
-static inline int free_run_home(void){return (testmode>=12&&testmode<=21)||testmode>=32;}
+static inline int free_run_home(void){return (testmode>=12&&testmode<=21)||(testmode>=32&&testmode<=36);}
 enum {
  COPY_EARLY=2, COPY_SYNC=5, COPY_FRESH=7, COPY_SPLIT=8,
  COPY_ROUND=9, COPY_FRESH_SPLIT=10, COPY_FRESH_ROUND=11
@@ -258,6 +283,20 @@ static inline void split_fg(unsigned i){
 extern void tap_copy_round(void *,unsigned,void (*)(void *,void *),void *);
 #ifdef THEME_BENCH
 static unsigned sprite_us,sprite_count;
+static uint16_t bg_hist[128],fg_hist[128];
+static void note_duration(uint16_t *hist,unsigned us){
+ unsigned i=us/250;
+ hist[i<127?i:127]++;
+}
+static unsigned upper95(uint16_t *hist,unsigned n){
+ if(!n)return 0;
+ unsigned sum=0;
+ for(unsigned i=0;i<128;i++){
+  sum+=hist[i];
+  if(sum*100>=n*95)return (i+1)*250;
+ }
+ return 0;
+}
 #endif
 static void draw_front_sprites(void *dst,void *context){
  static sprite_scratch local;
@@ -308,6 +347,7 @@ static void get_bg(float f,float t,pixel *target){
 #ifdef THEME_BENCH
   if(measuring){
    backdrop_t *b=back+index_bg;
+   note_duration(bg_hist,b->elapsed);
    for(int i=0;i<10;i++)bg_parts[i]+=b->cost[i];
    sky_cost[b->kind]+=b->cost[0];sky_count[b->kind]++;sky_clean+=b->clean;
   }

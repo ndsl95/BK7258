@@ -1396,7 +1396,13 @@ static void refresh(int n){
   else lv_obj_invalidate(p->image);
   dst=p->buf;
  }else lv_obj_invalidate(p->image);
- if(n==1&&measuring){draw_us+=now_us()-startdraw;count++;}
+ if(n==1&&measuring){
+  unsigned duration=now_us()-startdraw;
+#ifdef THEME_BENCH
+  note_duration(fg_hist,duration);
+#endif
+  draw_us+=duration;count++;
+ }
 #else
  lv_obj_invalidate(p->image);
 #endif

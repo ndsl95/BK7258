@@ -344,9 +344,17 @@ void tap_copy_round(void *src,unsigned rows,void (*paint)(void *,void *),void *c
  // The middle full-width band is split only for concurrent rendering.
  // sync_area joins the preceding transfer before starting each band.
  prefill_src=NULL;
+#ifdef THEME_BENCH
  static const uint16_t bands[][3]={{0,32,68},{32,48,24},{80,200,0},{280,48,24},{328,32,68}};
+ extern unsigned trial_bus;
+#endif
+ static const uint16_t tight[][3]={{0,24,84},{24,44,36},{68,212,0},{280,48,24},{328,32,72}};
+ const uint16_t (*table)[3]=tight;
+#ifdef THEME_BENCH
+ if(!(__atomic_load_n(&trial_bus,__ATOMIC_ACQUIRE)&8))table=bands;
+#endif
  for(unsigned i=0;i<5;i++){
-  unsigned x=bands[i][2],y=bands[i][0],h=bands[i][1];
+  unsigned x=table[i][2],y=table[i][0],h=table[i][1];
   if(i==2&&paint){
    wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,0,y,360,rows-y);
    y=rows;h=280-rows;

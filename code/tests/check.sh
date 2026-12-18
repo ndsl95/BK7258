@@ -40,6 +40,12 @@ test "$(wc -l < "$tmp/cores-highway.csv")" -eq 25
 test "$(wc -l < "$tmp/cores-city.csv")" -eq 5
 python3 code/tests/ride_bench.py doc/performance/starry-night/data/scene21-small-stars.txt --parts > "$tmp/stars.csv"
 test "$(wc -l < "$tmp/stars.csv")" -eq 19
+for trial in screen dma compare; do
+    python3 code/tests/ride_bench.py "doc/performance/starry-night/data/scene21-bus-$trial.txt" --parts > "$tmp/$trial.csv"
+done
+test "$(wc -l < "$tmp/screen.csv")" -eq 22
+test "$(wc -l < "$tmp/dma.csv")" -eq 15
+test "$(wc -l < "$tmp/compare.csv")" -eq 37
 cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/cp code/tests/ride_sim.c -o "$tmp/ride"
 "$tmp/ride"
 
