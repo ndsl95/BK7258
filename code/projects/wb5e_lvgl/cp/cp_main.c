@@ -7,6 +7,17 @@
 #include "bk_api_ipc_test.h"
 #include "temperature_cli.h"
 
+#ifdef DASHBOARD_PSRAM_160
+#include <driver/psram.h>
+
+// Keep the SDK's low-frequency ID probe and reapply the operational clock
+// on each CP initialization. No live clock switching from the display loop.
+void __wrap_psram_hal_set_default_clk(void)
+{
+    (void)bk_psram_set_clk(PSRAM_160M);
+}
+#endif
+
 extern void rtos_set_user_app_entry(beken_thread_function_t entry);
 extern void bk_set_jtag_mode(uint32_t cpu_id, uint32_t group_id);
 

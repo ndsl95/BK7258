@@ -91,12 +91,16 @@ fi
 if [[ "$source_proj" == wb5e_lvgl ]]; then
     # The tested PCB1_2 Red Fuji NOR board has 16 MiB. Keep the original
     # layout on other builds and allow the 8 MiB module to be selected.
+    psram_mhz=120
     ram_csv=partitions/bk7258/ram_regions.csv
     if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "${BK7258_THEME:-}" == kaifeng_nor ]]; then
         psram_mib=${BK7258_PSRAM_MIB:-16}
         case "$psram_mib" in
             8) ;;
-            16) ram_csv=partitions/bk7258/ram_regions_16m.csv ;;
+            16) ram_csv=partitions/bk7258/ram_regions_16m.csv
+                psram_mhz=${BK7258_PSRAM_MHZ:-160}
+                [[ "$psram_mhz" == 120 || "$psram_mhz" == 160 ]] || { echo "BK7258_PSRAM_MHZ must be 120 or 160" >&2; exit 1; }
+                ;;
             *) echo "BK7258_PSRAM_MIB must be 8 or 16" >&2; exit 1 ;;
         esac
     fi
@@ -129,6 +133,9 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
         printf 'set(dashboard_pcb1_2 ON)\n' > "$project_dir/ap/pcb1_2.cmake"
         if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
             printf 'set(dashboard_bms_nor ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+        fi
+        if [[ "$psram_mhz" == 160 ]]; then
+            echo 'set(dashboard_psram_160 ON)' >> "$project_dir/ap/pcb1_2.cmake"
         fi
         if [[ "$web" == 1 ]]; then
             echo 'set(dashboard_theme_http ON)' >> "$project_dir/ap/pcb1_2.cmake"
@@ -259,6 +266,15 @@ fi
 # Validate the actual linked objects before publishing a Kaifeng application.
 if [[ "$source_proj" == wb5e_lvgl && ( "${BK7258_THEME:-}" == kaifeng_nor || "${BK7258_THEME:-}" == kaifeng ) ]]; then
     ap_build="build/bk7258/$PROJ/bk7258_ap"
+    if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "$BK7258_THEME" == kaifeng_nor ]]; then
+        cp_symbols=$(nm "build/bk7258/$PROJ/bk7258/app.elf")
+        if [[ "$psram_mhz" == 160 ]]; then
+            grep -q ' T __wrap_psram_hal_set_default_clk$' <<< "$cp_symbols" || { echo "Missing CP PSRAM clock override"; exit 1; }
+        elif grep -q ' __wrap_psram_hal_set_default_clk$' <<< "$cp_symbols"; then
+            echo "Unexpected CP PSRAM clock override"; exit 1
+        fi
+        echo ">>> CP PSRAM clock target: $psram_mhz MHz"
+    fi
     objects=$(ar t "$ap_build/armino/ap/libap.a")
     symbols=$(nm "$ap_build/app.elf")
     required=kf_art

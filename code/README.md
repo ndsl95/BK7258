@@ -15,7 +15,7 @@ python3 code/scripts/theme_catalog.py list
 bash code/tests/check.sh
 ```
 
-第一条列出编号、页数、名称与资源位置。第二条只依赖 Bash、Python 3 和支持 C11 的 cc，验证目录、动效、静止状态、原图只读和文字保护区域。
+第一条列出编号、页数、名称与资源位置。第二条依赖 Bash、Python 3、Pillow 和支持 C11 的 cc，验证目录、动效、静止状态、原图只读和文字保护区域。
 
 安装 SDK 编译依赖、主机 GCC 和 Pillow 后，可以单独模拟、编译主程序或编译资源安装器。下列命令都不连接设备。SDK 构建会同步工作目录并修改补丁，同一 SDK 内按顺序运行。
 
@@ -31,6 +31,12 @@ python3 code/scripts/theme_catalog.py installer 1
 - `check` 在临时目录运行 LVGL 主机测试，保留已有画廊图片。星月夜可指定 `STARRY_RGB565=/tmp/home.raw` 导出 60 帧 360 × 360 RGB565 首页模拟画面，输出文件会覆盖同名文件。
 - `app` 默认生成 `firmware/round66/1/app-offline.bin`。仅当本地另有配套模块并显式设置 `BK7258_PROTOCOL_DIR` 时生成 `app-linked.bin`。公开版使用演示数据。
 - `installer` 生成独立的 `installer.bin`，与应用配套的资源为同目录的 `u2.bin`。不要拼接两个主控镜像。刷写前核对硬件和资源版本，已核实 U2 一致时复用现有资源。
+
+### PSRAM 时钟
+
+PCB1_2 的 16 MiB kaifeng_nor 仪表应用默认选择 160 MHz。可在构建前设置 `BK7258_PSRAM_MHZ=120` 回到 SDK 默认档位。8 MiB 目标、其他工程和资源安装器保持原配置。此选项不改变外置 SPI NOR 的时钟或分区。
+
+CP 在芯片检测结束后通过链接器包装 psram_hal_set_default_clk，再调用 SDK 的 bk_psram_set_clk。SDK 源码不需要改动。构建脚本核对 CP ELF 中的包装符号，不能据此推断板上稳定性或刷新率。比较性能时使用相同的资源、模拟输入和统计开关，并在记录中标明频率。
 
 ## 代码从哪里读
 
