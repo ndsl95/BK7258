@@ -22,6 +22,11 @@ static int link_col66(bool fd){
  return ROUND_ACTIVE_ID==85?(fd?142:218):r_meta[fd?FD_X:ANT_X];
 }
 
+#if defined(THEME_BENCH) && defined(DASHBOARD_DUAL_PLAYER)
+#define HUD_MARK(i) split_fg(i)
+#else
+#define HUD_MARK(i) ((void)0)
+#endif
 static void indicators(void){
  const uint16_t *m=r_meta;
  int brand=ROUND_ACTIVE_ID>=61&&ROUND_ACTIVE_ID<=78;
@@ -34,6 +39,7 @@ static void indicators(void){
   if(right)signal_arrow(x+(brand?spacing:57),y,1);
  }
  if(beam)signal_beam(x,y);
+ HUD_MARK(4);
  const char *label=gear>=0&&gear<4?((const char *[]){"P","1","2","3"})[gear]:"--";
  text(m[GX],m[GY],m[GH],m[PALE]?INK:WHITE,m[PALE]?WHITE:INK,label);
 }
@@ -116,7 +122,22 @@ static void reading(int x,int y,int size,const char *s,const char *unit){
 }
 static void home(void){
  const uint16_t *m=r_meta;
+#ifdef DASHBOARD_DUAL_PLAYER
+ static int baked;
+ if(!panel&&!baked){bake_ticks();baked=1;}
+ atmosphere();if(measuring)bg_us+=now_us()-startdraw;
+ extern void tap_finish_tail(void);
+ // Validated theme 001. Fall back to the synchronous path for unfamiliar geometry.
+ static int safe_dial;
+ if(panel&&!safe_dial){
+  safe_dial=1;
+  for(unsigned i=0;i<=80;i++)if(r_points[2*i+1]>268)safe_dial=-1;
+ }
+ if(panel&&(safe_dial<0||m[GH]>32||m[GY]>230||m[LY]>230||m[SY]!=177||m[SH]*11/10!=83))tap_finish_tail();
+ HUD_MARK(2);gauge();HUD_MARK(3);indicators();HUD_MARK(5);
+#else
  atmosphere();gauge();indicators();
+#endif
 #if ROUND_THEME_ID==32
  dark(181,132,17,"km/h");
 #elif ROUND_THEME_ID==40
@@ -129,11 +150,16 @@ static void home(void){
 #else
  else number(m[SX],m[SY],speed,m[SW]/(speed>=100?3:2),m[SH]*11/10);
 #endif
+#ifdef DASHBOARD_DUAL_PLAYER
+ HUD_MARK(6);if(panel)tap_finish_tail();HUD_MARK(7);
+#endif
  char b[20]="--";
  if(soc>=0)snprintf(b,sizeof b,"%d",soc);else if(soc==-2&&has_v)decimal(b,volts);
  reading(m[BX],m[BY],m[RH],b,soc==-2?"V":"%");
+ HUD_MARK(8);
  if(has_a)decimal(b,amps);else strcpy(b,"--");
  reading(m[AX],m[AY],m[RH],b,"A");
+ HUD_MARK(9);
  if(motor.motion_valid&&motor.faults){
   disc(180,332,12,WHITE);disc(180,332,10,RED);
   stroke(180,326,180,333,3,WHITE);disc(180,337,1,WHITE);
@@ -142,21 +168,61 @@ static void home(void){
   int x=link_col66(fd),y=link_row66();
   signal_device(x,y,fd);
  }
+ HUD_MARK(10);
+#undef HUD_MARK
 }
 static void tick(lv_timer_t *timer){
  (void)timer;
  if(paused)return;
+#ifdef DASHBOARD_DUAL_PLAYER
+ static unsigned due;unsigned cur=now_us();if((int32_t)(cur-due)<0&&due-cur<50000){
+  if(prefill_pending&&tap_live&&lv_screen_active()==page[1].root)prefill_next();
+  return;
+ }
+#ifdef THEME_BENCH
+ tick_stamp=cur;
+#endif
+ tick_start=cur;
+ unsigned period=loaded()&&tap_live&&worker_ok&&checked==1?16667:33333;
+ unsigned slip=cur-due;
+ protect_foreground(slip);
+ due=(slip>period?cur:due)+period;
+ tap_poll();
+#endif
  uint32_t dt=lv_tick_elaps(last_tick);last_tick=lv_tick_get();
  if(dt>160)dt=160;
  uint32_t old=elapsed;elapsed+=dt;
+#ifdef DASHBOARD_DUAL_PLAYER
+ float target=clamp01((float)speed/vent_speed());
+#ifdef THEME_BENCH
+ if(testmode==3){
+  unsigned ms=(now_us()-jitter_start)/1000,band=ms/3600;
+  if(band>2)band=2;
+  target=.375f+.25f*band+((ms/100)%2?.02f:-.02f);
+ }
+#endif
+ if(loaded()&&!checked)dirty=true;
+ float before=moon.value;
+ sky_step(&moon,target,dt*.001f);
+ unsigned next=sky_band(band_now,moon.value);
+ if(next!=band_now){band_switches++;band_now=next;}
+ if(before>0&&moon.value==0){reset_pipeline();dirty=true;}
+ orbit=wrap66(orbit+dt*(1+.8f*moon.value)/4800.f);
+ bool moving=(moon.value>0||speed>0)&&(ROUND_ACTIVE_ID<61||ROUND_ACTIVE_ID>78);
+#else
  bool moving=speed>0&&(ROUND_ACTIVE_ID<61||ROUND_ACTIVE_ID>78);
+#endif
 #if ROUND_THEME_ID==40
  bool tail=volcano_step(dt);
  moving=moving||tail;
 #endif
  if(moving){
   /* One cycle takes 8 s at low speed and 2.67 s at full effect. */
+#ifdef DASHBOARD_DUAL_PLAYER
+  phase=wrap66(phase+dt*(1+2*moon.value)/8000.f);
+#else
   phase=wrap66(phase+dt*(1+2*clamp01((float)speed/vent_speed()))/8000.f);
+#endif
  }else if(speed<=0)phase=0;
  if(dirty||moving||((left||right)&&((old%1060<590)!=(elapsed%1060<590))))refresh(1);
  dirty=false;

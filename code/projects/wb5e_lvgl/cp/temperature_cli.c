@@ -104,11 +104,72 @@ static int format_ntc(char *out, unsigned len)
     return 255;
 }
 
+#if defined(DASHBOARD_DUAL_PLAYER) && defined(THEME_BENCH)
+#if !defined(SELF_CPU)
+#error Missing CP mailbox identity
+#endif
+#include "ride_sim.h"
+static unsigned ride_request;
+static void ride_cmd(char *out,int len,int argc,char **argv){
+ if(argc==2&&argv[1][0]>='0'&&argv[1][0]<='2'&&!argv[1][1])
+  __atomic_store_n(&ride_request,1u+(unsigned)(argv[1][0]-'0'),__ATOMIC_RELEASE);
+ else os_snprintf(out,len,"ride 0|1|2\r\n");
+}
+static void ride_loop(void){
+ unsigned next_temp=0,next=0,mode=0,start=0,errors=0;
+ ride_state r={0};
+ char line[80];
+ for(;;){
+  unsigned now=rtos_get_time();
+  unsigned q=__atomic_exchange_n(&ride_request,0,__ATOMIC_ACQUIRE);
+  if(q||(mode&&now-start>=45000)){
+   if(mode)BK_LOGI("ride","RIDE_TX n=%u failed=%u\r\n",r.seq,errors);
+   mode=q?q-1:0;
+   start=next=now;errors=0;
+   r=ride_init(mode);
+   BK_LOGI("ride","RIDE_CPU core=%d mode=%u hz=50\r\n",(int)SELF_CPU,mode);
+  }
+  if(mode&&(int32_t)(now-next)>=0){
+   mb_chnl_cmd_t m={0};
+   m.hdr.cmd=0x55;
+   ride_step(&r,mode);
+   m.param1=(r.seq<<16)|0x5253;
+   m.param2=(unsigned)r.speed|((unsigned)r.dv<<16);
+   // Five free bits carry the 120 ms velocity prediction in 0.5 km/h units.
+   // This is a prefetch hint only. Never modify the measured speed.
+   int projected=(r.v100+6*r.accel+250)/500;
+   if(projected<0)projected=0;
+   if(projected>511)projected=511;
+   // Send the signed difference from the current quantised speed.
+   int delta=projected-(r.speed+2)/5;
+   if(delta< -16)delta=-16;
+   if(delta>15)delta=15;
+   m.param3=(uint16_t)r.da|(r.turn<<16)|(r.soc<<18)|(mode<<25)|((unsigned)(delta+16)<<27);
+   if(mb_chnl_write(MB_CHNL_USB,&m)!=BK_OK)errors++;
+   next+=20;
+   if((int32_t)(now-next)>=0)next=now+20;
+  }
+  if((int32_t)(now-next_temp)>=0){
+   mb_chnl_cmd_t m={0};
+   m.hdr.cmd=0x54;m.param1=0x4e544331;
+   m.param2=(uint32_t)format_ntc(line,sizeof(line));
+   mb_chnl_write(MB_CHNL_USB,&m);
+   next_temp=now+3000;
+  }
+  int wait=(int32_t)(next-(unsigned)rtos_get_time());
+  rtos_delay_milliseconds(mode?(wait>0?wait:1):100);
+ }
+}
+#endif
+
 /* PCB1_2 does not use the SDK USB mailbox. Pass values, never pointers. */
 static void publish_ntc(beken_thread_arg_t arg)
 {
     char line[80];
     rtos_delay_milliseconds(2000);
+#if defined(DASHBOARD_DUAL_PLAYER) && defined(THEME_BENCH)
+    ride_loop();
+#endif
     for (;;) {
         mb_chnl_cmd_t msg = {0};
         msg.hdr.cmd = 0x54;
@@ -152,6 +213,10 @@ int temperature_cli_register(void)
         "temp", "temp - read temperature in C", temperature_cmd,
     };
 #ifdef DASHBOARD_PCB1_2
+#if defined(DASHBOARD_DUAL_PLAYER) && defined(THEME_BENCH)
+    static const struct cli_command drive={"ride","ride 0(stop)|1(city)|2(fast)",ride_cmd};
+    cli_register_command(&drive);
+#endif
     static beken_thread_t worker;
     if (mb_chnl_open(MB_CHNL_USB, NULL) == BK_OK)
         rtos_create_thread(&worker, BEKEN_DEFAULT_WORKER_PRIORITY, "dash_ntc",

@@ -32,8 +32,18 @@ unsigned star_brightness(void){return sf.view==SF_LIGHT?sf.brightness:star_light
 static void star_pref_update(void){
  static unsigned last;
  unsigned v=star_light_state() | (vent_save_state()<<3) | (star_light()<<6) | (vent_speed()<<14);
+#ifdef DASHBOARD_DUAL_PLAYER
+ v|=sky_save_state()<<23;
+#endif
  if(last!=v){last=v;pref_dirty=true;}
 }
+#ifdef DASHBOARD_DUAL_PLAYER
+enum { DISPLAY_BACK=4 };
+static int display_row(int i){return i==4?299:96+i*49;}
+#else
+enum { DISPLAY_BACK=3 };
+static int display_row(int i){return i==3?288:107+i*59;}
+#endif
 static void sf_view_set(enum sf_view view,int index){
  sf.view=view;sf.focus=index;
  if(view==SF_LIGHT){sf.brightness=star_light();sf.pwm_error=false;}
@@ -134,7 +144,7 @@ static void sf_settings(void){
   const char *keys[]={"首页读数","屏幕亮度",SF_EFFECT_NAME};
   unsigned save[]={display_save_state(),star_light_state(),vent_save_state()};
   for(int i=0;i<3;i++){
-   int y=107+59*i;
+   int y=display_row(i);
    if(f==i)sf_point(60,y,GOLD);
    sf_item(120,y,keys[i],f==i);
    if(!i)strcpy(b,display_soc()?"剩余电量":"电池电压");
@@ -143,7 +153,14 @@ static void sf_settings(void){
    text(250,y,17,MINT,INK,b);
    const char *note=sf_save(save[i]);if(note)gold(246,y+20,14,note);
   }
-  sf_item(180,288,"返回",f==3);return;
+#ifdef DASHBOARD_DUAL_PLAYER
+  int y=display_row(3);
+  if(f==3)sf_point(60,y,GOLD);
+  sf_item(120,y,"天空笔触",f==3);
+  text(250,y,17,MINT,INK,sky_enabled()?"开启":"关闭");
+  const char *note=sf_save(sky_save_state());if(note)gold(246,y+20,14,note);
+#endif
+  sf_item(180,display_row(DISPLAY_BACK),"返回",f==DISPLAY_BACK);return;
  }
  bool reading=sf.view==SF_READING;
  light(180,93,16,reading?"选择仪表左侧读数":"选择连接设备");
@@ -360,7 +377,7 @@ static unsigned sf_menu_input(int step,int x,int y){
  const enum sf_view v=sf.view;
  if(v==SF_LIGHT)return sf_edit_input(false,step,x,y);
  if(v==SF_SYSTEM){if(step)return 0;sf_view_set(SF_ROOT,2);return SF_MENU;}
- const int count=(v==SF_ROOT||v==SF_DISPLAY)?4:3;
+ const int count=v==SF_DISPLAY?DISPLAY_BACK+1:v==SF_ROOT?4:3;
  if(step){
   sf.focus=(sf.focus+count+step)%count;
   return SF_MENU;
@@ -368,7 +385,7 @@ static unsigned sf_menu_input(int step,int x,int y){
  if(x>=0){
   int choice=-1;
   for(int i=0;i<count;i++){
-   int cy=v==SF_ROOT?(i==3?299:109+65*i):v==SF_DISPLAY?(i==3?288:107+59*i):i==2?280:144+66*i;
+   int cy=v==SF_ROOT?(i==3?299:109+65*i):v==SF_DISPLAY?display_row(i):i==2?280:144+66*i;
    if(sf_near(x,y,180,cy,145,23))choice=i;
   }
   if(choice<0)return 0;
@@ -384,7 +401,10 @@ static unsigned sf_menu_input(int step,int x,int y){
   if(!f)sf_view_set(SF_READING,display_soc());
   if(f==1)sf_view_set(SF_LIGHT,0);
   if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
-  if(f==3)sf_view_set(SF_ROOT,0);
+#ifdef DASHBOARD_DUAL_PLAYER
+  if(f==3){sky_choose(!sky_enabled());dirty=true;}
+#endif
+  if(f==DISPLAY_BACK)sf_view_set(SF_ROOT,0);
  }else if(v==SF_READING){
   if(f<2){display_choose(f==1);dirty=true;}
   sf_view_set(SF_DISPLAY,0);

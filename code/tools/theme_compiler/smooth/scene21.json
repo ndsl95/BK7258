@@ -1,0 +1,14 @@
+{
+  "animation.bin": {
+    "size": 6955944,
+    "sha256": "c5367878522741f08f3c2c78ede00e8dde85db025c39fa5e955fd6126a3dbbe0"
+  },
+  "smooth/smooth.bin": {
+    "size": 1839568,
+    "sha256": "986e9429dd940a36d6d0b2d5d4279494a5b15e106002c0edb2e7aa90d4a2cf71"
+  },
+  "smooth/planes.bin": {
+    "size": 539976,
+    "sha256": "ccb468205269dd1cd108887e3bcb71e0c36b8881a977e07ecee9b511311d66ff"
+  }
+}

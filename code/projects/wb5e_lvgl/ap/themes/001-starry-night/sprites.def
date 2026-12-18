@@ -1,0 +1,7 @@
+// Center x, center y, bounding radius, phase offset in 1/144 turns.
+// First entry is the moon. Order must match the texture pack.
+SPRITE(237,93,43,0)
+SPRITE(108,119,22,0)
+SPRITE(95,75,17,36)
+SPRITE(136,52,14,72)
+SPRITE(87,151,12,108)

@@ -194,8 +194,16 @@ static void sky_star(pixel *dst,int x,int y,float size,float f,float pulse){
   float d2=i*i+j*j;
   if(d2>=h*h)continue;
   float d=sqrtf(d2)/r;
+#ifdef STARRY_DETAIL_BAKE
+  float core=clamp01((.48f-d)*5.f);
+  pixel col=mix(RGB(0xffb62c),RGB(0xffdf69),lroundf(32*clamp01((.92f-d)*4.f)));
+  col=mix(col,RGB(0xfffee2),lroundf(32*core));
+  float glow=.78f*(1-d/1.76f);
+  dab(dst,x+i,y+j,col,f*(glow+core*(1-glow))*(.94f+.06f*pulse));
+#else
   pixel col=d<.37f?RGB(0xfffee2):d<.8f?RGB(0xffdf69):RGB(0xffb62c);
   dab(dst,x+i,y+j,col,f*(d<.37f?1.f:.78f*(1-d/1.76f)));
+#endif
  }
  for(int k=0;k<28;k++){
   float a=k*2.39996f+.09f*pulse,cs=cosf(a),sn=sinf(a),rr=r*(.4f+(k%8)*.113f);
@@ -206,7 +214,11 @@ static void sky_star(pixel *dst,int x,int y,float size,float f,float pulse){
   }
  }
  for(int k=-bound;k<=bound;k++){
-  float a=f*(1-(float)abs(k)/bound);
+  #ifdef STARRY_DETAIL_BAKE
+float a=f*(.92f+.08f*pulse)*clamp01(1-(float)abs(k)/h);
+#else
+float a=f*(1-(float)abs(k)/bound);
+#endif
   dab(dst,x+k,y,RGB(0xffffdc),a*.9f);dab(dst,x,y+k,WHITE,a);
  }
 }
@@ -251,16 +263,25 @@ void starry_sun(pixel *dst,int x,int y,float f,float t,float scale){
   int opacity=k<155?21:26-(int)(17*q);
   for(int j=-half;j<=half;j++){
    float dist=r-.5f*j*j/(r+1)+.12f*j;
+#ifdef STARRY_DETAIL_BAKE
+   float u=x+dist*cs-j*sn,v=y+dist*sn+j*cs;
+   float alpha=opacity*(2*half-abs(j))/(64.f*half);
+   sky_brush(dst,u,v,.70f,color,alpha);
+   if(abs(j)<half/2)sky_brush(dst,u,v+1,.65f,color,alpha*.5f);
+#else
    int i=x+lroundf(dist*cs-j*sn),v=y+lroundf(dist*sn+j*cs);
    int alpha=opacity*(2*half-abs(j))/(2*half);
    pixel *p=&dst[v*360+i];
    *p=mix(*p,color,alpha);
    if(abs(j)<half/2)p[360]=mix(p[360],color,alpha/2);
+#endif
   }
  }
 }
 
 void starry_background(pixel *dst,const pixel *paper,float amount,float phase,int moon_x,int moon_y){
+ // The dual player calls this path only for the parked startup image.
+#ifndef DASHBOARD_DUAL_PLAYER
  if(amount>0){
   painted_wind(dst,paper,amount,phase);
   sky_streams(dst,amount,phase);
@@ -268,6 +289,9 @@ void starry_background(pixel *dst,const pixel *paper,float amount,float phase,in
   drift_paint(dst,paper,274,169,43,38,14,amount,phase+.27f);
   village_light(dst,paper,amount,phase);
  }
+#endif
+#ifndef STARRY_CLEAN_PLATE
  starry_sun(dst,moon_x,moon_y,amount,phase,.75f);
  star_sky(dst,amount,phase);
+#endif
 }

@@ -26,6 +26,9 @@ static preference_t vent = {
 #endif
 
 #ifdef DASHBOARD_STARRY_FIVE
+#ifdef DASHBOARD_DUAL_PLAYER
+static preference_t sky={.magic="SKY1",.first=6,.maximum=1,.step=1,.active=-1,.selection=1,.completed=1};
+#endif
 /* U10 bank 0x55, offsets 0x40 / 0x50. Never overwrite a foreign record. */
 static preference_t brightness = {
     .magic="SBL1", .first=4, .minimum=STAR_LIGHT_MIN, .maximum=STAR_LIGHT_MAX,
@@ -50,6 +53,11 @@ static void choose(preference_t *p, unsigned value)
     __atomic_store_n(&p->selection, ((rev & ~255u) + 256u) | value, __ATOMIC_RELEASE);
 }
 #ifdef DASHBOARD_STARRY_FIVE
+#ifdef DASHBOARD_DUAL_PLAYER
+bool sky_enabled(void){return __atomic_load_n(&sky.selection,__ATOMIC_ACQUIRE)&1;}
+void sky_choose(bool enabled){choose(&sky,enabled);}
+unsigned sky_save_state(void){return state(&sky);}
+#endif
 unsigned star_light(void) { return __atomic_load_n(&brightness.selection,__ATOMIC_ACQUIRE) & 255; }
 void star_light_choose(unsigned value) { choose(&brightness,value); }
 unsigned star_light_state(void) { return state(&brightness); }
@@ -131,6 +139,9 @@ void display_pref_load(void)
     load_pref(&display,0);
 #ifdef DASHBOARD_STARRY_FIVE
     load_pref(&brightness,STAR_LIGHT_DEFAULT);
+#ifdef DASHBOARD_DUAL_PLAYER
+    load_pref(&sky,1);
+#endif
 #endif
     BK_LOGI("display","PREF_LOAD slot=%d soc=%u\r\n",display.active,(unsigned)display_soc());
 #ifdef DASHBOARD_KAIFENG
@@ -158,6 +169,9 @@ void display_pref_flush(void)
     flush_pref(&display,"PREF_SAVE soc");
 #ifdef DASHBOARD_STARRY_FIVE
     flush_pref(&brightness,"PREF_SAVE brightness");
+#ifdef DASHBOARD_DUAL_PLAYER
+    flush_pref(&sky,"PREF_SAVE sky");
+#endif
 #endif
 #ifdef DASHBOARD_KAIFENG
     flush_pref(&vent,"VENT_SAVE speed");

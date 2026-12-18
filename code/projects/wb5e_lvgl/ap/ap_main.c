@@ -491,6 +491,53 @@ static void present_page_request(void)
 #ifdef DASHBOARD_PCB1_2
 static uint32_t splash_frames;
 #endif
+#ifdef THEME_BENCH
+extern int ride_copy(unsigned *);
+extern unsigned ride_rx(void);
+static unsigned ride_min_dv,ride_max_dv,ride_last_seq,ride_missed;
+static int ride_min_da,ride_max_da;
+static unsigned ride_used,ride_min,ride_max,ride_turns,ride_flags,ride_mode,ride_n0,ride_soc;
+void ride_stats(int start){
+ if(start){
+  ride_last_seq=ride_missed=0;
+  ride_min_dv=65535;ride_max_dv=0;ride_min_da=32767;ride_max_da=-32768;
+  ride_min=65535;ride_max=ride_used=ride_turns=ride_flags=0;ride_n0=ride_rx();
+ }else{
+ if(ride_used)LOGI("RIDE_POWER dv=%u..%u da=%d..%d gaps=%u\r\n",ride_min_dv,ride_max_dv,ride_min_da,ride_max_da,ride_missed);
+ LOGI("RIDE_STATS mode=%u rx=%u used=%u min=%u max=%u lights=%u fields=%u soc=%u\r\n",
+    ride_mode,ride_rx()-ride_n0,ride_used,ride_used?ride_min:0,ride_max,ride_turns,ride_flags,ride_used?ride_soc:0);
+ }
+}
+static unsigned ride_forecast;
+unsigned ride_prefetch_speed(void){return __atomic_load_n(&ride_forecast,__ATOMIC_RELAXED);}
+static bool ride_sample(dashboard_sample_t *dst){
+ static unsigned last,stamp;
+ unsigned data[3];
+ unsigned now=rtos_get_time();
+ if(motor_bound||battery_bound){__atomic_store_n(&ride_forecast,0,__ATOMIC_RELAXED);ride_mode=0;return false;}
+ if(ride_copy(data)&&data[0]!=last){
+  if(ride_last_seq&&data[0]>ride_last_seq)ride_missed+=data[0]-ride_last_seq-1;
+  ride_last_seq=data[0];
+  stamp=now;last=data[0];ride_mode=(data[2]>>25)&3;
+  int predicted=((int)(data[1]&65535)+2)/5+(int)(data[2]>>27)-16;
+  __atomic_store_n(&ride_forecast,predicted>0?(unsigned)predicted*5:0,__ATOMIC_RELAXED);
+  dst->deci_kmh=data[1]&65535;dst->decivolts=data[1]>>16;
+  dst->deciamps=(int16_t)data[2];dst->turn=(data[2]>>16)&3;
+  dst->boot_demo=dst->power_valid=true;
+  ride_soc=(data[2]>>18)&127;
+  if(dst->deci_kmh<ride_min)ride_min=dst->deci_kmh;
+  if(dst->deci_kmh>ride_max)ride_max=dst->deci_kmh;
+  if(dst->decivolts<ride_min_dv)ride_min_dv=dst->decivolts;
+  if(dst->decivolts>ride_max_dv)ride_max_dv=dst->decivolts;
+  if(dst->deciamps<ride_min_da)ride_min_da=dst->deciamps;
+  if(dst->deciamps>ride_max_da)ride_max_da=dst->deciamps;
+  ride_turns|=1u<<dst->turn;ride_used++;
+  ride_flags|=(dst->decivolts!=0)|((dst->deciamps<0)<<1)|((dst->deciamps>0)<<2);
+ }
+ if(now-stamp>180){ride_mode=0;__atomic_store_n(&ride_forecast,0,__ATOMIC_RELAXED);}
+ return ride_mode!=0;
+}
+#endif
 static void dashboard_present(lv_timer_t *timer)
 {
     (void)timer;
@@ -499,6 +546,9 @@ static void dashboard_present(lv_timer_t *timer)
     if (!backlight_enabled && display_frames_sent() > splash_frames) {
         lcd_backlight_on();
         backlight_enabled = true;
+#ifdef DASHBOARD_DUAL_PLAYER
+        extern void tap_start(void);tap_start();
+#endif
         LOGI("FIRST_HOME_FRAME sent, backlight=P24\r\n");
     }
 #endif
@@ -519,7 +569,15 @@ static void dashboard_present(lv_timer_t *timer)
     static bool seen_ant, seen_fd, boot_decided, auto_demo;
 #endif
     bms_ble_snapshot_t ble;
+#ifdef DASHBOARD_DUAL_PLAYER
+    extern void theme_scan_hint(unsigned);
+    static bool scanning[2];
+    bool was_scanning=scanning[0]||scanning[1];
+#endif
     if (bms_ble_take(&ble)) {
+#ifdef DASHBOARD_DUAL_PLAYER
+        scanning[0]=ble.job==BMS_JOB_SCANNING;
+#endif
 #if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
         seen_ant = !ble.storage_error;
 #endif
@@ -535,6 +593,9 @@ static void dashboard_present(lv_timer_t *timer)
         }
     }
     if (fd_ble_take(&ble)) {
+#ifdef DASHBOARD_DUAL_PLAYER
+        scanning[1]=ble.job==BMS_JOB_SCANNING;
+#endif
 #if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
         seen_fd = !ble.storage_error;
 #endif
@@ -543,6 +604,13 @@ static void dashboard_present(lv_timer_t *timer)
         motor_bound = ble.has_binding;
         motor = ble.motor;
     }
+#ifdef DASHBOARD_DUAL_PLAYER
+    bool busy=scanning[0]||scanning[1];
+    if(busy!=was_scanning){
+        theme_scan_hint(busy?12000:250);
+        LOGI("DASH_SCAN busy=%u\r\n",(unsigned)busy);
+    }
+#endif
 #if defined(DASHBOARD_STARRY) || defined(DASHBOARD_ART)
     /* Wait for stored bindings and the one-shot startup sweep. Never start
      * simulated readings on a bound dashboard, even if its link is down. */
@@ -583,8 +651,18 @@ static void dashboard_present(lv_timer_t *timer)
     if (dashboard_home_paused) return;
     /* The demo producer sleeps indefinitely on a static dashboard.
        BLE must refresh and expire readings even with no new demo sample. */
-    static dashboard_sample_t sample;
-    if (!dashboard_model_take(&sample) && !telemetry_pending) return;
+    static dashboard_sample_t original;
+    bool changed=dashboard_model_take(&original);
+    dashboard_sample_t sample=original;
+#ifdef THEME_BENCH
+    static dashboard_sample_t test_sample;
+    unsigned before=ride_used,old_mode=ride_mode;
+    if(ride_sample(&test_sample)){
+        sample=test_sample;
+        changed=ride_used!=before;
+    }else if(old_mode)changed=true;
+#endif
+    if (!changed && !telemetry_pending) return;
     telemetry_pending = false;
     if (sample.boot_demo && (battery_bound || motor_bound)) sample = (dashboard_sample_t){0};
     if (motor_bound) {
@@ -598,6 +676,9 @@ static void dashboard_present(lv_timer_t *timer)
                                   sample.boot_demo ? (sample.deci_kmh ? 2 : 0) :
 #endif
                                   255,
+#ifdef THEME_BENCH
+                                  ride_mode ? (ride_mode==2 ? (int)ride_soc : -2) :
+#endif
                                   show_soc ? (battery.count ? (int)battery.soc : -1) : -2);
     if (battery_bound) {
         hyperx_speedometer_set_power(battery.count != 0, (battery.pack_mv + 50) / 100,
@@ -611,7 +692,15 @@ static void dashboard_present(lv_timer_t *timer)
     ++dashboard_samples_shown;
 }
 
+#ifdef DASHBOARD_DUAL_PLAYER
+beken_mutex_t tap_guard;
+static unsigned tap_waiter;
+unsigned tap_sent(void){return display_frames_sent();}
+static volatile uint32_t s_frames = 0;
+bool tap_bus_idle(void){return !__atomic_load_n(&tap_waiter,__ATOMIC_ACQUIRE)&&display_frames_sent()>=s_frames;}
+#else
 static uint32_t s_frames = 0;
+#endif
 
 #ifdef DASHBOARD_KAIFENG_NOR
 /* Called under the display lock. The QSPI completion task runs independently. */
@@ -624,7 +713,15 @@ void kf_wait_splash_frame(void)
 
 void wb5e_fps_tick(frame_buffer_t *frame)
 {
+#ifdef DASHBOARD_DUAL_PLAYER
+    __atomic_store_n(&tap_waiter,1,__ATOMIC_RELEASE);
+    if(tap_guard)rtos_lock_mutex(&tap_guard);
+#endif
     s_frames++;
+#ifdef DASHBOARD_DUAL_PLAYER
+    if(tap_guard)rtos_unlock_mutex(&tap_guard);
+    __atomic_store_n(&tap_waiter,0,__ATOMIC_RELEASE);
+#endif
 #ifdef DASHBOARD_PCB1_2
     if (measure_slide && dashboard_slide_cache_moving()) {
         extern void wb5e_measure_slide(frame_buffer_t *, uint32_t);
@@ -690,6 +787,10 @@ static void dashboard_psram_status(void)
 }
 #endif
 
+#ifdef THEME_BENCH
+extern void bg_hz_cmd(char*,int,int,char**);
+extern void tap_cmd(char*,int,int,char**);
+#endif
 static void dashboard_frames_cmd(char *out, int out_len, int argc, char **argv)
 {
     /* A one-shot reading for bench checks, without a persistent LVGL overlay. */
@@ -809,15 +910,27 @@ static void dashboard_wheel_cmd(char *out, int out_len, int argc, char **argv)
 
 static void fd_scan_cmd(char *out, int out_len, int argc, char **argv)
 {
+#ifdef DASHBOARD_DUAL_PLAYER
+    extern void theme_scan_hint(unsigned);
+    if(argc==1)theme_scan_hint(1000);
+#endif
     if (argc == 1 && !fd_ble_request(BMS_BLE_SCAN, NULL)) LOGE("FD scan queue unavailable\r\n");
 }
 
 static void ant_scan_cmd(char *out, int out_len, int argc, char **argv)
 {
+#ifdef DASHBOARD_DUAL_PLAYER
+    extern void theme_scan_hint(unsigned);
+    if(argc==1)theme_scan_hint(1000);
+#endif
     if (argc == 1 && !bms_ble_request(BMS_BLE_SCAN, NULL)) LOGE("ANT scan queue unavailable\r\n");
 }
 
 static const struct cli_command qspi_probe_commands[] = {
+#ifdef THEME_BENCH
+    {"bg_hz","bg_hz [30|36|40|45|60]",bg_hz_cmd},
+    {"tap","tap [1|2|3|4|5|6]",tap_cmd},
+#endif
     {"dash_frames", "dash_frames", dashboard_frames_cmd},
 #ifdef DASHBOARD_PCB1_2
     {"dash_wheel", "dash_wheel prev|next|press|hold", dashboard_wheel_cmd},

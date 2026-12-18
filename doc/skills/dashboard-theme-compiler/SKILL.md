@@ -7,6 +7,12 @@ description: 为圆屏主题离线生成或验证 RGB565 资源，处理 TAP1 �
 
 先确定改动影响哪一份素材，保留可重复的旧图、生成参数和已验证资源摘要。仓库内以 `code/tools/theme_compiler/` 为工具根目录。对照其 README 和 smooth/README 中的实际命令，生成目录与板上安装分开管理。
 
+## 先选择编译路径
+
+001 配套复现用 `python code/tools/theme_compiler/compile_theme.py 1 --scene21`。其他已登记主题按需传 --master、--counts、--sprites 和 --limit。使用空的 --output，先核对停车图、静态像素、循环首尾和预算，再看量化误差。验证新素材时不要改写基准摘要来消除失败。新主题的分区和精灵尺寸需单独定义。
+
+[Scene21 实例与回归数据](../../performance/starry-night/scene21.md)
+
 ## 从视觉诉求选择数据表示
 
 - 与原画绑定、形状固定、随时间循环的笔触适合离线取样。每一帧从不可变原图读取，禁止累积变形。窗格和墙面可用亮度与笔触方向限制反光，别移动窗框。

@@ -7,6 +7,12 @@ description: 分析 BK7258 仪表的 TAP_RESULT、DUAL、JITTER、QPROBE、PSRAM
 
 用真实计数回答性能问题。先看现有日志，确认板型、资源、速度轨迹、测试固件、页面和时间窗口。仅评估现状时不需要刷板。缺少可比记录就说明缺口，区分实测、推算与目标。
 
+## 复算 Scene21 与定位掉帧
+
+先用 `python code/tests/ride_bench.py doc/performance/starry-night/data/scene21-on.txt --parts`，再对照 scene21.txt。按 SKY_PREF.enabled、实际 hz、RIDE_STATS.mode 和 OPTIONS 分组。核对 rx、used、gaps 和 late，保留异常窗口。区分受目标限制和算力不足，关天空同时改上限时只能比较整套模式。SKY_TIME 的 fresh、copy、blend、hit、parked 按帧互斥，clean 包含在 sky 中。
+
+[Scene21 实例与回归数据](../../performance/starry-night/scene21.md)
+
 ## 复算已有记录
 
 从仓库根目录运行以下只读脚本，日志参数可以替换成同格式的新记录。它不打开串口。

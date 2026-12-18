@@ -202,8 +202,13 @@ static bk_err_t bk_lcd_qspi_display_open(private_display_qspi_context_t *context
         goto out;
     }
 
+#ifdef DASHBOARD_DUAL_PLAYER
+    ret = rtos_core0_create_thread(&context->disp_task,
+                             2,
+#else
     ret = rtos_create_thread(&context->disp_task,
                              BEKEN_DEFAULT_WORKER_PRIORITY,
+#endif
                              "qspi_disp_thread",
                              (beken_thread_function_t)lcd_qspi_display_task_entry,
                              1024 * 2,
