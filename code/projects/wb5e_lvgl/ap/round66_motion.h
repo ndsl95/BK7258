@@ -89,6 +89,9 @@ static void atmosphere(void){
   float amount=clamp01((float)speed/vent_speed());
 #if ROUND_THEME_ID==1
 #ifdef DASHBOARD_DUAL_PLAYER
+#ifdef DASHBOARD_THEME_HTTP
+  if(theme_render(dst,sky_enabled()?amount:0,phase))return;
+#endif
   if(loaded()){play_frame(dst,moon.value,phase);return;}
   amount=0;
 #else

@@ -28,7 +28,7 @@
 | 9 | CPU0 模拟骑行，分项计时，复用干净图块和字形，跳过透明区域 | Scene14 → 19 城市 39.07 → 42.72，高速 36.41 → 39.80 FPS |
 | 10 | 复用星月下方底色，增加天空开关，关闭时只恢复精灵区域 | Scene21 开启时城市 43.23、高速 38.69，关闭时两者约 60 背景 FPS |
 
-[Scene21 实测与复现](doc/performance/starry-night/scene21.md) · [早期对照数据](doc/performance/starry-night/benchmarks.md) · [主题编译器](code/tools/theme_compiler/README.md) · [开发技能](doc/skills/README.md)
+[Scene21 实测与复现](doc/performance/starry-night/scene21.md) · [早期对照数据](doc/performance/starry-night/benchmarks.md) · [主题编译器](code/tools/theme_compiler/README.md) · [手机换主题与黑白恢复界面（试验版）](doc/theme-wifi/README.md) · [开发技能](doc/skills/README.md)
 
 数据来自同一块开发板的不同版本。车况由 CPU0 模拟，背景交接包括插值。Scene21 是源码基准，已有下载包仍以各自版本说明为准。
 

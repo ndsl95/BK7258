@@ -167,6 +167,9 @@ static bool dashboard_home_paused;
 static uint32_t slide_started_ms, slide_first_frame;
 static uint32_t slide_requested_ms;
 static bool measure_slide;
+#ifdef DASHBOARD_THEME_HTTP
+#include "theme_update.inc"
+#endif
 
 typedef struct {
     unsigned page;
@@ -209,11 +212,17 @@ static void request_swipe(int step, const char *source)
 #ifdef DASHBOARD_PCB1_2
 static void dashboard_wheel_step(int step)
 {
+#ifdef DASHBOARD_THEME_HTTP
+    if(wifi_busy)return;
+#endif
     queue_page((dashboard_page_request_t){.source = "wheel", .wheel = true, .step = step, .requested_ms = rtos_get_time()});
 }
 
 static void dashboard_wheel_press(unsigned duration)
 {
+#ifdef DASHBOARD_THEME_HTTP
+    if(wifi_busy){if(duration>=700)wifi_cancel=1;return;}
+#endif
     queue_page((dashboard_page_request_t){.source = "wheel", .wheel = true, .long_press = duration >= 700});
 }
 #endif
@@ -540,6 +549,16 @@ static bool ride_sample(dashboard_sample_t *dst){
 #endif
 static void dashboard_present(lv_timer_t *timer)
 {
+#ifdef DASHBOARD_THEME_HTTP
+    if(wifi_busy){
+        bms_ble_snapshot_t info;
+        if(fd_ble_take(&info)){
+            motor=info.motor;motor_bound=info.has_binding;
+            if(motor_bound&&(!motor.motion_valid||motor.rpm))wifi_cancel=1;
+        }
+        return;
+    }
+#endif
     (void)timer;
 #ifdef DASHBOARD_PCB1_2
     static bool backlight_enabled;
@@ -547,7 +566,11 @@ static void dashboard_present(lv_timer_t *timer)
         lcd_backlight_on();
         backlight_enabled = true;
 #ifdef DASHBOARD_DUAL_PLAYER
-        extern void tap_start(void);tap_start();
+        extern void tap_start(void);
+#ifdef DASHBOARD_THEME_HTTP
+        if(!theme_ready())
+#endif
+        tap_start();
 #endif
         LOGI("FIRST_HOME_FRAME sent, backlight=P24\r\n");
     }
@@ -1016,10 +1039,18 @@ static void wb5e_start(void)
 #endif
 
 #ifdef DASHBOARD_KAIFENG_NOR
+#ifdef DASHBOARD_THEME_HTTP
+    if(recovery_pressed()){
+        lv_vendor_start();lcd_backlight_on();safe_start();return;
+    }
+#endif
     lv_vendor_disp_lock();
     bool splash_ready = kf_boot_begin();
     lv_vendor_disp_unlock();
     if (!splash_ready) {
+#ifdef DASHBOARD_THEME_HTTP
+        lv_vendor_start();lcd_backlight_on();safe_start();
+#endif
         LOGE("KF splash allocation failed\r\n");
         return;
     }
@@ -1028,7 +1059,11 @@ static void wb5e_start(void)
     for (unsigned i = 0; i < 40 && !display_frames_sent(); ++i) rtos_delay_milliseconds(2);
     lcd_backlight_on();
     LOGI("KF_SPLASH sent=%u\r\n", (unsigned)display_frames_sent());
+#ifdef DASHBOARD_THEME_HTTP
+    if (!read_theme_bank()||!kf_boot_read()){safe_start();return;}
+#else
     if (!kf_boot_read()) return;
+#endif
 #ifdef DASHBOARD_STARRY_FIVE
     LOGI("DASH_THEME %s top=5 order=1,2,5,7,6 assets=U2\r\n",star_theme_name());
 #else
