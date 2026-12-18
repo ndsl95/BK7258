@@ -11,7 +11,7 @@
 
 ## 星月夜实板更新
 
-**2026-12-19 · 天空笔触全开，发屏 60.00 FPS，高速背景 59.97 FPS。** PCB1_2 测速固件由 CPU0 以 50 Hz 模拟高速骑行。两分钟内发屏 7,210 次，背景重复 4 次。调整绘制顺序后，CPU2 单帧峰值从 22.94 降至 18.81 ms。城市模拟下发屏与背景均为 60.00 FPS。
+**2026-12-19 · 本轮优化收官。** 天空笔触全开，发屏 60.00 FPS，高速背景 59.97 FPS（含插值），动画细节更新 51.32 FPS。 PCB1_2 测速固件由 CPU0 以 50 Hz 模拟高速骑行。两分钟内发屏 7,210 次，背景重复 4 次。调整绘制顺序后，CPU2 单帧峰值从 22.94 降至 18.81 ms。城市模拟下发屏与背景均为 60.00 FPS。
 
 <table>
 <tr>
@@ -42,7 +42,7 @@
 
 **主题工坊**　可浏览 [108 套主题](#主题图库)、[原生参考工程](themes/README.md) 和 [开发技能](doc/skills/README.md)。Agent 可按[主题开发指南](code/tools/theme_compiler/AGENT.md)创建、预览并编译原生主题，分别设计速度字体、页面布局和动效。
 
-[五页预览](#星月夜) · [分核对照与复测方法](doc/performance/starry-night/scene21.md) · [三核复测记录](doc/performance/starry-night/data/scene21-bus-compare.txt) · [从源码构建](code/README.md)
+[五页预览](#星月夜) · [优化总结与复测方法](doc/performance/starry-night/scene21.md#本轮优化总结) · [三核复测记录](doc/performance/starry-night/data/scene21-bus-compare.txt) · [从源码构建](code/README.md)
 
 *以上数据对应本页源码。下载区的星月夜五页预发布包仍为旧版。*
 
