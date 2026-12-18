@@ -25,6 +25,12 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/ap code/tests/sk
 cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/ap code/tests/sky_crc.c -o "$tmp/crc"
 "$tmp/crc"
 python3 code/tests/sky_dial.py
+python3 code/tests/scene_copy.py
+for batch in matrix round; do
+    python3 code/tests/ride_bench.py "doc/performance/starry-night/data/scene21-copy-$batch.txt" --parts > "$tmp/$batch.csv"
+done
+test "$(wc -l < "$tmp/matrix.csv")" -eq 25
+test "$(wc -l < "$tmp/round.csv")" -eq 13
 cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/cp code/tests/ride_sim.c -o "$tmp/ride"
 "$tmp/ride"
 

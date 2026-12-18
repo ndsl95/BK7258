@@ -187,14 +187,30 @@ static void reset_pipeline(void){
  __atomic_store_n(&requested,0,__ATOMIC_RELEASE);
  discard_pair=1;credit=60;holds=recovery=0;
 }
-extern void tap_copy_scene(void *src,unsigned gen);
+extern void tap_copy_scene(void *src,unsigned gen,bool split,bool crop);
+// Modes 12/15/17..21 repeat the capped trials without the home timer gate.
+static inline int free_run_home(void){return testmode>=12;}
+enum {
+ COPY_EARLY=2, COPY_SYNC=5, COPY_FRESH=7, COPY_SPLIT=8,
+ COPY_ROUND=9, COPY_FRESH_SPLIT=10, COPY_FRESH_ROUND=11
+};
+static inline unsigned scene_policy(void){
+ unsigned mode=free_run_home()?testmode-10:testmode;
+ // Keep tap 2 as the historical reference. Jitter, fault injection and
+ // no-interpolation trials should exercise the normal production path.
+ return mode==COPY_EARLY||mode==COPY_SYNC||mode>=COPY_FRESH?mode:COPY_ROUND;
+}
 extern void tap_queue_copy(void *,unsigned);
 static unsigned tick_start;
 static void prefill_next(void){
  prefill_pending=0;
- if(!prepared||!has_scene||discard_pair||testmode==5)return;
+ unsigned p=scene_policy();
+ if(!prepared||!has_scene||discard_pair||p==COPY_SYNC||p==COPY_SPLIT||p==COPY_ROUND)return;
  unsigned id=next_slot(index_bg);
- if(!pending||ticks-back[id].issued<1)id=index_bg;
+ if(p==COPY_FRESH||p==COPY_FRESH_SPLIT||p==COPY_FRESH_ROUND){
+  if(!pending||ticks-back[id].issued<1)return;
+  if(!ready_slot(id)){prefill_pending=1;return;}
+ }else if(!pending||ticks-back[id].issued<1)id=index_bg;
  else if(!ready_slot(id)){
   // Reserve time for the DMA. Once queued, never switch sources mid-copy.
   if((uint32_t)bk_aon_rtc_get_us()-tick_start<(holds>=2?13000u:((SCENE_FLAGS&16)?7600u:8900u))){prefill_pending=1;return;}
@@ -263,7 +279,21 @@ static void get_bg(float f,float t,pixel *target){
   credit-=60;
  }
  unsigned hz=scene_rate();
+#ifdef THEME_BENCH
+ // Keep scene submissions tied to elapsed time when the HUD runs freely.
+ static unsigned last,frac;
+ unsigned now=(uint32_t)bk_aon_rtc_get_us(),dt=now-last;last=now;
+ if(free_run_home()){
+  if(dt>50000)dt=16667;
+  frac+=dt*hz*60;
+  credit+=frac/1000000;frac%=1000000;
+ }else{
+  frac=0;
+  credit+=recovery?30:hz;
+ }
+#else
  credit+=recovery?30:hz;
+#endif
  if(credit>119)credit=119;
 copy:;
  unsigned start=(uint32_t)bk_aon_rtc_get_us();
@@ -279,7 +309,9 @@ copy:;
   history[slot].dst=target;history[slot].gen=back[index_bg].generation;history[slot].id=index_bg;
  }
 #endif
- tap_copy_scene(has_scene?back[index_bg].frame->frame:pool+24,has_scene?back[index_bg].generation:0);
+ unsigned p=has_scene?scene_policy():0;
+ tap_copy_scene(has_scene?back[index_bg].frame->frame:pool+24,has_scene?back[index_bg].generation:0,
+                p==COPY_SPLIT||p==COPY_FRESH_SPLIT,p==COPY_ROUND||p==COPY_FRESH_ROUND);
  copytime+=(uint32_t)bk_aon_rtc_get_us()-start;copies++;
 }
 

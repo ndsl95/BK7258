@@ -11,7 +11,7 @@
 
 ## 星月夜十步优化
 
-**最初全效果约 11 FPS。现在指针和读数约 60 FPS，天空笔触开启时背景约 39～43 FPS，关闭时其余动画约 60 FPS。** 月亮和四颗星仍随车速变化，山脊、窗灯和墙面保留各自的光流。
+**最初全效果约 11 FPS。当前 160 MHz PSRAM 版在高速骑行模拟中开启天空笔触，两分钟有效采样平均发屏 60.00 FPS，背景 59.50 FPS。** 月亮和四颗星仍随车速变化，山脊、窗灯和墙面保留各自的光流。
 
 在 Scene21 双核版，进入 **设置菜单 → 显示设置 → 天空笔触**，短按切换，断电记忆。默认开启。以下按十个技术阶段整理，多次试验归在同一步。早期测整幅画面，分核后分别测前景提交与背景交接。
 
@@ -30,7 +30,7 @@
 
 [Scene21 实测与复现](doc/performance/starry-night/scene21.md) · [早期对照数据](doc/performance/starry-night/benchmarks.md) · [原生主题工程](themes/README.md) · [Agent 接入](code/tools/theme_compiler/AGENT.md) · [主题工坊与编译器](code/tools/theme_compiler/README.md) · [WiFi 资源切换（试验版）](doc/theme-wifi/native.md) · [开发技能](doc/skills/README.md)
 
-数据来自同一块开发板的不同版本。车况由 CPU0 模拟，背景交接包括插值。Scene21 是源码基准，已有下载包仍以各自版本说明为准。
+十步优化后又将 PSRAM 提至 160 MHz，背景目标提高到 60 FPS，并按圆屏可见范围同步复制。数据来自同一块开发板的不同版本。车况由 CPU0 模拟，背景交接包括插值。Scene21 是源码基准，已有下载包仍以各自版本说明为准。
 
 ## 快速上手
 

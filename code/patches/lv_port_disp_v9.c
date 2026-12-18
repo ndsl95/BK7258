@@ -340,10 +340,25 @@ void tap_queue_copy(void *src,unsigned gen){
  lv_dma2d_memcpy_last_frame(src,copy_buf->frame,360,DIAL_ROWS,0,0);
  prefill_src=src;prefill_dst=copy_buf;
 }
-void tap_copy_scene(void *src,unsigned gen){
+void tap_copy_scene(void *src,unsigned gen,bool split,bool crop){
  // tap_acquire has already waited for any previous transfer.
  bool ready=prefill_generation==gen && prefill_src==src && prefill_dst==copy_buf;
  prefill_src=NULL;
+ if(!ready&&crop){
+  // Only omit pixels outside the physical circle, with a guard band.
+  static const uint16_t bands[][3]={{0,32,68},{32,48,24},{80,200,0},{280,48,24},{328,32,68}};
+  for(unsigned i=0;i<5;i++){
+   unsigned x=bands[i][2];
+   wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,x,bands[i][0],360-2*x,bands[i][1]);
+  }
+  lv_dma2d_memcpy_wait_transfer_finish();
+  return;
+ }
+ if(!ready&&split){
+  lv_dma2d_memcpy_last_frame(src,copy_buf->frame,360,DIAL_ROWS,0,0);
+  lv_dma2d_memcpy_wait_transfer_finish();
+  ready=true;
+ }
  if(ready){
   lv_dma2d_memcpy_last_frame((uint16_t*)src+DIAL_ROWS*360,
       (uint16_t*)copy_buf->frame+DIAL_ROWS*360,360,360-DIAL_ROWS,0,0);
