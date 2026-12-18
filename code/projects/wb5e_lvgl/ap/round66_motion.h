@@ -81,6 +81,13 @@ static void scale_trail(int id,float f){
 #endif
 static void atmosphere(void){
 #if ROUND_THEME_ID==32 || defined(DASHBOARD_NATIVE)
+#ifdef DASHBOARD_NATIVE
+ if(agent_active()&&agent_word(AG_MOTION)!=1){
+  if(speed>0&&agent_word(AG_MOTION)==2)
+   ripple66(r_meta[FX],r_meta[FY],6+(int)(phase*32),r_meta[TINT],clamp01((float)speed/vent_speed()));
+  return;
+ }
+#endif
  if(ROUND_ACTIVE_ID==32){if(speed>0)river_flow(clamp01((float)speed/vent_speed()),phase);return;}
 #endif
 #if ROUND_THEME_ID==40 || defined(DASHBOARD_NATIVE)

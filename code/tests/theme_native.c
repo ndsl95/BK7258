@@ -89,11 +89,22 @@ int main(int argc,char **argv){
         off=request("theme",argv[i]);assert(wifi_client(0));assert(boot()==body[off+4]);
         native_header loaded;
         memcpy(&loaded,body+off,sizeof loaded);
-        if(loaded.flags==2){
+        if(loaded.flags>=2){
             uint8_t *payload=body+off+64;
             unsigned end=NATIVE_PHOTO_EXT-32;
-            assert(native_photo&&!memcmp(ram,payload+loaded.size-end,end));
-            assert(!memcmp(ram+end,payload+end,NATIVE_BASE-end));
+            assert(native_photo==(loaded.flags==2));
+            unsigned last=loaded.size-(loaded.flags==3?NATIVE_LAYOUT_BYTES:0);
+            assert(!memcmp(ram,payload+last-end,end));
+            if(loaded.flags==3){
+                assert(!memcmp(ram+NATIVE_LAYOUT,payload+last,NATIVE_LAYOUT_BYTES));
+                uint8_t *bad=flash+NATIVE_DATA+last;
+                bad[50]=255;
+                SHA256(bad-end,end+NATIVE_LAYOUT_BYTES,bad-end-32);
+                assert(!boot()); // Reject invalid point count even with a matching hash.
+                memcpy(bad-end-32,payload+last-end-32,loaded.size-last+end+32);
+                assert(boot()==loaded.id);
+            }
+            assert(!memcmp(ram+end,payload+end,NATIVE_LAYOUT-end));
             assert(!memcmp(ram+NATIVE_BASE,ram+NATIVE_FONT_OFFSET-NATIVE_BOOT,NATIVE_BOOT));
             flash[NATIVE_DATA+loaded.size-1024]^=1;assert(!boot());
         }else if(loaded.flags){

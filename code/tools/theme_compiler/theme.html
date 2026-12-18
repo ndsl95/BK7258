@@ -101,14 +101,14 @@ if(location.protocol==='file:'&&!catalog.length){
  if(!f||f.size<606864||f.size>14671936)throw Error('请选择工坊导出的 BKN2 主题包');
  let raw=await f.slice(0,130176).arrayBuffer(),v=new DataView(raw),u=i=>v.getUint32(i,true);
  let row=catalog.find(t=>t.id===u(4));
- if(u(0)!==0x324e4b42||u(8)+64!==f.size||u(16)!==526848||!row||u(28)>2||(u(28)===2&&u(4)!==43)||row.size+[0,41064,437736][u(28)]!==f.size||Array.from(new Uint8Array(raw,32,32),x=>x.toString(16).padStart(2,'0')).join('')!==row.sha256)throw Error('此固件不支持该包，请核对工坊版本');
- if(u(28)===2){
+ if(u(0)!==0x324e4b42||u(8)+64!==f.size||u(16)!==526848||!row||u(28)>3||(u(28)===3&&u(4)!==32)||(u(28)===2&&u(4)!==43)||row.size+[0,41064,437736,438184][u(28)]!==f.size||Array.from(new Uint8Array(raw,32,32),x=>x.toString(16).padStart(2,'0')).join('')!==row.sha256)throw Error('此固件不支持该包，请核对工坊版本');
+ if(u(28)>=2){
   raw=await f.slice(row.size+32-64,row.size+32+130112).arrayBuffer();
   v=new DataView(raw)
  }
  let g=c.getContext('2d'),im=g.createImageData(360,360);
  for(let i=0;i<129600;i++){let col=v.getUint16(64+2*v.getUint8(576+i),true);im.data.set([(col>>11)*255/31,(col>>5&63)*255/63,(col&31)*255/31,255],4*i)}
- g.putImageData(im,0,0);c.hidden=false;pack=f;note((f.size===row.size+437736?'照片主题':row.name+(f.size===row.size?'':' · 自定义数字'))+' · 底图预览 · '+(f.size/1048576).toFixed(2)+' MiB')
+ g.putImageData(im,0,0);c.hidden=false;pack=f;note((f.size===row.size+438184?'Agent 主题':f.size===row.size+437736?'照片主题':row.name+(f.size===row.size?'':' · 自定义数字'))+' · 底图预览 · '+(f.size/1048576).toFixed(2)+' MiB')
  }catch(err){note(err.message)}finally{lock(false)}
  };
  function send(reset){

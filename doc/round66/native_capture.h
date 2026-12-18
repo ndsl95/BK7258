@@ -25,7 +25,7 @@ static void native_import(const char *path){
   const native_record *p=&native_index[i];
   if(hdr.id==p->id&&hdr.size==p->size+native_extra(hdr.flags)&&hdr.bar==p->bar&&!memcmp(p->sha,hdr.sha,32))valid=1;
  }
- assert(valid&&hdr.magic==0x324e4b42&&hdr.base==KF_SIZE&&hdr.w==360&&hdr.h==360&&hdr.flags<=2&&(hdr.flags!=2||hdr.id==43));
+ assert(valid&&hdr.magic==0x324e4b42&&hdr.base==KF_SIZE&&hdr.w==360&&hdr.h==360&&hdr.flags<=3&&(hdr.flags!=3||hdr.id==32)&&(hdr.flags!=2||hdr.id==43));
  native_art=malloc(hdr.size);native_id=hdr.id;native_bar=hdr.bar;
  assert(native_art&&fread(native_art,1,hdr.size,in)==hdr.size&&fgetc(in)==EOF);fclose(in);
  unsigned base=hdr.size-native_extra(hdr.flags);
@@ -36,7 +36,13 @@ static void native_import(const char *path){
   unsigned size=native_extra(hdr.flags)-32;
   SHA256(font,size,digest);assert(!memcmp(digest,font-32,32));
   native_photo=hdr.flags==2;
-  memcpy(native_art+(native_photo?0:NATIVE_FONT_OFFSET),font,size);
+  if(hdr.flags==3){
+   size-=NATIVE_LAYOUT_BYTES;
+   assert(native_layout_apply(native_art,font+size));
+   assert((const uint8_t*)r_meta==native_art+NATIVE_LAYOUT);
+  }
+  memcpy(native_art+(hdr.flags>=2?0:NATIVE_FONT_OFFSET),font,size);
+  if(hdr.flags>=2)memcpy(native_art+NATIVE_BASE,native_art+NATIVE_FONT_OFFSET-NATIVE_BOOT,NATIVE_BOOT);
  }
  assert(kf_digits==native_art+NATIVE_FONT_OFFSET+32);
  assert(r_meta[0]==hdr.id);

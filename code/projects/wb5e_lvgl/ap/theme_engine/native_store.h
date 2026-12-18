@@ -10,10 +10,11 @@
 static const char owner[]="BK7258-BKN2-100000-E00000-v1";
 static uint8_t native_block[2048] __attribute__((aligned(32)));
 static bool native_dirty;
+_Static_assert((NATIVE_AGENT_EXT-32)%sizeof native_block>=NATIVE_LAYOUT_BYTES,"agent layout spans blocks");
 
 static bool native_allowed(const native_header *h){
     if(h->magic!=0x324e4b42 || h->base!=NATIVE_BASE || h->w!=360 || h->h!=360 ||
-       h->flags>2 || (h->flags==2&&h->id!=43) || h->size>WIFI_MAX-64 || h->bar>200000 || h->bar%6 ||
+       h->flags>3 || (h->flags==3&&h->id!=32) || (h->flags==2&&h->id!=43) || h->size>WIFI_MAX-64 || h->bar>200000 || h->bar%6 ||
        h->size!=native_extra(h->flags)+NATIVE_FIXED+h->bar+(h->id==1?9335488u:0u))return false;
     for(unsigned i=0;i<sizeof native_index/sizeof native_index[0];i++){
         const native_record *r=&native_index[i];
@@ -50,6 +51,10 @@ static bool native_hash_range(unsigned start,unsigned bytes,const uint8_t *expec
         unsigned n=bytes-i;
         if(n>sizeof native_block)n=sizeof native_block;
         if(bms_spi_nor_read(start+i,native_block,n)){ok=false;break;}
+        if(bytes==NATIVE_AGENT_EXT-32&&i+n==bytes){
+            // The layout is wholly contained in the final hashed chunk.
+            if(n<NATIVE_LAYOUT_BYTES||!native_layout_apply(art,native_block+n-NATIVE_LAYOUT_BYTES)){ok=false;break;}
+        }
         if(art&&i<keep)memcpy(art+i,native_block,n<keep-i?n:keep-i);
 #ifdef NATIVE_TEST
         ok=SHA256_Update(&c,native_block,n)==1;
@@ -67,7 +72,7 @@ static bool native_hash_range(unsigned start,unsigned bytes,const uint8_t *expec
 }
 static bool native_check(const native_header *h,uint8_t *art){
     if(!native_allowed(h))return false;
-    // Extensions end before the immutable text font, layout and point tables.
+    // Keep the original text glyph tables and all pointer/signal assets immutable.
     unsigned original=h->size-native_extra(h->flags);
     if(!native_hash_range(NATIVE_DATA,original,h->sha,art,NATIVE_FIXED+h->bar))return false;
     if(!h->flags)return true;
@@ -75,9 +80,9 @@ static bool native_check(const native_header *h,uint8_t *art){
     unsigned start=NATIVE_DATA+original;
     if(bms_spi_nor_read(start,digest,sizeof digest))return false;
     unsigned bytes=native_extra(h->flags)-32;
-    unsigned dest=h->flags==2?0:NATIVE_FONT_OFFSET;
-    if(!native_hash_range(start+32,bytes,digest,art?art+dest:NULL,bytes))return false;
-    if(art&&h->flags==2)memcpy(art+NATIVE_BASE,art+NATIVE_FONT_OFFSET-NATIVE_BOOT,NATIVE_BOOT);
+    unsigned dest=h->flags>=2?0:NATIVE_FONT_OFFSET;
+    if(!native_hash_range(start+32,bytes,digest,art?art+dest:NULL,bytes>NATIVE_PHOTO_EXT-32?NATIVE_PHOTO_EXT-32:bytes))return false;
+    if(art&&h->flags>=2)memcpy(art+NATIVE_BASE,art+NATIVE_FONT_OFFSET-NATIVE_BOOT,NATIVE_BOOT);
     return true;
 }
 static bool native_begin(void){

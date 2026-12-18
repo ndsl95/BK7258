@@ -6,6 +6,7 @@
 
 ## 固件开发入口
 
+- [Agent 主题编辑器](../../code/tools/theme_compiler/AGENT.md)使用 agent.py、layout.json 与四张图。BKN2 标志 3 由 native_format.h 和 agent_layout.py 双端校验，回归见 code/tests/agent_theme.py。
 - [完整主题工坊](../theme-wifi/native.md)使用 `BK7258_THEME_NATIVE=1`。先检查 U2 归属，黑白五页内置。改包时同步核对 native_pack.py、native_catalog.json、native_store.h、theme_native.c 和 032/040 原版对照。速度字体编辑见 digit_editor.html，标志 1 的数字扩展独立校验。照片工坊见 photo_editor.html，标志 2 仅配 043。改五页 HUD 后用 host.sh --native 重建 043.raw.masks，再生成预览。
 - [旧版手机换背景与恢复界面](../theme-wifi/README.md)使用 `BK7258_THEME_HTTP=1`。编辑器和打包见 `code/tools/theme_compiler/`，设备入口在 `ap/theme_update.inc`，协议、槽位与测试分别见 `theme_engine/theme_{http,client,slots}.*`、`code/tests/theme_wifi.c` 和 `code/tests/theme_web.cjs`。核对 U2 最后 1 MiB 的归属，区分轻量 TAP1 和完整 Scene21。
 
