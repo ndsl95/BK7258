@@ -12,6 +12,10 @@ enum { STAR_LIGHT_DEFAULT=85, STAR_LIGHT_MIN=10, STAR_LIGHT_MAX=100, STAR_LIGHT_
 bool sky_enabled(void);
 void sky_choose(bool enabled);
 unsigned sky_save_state(void);
+/* Half-speed units: 2, 3, 4 correspond to 1x, 1.5x, 2x. */
+unsigned animation_rate(void);
+void animation_rate_choose(unsigned half_steps);
+unsigned animation_rate_state(void);
 unsigned star_light(void);
 void star_light_choose(unsigned value);
 unsigned star_light_state(void);

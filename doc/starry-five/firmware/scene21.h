@@ -10,6 +10,10 @@ static pixel parked[129600],palette[15720*16];
 static int preview_key;
 static float preview_orbit;
 static bool brushes=true;
+static unsigned preview_rate=2;
+unsigned animation_rate(void){return preview_rate;}
+void animation_rate_choose(unsigned value){preview_rate=value;}
+unsigned animation_rate_state(void){return 0;}
 bool sky_enabled(void){return brushes;}
 void sky_choose(bool enabled){brushes=enabled;}
 unsigned sky_save_state(void){return PREF_DEFAULT;}
@@ -63,10 +67,15 @@ static int export_scene21(void){
  }
  fclose(film);
  wheel(0);wheel(0);assert(sf.view==SF_DISPLAY);
- wheel(-1);wheel(-1);assert(sf.focus==3);
+ wheel(-1);wheel(-1);assert(sf.focus==4&&animation_rate()==2);
+ wheel(0);assert(animation_rate()==3);
  FILE *settings=preview_file("settings.raw");
  assert(fwrite(page[6].buf,1,sizeof parked,settings)==sizeof parked);
  fclose(settings);
+ wheel(0);assert(animation_rate()==4);
+ tap(250,display_row(4));assert(animation_rate()==2);
+ tap(180,display_row(4)+30);assert(animation_rate()==2&&sf.focus==4);
+ wheel(-1);assert(sf.focus==3);
  wheel(0);assert(!sky_enabled());wheel(0);assert(sky_enabled());
  free(sky);free(planes);free(clip_data);
  return 0;

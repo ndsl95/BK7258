@@ -45,7 +45,7 @@ static void star_pref_update(void){
  static unsigned last;
  unsigned v=star_light_state() | (vent_save_state()<<3) | (star_light()<<6) | (vent_speed()<<14);
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
- v|=sky_save_state()<<23;
+ v|=(sky_save_state()<<23)|(animation_rate_state()<<26)|(animation_rate()<<28);
 #endif
  if(last!=v){last=v;pref_dirty=true;}
 }
@@ -53,16 +53,21 @@ static void star_pref_update(void){
 #ifdef DASHBOARD_THEME_HTTP
 extern void theme_wifi_request(void);
 #ifdef DASHBOARD_NATIVE
-#define DISPLAY_BACK (native_id==1?5:native_id?4:3)
-static int display_row(int i){return 93+i*(200/DISPLAY_BACK);}
+#define DISPLAY_BACK (native_id==1?6:native_id?4:3)
+#else
+enum { DISPLAY_BACK=6 };
+#endif
 #else
 enum { DISPLAY_BACK=5 };
-static int display_row(int i){return 89+i*41;}
 #endif
+static int display_row(int i){
+#ifdef DASHBOARD_THEME_HTTP
+ if(DISPLAY_BACK<5)return 93+i*(200/DISPLAY_BACK);
+ return i<5?85+i*32:i==5?273:306;
 #else
-enum { DISPLAY_BACK=4 };
-static int display_row(int i){return i==4?299:96+i*49;}
+ return i<5?87+i*36:301;
 #endif
+}
 #else
 enum { DISPLAY_BACK=3 };
 static int display_row(int i){return i==3?288:107+i*59;}
@@ -147,6 +152,17 @@ static void sf_value_editor(bool effect){
 static const char *sf_save(unsigned state){
  return state==PREF_RAM?"仅本次有效":state==PREF_PENDING?"保存中":NULL;
 }
+// Compact rows leave no vertical room for a second line of save status.
+static void display_value(int y,const char *value,unsigned state){
+ const char *note=sf_save(state);
+ if(note&&DISPLAY_BACK>=5){
+  text(216,y,16,MINT,INK,value);
+  gold(285,y,12,note);
+ }else{
+  text(250,y,17,MINT,INK,value);
+  if(note)gold(246,y+20,14,note);
+ }
+}
 static void sf_settings(void){
  int f=sf.focus;
  char b[48];
@@ -187,8 +203,7 @@ static void sf_settings(void){
    if(!i)strcpy(b,display_soc()?"剩余电量":"电池电压");
    else if(i==1)snprintf(b,sizeof b,"%u %%",star_light());
    else snprintf(b,sizeof b,"%u km/h",vent_speed());
-   text(250,y,17,MINT,INK,b);
-   const char *note=sf_save(save[i]);if(note)gold(246,y+20,14,note);
+   display_value(y,b,save[i]);
   }
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
 #ifdef DASHBOARD_NATIVE
@@ -198,8 +213,13 @@ static void sf_settings(void){
   int y=display_row(3);
   if(f==3)sf_point(60,y,GOLD);
   sf_item(120,y,"天空笔触",f==3);
-  text(250,y,17,MINT,INK,sky_enabled()?"开启":"关闭");
-  const char *note=sf_save(sky_save_state());if(note)gold(246,y+20,14,note);
+  display_value(y,sky_enabled()?"开启":"关闭",sky_save_state());
+  y=display_row(4);
+  if(f==4)sf_point(60,y,GOLD);
+  sf_item(120,y,"动画速度",f==4);
+  unsigned rate=animation_rate();
+  display_value(y,rate==4?"2X":rate==3?"1.5X":"1X",animation_rate_state());
+  gold(180,y+30,14,"动画越快，背景流畅度越低");
   }
 #endif
 #ifdef DASHBOARD_THEME_HTTP
@@ -442,7 +462,7 @@ static unsigned sf_menu_input(int step,int x,int y){
   int choice=-1;
   for(int i=0;i<count;i++){
    int cy=v==SF_ROOT?(i==3?299:109+65*i):v==SF_DISPLAY?display_row(i):i==2?280:144+66*i;
-   if(sf_near(x,y,180,cy,145,23))choice=i;
+   if(sf_near(x,y,180,cy,145,v==SF_DISPLAY&&count>=6?15:23))choice=i;
   }
   if(choice<0)return 0;
   if(v==SF_ROOT&&sf.focus<0&&choice==3){sf.focus=0;return SF_MENU;}
@@ -461,7 +481,13 @@ static unsigned sf_menu_input(int step,int x,int y){
 #endif
   if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
-  if(f==3&&f<DISPLAY_BACK){sky_choose(!sky_enabled());dirty=true;}
+  if(DISPLAY_BACK>=5){
+   if(f==3){sky_choose(!sky_enabled());dirty=true;}
+   if(f==4){
+    unsigned rate=animation_rate();
+    animation_rate_choose(rate==4?2:rate+1);dirty=true;
+   }
+  }
 #endif
   if(f==DISPLAY_BACK)sf_view_set(SF_ROOT,0);
  }else if(v==SF_READING){
