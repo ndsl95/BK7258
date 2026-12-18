@@ -1,6 +1,6 @@
 """Export captured firmware framebuffers as browser previews and bundle the local workshop."""
 from pathlib import Path
-import json,sys,shutil,base64,hashlib
+import json,sys,shutil,base64,hashlib,zlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw
 
@@ -56,6 +56,9 @@ for f in sorted((doc/'showcase/themes/gallery').glob('*.png')):
     shutil.copyfile(f.with_suffix('.webp'),directory/f'{k:03}-0.webp')
     catalog.append(dict(id=k,name=names[str(k)],design=True))
 if len(catalog)!=108:raise ValueError('Incomplete gallery')
-studio=(HERE/'theme.html').read_text('utf8').replace('</html>',(HERE/'digit_editor.html').read_text('utf8')+'</html>')
+masks=(out/'frames/043.raw.masks').read_bytes()
+if len(masks)!=7*518420:raise ValueError("Re-run host.sh --native for photo previews")
+photo=(HERE/'photo_editor.html').read_text('utf8').replace('__MASKS__',base64.b64encode(zlib.compress(masks,9)).decode('ascii'))
+studio=(HERE/'theme.html').read_text('utf8').replace('</html>',(HERE/'digit_editor.html').read_text('utf8')+photo+'</html>')
 (out/'index.html').write_text(studio.replace('/*CATALOG*/[]',json.dumps(catalog,ensure_ascii=False)),encoding='utf8')
 print(len(catalog),'sets exported')

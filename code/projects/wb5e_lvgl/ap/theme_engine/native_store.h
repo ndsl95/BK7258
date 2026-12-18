@@ -13,11 +13,11 @@ static bool native_dirty;
 
 static bool native_allowed(const native_header *h){
     if(h->magic!=0x324e4b42 || h->base!=NATIVE_BASE || h->w!=360 || h->h!=360 ||
-       h->flags>1 || h->size>WIFI_MAX-64 || h->bar>200000 || h->bar%6 ||
-       h->size!=h->flags*NATIVE_FONT_EXT+NATIVE_FIXED+h->bar+(h->id==1?9335488u:0u))return false;
+       h->flags>2 || (h->flags==2&&h->id!=43) || h->size>WIFI_MAX-64 || h->bar>200000 || h->bar%6 ||
+       h->size!=native_extra(h->flags)+NATIVE_FIXED+h->bar+(h->id==1?9335488u:0u))return false;
     for(unsigned i=0;i<sizeof native_index/sizeof native_index[0];i++){
         const native_record *r=&native_index[i];
-        if(r->id==h->id)return r->size+h->flags*NATIVE_FONT_EXT==h->size&&r->bar==h->bar&&!memcmp(r->sha,h->sha,32);
+        if(r->id==h->id)return r->size+native_extra(h->flags)==h->size&&r->bar==h->bar&&!memcmp(r->sha,h->sha,32);
     }
     return false;
 }
@@ -67,15 +67,18 @@ static bool native_hash_range(unsigned start,unsigned bytes,const uint8_t *expec
 }
 static bool native_check(const native_header *h,uint8_t *art){
     if(!native_allowed(h))return false;
-    // Only the fixed palette and 4-bit digit sheet may be overridden.
-    unsigned original=h->size-h->flags*NATIVE_FONT_EXT;
+    // Extensions end before the immutable text font, layout and point tables.
+    unsigned original=h->size-native_extra(h->flags);
     if(!native_hash_range(NATIVE_DATA,original,h->sha,art,NATIVE_FIXED+h->bar))return false;
     if(!h->flags)return true;
     uint8_t digest[32];
     unsigned start=NATIVE_DATA+original;
     if(bms_spi_nor_read(start,digest,sizeof digest))return false;
-    return native_hash_range(start+32,NATIVE_FONT_SIZE,digest,
-        art?art+NATIVE_FONT_OFFSET:NULL,NATIVE_FONT_SIZE);
+    unsigned bytes=native_extra(h->flags)-32;
+    unsigned dest=h->flags==2?0:NATIVE_FONT_OFFSET;
+    if(!native_hash_range(start+32,bytes,digest,art?art+dest:NULL,bytes))return false;
+    if(art&&h->flags==2)memcpy(art+NATIVE_BASE,art+NATIVE_FONT_OFFSET-NATIVE_BOOT,NATIVE_BOOT);
+    return true;
 }
 static bool native_begin(void){
     if(!native_claim())return false;

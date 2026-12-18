@@ -89,7 +89,14 @@ int main(int argc,char **argv){
         off=request("theme",argv[i]);assert(wifi_client(0));assert(boot()==body[off+4]);
         native_header loaded;
         memcpy(&loaded,body+off,sizeof loaded);
-        if(loaded.flags){
+        if(loaded.flags==2){
+            uint8_t *payload=body+off+64;
+            unsigned end=NATIVE_PHOTO_EXT-32;
+            assert(native_photo&&!memcmp(ram,payload+loaded.size-end,end));
+            assert(!memcmp(ram+end,payload+end,NATIVE_BASE-end));
+            assert(!memcmp(ram+NATIVE_BASE,ram+NATIVE_FONT_OFFSET-NATIVE_BOOT,NATIVE_BOOT));
+            flash[NATIVE_DATA+loaded.size-1024]^=1;assert(!boot());
+        }else if(loaded.flags){
             uint8_t *payload=body+off+64;
             assert(!memcmp(ram,payload,NATIVE_FONT_OFFSET));
             assert(!memcmp(ram+NATIVE_FONT_OFFSET,payload+loaded.size-NATIVE_FONT_SIZE,NATIVE_FONT_SIZE));

@@ -8,6 +8,7 @@ void sky_choose(bool e){(void)e;}
 unsigned sky_save_state(void){return 0;}
 #endif
 #include <openssl/sha.h>
+bool native_photo;
 uint8_t *native_art;
 unsigned native_id,native_bar;
 static void native_import(const char *path){
@@ -22,18 +23,20 @@ static void native_import(const char *path){
  int valid=0;
  for(unsigned i=0;i<N(native_index);i++){
   const native_record *p=&native_index[i];
-  if(hdr.id==p->id&&hdr.size==p->size+hdr.flags*NATIVE_FONT_EXT&&hdr.bar==p->bar&&!memcmp(p->sha,hdr.sha,32))valid=1;
+  if(hdr.id==p->id&&hdr.size==p->size+native_extra(hdr.flags)&&hdr.bar==p->bar&&!memcmp(p->sha,hdr.sha,32))valid=1;
  }
- assert(valid&&hdr.magic==0x324e4b42&&hdr.base==KF_SIZE&&hdr.w==360&&hdr.h==360&&hdr.flags<=1);
+ assert(valid&&hdr.magic==0x324e4b42&&hdr.base==KF_SIZE&&hdr.w==360&&hdr.h==360&&hdr.flags<=2&&(hdr.flags!=2||hdr.id==43));
  native_art=malloc(hdr.size);native_id=hdr.id;native_bar=hdr.bar;
  assert(native_art&&fread(native_art,1,hdr.size,in)==hdr.size&&fgetc(in)==EOF);fclose(in);
- unsigned base=hdr.size-hdr.flags*NATIVE_FONT_EXT;
+ unsigned base=hdr.size-native_extra(hdr.flags);
  uint8_t digest[32];SHA256(native_art,base,digest);
  assert(!memcmp(digest,hdr.sha,32));kf_bundle=native_art;
  if(hdr.flags){
   uint8_t *font=native_art+base+32;
-  SHA256(font,NATIVE_FONT_SIZE,digest);assert(!memcmp(digest,font-32,32));
-  memcpy(native_art+NATIVE_FONT_OFFSET,font,NATIVE_FONT_SIZE);
+  unsigned size=native_extra(hdr.flags)-32;
+  SHA256(font,size,digest);assert(!memcmp(digest,font-32,32));
+  native_photo=hdr.flags==2;
+  memcpy(native_art+(native_photo?0:NATIVE_FONT_OFFSET),font,size);
  }
  assert(kf_digits==native_art+NATIVE_FONT_OFFSET+32);
  assert(r_meta[0]==hdr.id);
@@ -76,5 +79,23 @@ static int native_capture(const char *path){
   wheel(1);assert(current==sf_order[i]);refresh(current);
   assert(fwrite(page[current].buf,1,259200,file)==259200);
  }
+#ifdef DASHBOARD_NATIVE
+ if(native_id==43&&!native_photo){
+  snprintf(clean,sizeof clean,"%s.masks",path);
+  FILE *masks=fopen(clean,"wb");assert(masks);
+  native_photo=true;omit_speed=true;
+  for(int i=0;i<7;i++){
+   speed=i==0?0:i==1?68:138;
+   int view=i<3?1:sf_order[i-2];
+   memset(proof_digit,0,sizeof proof_digit);
+   for(int pass=0;pass<2;pass++){
+    proof_fill=pass*255;refresh(view);
+    assert(fwrite(page[view].buf,1,259200,masks)==259200);
+   }
+   assert(fwrite(proof_digit,1,20,masks)==20);
+  }
+  fclose(masks);
+ }
+#endif
  fclose(file);return 0;
 }

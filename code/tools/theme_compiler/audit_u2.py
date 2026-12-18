@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from native_pack import ROOT, HEADER, FONT_EXT, verify
+from native_pack import ROOT, HEADER, EXTRA, verify
 
 START, END = 0x100000, 0xf00000
 OWNER = b'BK7258-BKN2-100000-E00000-v1\0'
@@ -39,7 +39,7 @@ def migrate(raw, package=None):
         k = HEADER.unpack_from(package)[1]
         digest = verify(package, k).hex()
         catalog = json.loads((HERE/'native_catalog.json').read_text('utf8'))
-        if not any(r['id'] == k and r['sha256'] == digest and r['size'] + HEADER.unpack_from(package)[7]*FONT_EXT == len(package)
+        if not any(r['id'] == k and r['sha256'] == digest and r['size'] + EXTRA[HEADER.unpack_from(package)[7]] == len(package)
                    and r['bar'] == HEADER.unpack_from(package)[3] for r in catalog):
             raise ValueError('Unapproved theme')
         work[0x101000:0x101040] = package[:64]
