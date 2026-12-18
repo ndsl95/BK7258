@@ -16,16 +16,15 @@ static beken_semaphore_t wake_bg;
 // the previous scene, writes the next slot and publishes in FIFO order.
 enum { FREE, QUEUED, READY };
 static unsigned index_bg=2,pending,worker_ok,has_scene;
-static unsigned bg_rate=45,credit=60,ticks,holds,max_hold,one,two,longer;
+static unsigned bg_rate=60,credit=60,ticks,holds,max_hold,one,two,longer;
 static unsigned recovery,throttled;
-// Keep the original foreground guard. With the upper sky parked there is
-// enough time for a new scene every scan. Other benchmark limits are explicit.
+// Sky selection only changes the workload. In normal operation each scan
+// can request a background; the foreground guard still takes priority.
 static inline int parked_mode(void){
  return !sky_enabled()||!!(SCENE_FLAGS&256);
 }
 static inline unsigned scene_rate(void){
- unsigned target=__atomic_load_n(&bg_rate,__ATOMIC_RELAXED);
- return target==45&&parked_mode()?60:target;
+ return __atomic_load_n(&bg_rate,__ATOMIC_RELAXED);
 }
 static void protect_foreground(unsigned slip){
  // Hysteresis on missed foreground deadlines, not on the vehicle speed.

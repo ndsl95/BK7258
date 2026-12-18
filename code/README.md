@@ -34,7 +34,7 @@ python3 code/scripts/theme_catalog.py installer 1
 
 ### PSRAM 时钟
 
-PCB1_2 的 16 MiB kaifeng_nor 仪表应用默认选择 160 MHz。可在构建前设置 `BK7258_PSRAM_MHZ=120` 回到 SDK 默认档位。8 MiB 目标、其他工程和资源安装器保持原配置。此选项不改变外置 SPI NOR 的时钟或分区。
+PCB1_2 的 16 MiB kaifeng_nor 仪表应用默认选择 160 MHz。可在构建前设置 `BK7258_PSRAM_MHZ=120` 回到 SDK 默认档位。8 MiB 目标、其他工程和资源安装器保持原配置。此选项不改变外置 SPI NOR 的时钟或分区。星月夜双核播放器的背景目标默认 60 FPS，保留前景超时保护。
 
 CP 在芯片检测结束后通过链接器包装 psram_hal_set_default_clk，再调用 SDK 的 bk_psram_set_clk。SDK 源码不需要改动。构建脚本核对 CP ELF 中的包装符号，不能据此推断板上稳定性或刷新率。比较性能时使用相同的资源、模拟输入和统计开关，并在记录中标明频率。
 
