@@ -11,6 +11,8 @@ description: 分析 BK7258 仪表的 TAP_RESULT、DUAL、JITTER、QPROBE、PSRAM
 
 当前 16 MiB 星月夜双核应用默认 160 MHz，背景目标 60 FPS。ride_bench.py 的 --hz 默认也是 60。历史记录可能使用 120 MHz 和 45 FPS。区分发屏、背景交接、动画细节和插值四项频率。
 
+比较首页复制策略时查看 [Scene21 对照表](../../performance/starry-night/scene21.md)。新版默认 tap 9，tap 2 保留为提前复制基准。解限模式 12、15、17 至 21 每窗 5 秒，对齐限帧窗口时用同一轨迹的两个偏移量。检查 CACHE.misses 和 DUAL.blended，避免发屏加快却丢失天空细节。TRACE 从绘制开始计时，INPUT_IRQ 从 UI 速度值变化计时，两者都止于匹配缓冲的传输完成中断。记录样本数，区分各窗口分位数的均值与全体样本分位数。
+
 先用 `python code/tests/ride_bench.py doc/performance/starry-night/data/scene21-on.txt --parts`，再对照 scene21.txt。按 SKY_PREF.enabled、实际 hz、RIDE_STATS.mode 和 OPTIONS 分组。核对 rx、used、gaps 和 late，保留异常窗口。区分受目标限制和算力不足，关天空同时改上限时只能比较整套模式。SKY_TIME 的 fresh、copy、blend、hit、parked 按帧互斥，clean 包含在 sky 中。
 
 [Scene21 实例与回归数据](../../performance/starry-night/scene21.md)

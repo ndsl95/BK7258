@@ -231,7 +231,8 @@ static void tick(lv_timer_t *timer){
  (void)timer;
  if(paused)return;
 #ifdef DASHBOARD_DUAL_PLAYER
- static unsigned due;unsigned cur=now_us();if((int32_t)(cur-due)<0&&due-cur<50000){
+ static unsigned due;unsigned cur=now_us();int unlimited=free_run_home()&&loaded()&&tap_live&&worker_ok&&checked==1&&lv_screen_active()==page[1].root;
+ if(!unlimited&&(int32_t)(cur-due)<0&&due-cur<50000){
   if(prefill_pending&&tap_live&&lv_screen_active()==page[1].root)prefill_next();
   return;
  }
@@ -241,8 +242,8 @@ static void tick(lv_timer_t *timer){
  tick_start=cur;
  unsigned period=loaded()&&tap_live&&worker_ok&&checked==1?16667:33333;
  unsigned slip=cur-due;
- protect_foreground(slip);
- due=(slip>period?cur:due)+period;
+ protect_foreground(unlimited?0:slip);
+ due=(unlimited||slip>period?cur:due)+period;
  tap_poll();
 #endif
  uint32_t dt=lv_tick_elaps(last_tick);last_tick=lv_tick_get();

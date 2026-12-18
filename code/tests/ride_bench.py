@@ -1,14 +1,14 @@
-"""Replay or collect 10-second CPU0 bench windows. Bench firmware, unbound board only."""
+"""Replay or collect CPU0 bench windows. Bench firmware, unbound board only."""
 import argparse
 import re
 import time
 from pathlib import Path
 
-KEEP = re.compile(rb'(?:SKY_PREF |SKY_TIME |INTERNAL |OPTIONS |PART_BG |PART_FG |TIMING |RIDE_(?:CPU|TX|POWER|STATS) |BG_RATE |TAP_STATUS |TAP_RESULT |TAP_DONE |DUAL cpu=|CADENCE |LATENCY |TRACE matched=|CACHE direct=|KF_PSRAM )[\w= ./,\-]+')
+KEEP = re.compile(rb'(?:SKY_PREF |SKY_TIME |INTERNAL |OPTIONS |PART_BG |PART_FG |TIMING |RIDE_(?:CPU|TX|POWER|STATS) |BG_RATE |TAP_STATUS |TAP_RESULT |TAP_DONE |DUAL cpu=|CADENCE |LATENCY |INPUT_IRQ |TRACE matched=|CACHE direct=|KF_PSRAM )[\w= ./,\-]+')
 BAD = re.compile(rb'FIRST_HOME_FRAME|TAP_ABORT|Assert at:|heartbeat timeout|data abort|overflow(?!s=0\b)', re.I)
 
 
-def collect(port, log, hz, masks=None, modes=(1,2,0)):
+def collect(port, log, hz, masks=None, modes=(1,2,0), tap=None, offset=0):
     import serial
     with log.open('xb') as dest, serial.Serial(port,115200,timeout=.03) as board:
         def cmd(command, expected, limit=2):
@@ -25,7 +25,9 @@ def collect(port, log, hz, masks=None, modes=(1,2,0)):
                     dest.flush()
                     return bytes(data)
             raise RuntimeError('no confirmation for '+command)
-        cmd('ap_cmd tap',rb'TAP_STATUS ready=1 stage=\d+ live=1 test=0')
+        status = cmd('ap_cmd tap',rb'TAP_STATUS ready=1 stage=\d+ live=1 test=0')
+        if tap is None:
+            tap = 9 if b'COPY_DEFAULT tap=9' in status else 2
         state = cmd('ap_cmd bg_hz',rb'BG_RATE target=\d+\r')
         old = int(re.search(rb'BG_RATE target=(\d+)',state)[1])
         flags = re.search(rb'OPTIONS value=(\d+)',state)
@@ -39,7 +41,9 @@ def collect(port, log, hz, masks=None, modes=(1,2,0)):
                 if mask is not None and not re.search(f'OPTIONS value={mask}\\r'.encode(),state):
                     raise RuntimeError('options rejected')
                 cmd(f'ride {mode}',f'RIDE_CPU core=0 mode={mode} hz=50'.encode())
-                data = cmd('ap_cmd tap 2',rb'TAP_DONE mode=2\r',16)
+                if offset:
+                    time.sleep(offset)
+                data = cmd(f'ap_cmd tap {tap}',fr'TAP_DONE mode={tap}\r'.encode(),16)
                 if not re.search(f'RIDE_STATS mode={mode} '.encode(),data):
                     raise RuntimeError('simulation not applied; check bindings or page')
         finally:
@@ -74,11 +78,14 @@ def report(path, parts=False):
         if parts:
             bg,fg=read(b'PART_BG '),read(b'PART_FG ')
             opts=re.findall(rb'OPTIONS value=(\d+)',block)
-            row=dict(mode=r['mode'],flags=int(opts[-1]) if opts else -1,
+            latency=read(b'INPUT_IRQ ') if b'INPUT_IRQ ' in block else {}
+            row=dict(mode=r['mode'],tap=t['mode'],flags=int(opts[-1]) if opts else -1,
                      foreground=round(values[2],3),background=round(values[3],3),
                      worker_us=d['worker_us'],**bg,**fg,late=d['late'],
                      p99_us=q['p99'],max_us=q['max'],over25=q['over25'],
-                     rx=r['rx'],used=r['used'],misses=c['misses'],errors=c['errors'])
+                     rx=r['rx'],used=r['used'],misses=c['misses'],errors=c['errors'],
+                     input_n=latency.get('n',''),input_p50_us=latency.get('p50',''),
+                     input_p95_us=latency.get('p95',''))
             if columns is None:
                 columns=list(row)
                 print(','.join(columns))
@@ -96,8 +103,12 @@ if __name__=='__main__':
     parser.add_argument('--hz',type=int,choices=[30,36,40,45,60],default=60)
     parser.add_argument('--masks',nargs='+',type=int,choices=range(512))
     parser.add_argument('--modes',nargs='+',type=int,choices=[0,1,2],default=[1,2,0])
+    parser.add_argument('--tap',type=int,choices=[2,5,7,8,9,10,11,12,15,17,18,19,20,21],help='copy trial, defaults to the firmware policy')
+    parser.add_argument('--offset',type=float,default=0,help='seconds after ride starts before tap warmup')
     parser.add_argument('--parts',action='store_true',help='per-layer microseconds CSV')
     args=parser.parse_args()
+    if not 0<=args.offset<=30:
+        parser.error('--offset must be in [0,30]')
     if args.port:
-        collect(args.port,args.log,args.hz,args.masks,args.modes)
+        collect(args.port,args.log,args.hz,args.masks,args.modes,args.tap,args.offset)
     report(args.log,args.parts)

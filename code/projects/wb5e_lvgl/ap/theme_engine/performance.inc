@@ -46,6 +46,15 @@ static void report_trace(unsigned total){
  if(matched)BK_LOGI("kf","TRACE matched=%u/%u tick_irq_us p50=%u p95=%u p99=%u max=%u acquire_max=%u draw_max=%u changes=%u delayed_changes=%u input_max=%u reusable=%u\r\n",
   matched,trace_count,samples[(matched*50-1)/100],samples[(matched*95-1)/100],
   samples[(matched*99-1)/100],samples[matched-1],wait,worst_draw,changes,late_changes,worst,repeat_candidates);
+ unsigned n=0;
+ for(unsigned j=1;j<trace_count;j++){
+  frame_trace *r=trace+j;
+  if(!r->irq||r->revision==trace[j-1].revision)continue;
+  unsigned d=r->irq-r->input,k=n++;
+  while(k&&samples[k-1]>d){samples[k]=samples[k-1];k--;}
+  samples[k]=d;
+ }
+ if(n)BK_LOGI("kf","INPUT_IRQ n=%u p50=%u p95=%u p99=%u\r\n",n,samples[(n*50-1)/100],samples[(n*95-1)/100],samples[(n*99-1)/100]);
 }
 static void release_trace(void){
  if(trace)psram_free(trace);
@@ -79,7 +88,15 @@ void bg_hz_cmd(char *out,int len,int argc,char **argv){
  BK_LOGI("kf","BG_RATE target=%u\r\n",__atomic_load_n(&bg_rate,__ATOMIC_RELAXED));
 }
 void tap_cmd(char *out,int len,int argc,char **argv){
- if(argc==2&&argv[1][0]>='1'&&argv[1][0]<='6'&&!argv[1][1])__atomic_store_n(&testreq,argv[1][0]-'0',__ATOMIC_RELAXED);
+ if(argc==2&&argv[1][0]>='1'&&argv[1][0]<='9'){
+  unsigned mode=argv[1][0]-'0';
+  if(argv[1][1]){
+   if(argv[1][1]<'0'||argv[1][1]>'9'||argv[1][2])return;
+   mode=mode*10+argv[1][1]-'0';
+  }
+  if(mode<=12||mode==15||(mode>=17&&mode<=21))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
+ }
+ BK_LOGI("kf","COPY_DEFAULT tap=%u\r\n",COPY_ROUND);
  BK_LOGI("kf","TAP_STATUS ready=%u stage=%u live=%u test=%u\r\n",tap_loaded,tap_stage,tap_live,testmode);
 }
 static void tap_poll(void){
@@ -98,7 +115,7 @@ static void tap_poll(void){
   blends=reuse=peak=copies=copytime=band_switches=0;fg_us=sub_us=0;detail_updates=updates=changes=late=worktime=0;
   count=draw_us=bg_us=direct_count=cache_hits=cache_misses=0;
   wb5e_qspi_stats(&sent0,&ms0,&x);irq_first=tap_irq_head();t0=now_us();measuring=1;
- }else if(measuring&&now_us()-t0>=10000000){
+ }else if(measuring&&now_us()-t0>=(free_run_home()?5000000u:10000000u)){
   unsigned us=now_us()-t0;
   wb5e_qspi_stats(&f,&m,&x);measuring=0;ride_stats(0);report_latency();release_trace();
   BK_LOGI("kf","TAP_RESULT mode=%u ready=%u us=%u sent=%u n=%u draw=%u bg=%u lcdms=%u\r\n",testmode,tap_loaded,us,f-sent0,count,count?draw_us/count:0,count?bg_us/count:0,m-ms0);
