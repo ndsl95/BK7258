@@ -50,11 +50,13 @@ bash code/tests/check.sh
 
 001 和 032 各检查 197 帧。001 还要通过 8 份损坏输入、刻度遮罩、196 帧新图、196 帧复用、392 帧插值、196 帧连续缩放和 60 帧开关切换。1040 帧比较压缩数据的参考输出，TAP1 量化本身有损。只有成功后才写入完整 theme.json。自定义输出时，构建与独立验证都要把 BK7258_SCENE_DIR 指向同一绝对目录。
 
+当前 16 MiB 仪表应用默认使用 160 MHz。以下复现命令显式保留历史 SDK 的 120 MHz。比较时只改变 BK7258_PSRAM_MHZ，不要把历史数据当作 160 MHz 的实测结果。
+
 用 [现有构建流程](../../../code/README.md) 配置独立 SDK。下列命令生成离线固件，默认不编入 CPU0 模拟或实验命令。需要采集时另加 BK7258_THEME_BENCH=1，输出到独立文件。只有在已授权、无绑定且资源配套的测试板上才使用 `ride_bench.py 新日志路径 --port 实际串口`。
 
 ~~~sh
 BK7258_THEME=kaifeng_nor BK7258_ROUND_ID=1 BK7258_PSRAM_MIB=16 \
-BK7258_DUAL_PLAYER=1 bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
+BK7258_PSRAM_MHZ=120 BK7258_DUAL_PLAYER=1 bash code/scripts/build.sh wb5e_lvgl_pcb1_2_bms_nor
 ~~~
 
 [三份冻结资源的长度与 SHA-256](../../../code/tools/theme_compiler/smooth/scene21.json) 是复现依据。应用固件不包含另外安装的 animation.bin、smooth.bin 和 planes.bin。板上地址见 [001 描述](../../../code/projects/wb5e_lvgl/ap/themes/001-starry-night/manifest.h)。先核对目标板的实际分区和容量，再决定是否写入。回退时一起恢复配套应用与三份资源，检查 TAP_CHECK、切页与读数。此基准不更改历史发布附件。
