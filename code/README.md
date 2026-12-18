@@ -1,5 +1,7 @@
 # BK7258 仪表开发
 
+[星月夜 Scene21 基准、构建和回归](../doc/performance/starry-night/scene21.md) · [十步优化摘要](../README.md#星月夜十步优化)
+
 从仓库根目录执行下面的命令。先看 [硬件与构建依赖](../doc/releases/flashing.md)，准备独立的 Beken SDK 工作目录。原有 `build.sh` 入口继续支持早期工程。
 
 [双核渲染实验与验证步骤](../doc/performance/starry-night/reproduction.md) · [固件开发技能索引](../doc/skills/README.md)

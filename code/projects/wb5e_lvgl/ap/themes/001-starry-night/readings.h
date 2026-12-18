@@ -15,11 +15,34 @@ static void star_reading(int cx,const char *s,const char *unit){
   --size;
  }while(size>=13);
  // A soft ink wash follows the type, leaving the mountain visible.
+#ifdef DASHBOARD_DUAL_PLAYER
+ if(panel){
+  // Stage each line so the display bus sees bursts, not a read/write
+  // turnaround for every translucent pixel. Centers are even in theme 001.
+  static pixel wash[116] __attribute__((aligned(8)));
+  for(int j=-17;j<=17;j++){
+   pixel *line=dst+(263+j)*360+cx-58;
+   memcpy(wash,line,sizeof wash);
+   int strength=20-j*j/16;
+   for(int i=0;i<=57;i++){
+    int opacity=strength-i*i/160;
+    if(opacity<=0)break;
+    wash[58+i]=wire(mix(wire(wash[58+i]),INK,opacity));
+    if(i)wash[58-i]=wire(mix(wire(wash[58-i]),INK,opacity));
+   }
+   memcpy(line,wash,sizeof wash);
+  }
+ }else
+#endif
  for(int j=-18;j<=18;j++)for(int i=-57;i<=57;i++){
   int opacity=20-i*i/160-j*j/16;
   if(opacity>0){
    pixel *d=dst+(263+j)*360+cx+i;
+#ifdef DASHBOARD_DUAL_PLAYER
+   *d=hud_mix(*d,INK,opacity);
+#else
    *d=mix(*d,INK,opacity);
+#endif
   }
  }
  text(cx-9,263,size,face,INK,s);

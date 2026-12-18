@@ -103,6 +103,8 @@ const panes=[[181,311,5,6,0],[273,311,5,6,94],[296,299,5,4,127],[228,336,4,6,159
 // A 4 px lattice covers the sky between brush tracks. Store two
 // quadrature offsets in 1/32 px units so the target only animates knots.
 const wind=[]
+// The dual renderer protects individual dial strokes in rim.py.
+const rimPass=process.argv.includes("--rim-field")
 const limit=v=>Math.min(1,Math.max(0,v))
 function contour(x,pts){
  for(let i=1;i<pts.length;i++){
@@ -117,8 +119,8 @@ const right=tree.map(([y,l,r])=>[y,r])
 const guides=paths.filter(p=>!p.ground).flatMap(p=>p.pts)
 for(let y=0;y<=264;y+=4)for(let x=0;x<=360;x+=4){
  const radius=Math.hypot(x-180,y-180)
- let dist=Math.min(x,359-x,y,contour(x,horizon)-y,180-radius,
-  Math.max(143-radius,radius-171))
+ let dist=Math.min(rimPass?190:x,rimPass?190:359-x,rimPass?190:y,contour(x,horizon)-y,rimPass?190:180-radius,
+  rimPass?190:Math.max(143-radius,radius-171))
  if(y>=20)dist=Math.min(dist,Math.max(contour(y,tree)-x,x-contour(y,right)))
  for(const [cx,cy,w,h] of [[69,115,13,10],[180,51,13,10],[291,115,16,10],
  [180,230,28,12],[218,240,6,20],[66,242,9,11],[293,243,16,10]]){
@@ -158,5 +160,6 @@ static const struct sky_knot {uint16_t x,y;int8_t nx,ny;uint8_t fade;} sky_knots
 ${table(data)}
 };
 `
-fs.writeFileSync(path.join(__dirname,'../../code/projects/wb5e_lvgl/ap/themes/001-starry-night/generated/flow.inc'),header)
+if(rimPass)process.stdout.write(JSON.stringify(wind))
+else fs.writeFileSync(path.join(__dirname,'../../code/projects/wb5e_lvgl/ap/themes/001-starry-night/generated/flow.inc'),header)
 module.exports={colors,paths,roofs,strips,panes,wind}

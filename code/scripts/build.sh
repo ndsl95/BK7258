@@ -18,8 +18,23 @@ fi
 project_dir="$SDK_ROOT/projects/$PROJ"
 # The source under code/ is authoritative. Only replace changed files so
 # incremental builds remain valid and local SDK-only files are preserved.
+dual=${BK7258_DUAL_PLAYER:-0}
+if [[ "$dual" == 1 ]]; then
+    [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "${BK7258_THEME:-}" == kaifeng_nor && "${BK7258_ROUND_ID:-}" == 1 && "${BK7258_PSRAM_MIB:-16}" == 16 ]] || { echo "Dual player requires 001 NOR with 16 MiB"; exit 1; }
+    mkdir -p "$project_dir/ap/theme_engine"
+    python3 "$TASK_ROOT/code/tools/theme_compiler/smooth/sdk_headers.py" "$project_dir/ap/theme_engine"
+fi
 sync_file() {
     local source_file=$1 target_file=$2
+    if [[ "$dual" == 1 && "$source_file" == *.c ]] && grep -q DASHBOARD_DUAL_PLAYER "$source_file"; then
+        mkdir -p -- "$(dirname -- "$target_file")"
+        { echo '#define DASHBOARD_DUAL_PLAYER 1'
+          if [[ "${BK7258_THEME_BENCH:-0}" == 1 ]]; then echo '#define THEME_BENCH 1'; fi
+          cat "$source_file"; } > "$target_file.dual"
+        if ! cmp -s "$target_file.dual" "$target_file"; then cp -- "$target_file.dual" "$target_file"; fi
+        rm -f -- "$target_file.dual"
+        return
+    fi
     if ! cmp -s "$source_file" "$target_file"; then
         mkdir -p -- "$(dirname -- "$target_file")"
         cp -- "$source_file" "$target_file"

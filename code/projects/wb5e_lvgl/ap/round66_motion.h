@@ -87,6 +87,15 @@ static void atmosphere(void){
 #if defined(KF_HOST) || ROUND_THEME_ID==1
  if(ROUND_ACTIVE_ID==1){
   float amount=clamp01((float)speed/vent_speed());
+#if ROUND_THEME_ID==1
+#ifdef DASHBOARD_DUAL_PLAYER
+  if(loaded()){play_frame(dst,moon.value,phase);return;}
+  amount=0;
+#else
+  if(theme_render(dst,amount,phase))return;
+  if(theme_ready())memcpy(dst,paper,360*360*2);
+#endif
+#endif
   starry_background(dst,paper,amount,phase,r_meta[FX],r_meta[FY]);
   return;
  }

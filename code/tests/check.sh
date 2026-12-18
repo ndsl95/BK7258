@@ -15,3 +15,15 @@ if python3 code/scripts/theme_catalog.py pages 42 >/dev/null 2>&1; then
 fi
 cc -std=c11 -O2 -Wall -Wextra -Werror -I"$theme" code/tests/starry_motion.c "$theme/motion.c" -lm -o "$tmp/starry"
 "$tmp/starry"
+
+cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/ap/theme_engine code/tests/sky_band.c -lm -o "$tmp/band"
+"$tmp/band"
+python3 code/tests/imu_edges.py
+
+cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/ap code/tests/sky_glyphs.c -o "$tmp/glyphs"
+"$tmp/glyphs"
+cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/ap code/tests/sky_crc.c -o "$tmp/crc"
+"$tmp/crc"
+python3 code/tests/sky_dial.py
+cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/cp code/tests/ride_sim.c -o "$tmp/ride"
+"$tmp/ride"

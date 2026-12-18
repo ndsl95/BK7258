@@ -803,8 +803,30 @@ void bms_bluetooth_home_icon_pause(bool pause)
 #ifdef DASHBOARD_PCB1_2
 #include <driver/mailbox_channel.h>
 static uint32_t ntc_value = 255, ntc_seq;
+#if defined(DASHBOARD_DUAL_PLAYER) && defined(THEME_BENCH)
+static unsigned ride_lock,ride_words[3],ride_received;
+int ride_copy(unsigned *data){
+ unsigned a=__atomic_load_n(&ride_lock,__ATOMIC_ACQUIRE);
+ if(!a||(a&1))return 0;
+ for(int i=0;i<3;i++)data[i]=__atomic_load_n(ride_words+i,__ATOMIC_RELAXED);
+ __atomic_thread_fence(__ATOMIC_ACQUIRE);
+ return a==__atomic_load_n(&ride_lock,__ATOMIC_RELAXED);
+}
+unsigned ride_rx(void){return __atomic_load_n(&ride_received,__ATOMIC_RELAXED);}
+#endif
 static void receive_ntc(void *arg, mb_chnl_cmd_t *msg)
 {
+#if defined(DASHBOARD_DUAL_PLAYER) && defined(THEME_BENCH)
+    if(msg->hdr.cmd==0x55&&(msg->param1&65535)==0x5253){
+        __atomic_add_fetch(&ride_lock,1,__ATOMIC_ACQ_REL);
+        __atomic_store_n(ride_words,msg->param1>>16,__ATOMIC_RELAXED);
+        __atomic_store_n(ride_words+1,msg->param2,__ATOMIC_RELAXED);
+        __atomic_store_n(ride_words+2,msg->param3,__ATOMIC_RELAXED);
+        __atomic_add_fetch(&ride_received,1,__ATOMIC_RELAXED);
+        __atomic_add_fetch(&ride_lock,1,__ATOMIC_RELEASE);
+        return;
+    }
+#endif
     if (msg->hdr.cmd != 0x54 || msg->param1 != 0x4e544331) return;
     __atomic_store_n(&ntc_value, msg->param2, __ATOMIC_RELAXED);
     __atomic_add_fetch(&ntc_seq, 1, __ATOMIC_RELEASE);

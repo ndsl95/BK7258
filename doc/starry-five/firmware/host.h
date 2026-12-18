@@ -111,12 +111,35 @@ static int test_starry(void){
   FILE *out=fopen(preview,"wb");
   assert(out);
   speed=75;
-  for(int i=0;i<60;i++){
-   phase=i/60.f; refresh(1);
+  const char *asset=getenv("STARRY_ANIMATION");
+  void *blob=NULL;
+  int count=60;
+  if(asset && *asset){
+   FILE *in=fopen(asset,"rb");assert(in);
+   fseek(in,0,SEEK_END);long size=ftell(in);rewind(in);
+   assert(size>0);blob=malloc(size);assert(blob && fread(blob,1,size,in)==(size_t)size);
+   fclose(in);assert(theme_mount(blob,size));count=64;
+  }
+  for(int i=0;i<count;i++){
+   phase=(float)i/count; refresh(1);
    size_t n=fwrite(page[1].buf,sizeof(pixel),360*360,out);
    assert(n==360*360);
   }
   fclose(out);
+  const char *sweep=getenv("STARRY_SWEEP");
+  if(blob && sweep && *sweep){
+   FILE *movie=fopen(sweep,"wb");assert(movie);
+   phase=0;
+   for(int i=0;i<250;i++){
+    speed=i<12 || i>=238?0:(i<125?i-12:238-i);
+    if(speed>0)phase=wrap66(phase+.04f*(1+2*clamp01((float)speed/vent_speed()))/8.f);
+    else phase=0;
+    refresh(1);
+    assert(fwrite(page[1].buf,sizeof(pixel),360*360,movie)==360*360);
+   }
+   fclose(movie);
+  }
+  if(blob){theme_mount(NULL,0);free(blob);}
   phase=saved;speed=previous;refresh(1);
  }
 #endif

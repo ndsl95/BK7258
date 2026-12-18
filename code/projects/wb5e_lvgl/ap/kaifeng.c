@@ -1,4 +1,8 @@
 /* Shared LVGL renderer for the round dashboards. All rendering and event dispatch happens on the LVGL thread. */
+#if defined(DASHBOARD_DUAL_PLAYER) && defined(__GNUC__) && !defined(__clang__)
+// The SDK defaults to -Os. Keep packed RGB565 loads alias-safe.
+#pragma GCC optimize ("O3","no-strict-aliasing")
+#endif
 #include "kaifeng.h"
 #include "bms_page.h"
 #include "display_pref.h"
@@ -70,8 +74,17 @@ static lv_obj_t *create(int n,lv_obj_t *root){
  refresh(n);
  return root;
 }
+#ifdef DASHBOARD_DUAL_PLAYER
+static unsigned panel;
+static inline pixel hud(pixel);
+static inline pixel hud_mix(pixel,pixel,int);
+#endif
 static inline void putpixel(int x,int y,pixel col){
+#ifdef DASHBOARD_DUAL_PLAYER
+ if((unsigned)x<360&&(unsigned)y<360)dst[y*360+x]=hud(col);
+#else
  if((unsigned)x<360&&(unsigned)y<360)dst[y*360+x]=col;
+#endif
 }
 static void rect(int x,int y,int w,int h,pixel col){
  for(int i=y;i<y+h;i++)for(int j=x;j<x+w;j++)putpixel(j,i,col);
@@ -91,7 +104,11 @@ static void stroke(int x,int y,int u,int v,int w,pixel col){
 #include "kf_boot.h"
 #include "lv_vendor.h"
 #include <os/os.h>
+#ifdef DASHBOARD_DUAL_PLAYER
+enum { SUNRISE_MS=0, PROGRESS_FRAME_MS=40 };
+#else
 enum { SUNRISE_MS=1200, PROGRESS_FRAME_MS=40 };
+#endif
 static lv_obj_t *splash;
 static uint32_t verified_bytes, started, last_draw;
 static lv_image_dsc_t splash_desc;
@@ -105,7 +122,11 @@ static void render_splash(bool error){
 static void verified(uint32_t n){
  if(n<=verified_bytes)return; /* A slow-clock retry can restart at zero. */
  verified_bytes=n;
+#ifdef DASHBOARD_DUAL_PLAYER
+ if(!splash||n<KF_SIZE)return;
+#else
  if(!splash)return;
+#endif
  /* Pace the sunrise across verified blocks. A slower read costs no extra
   * delay and the last frame hands off directly to the dashboard. */
  uint32_t target=n*SUNRISE_MS/KF_SIZE, elapsed_ms=lv_tick_elaps(started);
@@ -136,10 +157,24 @@ bool kf_boot_begin(void){
  render_splash(false);
  return true;
 }
+#ifdef DASHBOARD_DUAL_PLAYER
+
+#include "theme_engine/resource_cache.inc"
+#include "theme_engine/glyphs.inc"
+#include "theme_engine/overlay.inc"
+#include "theme_engine/prefetch.inc"
+#include "theme_engine/tile_decoder.inc"
+#include "theme_engine/background_worker.inc"
+#include "theme_engine/performance.inc"
+#endif
 bool kf_boot_read(void){
  static const nor_asset_t asset={.address=KF_BASE,.size=KF_SIZE,.header=kf_header,
    .prefix_crc=kf_checks,.verified=verified};
  frame_buffer_t *store=frame_buffer_display_malloc(KF_SIZE);
+#ifdef DASHBOARD_DUAL_PLAYER
+ // Start after panel wake-up. Starting before display_open slows flash IPC.
+ start_local();
+#endif
  uint32_t clock=0;
  bk_err_t rc=store?nor_asset_load(&asset,store->frame,NULL,&clock):BK_FAIL;
  lv_vendor_disp_lock();
@@ -150,6 +185,9 @@ bool kf_boot_read(void){
  lv_vendor_disp_unlock();
  BK_LOGI("kf","KF_NOR rc=%d bytes=%u crc=%08x ms=%u hz=%u\r\n",rc,
          (unsigned)verified_bytes,KF_CRC,(unsigned)lv_tick_elaps(started),(unsigned)clock);
+#ifdef DASHBOARD_DUAL_PLAYER
+ if(rc!=BK_OK)drop_local();
+#endif
  return rc==BK_OK;
 }
 void kf_boot_finish(void){
@@ -206,19 +244,35 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
  for(p=s;*p;){
   const kf_glyph_t *g=lookup(sz,nextchar(&p));if(!g)continue;
   int pitch=g->adv+4,start=x+(offset-2)*size/sz;
+#ifdef DASHBOARD_DUAL_PLAYER
+  // Precompute glyph coverage coordinates once for all rows.
+  unsigned char columns[64];
+  int width=pitch*size/sz;
+  int mapped=panel&&(SCENE_FLAGS&32)&&width<=64&&pitch<=255;
+  if(mapped)for(int i=0;i<width;i++)columns[i]=i*sz/size;
+#endif
   for(int j=0;j<h;j++){
    int yy=y-h/2+j;if((unsigned)yy>=360)continue;
    unsigned row=j*sz/size*pitch;
    for(int i=0;i<pitch*size/sz;i++){
     int xx=start+i;if((unsigned)xx>=360)continue;
 #ifdef DASHBOARD_STARRY_FIVE
-    unsigned k=nib((g->pos & 0x80000000u ? sf_bits : bits)+(g->pos & 0x7fffffffu),row+i*sz/size);
+#ifdef DASHBOARD_DUAL_PLAYER
+    unsigned sample_x=mapped?columns[i]:(unsigned)(i*sz/size);
+#else
+    unsigned sample_x=i*sz/size;
+#endif
+    unsigned k=nib((g->pos & 0x80000000u ? sf_bits : bits)+(g->pos & 0x7fffffffu),row+sample_x);
 #else
     unsigned k=nib(bits+g->pos,row+i*sz/size);
 #endif
     if(!k)continue;
     pixel *d=&dst[yy*360+xx];
+#ifdef DASHBOARD_DUAL_PLAYER
+    *d=k<6?hud_mix(*d,edge,k*5):hud(blend[k]);
+#else
     *d=k<6?mix(*d,edge,k*5):blend[k];
+#endif
    }
   }
   offset+=g->adv;
@@ -231,6 +285,9 @@ static void number(int x,int y,int v,int w,int h){
  if(v<0){light(x,y,50,"--");return;}
  char buf[12];snprintf(buf,sizeof buf,"%d",v);x-=strlen(buf)*w/2;
  for(char *p=buf;*p;p++,x+=w){
+#ifdef DASHBOARD_DUAL_PLAYER
+  if(put_digit(x,y,w,h,*p-'0'))continue;
+#endif
   int base=(*p-'0')*82;
 #if defined(ROUND66) && (defined(KF_HOST) || ROUND_THEME_ID==1 || ROUND_THEME_ID==32)
   /* A thin ink contour keeps the light numerals clear of the painted stars. */
@@ -423,6 +480,9 @@ static void device(int x,int y,bool fd){
  * the base of the triangle so its corners cannot flatten the tip. */
 #ifdef ROUND66
 #include "dashboard_speed.h"
+#if ROUND_THEME_ID==1
+#include "theme_engine/animation_player.h"
+#endif
 #include "round66.h"
 #else
 static void turn_arrow(int x,int dir){
@@ -476,10 +536,30 @@ static void tick(lv_timer_t *timer){
  dirty=false;
 }
 #endif
+#ifdef DASHBOARD_DUAL_PLAYER
+void hyperx_speedometer_create(lv_obj_t *s){create(1,s);last_tick=lv_tick_get();lv_timer_create(tick,1,NULL);}
+#else
 void hyperx_speedometer_create(lv_obj_t *s){create(1,s);last_tick=lv_tick_get();lv_timer_create(tick,40,NULL);}
+#endif
 bool hyperx_speedometer_starting(void){return false;}
+#ifdef DASHBOARD_DUAL_PLAYER
+void hyperx_speedometer_pause_animations(bool pause){if(paused!=pause)reset_pipeline();
+#ifdef THEME_BENCH
+ if(pause){
+  __atomic_store_n(&testreq,0,__ATOMIC_RELAXED);
+  if(testmode)BK_LOGI("kf","TAP_ABORT mode=%u page change\r\n",testmode);
+  testmode=measuring=0;tap_live=1;release_trace();
+ }
+#endif
+ paused=pause;last_tick=lv_tick_get();dirty=true;}
+#else
 void hyperx_speedometer_pause_animations(bool pause){paused=pause;last_tick=lv_tick_get();dirty=true;}
-void hyperx_speedometer_set_speed(int n){if(speed!=n){dirty=true;speed=n;}}
+#endif
+void hyperx_speedometer_set_speed(int n){if(speed!=n){
+#if defined(THEME_BENCH) && defined(DASHBOARD_DUAL_PLAYER)
+ input_revision++;input_stamp=now_us();
+#endif
+ dirty=true;speed=n;}}
 void hyperx_speedometer_set_speed_f(float v){hyperx_speedometer_set_speed(!isfinite(v)||v<0?-1:(int)fminf(999,v+.5f));}
 void hyperx_speedometer_set_lights(bool l,hyperx_beam_t b,bool r){dirty|=l!=left||r!=right||beam!=b;left=l;right=r;beam=b;}
 void hyperx_speedometer_set_status(uint8_t g,int s){dirty|=gear!=g||soc!=s;gear=g;soc=s;}
@@ -712,6 +792,9 @@ static void activate(int fd,int i){
  u->index=0;
  u->pending=false;
  if(a>=0){
+#ifdef DASHBOARD_DUAL_PLAYER
+  if(a==BMS_BLE_SCAN)theme_scan_hint(1000);
+#endif
   bms_ble_peer_t *peer=a==BMS_BLE_BIND?&u->choice:NULL;
   if(!(fd?fd_ble_request(a,peer):bms_ble_request(a,peer)))u->view=ERROR_VIEW;
   else u->pending=a==BMS_BLE_SCAN;
@@ -957,13 +1040,14 @@ static void unpack_terrain(void){
 #endif
  for(int y=0;y<360;y++){
   float dy=y-179.5f;
-  if(fabsf(dy)<175)span[y]=(int)(sqrtf(175*175-dy*dy)+.5f);
+  span[y]=(int)ceilf(sqrtf(182*182-dy*dy));
+  if(span[y]>180)span[y]=180;
  }
  BK_LOGI("kf","KF_TERRAIN side=456 bytes=%u\r\n",(unsigned)(SIDE*SIDE*sizeof(pixel)));
 }
 
 /* Inverse map pixel centres, undoing vertical pitch before roll. The disk
- * radius plus maximum shift is 218 px, inside the 228 px half-width.
+ * radius with overscan, rounding and maximum shift stays below 226 px, inside the 228 px half-width.
  * Q14 increments keep the scanline loop free of floating point operations. */
 static int shift;
 static float sn,cs;
@@ -973,10 +1057,20 @@ static void terrain_draw(void){
  shift=imu_note?0:lroundf(LV_CLAMP(-20.f,pitch,20.f)*2.15f);
  if(!landscape){memcpy(dst,paper,360*360*2);return;}
  const int scale=16384,dx=lroundf(cs*scale),dy=lroundf(sn*scale);
- for(int y=5;y<355;y++){
+ for(int y=0;y<360;y++){
   int x=180-span[y],end=180+span[y];
   int u=SIDE/2*scale+dx*(x-180)-dy*(y-180-shift)+(dx-dy)/2;
   int v=SIDE/2*scale+dy*(x-180)+dx*(y-180-shift)+(dy+dx)/2;
+  // Corners can become visible during a swipe. Sample the same transform
+  // there with clamp-to-edge, retaining the unclamped fast path on-panel.
+  for(int side=0;side<2;side++){
+   int first=side?end:0,stop=side?360:x;
+   int uu=u+dx*(first-x),vv=v+dy*(first-x);
+   for(int col=first;col<stop;col++,uu+=dx,vv+=dy){
+    int sx=LV_CLAMP(0,uu>>14,SIDE-1),sy=LV_CLAMP(0,vv>>14,SIDE-1);
+    dst[y*360+col]=landscape[sy*SIDE+sx];
+   }
+  }
   pixel *p=dst+y*360+x;
   for(;x<end;x++,u+=dx,v+=dy)*p++=landscape[(v>>14)*SIDE+(u>>14)];
  }
@@ -1138,13 +1232,36 @@ void fc_imu_update(bool moving,bool zero)
 static void refresh(int n){
  page_t *p=&page[n];if(!p->image)return;
  dst=p->buf;
+#ifdef DASHBOARD_DUAL_PLAYER
+ if(n==1&&measuring)startdraw=now_us();
+ panel=0;prepared=0;
+ if(n==1&&tap_live&&loaded()&&!paused&&checked!=2&&lv_screen_active()==p->root){
+  pixel *raw=tap_acquire(p->root);
+#ifdef THEME_BENCH
+  if(measuring){last_hud=startdraw;split_fg(0);acquire_stamp=last_hud;}
+#endif
+  if(raw&&checked==1&&worker_ok&&moon.value>0){get_bg(moon.value,phase,raw);}
+#ifdef THEME_BENCH
+  if(measuring){split_fg(1);scene_stamp=last_hud;}
+#endif
+  if(raw){panel=1;dst=raw;}
+ }
+#endif
 #ifdef ROUND66
  if(n!=1&&n!=7){
   for(int y=0;y<360;y++)for(int x=0;x<360;x++)
    dst[y*360+x]=r_page_colors[r_page[y*2/3*240+x*2/3]];
  }else
 #endif
- if(n==7)terrain_draw();else memcpy(dst,paper,360*360*2);
+ if(n==7)terrain_draw();
+#if defined(ROUND66) && ROUND_THEME_ID==1
+#ifdef DASHBOARD_DUAL_PLAYER
+ else if(n==1 && loaded()){ /* atmosphere fills every pixel */ }
+#else
+ else if(n==1 && theme_ready()){ /* atmosphere fills every pixel */ }
+#endif
+#endif
+ else memcpy(dst,paper,360*360*2);
 #ifdef DASHBOARD_STARRY_FIVE
  star_draw(n);
 #else
@@ -1159,7 +1276,37 @@ static void refresh(int n){
  case 8:vent_page();break;
  }
 #endif
+#ifdef DASHBOARD_DUAL_PLAYER
+ if(panel){
+  panel=0;
+  if(!checked){
+   pixel *enc=dst;
+   checked=3;dst=p->buf;star_draw(1);
+   unsigned mismatch=0;
+   for(int i=0;i<129600;i++)if(wire(dst[i])!=enc[i])mismatch++;
+   checked=mismatch?2:1;
+   BK_LOGI("kf","TAP_CHECK mismatch=%u\r\n",mismatch);
+  }
+  if(checked!=2){
+#ifdef THEME_BENCH
+   split_fg(11);
+#endif
+   stamp=now_us();fg_us+=stamp-startdraw;tap_submit(p->root);
+#ifdef THEME_BENCH
+   split_fg(12);record_submit(dst,speed);
+#endif
+   prefill_next();
+#ifdef THEME_BENCH
+   split_fg(13);
+#endif
+   sub_us+=now_us()-stamp;direct_count++;}
+  else lv_obj_invalidate(p->image);
+  dst=p->buf;
+ }else lv_obj_invalidate(p->image);
+ if(n==1&&measuring){draw_us+=now_us()-startdraw;count++;}
+#else
  lv_obj_invalidate(p->image);
+#endif
 }
 static void touch(lv_event_t *e){
  int n=(int)(uintptr_t)lv_event_get_user_data(e);

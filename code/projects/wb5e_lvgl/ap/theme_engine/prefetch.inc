@@ -1,0 +1,114 @@
+// Start internal flash on CPU2 while CPU1 reads the splash bundle from U2.
+// Only the loader joins this task. Never open U2 twice.
+static int async_read;
+static void start_local(void){
+ init_crc();
+ if(rtos_init_semaphore(&local_ready,1)==BK_OK){
+  async_read=rtos_core1_create_thread(NULL,5,"scene_load",local_task,4096,NULL)==BK_OK;
+  if(!async_read)rtos_deinit_semaphore(&local_ready);
+ }
+}
+static void drop_local(void){
+ finish_local(async_read);
+ if(sprite_store)psram_free(sprite_store);
+ if(plane_store)frame_buffer_display_free(plane_store);
+ sprite_store=NULL;plane_store=NULL;
+}
+static void tap_task(beken_thread_arg_t arg){
+ uint32_t capacity=0;
+ extern unsigned tap_sent(void);
+ unsigned t=rtos_get_time(),initial=tap_sent();
+ int opened=0;
+ frame_buffer_t *store=frame_buffer_display_malloc(POOL_SIZE);
+ if(!store)goto fail;
+ pool=store->frame;
+ if(!async_read)preload_local();
+
+ if(bms_spi_nor_open(BMS_SPI_NOR_DEFAULT_CLOCK_HZ,&capacity))goto fail;
+ opened=1;
+ if(capacity!=0x1000000||bms_spi_nor_set_clock(20000000))goto fail;
+ if(!load_span(pool,0,HEADER_BYTES))goto fail;
+ // Convert the immutable image and tile palettes once, never the tile IDs.
+ uint16_t *p=(uint16_t*)(pool+24);
+ for(unsigned i=0;i<129600;i++)p[i]=wire(p[i]);
+ p+=129600+15720;
+ for(unsigned i=0;i<15720*16;i++)p[i]=wire(p[i]);
+ // Publish a complete fallback for every tier before streaming the rest.
+ for(unsigned l=0;l<4;l++){
+  unsigned k=levels[l],s=first_slot[l];
+  if(!load_span(slot_ptr(s),HEADER_BYTES+k*STRIDE_BYTES,STRIDE_BYTES))goto fail;
+  __atomic_store_n(anchor_valid+s,1,__ATOMIC_RELEASE);
+ }
+ finish_local(async_read);
+ load_details();prepare_digits();launch_worker();
+ __atomic_store_n(&tap_loaded,1,__ATOMIC_RELEASE);
+ BK_LOGI("kf","TAP_READY bytes=%u retries=%u ms=%u sent=%u\r\n",HEADER_BYTES+4*STRIDE_BYTES,retries,(unsigned)(rtos_get_time()-t),tap_sent()-initial);
+ unsigned cursor=0,fill=0,announced=0;
+ for(;;){
+  if(scan_active()){rtos_delay_milliseconds(10);continue;}
+  unsigned q=__atomic_load_n(&requested,__ATOMIC_ACQUIRE);
+  unsigned l=(q>>16)&3,ph=q&65535,near=(q>>18)&7;
+  unsigned want[12],used=0,k=0,s=0,a=0;
+  int found=0;
+  // Protect both the current and predicted tier. A single FIFO can borrow
+  // all 24 slots on a long steady run without evicting the displayed pair.
+  // A read spans several panel refreshes. Predict forward, never block
+  // the next key by fetching the frame already being displayed.
+  if(q)for(unsigned pass=0;pass<2;pass++){
+   if(pass&&!near)break;
+   unsigned b=pass?near-1:l,n=levels[b+1]-levels[b];
+   unsigned pos=((ph*n+32768)>>16)%n;
+   for(unsigned j=0;j<=(pass?4:6);j++){
+    unsigned key=levels[b]+(pos+j)%n;
+    want[used++]=key;
+    if(j&&!found&&!present(b,key)){k=key;a=b;found=1;}
+   }
+  }
+  if(!found){
+   while(fill<ANCHORS&&anchor_ready(fill))fill++;
+   if(fill==ANCHORS){
+    if(!announced){
+     announced=1;
+     BK_LOGI("kf","ANCHORS_READY ms=%u reads=%u\r\n",(unsigned)(rtos_get_time()-t),streamed);
+    }
+    rtos_delay_milliseconds(q?3:25);continue;
+   }
+   a=0;while(a<3&&first_slot[a+1]<=fill)a++;
+   k=levels[a]+(fill-first_slot[a])*step_for(a);
+  }
+  int fixed=fixed_key(a,k);
+  if(fixed)s=key_slot(a,k);
+  else{
+   lv_vendor_disp_lock();
+   for(unsigned n=0;n<EXTRA;n++){
+    s=ANCHORS+cursor++%EXTRA;
+    if(slot_busy(slot_ptr(s)))continue;
+    unsigned old=__atomic_load_n(&tag[s-ANCHORS],__ATOMIC_ACQUIRE),i=0;
+    while(i<used&&old!=want[i]+1)i++;
+    if(i==used)break;
+   }
+   __atomic_store_n(&tag[s-ANCHORS],0,__ATOMIC_RELEASE);
+   lv_vendor_disp_unlock();
+  }
+  if(load_span(slot_ptr(s),HEADER_BYTES+k*STRIDE_BYTES,STRIDE_BYTES)){
+   sky_patch(slot_ptr(s),k);
+   if(fixed)__atomic_store_n(anchor_valid+s,1,__ATOMIC_RELEASE);
+   else __atomic_store_n(&tag[s-ANCHORS],k+1,__ATOMIC_RELEASE);
+   streamed++;
+  }else{errors++;rtos_delay_milliseconds(100);}
+ }
+fail:
+ drop_local();
+ if(opened)bms_spi_nor_close();
+ if(store)frame_buffer_display_free(store);
+ BK_LOGI("kf","TAP_LOAD_FAIL retries=%u\r\n",retries);
+ rtos_delete_thread(NULL);
+}
+void tap_start(void){
+ if(rtos_init_mutex(&tap_guard)!=BK_OK){drop_local();return;}
+ if(rtos_core0_create_thread(NULL,CONFIG_LVGL_TASK_PRIORITY-1,"tap_load",tap_task,4608,NULL)!=BK_OK){
+  rtos_deinit_mutex(&tap_guard);drop_local();
+  BK_LOGI("kf","TAP_THREAD_FAIL\r\n");
+ }
+}
+static inline int loaded(void){return __atomic_load_n(&tap_loaded,__ATOMIC_ACQUIRE);}

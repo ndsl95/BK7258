@@ -99,7 +99,11 @@ void wb5e_profile_dump(void)
 {
     uint32_t n = prof_frames;
     if (!n) return;
+#ifdef DASHBOARD_DUAL_PLAYER
+    BK_LOGI("kf","PIPE n=%u draw=%u copywait=%u acquire=%u rotate=%u encode=%u tilecopy=%u submit=%u recycle=%u us/frame tiles=%u pixels=%u sync_pixels=%u\r\n",
+#else
     LOGI("PIPE n=%u draw=%u copywait=%u acquire=%u rotate=%u encode=%u tilecopy=%u submit=%u recycle=%u us/frame tiles=%u pixels=%u sync_pixels=%u\r\n",
+#endif
          n, prof_us[0]/n, prof_us[1]/n, prof_us[2]/n, prof_us[3]/n,
          prof_us[4]/n, prof_us[5]/n, prof_us[6]/n, prof_us[7]/n,
          prof_tiles/n, prof_pixels/n, prof_sync_pixels/n);
@@ -303,8 +307,73 @@ static bk_err_t lvgl_frame_buffer_free_cb(void *frame)
     return BK_OK;
 }
 
+#ifdef DASHBOARD_DUAL_PLAYER
+
+static bool tap_unsynced;
+uint16_t *tap_acquire(lv_obj_t *root){
+ if(!lv_new_frame_flag || !copy_buf || !disp_buf || composed_screen!=root ||
+   vendor_config.rotation!=ROTATE_NONE || vendor_config.render_mode!=RENDER_PARTIAL_MODE ||
+   lv_screen_active()!=root || lv_display_get_screen_prev(lv_display_get_default()) || sync_verify_left)return NULL;
+ lv_dma2d_memcpy_wait_transfer_finish();
+ return (uint16_t*)copy_buf->frame;
+}
+static void *prefill_src;
+static frame_buffer_t *prefill_dst;
+// Transfer the top first. The lower strip can run concurrently with
+// drawing the dial and speed; join before touching the power readings.
+enum { DIAL_ROWS=272 };
+static unsigned prefill_generation;
+static bool tail_busy;
+void tap_finish_tail(void){
+ if(tail_busy){
+  lv_dma2d_memcpy_wait_transfer_finish();
+  tail_busy=false;
+ }
+}
+void tap_cancel_copy(void){
+ if(prefill_src)lv_dma2d_memcpy_wait_transfer_finish();
+ prefill_src=NULL;
+}
+void tap_queue_copy(void *src,unsigned gen){
+ if(prefill_src||!tap_unsynced||!copy_buf||!lv_new_frame_flag)return;
+ prefill_generation=gen;
+ lv_dma2d_memcpy_last_frame(src,copy_buf->frame,360,DIAL_ROWS,0,0);
+ prefill_src=src;prefill_dst=copy_buf;
+}
+void tap_copy_scene(void *src,unsigned gen){
+ // tap_acquire has already waited for any previous transfer.
+ bool ready=prefill_generation==gen && prefill_src==src && prefill_dst==copy_buf;
+ prefill_src=NULL;
+ if(ready){
+  lv_dma2d_memcpy_last_frame((uint16_t*)src+DIAL_ROWS*360,
+      (uint16_t*)copy_buf->frame+DIAL_ROWS*360,360,360-DIAL_ROWS,0,0);
+  tail_busy=true;
+  return;
+ }
+ lv_dma2d_memcpy_last_frame(src,copy_buf->frame,360,360,0,0);
+ lv_dma2d_memcpy_wait_transfer_finish();
+}
+void tap_submit(lv_obj_t *root){
+ extern void wb5e_fps_tick(frame_buffer_t *);
+ disp_buf=copy_buf;copy_buf=NULL;
+ wb5e_fps_tick(disp_buf);
+ media_debug->lvgl_draw++;
+ bk_display_flush(vendor_config.handle,disp_buf,lvgl_frame_buffer_free_cb);
+ composed_screen=root;
+ do{copy_buf=lv_vendor_get_ready_frame_buffer();}while(!copy_buf);
+ tap_unsynced=true;
+}
+#endif
 static void lv_disp_flush_for_partial_mode(lv_display_t * disp_drv, const lv_area_t * area, uint8_t * px_map)
 {
+#ifdef DASHBOARD_DUAL_PLAYER
+    if(tap_unsynced){
+        lv_dma2d_memcpy_wait_transfer_finish();
+        prefill_src=NULL;
+        lv_dma2d_memcpy_last_frame(disp_buf->frame,copy_buf->frame,360,360,0,0);
+        tap_unsynced=false;
+    }
+#endif
     uint32_t stamp = prof_now();
     ++prof_tiles;
     prof_pixels += lv_area_get_width(area) * lv_area_get_height(area);

@@ -144,7 +144,11 @@ static void draw_signal(int x,int y,int index,bool mirror){
   int u=x+(mirror?-i:i),v=y+j;
   if(!p[2]||(unsigned)u>=360||(unsigned)v>=360)continue;
   pixel *to=dst+v*360+u;
+#ifdef DASHBOARD_DUAL_PLAYER
+  *to=hud_mix(*to,(pixel)(p[0]|(p[1]<<8)),p[2]);
+#else
   *to=mix(*to,(pixel)(p[0]|(p[1]<<8)),p[2]);
+#endif
  }
 }
 static void signal_arrow(int x,int y,int dir){

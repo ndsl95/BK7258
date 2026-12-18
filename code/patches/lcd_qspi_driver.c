@@ -69,6 +69,14 @@ static lcd_qspi_disp_t s_qspi_disp[SOC_QSPI_UNIT_NUM] = {
 
 static volatile uint32_t probe_start[2], probe_irq[2], probe_irqs[2];
 static volatile uint32_t probe_n, probe_dma_us, probe_wake_us, probe_stop_us, probe_irq_n;
+#ifdef THEME_BENCH
+// Single display task writer. Reader snapshots completed entries only.
+static uint32_t irq_trace[704],irq_head;
+static uintptr_t irq_buffer[704],active_frame[2];
+uintptr_t tap_irq_buffer(unsigned i){return __atomic_load_n(&irq_buffer[i%704],__ATOMIC_RELAXED);}
+unsigned tap_irq_head(void){return __atomic_load_n(&irq_head,__ATOMIC_ACQUIRE);}
+unsigned tap_irq_at(unsigned i){return __atomic_load_n(&irq_trace[i%704],__ATOMIC_RELAXED);}
+#endif
 void wb5e_qspi_probe_dump(void)
 {
     static uint32_t last_n, last_dma, last_wake, last_stop, last_irqs;
@@ -76,7 +84,11 @@ void wb5e_qspi_probe_dump(void)
     uint32_t stop = probe_stop_us, irqs = probe_irq_n;
     uint32_t n = count - last_n;
     if (!n) return;
+#ifdef DASHBOARD_DUAL_PLAYER
+    BK_LOGI("kf","QPROBE n=%u start_to_irq=%u irq_to_task=%u stop=%u us/frame irqs=%u\r\n",
+#else
     LCD_QSPI_LOGI("QPROBE n=%u start_to_irq=%u irq_to_task=%u stop=%u us/frame irqs=%u\r\n",
+#endif
         n, (dma-last_dma)/n, (wake-last_wake)/n,
         (stop-last_stop)/n, (irqs-last_irqs)/n);
     last_n=count; last_dma=dma; last_wake=wake; last_stop=stop; last_irqs=irqs;
@@ -591,6 +603,12 @@ bk_err_t bk_lcd_qspi_wait_display_complete(qspi_id_t qspi_id, const lcd_device_t
             probe_wake_us += awakened - probe_irq[qspi_id];
             probe_stop_us += probe_now() - awakened;
             probe_irq_n += probe_irqs[qspi_id];
+#ifdef THEME_BENCH
+            unsigned h=tap_irq_head();
+            __atomic_store_n(&irq_buffer[h%704],active_frame[qspi_id],__ATOMIC_RELAXED);
+            __atomic_store_n(&irq_trace[h%704],probe_irq[qspi_id],__ATOMIC_RELAXED);
+            __atomic_store_n(&irq_head,h+1,__ATOMIC_RELEASE);
+#endif
             ++probe_n;
             probe_start[qspi_id] = 0;
         }
@@ -608,6 +626,9 @@ bk_err_t bk_lcd_qspi_wait_display_complete(qspi_id_t qspi_id, const lcd_device_t
 
 bk_err_t bk_lcd_qspi_frame_display(qspi_id_t qspi_id, const lcd_device_t *device, uint32_t *data, uint32_t data_len)
 {
+#ifdef THEME_BENCH
+    active_frame[qspi_id]=(uintptr_t)data;
+#endif
     probe_start[qspi_id] = probe_now();
     probe_irqs[qspi_id] = 0;
     if (data_len <= 0x10000) {
