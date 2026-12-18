@@ -11,6 +11,22 @@ out=folder/'frames'
 out.mkdir(parents=True,exist_ok=True)
 mask=Image.new('L',(360,360))
 ImageDraw.Draw(mask).ellipse((0,0,359,359),fill=255)
+if sys.argv[2:] == ['--scene21']:
+    def capture(name, count):
+        data=(Path(sys.argv[1])/(name+'.raw')).read_bytes()
+        size=360*360*2
+        if len(data)!=size*count:
+            raise ValueError(f'Incomplete {name} capture')
+        for i in range(count):
+            image=Image.frombytes('RGB',(360,360),data[i*size:(i+1)*size],'raw','BGR;16')
+            image.putalpha(mask)
+            yield image
+    frames=list(capture('home',96))
+    frames[0].save(folder/'scene21-home.png')
+    next(capture('settings',1)).save(folder/'scene21-settings.png')
+    frames[0].save(folder/'scene21.webp',save_all=True,append_images=frames[1:],
+                   duration=44,loop=0,quality=95,method=4)
+    sys.exit(0)
 for name in ('startup','attitude'):
     raw=(Path(sys.argv[1])/(name+'.raw')).read_bytes()
     (out.parent/(name+'.raw.gz')).write_bytes(gzip.compress(raw,compresslevel=1))

@@ -14,6 +14,14 @@ python3 "$root/code/scripts/pack_round66.py" "${ROUND_HOST_ID:-43}" "$work/image
 cp render.c "$source_dir"/render.sh "$work/doc/test"
 if [[ $round_pages == 5 ]]; then
     cp ../starry-five/firmware/host.h "$work/doc/test/"
+    if [[ -n "${SCENE21_PREVIEW:-}" && "${ROUND_HOST_ID}" == 1 ]]; then
+        export BK7258_SCENE_DIR="${BK7258_SCENE_DIR:-$root/build/themes/001-starry-night}"
+        mkdir -p "$SCENE21_PREVIEW"
+        export SCENE21_PREVIEW=$(realpath "$SCENE21_PREVIEW")
+        python3 "$root/code/tools/theme_compiler/smooth/sdk_headers.py" "$work/doc/test"
+        cp ../starry-five/firmware/scene21.h "$work/doc/test/"
+        sed -i '1i#define SF_SCENE_PREVIEW 1\n#define theme_render preview_background' "$work/doc/test/render.c"
+    fi
     sed -i '1i#define DASHBOARD_STARRY_FIVE 1' "$work/doc/test/render.c"
 fi
 if [[ ${1:-} == --gallery ]]; then
@@ -53,7 +61,7 @@ export ROUND_WORK=$work
 export ROUND_MOTION_SOURCE=1
 export ROUND_ART_DIR="$root/doc/round66/assets"
 bash "$work/doc/test/render.sh"
-if [[ ${1:-} == --check ]]; then exit 0; fi
+if [[ ${1:-} == --check || -n "${SCENE21_PREVIEW:-}" ]]; then exit 0; fi
 if [[ $round_pages == 5 ]]; then
     python3 ../starry-five/firmware/frames.py "$work/doc/test/board"
     exit 0
