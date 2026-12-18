@@ -22,13 +22,20 @@ static void native_import(const char *path){
  int valid=0;
  for(unsigned i=0;i<N(native_index);i++){
   const native_record *p=&native_index[i];
-  if(hdr.id==p->id&&hdr.size==p->size&&hdr.bar==p->bar&&!memcmp(p->sha,hdr.sha,32))valid=1;
+  if(hdr.id==p->id&&hdr.size==p->size+hdr.flags*NATIVE_FONT_EXT&&hdr.bar==p->bar&&!memcmp(p->sha,hdr.sha,32))valid=1;
  }
- assert(valid&&hdr.magic==0x324e4b42&&hdr.base==KF_SIZE&&hdr.w==360&&hdr.h==360&&!hdr.flags);
+ assert(valid&&hdr.magic==0x324e4b42&&hdr.base==KF_SIZE&&hdr.w==360&&hdr.h==360&&hdr.flags<=1);
  native_art=malloc(hdr.size);native_id=hdr.id;native_bar=hdr.bar;
  assert(native_art&&fread(native_art,1,hdr.size,in)==hdr.size&&fgetc(in)==EOF);fclose(in);
- uint8_t digest[32];SHA256(native_art,hdr.size,digest);
+ unsigned base=hdr.size-hdr.flags*NATIVE_FONT_EXT;
+ uint8_t digest[32];SHA256(native_art,base,digest);
  assert(!memcmp(digest,hdr.sha,32));kf_bundle=native_art;
+ if(hdr.flags){
+  uint8_t *font=native_art+base+32;
+  SHA256(font,NATIVE_FONT_SIZE,digest);assert(!memcmp(digest,font-32,32));
+  memcpy(native_art+NATIVE_FONT_OFFSET,font,NATIVE_FONT_SIZE);
+ }
+ assert(kf_digits==native_art+NATIVE_FONT_OFFSET+32);
  assert(r_meta[0]==hdr.id);
 #ifndef DASHBOARD_NATIVE
  r_signals=native_art+NATIVE_BASE+NATIVE_BOOT;
@@ -54,6 +61,17 @@ static int native_capture(const char *path){
   refresh(1);
   assert(fwrite(page[1].buf,1,259200,file)==259200);
  }
+#ifdef DASHBOARD_NATIVE
+ char clean[1024];assert(strlen(path)+7<sizeof clean);
+ snprintf(clean,sizeof clean,"%s.clean",path);
+ FILE *empty=fopen(clean,"wb");assert(empty);
+ omit_speed=true;
+ for(int n=0;n<3;n++){
+  speed=n==0?0:n==1?68:138;
+  refresh(1);assert(fwrite(page[1].buf,1,259200,empty)==259200);
+ }
+ omit_speed=false;speed=0;fclose(empty);
+#endif
  for(int i=1;i<5;i++){
   wheel(1);assert(current==sf_order[i]);refresh(current);
   assert(fwrite(page[current].buf,1,259200,file)==259200);

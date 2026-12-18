@@ -1,6 +1,6 @@
 """Export captured firmware framebuffers as browser previews and bundle the local workshop."""
 from pathlib import Path
-import json,sys,shutil
+import json,sys,shutil,base64,hashlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw
 
@@ -24,6 +24,20 @@ def render(row):
         return image
     for n,i in enumerate([2,32,33,34,35,0,3]):
         screen(i).save(directory/f'{k}-{n}.webp',quality=93,method=2)
+    if row['id']:
+        package=(out/f'{k}.bktheme').read_bytes()
+        if len(package)!=row['size'] or hashlib.sha256(package[64:]).hexdigest()!=row['sha256']:
+            raise ValueError(k)
+        meta=json.loads((HERE.parents[2]/'doc/round66/assets'/str(row['id'])/'theme.json').read_text('utf8'))
+        info={name:meta[name] for name in ('speed','light','accent','hot')}
+        # Local file pages cannot fetch binaries. Load only the active editor's package.
+        info['package']=base64.b64encode(package).decode('ascii')
+        (directory/f'{k}-font.js').write_text('fontReady('+k.lstrip('0')+','+json.dumps(info)+')',encoding='utf8')
+        frames=(out/'frames'/(k+'.raw.clean')).read_bytes()
+        if len(frames)!=3*size:raise ValueError(k)
+        for i in range(3):
+            screen(i).save(directory/f'{k}-blank{i}.webp',quality=94,method=2)
+        frames=(out/'frames'/(k+'.raw')).read_bytes()
     movie=directory/f'{k}.webp'
     if row['id']==1:
         shutil.copyfile(HERE.parents[2]/'doc/starry-five/firmware/scene21.webp',movie)
@@ -42,5 +56,6 @@ for f in sorted((doc/'showcase/themes/gallery').glob('*.png')):
     shutil.copyfile(f.with_suffix('.webp'),directory/f'{k:03}-0.webp')
     catalog.append(dict(id=k,name=names[str(k)],design=True))
 if len(catalog)!=108:raise ValueError('Incomplete gallery')
-(out/'index.html').write_text((HERE/'theme.html').read_text('utf8').replace('/*CATALOG*/[]',json.dumps(catalog,ensure_ascii=False)),encoding='utf8')
+studio=(HERE/'theme.html').read_text('utf8').replace('</html>',(HERE/'digit_editor.html').read_text('utf8')+'</html>')
+(out/'index.html').write_text(studio.replace('/*CATALOG*/[]',json.dumps(catalog,ensure_ascii=False)),encoding='utf8')
 print(len(catalog),'sets exported')

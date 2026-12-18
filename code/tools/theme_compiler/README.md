@@ -1,6 +1,6 @@
 # 多主题 TAP1 背景编译入口
 
-**完整主题工坊**　按[构建与分区说明](../../../doc/theme-wifi/native.md)生成工坊后，打开 build/native/index.html。原画、字体、指针和动画按主题配套，69 套可导出，39 套仅预览。
+**完整主题工坊**　按[构建与分区说明](../../../doc/theme-wifi/native.md)生成工坊后，打开 build/native/index.html。原画、字体、指针和动画按主题配套，69 套可导出，39 套仅预览。按 F 可生成本主题的速度数字，调整渐变和描边，导出 PNG 或带独立数字图的完整包。
 
 **旧版轻量主题编辑和手机上传**　下载或在本地打开 [background.html](background.html)，可裁切图片、调节亮度、导出静态主题和预览轻量动画。用 [wifi_pack.py](wifi_pack.py) 从现有 TAP1 动画生成可上传的轻量包。详见[单槽预算、构建与黑白恢复界面](../../../doc/theme-wifi/README.md)。
 

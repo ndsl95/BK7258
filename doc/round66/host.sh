@@ -68,6 +68,10 @@ if [[ ${1:-} == --native ]]; then
     sed -i '/^gcc /s/gcc /gcc -DDASHBOARD_NATIVE -DNATIVE_CAPTURE /; /^gcc /s/-lm -o/-lm -lcrypto -o/; /^mkdir -p board/,$d' "$work/doc/test/render.sh"
     bash "$work/doc/test/render.sh"
     dest="$root/build/native/frames"
+    if [[ $# == 3 ]]; then
+        "$work/render-kf" "$2" "$3"
+        exit 0
+    fi
     "$work/render-kf" basic "$dest/basic.raw"
     for package in "$root"/build/native/*.bktheme; do
         "$work/render-kf" "$package" "$dest/$(basename "$package" .bktheme).raw"
