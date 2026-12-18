@@ -960,7 +960,7 @@ static void ant_scan_cmd(char *out, int out_len, int argc, char **argv)
 static const struct cli_command qspi_probe_commands[] = {
 #ifdef THEME_BENCH
     {"bg_hz","bg_hz [30|36|40|45|60]",bg_hz_cmd},
-    {"tap","tap [1-12|15|17-21] (9 round, 19 uncapped round)",tap_cmd},
+    {"tap","tap [1-12|15|17-26|32-36] (9 CPU2, 25 parallel moon, 35 uncapped moon)",tap_cmd},
 #endif
     {"dash_frames", "dash_frames", dashboard_frames_cmd},
 #ifdef DASHBOARD_PCB1_2

@@ -35,6 +35,12 @@ static void wb5e_dma2d_sync_area(void *s,void *d,unsigned w,unsigned h,unsigned 
  lv_dma2d_memcpy_last_frame((uint16_t*)s+y*w+x,(uint16_t*)d+y*w+x,dx,dy,0,0);
 }
 ''' + copy + r'''
+static void paint(void *target,void *ctx){
+ unsigned rows=*(unsigned *)ctx;
+ assert(target==dst&&in&&out==dst+rows*360);
+ assert(!memcmp(dst+80*360,src+80*360,(rows-80)*720));
+ dst[rows*360-1]=0;
+}
 int main(void){
  for(int i=0;i<360*360;i++)src[i]=1+i%65534;
  for(int split=0;split<=1;split++)for(int crop=0;crop<=1;crop++)for(int early=0;early<=2;early++){
@@ -53,6 +59,12 @@ int main(void){
    int dx=x-180,dy=y-180,i=360*y+x;
    if(!crop||early==1||dx*dx+dy*dy<=183*183)assert(src[i]==dst[i]);
   }
+ }
+ for(unsigned rows=140;rows<=168;rows+=28){
+  memset(dst,0,sizeof(dst));
+  tap_copy_round(src,rows,paint,&rows);
+  assert(!in&&!dst[rows*360-1]);
+  assert(!memcmp(dst+rows*360,src+rows*360,720*(280-rows)));
  }
  puts("PASS DMA copy, stale generation, tail fence and round display coverage");
 }

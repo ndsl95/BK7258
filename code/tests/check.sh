@@ -31,6 +31,13 @@ for batch in matrix round; do
 done
 test "$(wc -l < "$tmp/matrix.csv")" -eq 25
 test "$(wc -l < "$tmp/round.csv")" -eq 13
+for batch in capped free highway city; do
+    python3 code/tests/ride_bench.py "doc/performance/starry-night/data/scene21-cores-$batch.txt" --parts > "$tmp/cores-$batch.csv"
+done
+test "$(wc -l < "$tmp/cores-capped.csv")" -eq 13
+test "$(wc -l < "$tmp/cores-free.csv")" -eq 13
+test "$(wc -l < "$tmp/cores-highway.csv")" -eq 25
+test "$(wc -l < "$tmp/cores-city.csv")" -eq 5
 cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/cp code/tests/ride_sim.c -o "$tmp/ride"
 "$tmp/ride"
 

@@ -4,7 +4,7 @@ import re
 import time
 from pathlib import Path
 
-KEEP = re.compile(rb'(?:SKY_PREF |SKY_TIME |INTERNAL |OPTIONS |PART_BG |PART_FG |TIMING |RIDE_(?:CPU|TX|POWER|STATS) |BG_RATE |TAP_STATUS |TAP_RESULT |TAP_DONE |DUAL cpu=|CADENCE |LATENCY |INPUT_IRQ |TRACE matched=|CACHE direct=|KF_PSRAM )[\w= ./,\-]+')
+KEEP = re.compile(rb'(?:SKY_PREF |SKY_TIME |INTERNAL |OPTIONS |PART_BG |PART_FG |TIMING |SPRITES |RIDE_(?:CPU|TX|POWER|STATS) |BG_RATE |TAP_STATUS |TAP_RESULT |TAP_DONE |DUAL cpu=|CADENCE |LATENCY |INPUT_IRQ |TRACE matched=|CACHE direct=|KF_PSRAM )[\w= ./,\-]+')
 BAD = re.compile(rb'FIRST_HOME_FRAME|TAP_ABORT|Assert at:|heartbeat timeout|data abort|overflow(?!s=0\b)', re.I)
 
 
@@ -27,7 +27,10 @@ def collect(port, log, hz, masks=None, modes=(1,2,0), tap=None, offset=0):
             raise RuntimeError('no confirmation for '+command)
         status = cmd('ap_cmd tap',rb'TAP_STATUS ready=1 stage=\d+ live=1 test=0')
         if tap is None:
-            tap = 9 if b'COPY_DEFAULT tap=9' in status else 2
+            policy = re.search(rb'COPY_DEFAULT tap=(\d+)',status)
+            tap = int(policy[1]) if policy else 2
+            if tap not in (2,9,25):
+                raise RuntimeError('unknown default copy policy')
         state = cmd('ap_cmd bg_hz',rb'BG_RATE target=\d+\r')
         old = int(re.search(rb'BG_RATE target=(\d+)',state)[1])
         flags = re.search(rb'OPTIONS value=(\d+)',state)
@@ -79,13 +82,16 @@ def report(path, parts=False):
             bg,fg=read(b'PART_BG '),read(b'PART_FG ')
             opts=re.findall(rb'OPTIONS value=(\d+)',block)
             latency=read(b'INPUT_IRQ ') if b'INPUT_IRQ ' in block else {}
+            sprites=read(b'SPRITES ') if b'SPRITES ' in block else {}
             row=dict(mode=r['mode'],tap=t['mode'],flags=int(opts[-1]) if opts else -1,
                      foreground=round(values[2],3),background=round(values[3],3),
                      worker_us=d['worker_us'],**bg,**fg,late=d['late'],
                      p99_us=q['p99'],max_us=q['max'],over25=q['over25'],
                      rx=r['rx'],used=r['used'],misses=c['misses'],errors=c['errors'],
                      input_n=latency.get('n',''),input_p50_us=latency.get('p50',''),
-                     input_p95_us=latency.get('p95',''))
+                     input_p95_us=latency.get('p95',''),
+                     sprite_frames=sprites.get('n',''),sprite_us=sprites.get('avg_us',''),
+                     draw_us=t.get('draw',''),blend_hz=round(d['blended']/sec,3))
             if columns is None:
                 columns=list(row)
                 print(','.join(columns))
@@ -103,7 +109,7 @@ if __name__=='__main__':
     parser.add_argument('--hz',type=int,choices=[30,36,40,45,60],default=60)
     parser.add_argument('--masks',nargs='+',type=int,choices=range(512))
     parser.add_argument('--modes',nargs='+',type=int,choices=[0,1,2],default=[1,2,0])
-    parser.add_argument('--tap',type=int,choices=[2,5,7,8,9,10,11,12,15,17,18,19,20,21],help='copy trial, defaults to the firmware policy')
+    parser.add_argument('--tap',type=int,choices=[2,5,7,8,9,10,11,12,15,17,18,19,20,21,*range(22,27),*range(32,37)],help='copy trial, defaults to the firmware policy')
     parser.add_argument('--offset',type=float,default=0,help='seconds after ride starts before tap warmup')
     parser.add_argument('--parts',action='store_true',help='per-layer microseconds CSV')
     args=parser.parse_args()

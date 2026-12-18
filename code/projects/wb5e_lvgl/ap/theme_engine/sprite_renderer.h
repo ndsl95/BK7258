@@ -84,12 +84,14 @@ static inline void scaled_rows(uint16_t *a,int cx,int cy,int width,int first,int
  }
 }
 #endif
-static void sky_draw_buffered(uint16_t *a,uint16_t *b,float f,float phase,sprite_scratch *scratch){
+static void sky_draw_range(uint16_t *a,uint16_t *b,float f,float phase,sprite_scratch *scratch,
+                           unsigned begin,unsigned end,int worker){
+    (void)worker;
     unsigned tick=(unsigned)(phase*144+.5f)+36;
-    for(int k=0;k<SPRITE_COUNT;k++){
+    for(unsigned k=begin;k<end;k++){
         unsigned strength=k?(unsigned)(32*f+.5f):32;
 #ifdef THEME_BENCH
-        if(scratch&&k)split_bg(4+k);
+        if(worker&&k>begin)split_bg(4+k);
 #endif
         if(!strength)continue;
         int cx=spec[k].x,cy=spec[k].y,r=spec[k].r,pitch=2*r+1;
@@ -144,6 +146,9 @@ static void sky_draw_buffered(uint16_t *a,uint16_t *b,float f,float phase,sprite
             if(buffered)memcpy(a+start,line,(width*2+1)*sizeof(*line));
         }
     }
+}
+static inline void sky_draw_buffered(uint16_t *a,uint16_t *b,float f,float phase,sprite_scratch *scratch){
+    sky_draw_range(a,b,f,phase,scratch,0,SPRITE_COUNT,0);
 }
 static void sky_draw(uint16_t *a,uint16_t *b,float f,float phase){
     sky_draw_buffered(a,b,f,phase,NULL);

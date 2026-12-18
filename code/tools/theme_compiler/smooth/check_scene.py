@@ -9,6 +9,7 @@ def check():
     (DEST/'sprite_spans.inc').write_text(header(blob,offsets,[2*r+1 for _,_,r in sprites()]))
     code="""
 #include <string.h>
+#include <assert.h>
 #include <math.h>
 #include "graphics/rgb565.h"
 static inline pixel wire(pixel v){return (pixel)~__builtin_bswap16(v);}
@@ -39,11 +40,26 @@ void play(unsigned key,unsigned next,pixel *out,pixel *prev,pixel *ref,pixel *ar
  decoded.was_still=parked[id];parked[id]=decoded.still;
  decoded.history=valid[id]?histories[id]:NULL;
  compose_cached(slots[id],prev,art,base,pal,codes,list,f,t,ahead,&decoded,key,next);
- static sprite_scratch scratch;
- sky_draw_buffered(slots[id],NULL,f,o,&scratch);
+ static sprite_scratch scratch,front;
+ // Compare all ownership splits before retaining the selected worker buffer.
+ static pixel full[129600],trial[129600];
+ memcpy(full,slots[id],sizeof full);
+ sky_draw_buffered(full,NULL,f,o,&scratch);
+ unsigned cuts[]={0,1,2,SPRITE_COUNT};
+ for(unsigned i=1;i<4;i++){
+  unsigned n=cuts[i];
+  memcpy(trial,slots[id],sizeof trial);
+  sky_draw_range(trial,NULL,f,o,&scratch,n,SPRITE_COUNT,1);
+  sky_draw_range(trial,NULL,f,o,&front,0,n,0);
+  assert(!memcmp(full,trial,sizeof full));
+  for(unsigned j=0;j<n;j++)assert(spec[j].y+spec[j].r<(n==1?140:168));
+ }
+ unsigned cut=cuts[(counter/3)%4];
+ sky_draw_range(slots[id],NULL,f,o,&scratch,cut,SPRITE_COUNT,1);
  valid[id]=!prev&&!decoded.still;
  if(!prev)memcpy(histories[id],codes,sizeof histories[id]);
  memcpy(out,slots[id],sizeof slots[id]);
+ sky_draw_range(out,NULL,f,o,&front,0,cut,0);
 }
 """
     path=DEST/'scene.dll'

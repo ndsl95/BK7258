@@ -3,6 +3,8 @@ typedef struct {
  frame_buffer_t *frame;
  const uint8_t *codes,*ahead;
  unsigned still;
+ // Keep ownership and phase together across queued frames and policy changes.
+ unsigned front,overlap;
  unsigned next_key,state,repeat,issued,generation,delay_ms,key,elapsed,level,detail,blended;
 #ifdef THEME_BENCH
  unsigned cost[10],clean,kind;
@@ -97,10 +99,11 @@ static void background_task(beken_thread_arg_t arg){
                  b->wind_phase,b->ahead,&cache,b->key,b->next_key);
 #ifdef THEME_BENCH
   split_bg(4);profiling=0;b->clean=clean_us;
+  for(unsigned j=0;j<b->front;j++)part[5+j]=0;
 #endif
-  if(detail_ok)sky_draw_buffered(out,NULL,b->amount,b->t,&scratch);
+  if(detail_ok)sky_draw_range(out,NULL,b->amount,b->t,&scratch,b->front,SPRITE_COUNT,1);
 #ifdef THEME_BENCH
-  split_bg(9);
+  if(b->front<SPRITE_COUNT)split_bg(9);
   memcpy(b->cost,part,sizeof part);
   if(b->delay_ms)rtos_delay_milliseconds(b->delay_ms);
 #endif
@@ -130,11 +133,26 @@ bad:
  scene=NULL;
  BK_LOGI("kf","DUAL_ALLOC_FAIL\r\n");
 }
+// 22..26 = moon, moon + largest star, all, parallel moon, parallel all.
+enum {
+ FRONT_MOON=22, FRONT_PAIR, FRONT_ALL, OVERLAP_MOON, OVERLAP_ALL
+};
+static unsigned sprite_policy(void){
+ if(testmode>=32)return testmode-10;
+ if((unsigned)testmode>=FRONT_MOON)return testmode;
+ // Keep historical copy trials on CPU2. Ordinary and stress runs use E.
+ if(!testmode||testmode==3||testmode==4||testmode==6)return OVERLAP_MOON;
+ return 0;
+}
 static void schedule_bg(unsigned id,float f,float t){
  // Carry a clean source only for the lifetime of its own destination.
  // The LVGL lock protects all pin changes against stream eviction.
  pinned[id][2]=(back[id].repeat||back[id].still)?NULL:pinned[id][0];
  back[id].still=parked_mode();
+ unsigned policy=sprite_policy();
+ back[id].front=policy==FRONT_PAIR?2:
+    (policy==FRONT_ALL||policy==OVERLAP_ALL)?SPRITE_COUNT:policy?1:0;
+ back[id].overlap=policy==OVERLAP_MOON||policy==OVERLAP_ALL;
  back[id].generation++;
 #ifdef THEME_BENCH
  back[id].delay_ms=0;
@@ -188,13 +206,14 @@ static void reset_pipeline(void){
  discard_pair=1;credit=60;holds=recovery=0;
 }
 extern void tap_copy_scene(void *src,unsigned gen,bool split,bool crop);
-// Modes 12/15/17..21 repeat the capped trials without the home timer gate.
-static inline int free_run_home(void){return testmode>=12;}
+// Add 10 to a copy or sprite trial to bypass the home timer gate.
+static inline int free_run_home(void){return (testmode>=12&&testmode<=21)||testmode>=32;}
 enum {
  COPY_EARLY=2, COPY_SYNC=5, COPY_FRESH=7, COPY_SPLIT=8,
  COPY_ROUND=9, COPY_FRESH_SPLIT=10, COPY_FRESH_ROUND=11
 };
 static inline unsigned scene_policy(void){
+ if((unsigned)testmode>=FRONT_MOON)return COPY_ROUND;
  unsigned mode=free_run_home()?testmode-10:testmode;
  // Keep tap 2 as the historical reference. Jitter, fault injection and
  // no-interpolation trials should exercise the normal production path.
@@ -226,6 +245,21 @@ static inline void split_fg(unsigned i){
  if(measuring){unsigned t=(unsigned)bk_aon_rtc_get_us();fg_parts[i]+=t-last_hud;last_hud=t;}
 }
 #endif
+extern void tap_copy_round(void *,unsigned,void (*)(void *,void *),void *);
+#ifdef THEME_BENCH
+static unsigned sprite_us,sprite_count;
+#endif
+static void draw_front_sprites(void *dst,void *context){
+ static sprite_scratch local;
+ backdrop_t *b=context;
+#ifdef THEME_BENCH
+ unsigned start=(uint32_t)bk_aon_rtc_get_us();
+#endif
+ sky_draw_range(dst,NULL,b->amount,b->t,&local,0,b->front,0);
+#ifdef THEME_BENCH
+ if(measuring){sprite_us+=(uint32_t)bk_aon_rtc_get_us()-start;sprite_count++;}
+#endif
+}
 static void get_bg(float f,float t,pixel *target){
  (void)target;
  prefill_pending=0;
@@ -310,8 +344,16 @@ copy:;
  }
 #endif
  unsigned p=has_scene?scene_policy():0;
- tap_copy_scene(has_scene?back[index_bg].frame->frame:pool+24,has_scene?back[index_bg].generation:0,
-                p==COPY_SPLIT||p==COPY_FRESH_SPLIT,p==COPY_ROUND||p==COPY_FRESH_ROUND);
+ backdrop_t *b=back+index_bg;
+ if(has_scene&&detail_ok&&b->front&&b->overlap&&p==COPY_ROUND){
+  // All sprite pixels are above this row. Never draw over an active DMA.
+  unsigned rows=b->front==1?140:168;
+  tap_copy_round(b->frame->frame,rows,draw_front_sprites,b);
+ }else{
+  tap_copy_scene(has_scene?b->frame->frame:pool+24,has_scene?b->generation:0,
+                 p==COPY_SPLIT||p==COPY_FRESH_SPLIT,p==COPY_ROUND||p==COPY_FRESH_ROUND);
+  if(has_scene&&detail_ok&&b->front)draw_front_sprites(target,b);
+ }
  copytime+=(uint32_t)bk_aon_rtc_get_us()-start;copies++;
 }
 
