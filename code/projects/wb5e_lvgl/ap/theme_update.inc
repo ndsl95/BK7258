@@ -1,6 +1,10 @@
 // Optional AP-side service. The SDK forwards Wi-Fi operations to CPU0.
 #include "bms_spi_nor.h"
+#ifdef DASHBOARD_NATIVE
+#include "theme_engine/native_store.h"
+#else
 #include "theme_engine/theme_slots.h"
+#endif
 #include "theme_engine/theme_http.h"
 #include "theme_web.inc"
 #include <modules/wifi.h>
@@ -11,8 +15,11 @@
 
 extern bool theme_pause_reader(bool);
 extern int theme_bus_state(void);
+#ifndef DASHBOARD_NATIVE
 static wifi_bank bank;
-static bool bank_known,recovery;
+static bool bank_known;
+#endif
+static bool recovery;
 static _Atomic unsigned wifi_busy,wifi_cancel;
 static lv_obj_t *wifi_panel,*wifi_label;
 static uint32_t wifi_start;
@@ -30,6 +37,7 @@ static bool recovery_pressed(void){
     }
     return true;
 }
+#ifndef DASHBOARD_NATIVE
 static bool read_theme_bank(void){
     uint32_t capacity=0;
     if(bms_spi_nor_open(BMS_SPI_NOR_DEFAULT_CLOCK_HZ,&capacity))return false;
@@ -56,6 +64,7 @@ static bool write_theme_bank(const uint8_t *data,unsigned n){
     if(bus)theme_pause_reader(false);
     return ok;
 }
+#endif
 static void wifi_message(const char *message){
     lv_vendor_disp_lock();
     lv_label_set_text(wifi_label,message);
@@ -70,9 +79,13 @@ static int wifi_wait(int fd,int seconds,bool sending){
     struct timeval timeout={seconds,0};
     return select(fd+1,sending?NULL:&fds,sending?&fds:NULL,NULL,&timeout);
 }
+#ifdef DASHBOARD_NATIVE
+#include "native_update.inc"
+#endif
 #include "theme_engine/theme_client.inc"
 static void wifi_worker(beken_thread_arg_t arg){
     (void)arg;
+#ifndef DASHBOARD_NATIVE
     if(recovery&&!bank_known){
         read_theme_bank();
         if(!bank_known){
@@ -85,6 +98,7 @@ static void wifi_worker(beken_thread_arg_t arg){
             return;
         }
     }
+#endif
     int server=-1;
     bool started=false,done=false;
     char note[192];
@@ -113,6 +127,9 @@ static void wifi_worker(beken_thread_arg_t arg){
         if(fd<0)continue;
         done=wifi_client(fd);
         close(fd);
+#ifdef DASHBOARD_NATIVE
+        if(native_dirty)break;
+#endif
         if(done)break;
         wifi_message(note);
         rtos_delay_milliseconds(150);
@@ -127,6 +144,13 @@ cleanup:
         wifi_message("Verified\nRestarting...");
         rtos_delay_milliseconds(1800);
     }
+#ifdef DASHBOARD_NATIVE
+    if(native_dirty&&!done){
+        wifi_message("Update failed\nStarting basic UI");
+        rtos_delay_milliseconds(2200);
+        done=true;
+    }
+#endif
     if(started)bk_wifi_ap_stop();
     if(done)bk_reboot();
     lv_vendor_disp_lock();

@@ -95,9 +95,11 @@ def pack(theme, output, ap, installer=False):
             'static const uint16_t boot_colors[] = {'+numbers(boot)+'};',
             'static const uint8_t boot_pixels[] = {'+numbers(image)+'};',
             'static const uint8_t *kf_bundle;',*views,'#endif']
-    if theme == 40:
+    code.append('#if defined(DASHBOARD_NATIVE) || ROUND_THEME_ID==40')
+    if theme in (1,40):
         # Same six hand-traced lava channels as the original eight-page Fuji.
         code.append(next(line for line in fonts.splitlines() if line.startswith('static const int8_t gullies[')))
+    code.append('#endif')
     if not installer and 67 <= theme <= 78:
         # The renderer precomputes transitions from the exact RGB565 paper.
         # These stay in the associated AP image. U2 layout is unchanged.

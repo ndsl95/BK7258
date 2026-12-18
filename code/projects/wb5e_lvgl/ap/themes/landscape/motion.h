@@ -1,6 +1,6 @@
 /* Motion is painted on fresh paper, before labels. Each build has one scene.
  * All positions refer to the original hand-adjusted 360 px compositions. */
-#if ROUND_THEME_ID==32
+#if ROUND_THEME_ID==32 || defined(DASHBOARD_NATIVE)
 static void river_leaf(int x,int y,float size,float a,pixel ink){
  float dx=cosf(a)*size,dy=sinf(a)*size;
  for(int j=0;j<=20;j++){
@@ -21,7 +21,7 @@ static void river_scale(void){
   river_leaf(x,y,tip?1.15f:.94f,.38f-.76f*i/23,tip?RGB(0xcf3118):ink);
  }
 }
-static void landscape_flow(float f,float t){
+static void river_flow(float f,float t){
  float a=TAU66*t;
  // Wisps of mist in two valleys. The tree line and the sky behind the speed stay still.
  for(int k=0;k<8;k++){
@@ -65,8 +65,9 @@ static void landscape_flow(float f,float t){
   }
  }
 }
-#else
-static void landscape_flow(float f,float t){
+#endif
+#if ROUND_THEME_ID==40 || defined(DASHBOARD_NATIVE)
+static void fuji_flow(float f,float t){
  // Wind across the printed cloud bands. Taper displacement near the summit,
  // the circular frame and the diagonal snow line.
  for(int y=19;y<211;y++){

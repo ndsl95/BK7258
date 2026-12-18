@@ -20,6 +20,8 @@ project_dir="$SDK_ROOT/projects/$PROJ"
 # incremental builds remain valid and local SDK-only files are preserved.
 dual=${BK7258_DUAL_PLAYER:-0}
 web=${BK7258_THEME_HTTP:-0}
+native=${BK7258_THEME_NATIVE:-0}
+if [[ "$native" == 1 ]]; then web=1; elif [[ "$native" != 0 ]]; then exit 1; fi
 if [[ "$web" != 0 && ( "$web" != 1 || "$dual" != 1 ) ]]; then
     echo "BK7258_THEME_HTTP=1 requires the 16 MiB 001 dual player"; exit 1
 fi
@@ -126,7 +128,11 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
         fi
         if [[ "$web" == 1 ]]; then
             echo 'set(dashboard_theme_http ON)' >> "$project_dir/ap/pcb1_2.cmake"
-            python3 "$TASK_ROOT/code/tools/theme_compiler/web.py" "$project_dir/ap/theme_web.inc"
+            if [[ "$native" == 1 ]]; then
+                echo 'set(dashboard_native ON)' >> "$project_dir/ap/pcb1_2.cmake"
+                python3 "$TASK_ROOT/code/tools/theme_compiler/native_pack.py" --sdk "$project_dir/ap"
+            fi
+            BK7258_THEME_NATIVE="$native" python3 "$TASK_ROOT/code/tools/theme_compiler/web.py" "$project_dir/ap/theme_web.inc"
         fi
         # The SDK default GPIO table omits QSPI1 IO1. Use the known PCB1_2 screen-test mapping.
         gpio_config="$project_dir/ap/config/bk7258_ap/usr_gpio_cfg.h"
@@ -205,15 +211,20 @@ fi
 echo ">>> building PROJECT=$PROJ"
 make bk7258 PROJECT=$PROJ
 if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
-    python3 - "$PROJ" "$nor_image" "${psram_mib:-}" <<'PY'
+    python3 - "$PROJ" "$nor_image" "${psram_mib:-}" "$native" "$TASK_ROOT" <<'PY'
 from pathlib import Path
 import re
 import sys
-project, filename, mib = sys.argv[1:]
+project, filename, mib, native, root_dir = sys.argv[1:]
 image = Path(filename).read_bytes()
 elf = Path("build/bk7258", project, "bk7258_ap/app.elf").read_bytes()
 installer = project == "bk7258_bms_nor_install"
-if image[:32] not in elf or elf.count(image) != int(installer):
+if native=="1":
+    import json
+    catalog=json.loads((Path(root_dir)/"code/tools/theme_compiler/native_catalog.json").read_text())
+    if any(bytes.fromhex(row["sha256"]) not in elf for row in catalog) or image in elf:
+        sys.exit("Missing native catalog or embedded installer, refusing export")
+elif image[:32] not in elf or elf.count(image) != int(installer):
     sys.exit("Kaifeng U2 image and linked firmware disagree, refusing export")
 if not installer:
     # Both cores must move together. Check actual linker maps, including
@@ -244,6 +255,11 @@ if [[ "$source_proj" == wb5e_lvgl && ( "${BK7258_THEME:-}" == kaifeng_nor || "${
     symbols=$(nm "$ap_build/app.elf")
     required=kf_art
     if [[ "$BK7258_THEME" == kaifeng_nor ]]; then required=kf_boot_read; fi
+    if [[ "$native" == 1 ]]; then
+        grep -q ' native_boot$' <<< "$symbols" || { echo "Missing native loader"; exit 1; }
+    elif grep -q ' native_boot$' <<< "$symbols"; then
+        echo "Native loader leaked into a legacy build"; exit 1
+    fi
     if [[ "$web" == 1 ]]; then
         grep -q ' theme_wifi_request$' <<< "$symbols" || { echo "Missing theme HTTP service"; exit 1; }
     elif grep -q ' theme_wifi_request$' <<< "$symbols"; then

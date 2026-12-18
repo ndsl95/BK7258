@@ -34,7 +34,7 @@ static void stroke(int x,int y,int u,int v,int w,pixel c){}
 #include "themes/landscape/motion.h"
 void draw(pixel *img,pixel *base,float f,float t){
     dst=img;paper=base;
-    if(f>0)landscape_flow(f,t);
+    if(f>0)river_flow(f,t);
 }
 '''
     dll = out/'river.dll'

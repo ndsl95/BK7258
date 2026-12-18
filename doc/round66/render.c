@@ -79,6 +79,9 @@ static void capture_attitude(void){
 #ifdef DASHBOARD_STARRY_FIVE
 #include "host.h"
 #endif
+#ifdef NATIVE_CAPTURE
+#include "native_capture.h"
+#endif
 int main(int argc,char **argv){
  lv_init();
  lv_display_t *d=lv_display_create(360,360);
@@ -86,6 +89,12 @@ int main(int argc,char **argv){
  lv_display_set_buffers(d,pixels,NULL,sizeof pixels,LV_DISPLAY_RENDER_MODE_FULL);
  lv_display_set_flush_cb(d,flush);
 
+#ifdef NATIVE_CAPTURE
+ native_import(argv[1]);
+ for(int y=0;y<360;y++)for(int x=0;x<360;x++)bg[y*360+x]=r_page_colors[r_page[y*2/3*240+x*2/3]];
+ const int theme=r_meta[ID66];
+ bool bike=theme>=67&&theme<=78;
+#else
  if(argc==1)test_nor();
  else{
   FILE *f=fopen(argv[1],"rb");assert(f);
@@ -133,6 +142,7 @@ int main(int argc,char **argv){
   assert(table&&fread(table,1,bytes,file)==bytes);fclose(file);
   r_bar=table;r_bar_words=bytes/2;
  }
+#endif
  lv_obj_t *s=lv_screen_active();
  hyperx_speedometer_create(s);
  bms_bluetooth_home_icon_create(s);
@@ -147,6 +157,9 @@ int main(int argc,char **argv){
  hyperx_speedometer_set_power(true,1053,true,184);
 
  motor=m;elapsed=0;
+#ifdef NATIVE_CAPTURE
+ return native_capture(argv[2]);
+#endif
 #ifdef DASHBOARD_STARRY_FIVE
  return test_starry();
 #endif

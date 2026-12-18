@@ -60,6 +60,28 @@ sed -i '/^trap/d' "$work/doc/test/render.sh"
 export ROUND_WORK=$work
 export ROUND_MOTION_SOURCE=1
 export ROUND_ART_DIR="$root/doc/round66/assets"
+if [[ ${1:-} == --native ]]; then
+    [[ ${ROUND_HOST_ID:-} == 1 && -z ${SCENE21_PREVIEW:-} ]] || exit 1
+    mkdir -p "$root/build/native/frames"
+    cp native_capture.h "$work/doc/test/"
+    python3 "$root/code/tools/theme_compiler/native_pack.py" --sdk "$work/doc/test"
+    sed -i '/^gcc /s/gcc /gcc -DDASHBOARD_NATIVE -DNATIVE_CAPTURE /; /^gcc /s/-lm -o/-lm -lcrypto -o/; /^mkdir -p board/,$d' "$work/doc/test/render.sh"
+    bash "$work/doc/test/render.sh"
+    dest="$root/build/native/frames"
+    "$work/render-kf" basic "$dest/basic.raw"
+    for package in "$root"/build/native/*.bktheme; do
+        "$work/render-kf" "$package" "$dest/$(basename "$package" .bktheme).raw"
+    done
+    sed -n '/^gcc /p' "$work/doc/test/render.sh" | sed 's/-DDASHBOARD_NATIVE //g' > "$work/link.sh"
+    for theme in 32 40; do
+        python3 "$root/code/scripts/pack_round66.py" "$theme" "$work/image.bin" "$work/doc/test" --installer
+        (cd "$work/doc/test"; wd=$work; ap="$root/code/projects/wb5e_lvgl/ap"; source "$work/link.sh")
+        "$work/render-kf" "$root/build/native/0$theme.bktheme" "$work/reference.raw"
+        cmp "$work/reference.raw" "$dest/0$theme.raw"
+        echo "PASS $theme matched all 36 reference frames"
+    done
+    exit 0
+fi
 bash "$work/doc/test/render.sh"
 if [[ ${1:-} == --check || -n "${SCENE21_PREVIEW:-}" ]]; then exit 0; fi
 if [[ $round_pages == 5 ]]; then

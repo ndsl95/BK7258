@@ -1,0 +1,46 @@
+"""Export captured firmware framebuffers as browser previews and bundle the local workshop."""
+from pathlib import Path
+import json,sys,shutil
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image, ImageDraw
+
+HERE=Path(__file__).parent.resolve()
+out=Path(sys.argv[1])
+directory=out/'preview'
+directory.mkdir(exist_ok=True)
+catalog=json.loads((out/'catalog.json').read_text('utf8'))
+if catalog!=json.loads((HERE/'native_catalog.json').read_text('utf8')):
+    raise ValueError("Preview catalog differs from firmware")
+mask=Image.new('L',(360,360))
+ImageDraw.Draw(mask).ellipse((0,0,359,359),fill=255)
+def render(row):
+    k=f"{row['id']:03}"
+    frames=(out/'frames'/('basic.raw' if k=='000' else k+'.raw')).read_bytes()
+    size=259200
+    if len(frames)!=36*size:raise ValueError(k)
+    def screen(i):
+        image=Image.frombytes('RGB',(360,360),frames[i*size:(i+1)*size],'raw','BGR;16')
+        image.putalpha(mask)
+        return image
+    for n,i in enumerate([2,32,33,34,35,0,3]):
+        screen(i).save(directory/f'{k}-{n}.webp',quality=93,method=2)
+    movie=directory/f'{k}.webp'
+    if row['id']==1:
+        shutil.copyfile(HERE.parents[2]/'doc/starry-five/firmware/scene21.webp',movie)
+    else:
+        burst=[screen(i) for i in range(4,28)]
+        burst[0].save(movie,save_all=True,append_images=burst[1:],quality=88,method=1,loop=0,duration=120)
+with ThreadPoolExecutor(5) as executor:
+    list(executor.map(render,catalog+[dict(id=0)]))
+# Preserve the 39 historical animation studies as previews only.
+doc=HERE.parents[2]/'doc'
+names=json.loads((doc/'bk7258-free-dials-20261214/names.js').read_text('utf8').split('=',1)[1])
+for f in sorted((doc/'showcase/themes/gallery').glob('*.png')):
+    k=int(f.stem)
+    if any(row['id']==k for row in catalog):continue
+    shutil.copyfile(f,directory/f'{k:03}.png')
+    shutil.copyfile(f.with_suffix('.webp'),directory/f'{k:03}-0.webp')
+    catalog.append(dict(id=k,name=names[str(k)],design=True))
+if len(catalog)!=108:raise ValueError('Incomplete gallery')
+(out/'index.html').write_text((HERE/'theme.html').read_text('utf8').replace('/*CATALOG*/[]',json.dumps(catalog,ensure_ascii=False)),encoding='utf8')
+print(len(catalog),'sets exported')

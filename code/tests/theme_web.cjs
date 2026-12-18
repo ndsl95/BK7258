@@ -1,6 +1,6 @@
 // Exercise the offline and embedded browser codec without a device or DOM.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync(__dirname+'/../tools/theme_compiler/theme.html','utf8');
+const html=fs.readFileSync(__dirname+'/../tools/theme_compiler/background.html','utf8');
 const ctx={getImageData:()=>({data:new Uint8ClampedArray(360*360*4)}),createImageData:()=>({data:new Uint8ClampedArray(360*360*4)}),putImageData(){}};
 const dom=new Map();
 function querySelector(id){

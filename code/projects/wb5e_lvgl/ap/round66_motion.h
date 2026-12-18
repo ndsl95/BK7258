@@ -76,13 +76,15 @@ static void scale_trail(int id,float f){
 #if defined(KF_HOST) || ROUND_THEME_ID==1
 #include "themes/001-starry-night/motion.h"
 #endif
-#if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
+#if ROUND_THEME_ID==32 || ROUND_THEME_ID==40 || defined(DASHBOARD_NATIVE)
 #include "themes/landscape/motion.h"
 #endif
 static void atmosphere(void){
-#if ROUND_THEME_ID==32 || ROUND_THEME_ID==40
- if(speed>0)landscape_flow(clamp01((float)speed/vent_speed()),phase);
- return;
+#if ROUND_THEME_ID==32 || defined(DASHBOARD_NATIVE)
+ if(ROUND_ACTIVE_ID==32){if(speed>0)river_flow(clamp01((float)speed/vent_speed()),phase);return;}
+#endif
+#if ROUND_THEME_ID==40 || defined(DASHBOARD_NATIVE)
+ if(ROUND_ACTIVE_ID==40){if(speed>0)fuji_flow(clamp01((float)speed/vent_speed()),phase);return;}
 #endif
 #if defined(KF_HOST) || ROUND_THEME_ID==1
  if(ROUND_ACTIVE_ID==1){

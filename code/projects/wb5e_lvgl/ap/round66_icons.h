@@ -128,11 +128,11 @@ static void pilot_device(int x,int y,int fd){
  * Right arrows mirror the same artwork, including the antialiased edges. */
 enum { SIG_TURN, SIG_LOW, SIG_HIGH, SIG_FD, SIG_ANT, SIG_OFF, SIG_ON, SIG_RETRY };
 enum { SIGNAL_BYTES=4+3*(23*21+2*25*23+33*33+33*27+3*19*19) };
-#ifdef KF_HOST
+#if defined(KF_HOST) && !defined(DASHBOARD_NATIVE)
 static const uint8_t *r_signals;
 #elif ROUND_THEME_ID==47 || ROUND_THEME_ID==72 || ROUND_THEME_ID==79 || ROUND_THEME_ID==85
 static const uint8_t *const r_signals=0;
-#else
+#elif !defined(DASHBOARD_NATIVE)
 _Static_assert(sizeof r_signals==SIGNAL_BYTES,"Round signal asset size");
 #endif
 static void draw_signal(int x,int y,int index,bool mirror){

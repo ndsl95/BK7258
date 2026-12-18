@@ -3,9 +3,9 @@
  * Rotation uses the vector from the dial centre, never the direction of
  * acceleration. Upright silhouettes stay legible on either side of a dial. */
 enum { POINTER_BYTES=2+3*(50*50+9*9) };
-#ifdef KF_HOST
+#if defined(KF_HOST) && !defined(DASHBOARD_NATIVE)
 static const uint8_t *r_pointer;
-#elif defined(ROUND_POINTER)
+#elif defined(ROUND_POINTER) && !defined(DASHBOARD_NATIVE)
 _Static_assert(sizeof r_pointer==POINTER_BYTES,"Pointer asset size");
 #endif
 

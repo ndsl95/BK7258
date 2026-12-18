@@ -568,7 +568,11 @@ static void dashboard_present(lv_timer_t *timer)
 #ifdef DASHBOARD_DUAL_PLAYER
         extern void tap_start(void);
 #ifdef DASHBOARD_THEME_HTTP
+#ifdef DASHBOARD_NATIVE
+        if(native_id==1)
+#else
         if(!theme_ready())
+#endif
 #endif
         tap_start();
 #endif
@@ -640,7 +644,11 @@ static void dashboard_present(lv_timer_t *timer)
     if (battery_bound || motor_bound) {
         boot_decided = true;
         if (auto_demo && dashboard_model_scenario(0)) auto_demo = false;
-    } else if (!boot_decided && seen_ant && seen_fd && !dashboard_home_paused &&
+    } else if (
+#ifdef DASHBOARD_NATIVE
+               native_id&&
+#endif
+               !boot_decided && seen_ant && seen_fd && !dashboard_home_paused &&
                !hyperx_speedometer_starting()) {
         boot_decided = auto_demo = dashboard_model_boot_demo();
     }
@@ -1060,7 +1068,12 @@ static void wb5e_start(void)
     lcd_backlight_on();
     LOGI("KF_SPLASH sent=%u\r\n", (unsigned)display_frames_sent());
 #ifdef DASHBOARD_THEME_HTTP
+#ifdef DASHBOARD_NATIVE
+    native_boot();
+    if(!kf_boot_read()){safe_start();return;}
+#else
     if (!read_theme_bank()||!kf_boot_read()){safe_start();return;}
+#endif
 #else
     if (!kf_boot_read()) return;
 #endif
