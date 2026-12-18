@@ -38,8 +38,14 @@ static void star_pref_update(void){
  if(last!=v){last=v;pref_dirty=true;}
 }
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+#ifdef DASHBOARD_THEME_HTTP
+extern void theme_wifi_request(void);
+enum { DISPLAY_BACK=5 };
+static int display_row(int i){return 89+i*41;}
+#else
 enum { DISPLAY_BACK=4 };
 static int display_row(int i){return i==4?299:96+i*49;}
+#endif
 #else
 enum { DISPLAY_BACK=3 };
 static int display_row(int i){return i==3?288:107+i*59;}
@@ -137,6 +143,9 @@ static void sf_settings(void){
   gold(180,98,24,SF_NAME);
   const char *keys[]={"主控","屏幕","姿态传感器","主题存储"};
   const char *vals[]={"BK7258","360 x 360","SC7A20","8 MiB U2"};
+#ifdef DASHBOARD_DUAL_PLAYER
+  vals[3]="16 MiB U2";
+#endif
   for(int i=0;i<4;i++){gold(111,147+36*i,17,keys[i]);light(243,147+36*i,18,vals[i]);}
   light(180,310,17,"返回");return;
  }
@@ -159,6 +168,9 @@ static void sf_settings(void){
   sf_item(120,y,"天空笔触",f==3);
   text(250,y,17,MINT,INK,sky_enabled()?"开启":"关闭");
   const char *note=sf_save(sky_save_state());if(note)gold(246,y+20,14,note);
+#endif
+#ifdef DASHBOARD_THEME_HTTP
+  sf_item(180,display_row(4),"WiFi",f==4);
 #endif
   sf_item(180,display_row(DISPLAY_BACK),"返回",f==DISPLAY_BACK);return;
  }
@@ -403,6 +415,9 @@ static unsigned sf_menu_input(int step,int x,int y){
   if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
   if(f==3){sky_choose(!sky_enabled());dirty=true;}
+#endif
+#ifdef DASHBOARD_THEME_HTTP
+  if(f==4)theme_wifi_request();
 #endif
   if(f==DISPLAY_BACK)sf_view_set(SF_ROOT,0);
  }else if(v==SF_READING){

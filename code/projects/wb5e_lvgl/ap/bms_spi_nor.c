@@ -174,13 +174,18 @@ bk_err_t bms_spi_nor_read(uint32_t address, void *data, size_t size)
     return transfer(command, sizeof(command), NULL, data, size);
 }
 
-#ifndef DASHBOARD_BMS_NOR
+#if !defined(DASHBOARD_BMS_NOR) || defined(DASHBOARD_THEME_HTTP)
 /* Installer only. Never erase font, binding or unrelated sectors. */
 bk_err_t bms_spi_nor_erase_image_sector(uint32_t address)
 {
+#ifdef DASHBOARD_THEME_HTTP
+    if (nor_capacity!=0x1000000 || address<0xf00000 || address>=nor_capacity || (address&4095u))
+        return BK_ERR_PARAM;
+#else
     if ((address & 4095u) || address >= nor_capacity ||
         !((address >= 0x600000 && address < 0x685000) ||
           (address >= 0x700000 && address < 0x720000))) return BK_ERR_PARAM;
+#endif
     const uint8_t enable = NOR_WRITE_ENABLE;
     uint8_t status;
     BK_RETURN_ON_ERR(transfer(&enable, 1, NULL, NULL, 0));
@@ -200,6 +205,9 @@ bk_err_t bms_spi_nor_erase_image_sector(uint32_t address)
 
 bk_err_t bms_spi_nor_program_page(uint32_t address, const void *data, size_t size)
 {
+#ifdef DASHBOARD_THEME_HTTP
+    if(nor_capacity!=0x1000000 || address<0xf00000)return BK_ERR_PARAM;
+#endif
     const size_t page_remaining = BMS_SPI_NOR_PAGE_SIZE - address % BMS_SPI_NOR_PAGE_SIZE;
     if (!data || !size || size > page_remaining || address >= nor_capacity ||
         size > nor_capacity - address) return BK_ERR_PARAM;

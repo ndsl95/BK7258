@@ -19,6 +19,10 @@ project_dir="$SDK_ROOT/projects/$PROJ"
 # The source under code/ is authoritative. Only replace changed files so
 # incremental builds remain valid and local SDK-only files are preserved.
 dual=${BK7258_DUAL_PLAYER:-0}
+web=${BK7258_THEME_HTTP:-0}
+if [[ "$web" != 0 && ( "$web" != 1 || "$dual" != 1 ) ]]; then
+    echo "BK7258_THEME_HTTP=1 requires the 16 MiB 001 dual player"; exit 1
+fi
 if [[ "$dual" == 1 ]]; then
     [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "${BK7258_THEME:-}" == kaifeng_nor && "${BK7258_ROUND_ID:-}" == 1 && "${BK7258_PSRAM_MIB:-16}" == 16 ]] || { echo "Dual player requires 001 NOR with 16 MiB"; exit 1; }
     mkdir -p "$project_dir/ap/theme_engine"
@@ -119,6 +123,10 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
         printf 'set(dashboard_pcb1_2 ON)\n' > "$project_dir/ap/pcb1_2.cmake"
         if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
             printf 'set(dashboard_bms_nor ON)\n' >> "$project_dir/ap/pcb1_2.cmake"
+        fi
+        if [[ "$web" == 1 ]]; then
+            echo 'set(dashboard_theme_http ON)' >> "$project_dir/ap/pcb1_2.cmake"
+            python3 "$TASK_ROOT/code/tools/theme_compiler/web.py" "$project_dir/ap/theme_web.inc"
         fi
         # The SDK default GPIO table omits QSPI1 IO1. Use the known PCB1_2 screen-test mapping.
         gpio_config="$project_dir/ap/config/bk7258_ap/usr_gpio_cfg.h"
@@ -236,6 +244,11 @@ if [[ "$source_proj" == wb5e_lvgl && ( "${BK7258_THEME:-}" == kaifeng_nor || "${
     symbols=$(nm "$ap_build/app.elf")
     required=kf_art
     if [[ "$BK7258_THEME" == kaifeng_nor ]]; then required=kf_boot_read; fi
+    if [[ "$web" == 1 ]]; then
+        grep -q ' theme_wifi_request$' <<< "$symbols" || { echo "Missing theme HTTP service"; exit 1; }
+    elif grep -q ' theme_wifi_request$' <<< "$symbols"; then
+        echo "Unexpected HTTP service in standard build"; exit 1
+    fi
     device=bms_ble_offline.c.obj
     if [[ "$links" == ON ]]; then device=bms_ble.c.obj; fi
     if ! grep -q " $required$" <<< "$symbols" || ! grep -Fxq "$device" <<< "$objects" ||

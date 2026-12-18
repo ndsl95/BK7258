@@ -22,8 +22,7 @@ static uint32_t crc32(const uint8_t *data,size_t size){
 
 bool theme_ready(void){return clip.parked!=NULL;}
 
-bool theme_mount(const void *blob,size_t bytes){
-    memset(&clip,0,sizeof clip);
+static bool parse_theme(const void *blob,size_t bytes,bool mount){
     const uint8_t *p=blob;
     if(!p || ((uintptr_t)p&1) || bytes<HEADER || memcmp(p,"TAP1",4))return false;
     uint16_t dims[2],counts[4];
@@ -38,12 +37,21 @@ bool theme_mount(const void *blob,size_t bytes){
     if(bytes!=HEADER+2*PIXELS+n*(34+2*frames) || crc32(p+HEADER,bytes-HEADER)!=checksum)return false;
     const uint16_t *parked=(const uint16_t *)(p+HEADER),*ids=parked+PIXELS;
     for(unsigned i=0;i<n;i++)if(ids[i]>=HALF*HALF || (i && ids[i]<=ids[i-1]))return false;
+    if(!mount)return true;
     clip.ids=ids;clip.palette=ids+n;
     clip.codes=(const uint8_t *)(clip.palette+n*16);
     clip.tiles=n;clip.frames=frames;
     for(int i=0;i<4;i++)clip.counts[i]=counts[i];
     clip.parked=parked;
     return true;
+}
+
+bool theme_validate(const void *blob,size_t bytes){
+    return parse_theme(blob,bytes,false);
+}
+bool theme_mount(const void *blob,size_t bytes){
+    memset(&clip,0,sizeof clip);
+    return parse_theme(blob,bytes,true);
 }
 
 // Copy only gaps between animated blocks. No full background copy before decoding.

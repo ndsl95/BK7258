@@ -1,6 +1,27 @@
 // Start internal flash on CPU2 while CPU1 reads the splash bundle from U2.
 // Only the loader joins this task. Never open U2 twice.
 static int async_read;
+#ifdef DASHBOARD_THEME_HTTP
+static int bus_failed,pause_read,read_idle;
+// Yield the SPI bus between spans, without holding the LCD submission lock.
+bool theme_pause_reader(bool pause){
+ __atomic_store_n(&pause_read,pause,__ATOMIC_RELEASE);
+ if(!pause)return true;
+ for(int i=0;i<400;i++){
+  if(__atomic_load_n(&read_idle,__ATOMIC_ACQUIRE))return true;
+  rtos_delay_milliseconds(10);
+ }
+ __atomic_store_n(&pause_read,0,__ATOMIC_RELEASE);
+ return false;
+}
+int theme_bus_state(void){
+ if(__atomic_load_n(&tap_loaded,__ATOMIC_ACQUIRE))return 1;
+ return __atomic_load_n(&bus_failed,__ATOMIC_ACQUIRE)?0:-1;
+}
+#define THEME_BUS_FAILED() __atomic_store_n(&bus_failed,1,__ATOMIC_RELEASE)
+#else
+#define THEME_BUS_FAILED() ((void)0)
+#endif
 static void start_local(void){
  init_crc();
  if(rtos_init_semaphore(&local_ready,1)==BK_OK){
@@ -45,6 +66,13 @@ static void tap_task(beken_thread_arg_t arg){
  BK_LOGI("kf","TAP_READY bytes=%u retries=%u ms=%u sent=%u\r\n",HEADER_BYTES+4*STRIDE_BYTES,retries,(unsigned)(rtos_get_time()-t),tap_sent()-initial);
  unsigned cursor=0,fill=0,announced=0;
  for(;;){
+#ifdef DASHBOARD_THEME_HTTP
+  if(__atomic_load_n(&pause_read,__ATOMIC_ACQUIRE)){
+   __atomic_store_n(&read_idle,1,__ATOMIC_RELEASE);
+   while(__atomic_load_n(&pause_read,__ATOMIC_ACQUIRE))rtos_delay_milliseconds(10);
+   __atomic_store_n(&read_idle,0,__ATOMIC_RELEASE);
+  }
+#endif
   if(scan_active()){rtos_delay_milliseconds(10);continue;}
   unsigned q=__atomic_load_n(&requested,__ATOMIC_ACQUIRE);
   unsigned l=(q>>16)&3,ph=q&65535,near=(q>>18)&7;
@@ -100,14 +128,15 @@ static void tap_task(beken_thread_arg_t arg){
 fail:
  drop_local();
  if(opened)bms_spi_nor_close();
+ THEME_BUS_FAILED();
  if(store)frame_buffer_display_free(store);
  BK_LOGI("kf","TAP_LOAD_FAIL retries=%u\r\n",retries);
  rtos_delete_thread(NULL);
 }
 void tap_start(void){
- if(rtos_init_mutex(&tap_guard)!=BK_OK){drop_local();return;}
+ if(rtos_init_mutex(&tap_guard)!=BK_OK){drop_local();THEME_BUS_FAILED();return;}
  if(rtos_core0_create_thread(NULL,CONFIG_LVGL_TASK_PRIORITY-1,"tap_load",tap_task,4608,NULL)!=BK_OK){
-  rtos_deinit_mutex(&tap_guard);drop_local();
+  rtos_deinit_mutex(&tap_guard);drop_local();THEME_BUS_FAILED();
   BK_LOGI("kf","TAP_THREAD_FAIL\r\n");
  }
 }

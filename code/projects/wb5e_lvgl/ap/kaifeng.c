@@ -173,6 +173,9 @@ bool kf_boot_read(void){
  frame_buffer_t *store=frame_buffer_display_malloc(KF_SIZE);
 #ifdef DASHBOARD_DUAL_PLAYER
  // Start after panel wake-up. Starting before display_open slows flash IPC.
+#ifdef DASHBOARD_THEME_HTTP
+ if(!theme_ready())
+#endif
  start_local();
 #endif
  uint32_t clock=0;
@@ -186,7 +189,7 @@ bool kf_boot_read(void){
  BK_LOGI("kf","KF_NOR rc=%d bytes=%u crc=%08x ms=%u hz=%u\r\n",rc,
          (unsigned)verified_bytes,KF_CRC,(unsigned)lv_tick_elaps(started),(unsigned)clock);
 #ifdef DASHBOARD_DUAL_PLAYER
- if(rc!=BK_OK)drop_local();
+ if(rc!=BK_OK&&!theme_ready())drop_local();
 #endif
  return rc==BK_OK;
 }
