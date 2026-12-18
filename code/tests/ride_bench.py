@@ -93,7 +93,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('log',type=Path)
     parser.add_argument('--port',help='run simulator on unbound bench board; omit for offline replay')
-    parser.add_argument('--hz',type=int,choices=[30,36,40,45,60],default=45)
+    parser.add_argument('--hz',type=int,choices=[30,36,40,45,60],default=60)
     parser.add_argument('--masks',nargs='+',type=int,choices=range(512))
     parser.add_argument('--modes',nargs='+',type=int,choices=[0,1,2],default=[1,2,0])
     parser.add_argument('--parts',action='store_true',help='per-layer microseconds CSV')
