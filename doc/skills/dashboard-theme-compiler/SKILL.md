@@ -5,6 +5,8 @@ description: 为圆屏主题离线生成或验证 RGB565 资源，处理 TAP1 �
 
 # 仪表主题预渲染编译
 
+接到原画和设计目标时，按 [Agent 主题编辑器](../../../code/tools/theme_compiler/AGENT.md) 运行 init，依据原画调整 layout.json 和数字图。build --preview 后逐页检查并交付可编辑工程及 BKN2 包。
+
 [完整主题工坊](../../theme-wifi/native.md)用 BKN2 保存配套素材。先确认原主题绘制路径和资源摘要，再用 host.sh --native 检验五页与同帧对照。轻量 TAP1 只用于换背景。速度数字以本主题 nums.png 为基准。用 digit_editor.html 生成独立数字扩展时，检查 0–9、单至三位数和其他共用大数字的页面，保留原始包摘要。照片主题按 P 创建，主图与驻车图共用中心裁剪。用固件模拟器的五页遮罩和实际导出包做对照，浅色照片重点核对刻度与指针。
 
 先确定改动影响哪一份素材，保留可重复的旧图、生成参数和已验证资源摘要。仓库内以 `code/tools/theme_compiler/` 为工具根目录。对照其 README 和 smooth/README 中的实际命令，生成目录与板上安装分开管理。

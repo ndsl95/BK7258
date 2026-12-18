@@ -25,7 +25,7 @@ static void kf_boot_draw(unsigned percent,uint32_t elapsed,bool error){
 #endif
 #if ROUND_THEME_ID==32 || defined(DASHBOARD_NATIVE)
 #ifdef DASHBOARD_NATIVE
- if(native_id==32)
+ if(native_id==32&&(!native_art[NATIVE_LAYOUT+AG_VERSION*2]||native_art[NATIVE_LAYOUT+AG_MOTION*2]==1))
 #endif
  {
  // Ink birds cross the open sky above the mist as the NOR reader advances.

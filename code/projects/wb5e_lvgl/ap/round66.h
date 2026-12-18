@@ -15,6 +15,16 @@ static unsigned r_bar_words;
 #else
 #define ROUND_ACTIVE_ID ROUND_THEME_ID
 #endif
+#ifdef DASHBOARD_NATIVE
+static inline unsigned agent_word(unsigned index){
+ uint16_t v;
+ memcpy(&v,native_art+NATIVE_LAYOUT+index*2,2);
+ return v;
+}
+static inline bool agent_active(void){
+ return native_id==32&&agent_word(AG_VERSION)==1;
+}
+#endif
 #include "round66_motion.h"
 #include "round66_icons.h"
 #include "round66_pointer.h"
@@ -49,7 +59,27 @@ static void indicators(void){
  * the asset uses the standard 160 km/h scale. */
 static void gauge(void){
 #ifdef DASHBOARD_NATIVE
- if(ROUND_ACTIVE_ID==32){river_scale();return;}
+ if(ROUND_ACTIVE_ID==32){
+  if(!agent_active()){river_scale();return;}
+  const uint16_t *layout=r_meta;
+  int mode=agent_word(AG_GAUGE),last=layout[MARKS],limit=layout[MAX_KMH];
+  if(!mode)return;
+  // Preserve the hand-tuned ink gradient when using the original bamboo palette.
+  if(mode==1&&last==23&&limit==160&&layout[TINT]==RGB(0x006847)&&layout[HOT]==RGB(0xbb3219)){
+   river_scale();return;
+  }
+  int lit=speed>0?LV_CLAMP(1,(speed*(last+1)+limit/2)/limit,last+1):0;
+  for(int i=0;i<=last;i++){
+   int x=r_points[2*i],y=r_points[2*i+1];
+   bool head=i+1==lit;
+   pixel ink=i<lit?layout[TINT]:RGB(0xb6a994);
+   if(i&&mode!=2)stroke(r_points[2*i-2],r_points[2*i-1],x,y,mode==3?3:1,ink);
+   if(head)ink=layout[HOT];
+   if(mode==1)river_leaf(x,y,head?1.15f:.94f,.38f-.76f*i/last,ink);
+   else if(mode==2||head)disc(x,y,head?6:3,ink);
+  }
+  return;
+ }
  if(ROUND_ACTIVE_ID==40)return;
 #elif ROUND_THEME_ID==32
  river_scale();
@@ -181,7 +211,11 @@ static void home(void){
  atmosphere();gauge();indicators();
 #endif
 #ifdef DASHBOARD_NATIVE
- if(ROUND_ACTIVE_ID==32)dark(181,132,17,"km/h");
+ if(ROUND_ACTIVE_ID==32){
+  if(agent_active())text(agent_word(AG_UX),agent_word(AG_UY),agent_word(AG_US),
+      m[PALE]?INK:WHITE,m[PALE]?WHITE:INK,"km/h");
+  else dark(181,132,17,"km/h");
+ }
  if(ROUND_ACTIVE_ID==40){
   light(speed>=100?132:126,181,22,"km/h");
   stroke(180,251,180,275,1,INK);

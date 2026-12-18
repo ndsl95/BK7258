@@ -1,5 +1,7 @@
 # 完整主题工坊与黑白基础仪表
 
+[Agent 主题编辑器](../../code/tools/theme_compiler/AGENT.md)允许独立设计首页布局和刻度。标志 3 使用已登记的 032 基包，追加 438184 字节。32 字节 SHA-256 覆盖三张索引图、数字图和末尾 448 字节布局。布局包含 26 个元数据字、192 个坐标字和版本、刻度类型、动效类型、单位位置及字号共 6 个字，均为 uint16 小端。回读时同时验证字段范围。
+
 [主题编译器](../../code/tools/theme_compiler/README.md) · [原画与五页交互](../skills/round-dashboard-ui/SKILL.md) · [旧版轻量背景](README.md)
 
 ## 在电脑上挑选
