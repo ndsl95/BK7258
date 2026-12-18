@@ -94,9 +94,9 @@ void tap_cmd(char *out,int len,int argc,char **argv){
    if(argv[1][1]<'0'||argv[1][1]>'9'||argv[1][2])return;
    mode=mode*10+argv[1][1]-'0';
   }
-  if(mode<=12||mode==15||(mode>=17&&mode<=21))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
+  if(mode<=12||mode==15||(mode>=17&&mode<=26)||(mode>=32&&mode<=36))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
  }
- BK_LOGI("kf","COPY_DEFAULT tap=%u\r\n",COPY_ROUND);
+ BK_LOGI("kf","COPY_DEFAULT tap=%u\r\n",OVERLAP_MOON);
  BK_LOGI("kf","TAP_STATUS ready=%u stage=%u live=%u test=%u\r\n",tap_loaded,tap_stage,tap_live,testmode);
 }
 static void tap_poll(void){
@@ -112,6 +112,7 @@ static void tap_poll(void){
   memset(bg_parts,0,sizeof bg_parts);memset(fg_parts,0,sizeof fg_parts);
   ride_stats(1);
   one=two=longer=max_hold=throttled=0;
+  sprite_count=sprite_us=0;
   blends=reuse=peak=copies=copytime=band_switches=0;fg_us=sub_us=0;detail_updates=updates=changes=late=worktime=0;
   count=draw_us=bg_us=direct_count=cache_hits=cache_misses=0;
   wb5e_qspi_stats(&sent0,&ms0,&x);irq_first=tap_irq_head();t0=now_us();measuring=1;
@@ -130,6 +131,7 @@ static void tap_poll(void){
    BK_LOGI("kf","PART_FG acquire=%u scene=%u init=%u arc=%u needle=%u lights=%u gear=%u speed=%u join=%u battery=%u current=%u links=%u nav=%u submit=%u queue=%u\r\n",fg_parts[0],fg_parts[1],fg_parts[2],fg_parts[14],fg_parts[3],fg_parts[4],fg_parts[5],fg_parts[6],fg_parts[7],fg_parts[8],fg_parts[9],fg_parts[10],fg_parts[11],fg_parts[12],fg_parts[13]);
   }
   BK_LOGI("kf","INTERNAL free=%u min=%u\r\n",(unsigned)rtos_get_free_heap_size(),(unsigned)rtos_get_minimum_free_heap_size());
+  BK_LOGI("kf","SPRITES n=%u avg_us=%u\r\n",sprite_count,sprite_count?sprite_us/sprite_count:0);
   BK_LOGI("kf","TIMING hud=%u submit=%u\r\n",count?fg_us/count:0,count?sub_us/count:0);
   BK_LOGI("kf","DUAL cpu=%d bg=%u unique=%u detail=%u late=%u worker_us=%u switches=%u reused=%u blended=%u peak=%u dma=%u\r\n",rtos_get_core_id(),updates,changes,detail_updates,late,updates?worktime/updates:0,band_switches,reuse,blends,peak,copies?copytime/copies:0);
   BK_LOGI("kf","CADENCE hz=%u one=%u two=%u longer=%u max=%u skip=%u\r\n",scene_rate(),one,two,longer,max_hold,throttled);

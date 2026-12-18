@@ -1,0 +1,72 @@
+SKY_PREF enabled=1 save=0 hz=60
+OPTIONS value=175
+RIDE_POWER dv=769..790 da=-96..401 gaps=0
+RIDE_STATS mode=1 rx=501 used=501 min=419 max=482 lights=13 fields=7 soc=60
+LATENCY irq_gap_us n=600 p50=16657 p95=18688 p99=19125 max=19406 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=24313 p95=25813 p99=26000 max=26969 acquire_max=719 draw_max=16532 changes=11 delayed_changes=0 input_max=27813 reusable=0
+INPUT_IRQ n=11 p50=26656 p95=27813 p99=27813
+TAP_RESULT mode=9 ready=1 us=10016312 sent=601 n=601 draw=13901 bg=7910 lcdms=6365
+SKY_TIME clean=6778 fresh=8877 copy=0 blend=11288 hit=7779 parked=0 n=111,0,111,379,0
+PART_BG sky=8630 mid=814 low=1182 rim=4130 restore=78 moon=908 star1=260 star2=154 star3=105 star4=82
+PART_FG acquire=19 scene=7879 init=22 arc=290 needle=97 lights=36 gear=302 speed=1472 join=2 battery=1711 current=1232 links=434 nav=50 submit=334 queue=11
+INTERNAL free=38144 min=37904
+SPRITES n=0 avg_us=0
+TIMING hud=13552 submit=346
+DUAL cpu=1 bg=601 unique=111 detail=423 late=0 worker_us=16348 switches=0 reused=490 blended=490 peak=21094 dma=7804
+CADENCE hz=60 one=601 two=0 longer=0 max=1 skip=0
+CACHE direct=601 hits=400 misses=0 reads=6564 retries=0 errors=0 check=1
+TAP_DONE mode=9
+SKY_PREF enabled=1 save=0 hz=60
+OPTIONS value=175
+RIDE_POWER dv=769..790 da=-96..398 gaps=0
+RIDE_STATS mode=1 rx=501 used=500 min=424 max=482 lights=13 fields=7 soc=60
+LATENCY irq_gap_us n=600 p50=16594 p95=18688 p99=19500 max=19688 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=24657 p95=26813 p99=27000 max=27031 acquire_max=407 draw_max=16562 changes=11 delayed_changes=0 input_max=28813 reusable=0
+INPUT_IRQ n=11 p50=26094 p95=28813 p99=28813
+TAP_RESULT mode=25 ready=1 us=10016657 sent=601 n=601 draw=14285 bg=8279 lcdms=6327
+SKY_TIME clean=7287 fresh=9141 copy=0 blend=11784 hit=8456 parked=0 n=111,0,111,379,0
+PART_BG sky=9197 mid=820 low=1178 rim=4123 restore=79 moon=0 star1=248 star2=144 star3=99 star4=77
+PART_FG acquire=17 scene=8247 init=22 arc=275 needle=102 lights=41 gear=317 speed=1491 join=3 battery=1665 current=1178 links=465 nav=47 submit=391 queue=12
+INTERNAL free=38144 min=37904
+SPRITES n=601 avg_us=1967
+TIMING hud=13879 submit=403
+DUAL cpu=1 bg=601 unique=111 detail=423 late=0 worker_us=15971 switches=0 reused=490 blended=490 peak=20593 dma=8165
+CADENCE hz=60 one=601 two=0 longer=0 max=1 skip=0
+CACHE direct=601 hits=398 misses=0 reads=6659 retries=0 errors=0 check=1
+TAP_DONE mode=25
+SKY_PREF enabled=1 save=0 hz=60
+OPTIONS value=175
+RIDE_POWER dv=774..804 da=-418..259 gaps=0
+RIDE_STATS mode=1 rx=500 used=500 min=217 max=366 lights=15 fields=7 soc=60
+LATENCY irq_gap_us n=599 p50=16687 p95=18656 p99=19219 max=19656 over25=0 streak=0
+TRACE matched=599/600 tick_irq_us p50=24313 p95=26031 p99=26875 max=27062 acquire_max=438 draw_max=16593 changes=26 delayed_changes=0 input_max=29875 reusable=0
+INPUT_IRQ n=26 p50=26687 p95=28594 p99=29875
+TAP_RESULT mode=25 ready=1 us=10000657 sent=600 n=600 draw=14072 bg=8290 lcdms=6301
+SKY_TIME clean=7260 fresh=9146 copy=6625 blend=11529 hit=8593 parked=0 n=89,10,84,417,0
+PART_BG sky=9053 mid=815 low=1166 rim=4048 restore=75 moon=0 star1=167 star2=97 star3=66 star4=50
+PART_FG acquire=20 scene=8258 init=21 arc=179 needle=99 lights=38 gear=326 speed=1510 join=4 battery=1566 current=1159 links=456 nav=46 submit=366 queue=12
+INTERNAL free=38144 min=37904
+SPRITES n=600 avg_us=1571
+TIMING hud=13691 submit=379
+DUAL cpu=1 bg=600 unique=89 detail=378 late=0 worker_us=15542 switches=3 reused=511 blended=501 peak=20750 dma=8177
+CADENCE hz=60 one=600 two=0 longer=0 max=1 skip=0
+CACHE direct=600 hits=377 misses=14 reads=6830 retries=0 errors=0 check=1
+TAP_DONE mode=25
+SKY_PREF enabled=1 save=0 hz=60
+OPTIONS value=175
+RIDE_POWER dv=774..804 da=-418..259 gaps=0
+RIDE_STATS mode=1 rx=501 used=500 min=217 max=366 lights=15 fields=7 soc=60
+LATENCY irq_gap_us n=600 p50=16718 p95=18625 p99=19125 max=19343 over25=0 streak=0
+TRACE matched=600/601 tick_irq_us p50=24031 p95=25844 p99=26032 max=26938 acquire_max=437 draw_max=16469 changes=26 delayed_changes=0 input_max=27750 reusable=0
+INPUT_IRQ n=26 p50=26562 p95=27469 p99=27750
+TAP_RESULT mode=9 ready=1 us=10016625 sent=601 n=601 draw=13820 bg=8086 lcdms=6361
+SKY_TIME clean=6885 fresh=8852 copy=6427 blend=11160 hit=8285 parked=0 n=85,20,84,412,0
+PART_BG sky=8705 mid=821 low=1174 rim=4033 restore=75 moon=627 star1=162 star2=100 star3=67 star4=50
+PART_FG acquire=17 scene=8054 init=24 arc=186 needle=98 lights=40 gear=316 speed=1479 join=3 battery=1555 current=1174 links=435 nav=45 submit=374 queue=10
+INTERNAL free=38144 min=37904
+SPRITES n=0 avg_us=0
+TIMING hud=13432 submit=385
+DUAL cpu=1 bg=601 unique=85 detail=380 late=0 worker_us=15820 switches=3 reused=516 blended=496 peak=20250 dma=7978
+CADENCE hz=60 one=601 two=0 longer=0 max=1 skip=0
+CACHE direct=601 hits=381 misses=8 reads=6993 retries=0 errors=0 check=1
+TAP_DONE mode=9

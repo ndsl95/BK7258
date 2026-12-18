@@ -340,18 +340,28 @@ void tap_queue_copy(void *src,unsigned gen){
  lv_dma2d_memcpy_last_frame(src,copy_buf->frame,360,DIAL_ROWS,0,0);
  prefill_src=src;prefill_dst=copy_buf;
 }
+void tap_copy_round(void *src,unsigned rows,void (*paint)(void *,void *),void *ctx){
+ // The middle full-width band is split only for concurrent rendering.
+ // sync_area joins the preceding transfer before starting each band.
+ prefill_src=NULL;
+ static const uint16_t bands[][3]={{0,32,68},{32,48,24},{80,200,0},{280,48,24},{328,32,68}};
+ for(unsigned i=0;i<5;i++){
+  unsigned x=bands[i][2],y=bands[i][0],h=bands[i][1];
+  if(i==2&&paint){
+   wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,0,y,360,rows-y);
+   y=rows;h=280-rows;
+  }
+  wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,x,y,360-2*x,h);
+  if(i==2&&paint)paint(copy_buf->frame,ctx);
+ }
+ lv_dma2d_memcpy_wait_transfer_finish();
+}
 void tap_copy_scene(void *src,unsigned gen,bool split,bool crop){
  // tap_acquire has already waited for any previous transfer.
  bool ready=prefill_generation==gen && prefill_src==src && prefill_dst==copy_buf;
  prefill_src=NULL;
  if(!ready&&crop){
-  // Only omit pixels outside the physical circle, with a guard band.
-  static const uint16_t bands[][3]={{0,32,68},{32,48,24},{80,200,0},{280,48,24},{328,32,68}};
-  for(unsigned i=0;i<5;i++){
-   unsigned x=bands[i][2];
-   wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,x,bands[i][0],360-2*x,bands[i][1]);
-  }
-  lv_dma2d_memcpy_wait_transfer_finish();
+  tap_copy_round(src,0,NULL,NULL);
   return;
  }
  if(!ready&&split){
