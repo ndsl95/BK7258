@@ -32,7 +32,4 @@ engine=code/projects/wb5e_lvgl/ap/theme_engine
 python3 code/tools/theme_compiler/web.py "$tmp/theme_web.inc"
 cc -std=c11 -O2 -Wall -Wextra -Werror -I"$engine" -I"$tmp" code/tests/theme_wifi.c "$engine/animation_player.c" -lm -o "$tmp/wifi"
 "$tmp/wifi"
-if command -v node >/dev/null; then
-    node code/tests/theme_web.cjs "$tmp/editor.bktheme"
-    "$tmp/wifi" "$tmp/editor.bktheme"
-fi
+python3 -B code/tests/agent_theme.py

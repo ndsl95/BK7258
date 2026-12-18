@@ -1,127 +1,81 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BK7258 · 主题工坊</title>
+<title>BK7258 · 原生主题工坊</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#101114;color:#faf8ef;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;max-width:1240px;padding:0 4vw 60px}
-header{display:flex;align-items:center;justify-content:space-between;padding:23px 0;border-bottom:1px solid #363738}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:2px}small,.muted{color:#adafae}
-main{display:grid;grid-template-columns:340px 1fr;gap:6%;padding-top:30px}
-aside{border-right:1px solid #303237;padding-right:26px}input,select,button,a{font:inherit;border-radius:8px;padding:10px 12px;color:inherit;background:#212328;border:1px solid #393b40;text-decoration:none;cursor:pointer}
-input,select{width:100%;margin-bottom:12px}button:hover,a:hover{border-color:#ebc993}button:disabled{opacity:.45;cursor:default}
-#list{overflow:auto;max-height:67vh;padding-right:9px;scrollbar-color:#525358 transparent}
-#list button{display:flex;align-items:center;text-align:left;gap:15px;width:100%;margin:0 0 6px;padding:10px;background:transparent;border-color:transparent}
-#list button.active{background:#302920;border-color:#a98858}#list button:hover{background:#22252b}
-#list img{width:62px;height:62px}small{display:block;font:12px/1.8 monospace;letter-spacing:1px}
-article{text-align:center;min-width:0}article>small,b,output{color:#efc992}h2{font-size:29px;font-weight:600;letter-spacing:2px}#stage,canvas{width:min(81vw,360px);border-radius:100%;display:block;margin:23px auto;box-shadow:0 0 0 5px #27292f,0 14px 36px #0008}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:12px auto}nav button{font-size:14px;padding:6px 11px}nav button.active{background:#f3e4c9;color:#151515}
-.action{display:block;width:100%;max-width:400px;margin:17px auto;background:#eec487;color:#181614;border:0;font-weight:650;padding:13px}
-#caption{max-width:530px;margin:14px auto 6px;text-align:left;color:#d1d3d5}#upload{max-width:460px;margin:26px auto;text-align:center}progress{width:100%;accent-color:#eec487}output{display:block;margin:15px auto}#upload p{margin:16px 0;text-align:left}#upload canvas{max-width:230px}
-[hidden]{display:none!important}
-@media(max-width:810px){main{display:flex;flex-direction:column;padding-top:16px}aside{border:0;padding:0}#list{display:flex;margin-bottom:16px;gap:6px}#list button{min-width:145px;margin:0;gap:8px}#list img{width:44px;height:44px}#stage{width:min(70vw,330px)}header{padding:15px 0}h1{font-size:17px}}
+*{box-sizing:border-box}body{margin:0 auto;padding:0 4vw 60px;max-width:1300px;background:#101516;color:#edf1eb;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #303a39;padding:22px 0}header strong{letter-spacing:2px;font-size:20px}
+em,small{color:#a4bcaf;font:13px/1.6 monospace}em{color:#edc488}
+button,input,select,a{font:inherit;color:inherit;border:1px solid #394341;background:#1a2122;padding:8px 14px;border-radius:9px;text-decoration:none}
+button,a,select{cursor:pointer}button:hover,a:hover,button.active,button:focus-visible{border-color:#e8c18c;color:#ffdb9e}
+.gold{background:#f3ce96;color:#241b10;font-weight:650}.gold:hover{background:#ffdfa5;color:#31241a}
+main{display:grid;grid-template-columns:minmax(380px,1.1fr) 1fr;gap:4%;align-items:center;padding:32px 0}
+figure{margin:0;text-align:center}#dial{width:min(360px,80vw);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #303938,0 10px 28px #0006}
+#pages{justify-content:center;margin:18px auto 0;gap:6px}#pages button{padding:6px 10px;font-size:14px}
+h1{font-size:clamp(28px,4vw,44px);margin:5px 0;letter-spacing:2px}p{color:#c2ccc6;margin:12px 0 22px;max-width:470px}
+article nav{justify-content:start;margin-bottom:18px}.shelf{border-top:1px solid #303a39;padding:20px 0}h2{font-size:20px;margin:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+#list button{padding:12px 6px;background:#161d1d;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#list img{width:84%;border-radius:50%;display:block;margin:0 auto 8px}#list small{display:block}
+dialog{color:inherit;background:#161e1f;border:1px solid #53605d;border-radius:16px;width:min(920px,94vw);max-height:90vh;padding:24px}dialog::backdrop{background:#020706d9}
+#guide{margin:18px 0;justify-content:start;gap:8px}#guide button{font-size:14px}
+pre{background:#0e1415;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;max-height:46vh;overflow:auto;color:#d6dfd9}
+[hidden]{display:none!important}@media(max-width:800px){main{display:block}article{margin-top:22px}header strong{font-size:17px}input{max-width:48vw}button,a,select{font-size:14px;padding:8px}}
 </style>
-<header><h1>BK7258　主题工坊</h1><small>360 × 360　/　BKN2</small></header>
-<main hidden id="studio">
-<aside><input type="search" id="find" placeholder="搜索主题名或编号" aria-label="查找主题">
-<select id="scope" aria-label="主题类别"><option value="all">全部主题 · 108 套 + 内置黑白</option><option value="native">可安装 · 69 套</option><option value="design">设计预览 · 39 套</option><option value="basic">内置黑白仪表</option></select><div id="list"></div></aside>
-<article><small id="id"></small><h2></h2><img id="stage" alt="仪表模拟画面">
-<nav id="pages"></nav><nav id="states"></nav>
-<p id="caption"></p><p class="muted" id="desc"></p>
-<a class="action" id="download">导出主题包</a>
-<p class="muted">键盘 ↑ ↓ 切换主题，← → 翻页。图中均为模拟数据。</p>
-</article></main>
-<section hidden id="upload"><h2>更换仪表主题</h2>
-<p>停车后选择从电脑工坊导出的 BKN2 主题包。更新会替换当前主题，中断后可用黑白基础仪表重新上传。</p>
-<input id="file" type="file" accept=".bktheme">
-<canvas hidden width="360" height="360"></canvas><output id="info">等待选择主题</output>
-<input id="pin" placeholder="输入仪表上的 6 位确认码" inputmode="numeric" maxlength="6">
-<progress hidden></progress>
-<button disabled class="action" id="send">安装并切换</button>
-<button id="reset">切换到黑白基础仪表</button>
-<p class="muted">请保持仪表供电和热点连接，传输结束后还要回读校验。恢复基础仪表后需要重新上传才能启用彩色主题。</p>
-</section>
+<header><strong>BK7258　原生主题工坊</strong><nav><a href="https://github.com/ndsl95/BK7258" target="_blank" rel="noopener">GitHub ↗</a><button id="docs">查看 Skills　S</button><button class="gold" id="agent">Agent 接入　A</button></nav></header>
+<main><figure><img id="dial" alt="主题运行预览"><nav id="pages"></nav></figure>
+<article><em id="number"></em><h1></h1><p id="summary"></p><nav><a id="source">打开原始素材</a><a id="code">查看主题 C 源码</a></nav><small>↑ ↓ 切换主题　← → 切换页面<br>预览来自仓库已发布素材，读数为模拟数据。</small></article></main>
+<div class="row shelf"><h2>参考图库　<small id="count"></small></h2><nav><input type="search" placeholder="主题名或编号" aria-label="搜索"><select aria-label="筛选"><option value="all">全部主题</option><option value="ref">五页参考工程</option><option value="c">有原生源码</option><option value="study">设计稿</option></select></nav></div>
+<div id="list"></div>
+<dialog><div class="row"><h2 id="title">开发资料</h2><button id="close">关闭　Esc</button></div><nav id="guide"></nav><pre></pre><nav><a id="local">打开本地文档</a><a target="_blank" rel="noopener" id="github">GitHub 原文 ↗</a><button class="gold" id="copy">复制给 Agent</button></nav></dialog>
+<script src="references.js"></script>
 <script>
-const catalog=/*CATALOG*/[], $=s=>document.querySelector(s),fmt=i=>String(i).padStart(3,'0');
-const screens=['主仪表','电芯详情','车辆状态','驻车状态','设置菜单'];
-const notes={0:'固件内置字库和数字，支持五页导航。无有效主题包时启用，无需从外置 Flash 读取画面。',1:'月亮与星光连续缩放，天空笔触沿原画流动。动图采用 Scene21 合成预览，静帧来自基础渲染路径。',32:'上方留白放置速度，江面保留船影和光纹。叶片沿原画刻度逐片点亮，红叶指示当前车速。',40:'数字与单位置于山峰左侧，右侧留给山口与烟柱。风吹动云带，六条熔岩路径随车速升温。'};
-let current=40,page=0,state=-1,shown=[];
-function buttons(el,labels,active,click){
- el.replaceChildren(...labels.map((name,i)=>{let b=document.createElement('button');b.textContent=name;if(i===active)b.className='active';b.onclick=()=>click(i);return b}))
-}
-function show(){
- const t=catalog.find(t=>t.id===current),key=fmt(current);
- $('#pages').hidden=!!t.design;$('#states').hidden=!!t.design||!!page;
- $('#download').hidden=!!t.design||!current;
- for(let b of $('#list').children)b.className=+b.dataset.id===current?'active':'';
- if(t.design){
-  $('#id').textContent='NO. '+key+'   /   设计预览';$('h2').textContent=t.name;
-  $('#stage').src='preview/'+key+'.png';$('#caption').textContent='原版交互设计稿的随速动画。该主题还没有对应的板端绘制代码。';
-  $('#desc').textContent='仅供预览，暂不可安装';return
- }
- $('#id').textContent=current?'NO. '+key+'   /   '+(t.size/1048576).toFixed(2)+' MiB':'BASIC   /   内置';
- $('h2').textContent=t.name;
- $('#stage').src='preview/'+key+(!page&&state===-1?'':'-'+(page||state))+'.webp';
- buttons($('#pages'),screens,page,i=>{page=i;show()});
-
- const modes=[-1,5,0,6];buttons($('#states'),['动态','停车','68 km/h','138 km/h'],modes.indexOf(state),i=>{state=modes[i];show()});
- $('#caption').textContent=notes[current]||(t.bar?'沿用原车速条及分段点亮顺序。':'保留原画、艺术数字、灯光坐标和专属动效。')+'  '+(current>40?'沿用原主题首页，其他页面采用统一五页导航。':'');
- $('#desc').textContent=current===0?'可在仪表热点页面切换到基础主题。':'完整主题包 · '+t.size.toLocaleString()+' 字节';
- let a=$('#download');a.href=key+'.bktheme';a.download=key+'.bktheme';a.textContent='导出「'+t.name+'」';
- for(let b of $('#list').children)b.className=+b.dataset.id===current?'active':'';
+const root='../../../', $=s=>document.querySelector(s),git='https://github.com/ndsl95/BK7258/blob/main/';
+const names=['主仪表','电芯详情','车辆状态','驻车状态','设置菜单'];
+const notes={32:'作者手调构图。墨色数字落在山脊上方，竹叶沿右侧逐片点亮。远山薄雾、江面水纹和芦苇随车速变化，渔舟与屋舍保持静止。',40:'作者手调构图。双色数字避开山口，云带掠过山脊，六条熔岩沿山体流动。',1:'Scene21 性能参考。月亮与星光连续缩放，天空笔触、山脉和村庄分层绘制。'};
+let rows=gallery,selected=0,page=0;
+function button(name,click){let b=document.createElement('button');b.textContent=name;b.onclick=click;return b}
+function display(){
+ $('main').hidden=!rows.length;if(!rows.length)return;
+ let [id,name,thumb,views,folder,native]=rows[selected];
+ $('#dial').src=root+'doc/'+views[page];$('#dial').alt=name+' · '+names[page];$('h1').textContent=name;
+ $('#number').textContent=String(id).padStart(3,'0')+'　/　'+(folder?'五页参考工程':native?'历史原生主题':'设计稿');
+ $('#summary').textContent=notes[id]||(native?'保留已发布的原生首页和历史交互，可参考字形、图标和刻度。':'仅有设计预览，尚无对应的原生固件工程。');
+ $('#pages').replaceChildren(...views.map((v,i)=>{let b=button(names[i],()=>{page=i;display()});b.classList.toggle('active',i===page);return b}));
+ $('#source').href=root+'doc/'+(native?'round66/assets/'+id+'/':views[0]);
+ $('#code').hidden=!native;$('#code').textContent=folder?'查看主题 C 源码':'查看共享绘制代码';
+ $('#code').href=root+(folder?'themes/'+folder+'/theme.c':'code/projects/wb5e_lvgl/ap/round66.h');
+ Array.from($('#list').children).forEach((b,i)=>b.classList.toggle('active',i===selected))
 }
 function filter(){
- let q=$('#find').value.trim().toLowerCase(),scope=$('#scope').value;
- shown=catalog.filter(t=>(scope==='all'||scope===(t.design?'design':t.id?'native':'basic'))&&(fmt(t.id)+' '+t.name).toLowerCase().includes(q));
- $('#list').replaceChildren(...shown.map(t=>{
- let b=document.createElement('button'),s=document.createElement('span'),pic=new Image(),num=document.createElement('small');
- pic.src='preview/'+fmt(t.id)+'-0.webp';pic.loading='lazy';num.textContent=t.design?fmt(t.id)+' · 预览':fmt(t.id);s.append(num,t.name);b.append(pic,s);
- b.dataset.id=t.id;b.onclick=()=>{current=t.id;page=0;show()};return b
- }));
- if(!shown.length)$('#list').textContent='没有匹配的主题';
- else if(!shown.some(t=>t.id===current))current=shown[0].id;
- show()
+ let q=$('input').value.trim().toLowerCase(),mode=$('select').value;
+ rows=gallery.filter(([i,n,t,v,p,c])=>(String(i).padStart(3,'0')+n.toLowerCase()).includes(q)&&(mode==='all'||(mode==='ref'?p:mode==='c'?c:!c)));
+ selected=page=0;$('#count').textContent=rows.length+' 套';
+ $('#list').replaceChildren(...rows.map(([id,name,img],i)=>{
+  let b=button(name,()=>{selected=i;page=0;display();window.scrollTo(0,0)}),pic=new Image(),num=document.createElement('small');
+  num.textContent=String(id).padStart(3,'0');pic.loading='lazy';pic.src=root+'doc/'+img;pic.alt='';b.prepend(pic,num);return b
+ }));display()
 }
-if(location.protocol==='file:'&&!catalog.length){
- location.replace('../../../build/native/index.html')
-}else if(location.hostname!=='192.168.10.1'&&catalog.length){
- catalog.push({id:0,name:'黑白基础仪表',size:0});
- $('#scope').onchange=filter;$('#studio').hidden=false;$('#find').oninput=filter;filter();
- document.onkeydown=e=>{
- if(e.target.tagName==='INPUT'||!shown.length||!e.key.startsWith('Arrow'))return;e.preventDefault();
- if(['ArrowLeft','ArrowRight'].includes(e.key))page=(page+(e.key==='ArrowRight'?1:4))%5;
- else{current=shown[(shown.findIndex(t=>t.id===current)+(e.key==='ArrowDown'?1:shown.length-1))%shown.length].id;page=0}
- show();$('#list .active').scrollIntoView({block:'nearest',inline:'nearest'})
- }
-}else{
- $('#upload').hidden=false;
- let pack=null,busy=false;
- const note=s=>$('#info').textContent=s;
- function lock(v){busy=v;$('#file').disabled=$('#reset').disabled=v;$('#send').disabled=v||!pack}
- $('#file').onchange=async e=>{
- let f=e.target.files[0],c=$('canvas');pack=null;lock(true);c.hidden=true;
- try{
- if(!f||f.size<606864||f.size>14671936)throw Error('请选择工坊导出的 BKN2 主题包');
- let raw=await f.slice(0,130176).arrayBuffer(),v=new DataView(raw),u=i=>v.getUint32(i,true);
- let row=catalog.find(t=>t.id===u(4));
- if(u(0)!==0x324e4b42||u(8)+64!==f.size||u(16)!==526848||!row||u(28)>3||(u(28)===3&&u(4)!==32)||(u(28)===2&&u(4)!==43)||row.size+[0,41064,437736,438184][u(28)]!==f.size||Array.from(new Uint8Array(raw,32,32),x=>x.toString(16).padStart(2,'0')).join('')!==row.sha256)throw Error('此固件不支持该包，请核对工坊版本');
- if(u(28)>=2){
-  raw=await f.slice(row.size+32-64,row.size+32+130112).arrayBuffer();
-  v=new DataView(raw)
- }
- let g=c.getContext('2d'),im=g.createImageData(360,360);
- for(let i=0;i<129600;i++){let col=v.getUint16(64+2*v.getUint8(576+i),true);im.data.set([(col>>11)*255/31,(col>>5&63)*255/63,(col&31)*255/31,255],4*i)}
- g.putImageData(im,0,0);c.hidden=false;pack=f;note((f.size===row.size+438184?'Agent 主题':f.size===row.size+437736?'照片主题':row.name+(f.size===row.size?'':' · 自定义数字'))+' · 底图预览 · '+(f.size/1048576).toFixed(2)+' MiB')
- }catch(err){note(err.message)}finally{lock(false)}
- };
- function send(reset){
- let pin=$('#pin').value;
- if(busy||(!reset&&!pack))return;
- if(!/^\d{6}$/.test(pin)){note('请输入本次确认码');return}
- if(!confirm(reset?'清除当前主题并启用基础仪表？':'确定替换当前主题？写入过程中请勿断电。'))return;
- let x=new XMLHttpRequest(),bar=$('progress');lock(true);bar.hidden=false;bar.value=0;
- x.open('POST',reset?'/restore':'/theme');x.setRequestHeader('X-Theme-Pin',pin);x.timeout=1200000;
- x.upload.onprogress=e=>{bar.value=e.loaded/e.total;note(e.loaded===e.total?'等待仪表写入与回读校验…':'上传 '+Math.floor(bar.value*100)+'%')};
- x.onloadend=()=>{lock(false);bar.hidden=true;note(x.status===200?'已提交，仪表即将重启':x.responseText||'连接中断，请查看仪表状态')};
- x.send(reset?new Uint8Array([1]):pack)
- }
- $('#send').onclick=()=>send(false);$('#reset').onclick=()=>send(true);
+$('input').oninput=$('select').onchange=filter;filter();
+const dlg=$('dialog'),links={agent:'Agent 接入',...skills};
+const promptText='请打开 https://github.com/ndsl95/BK7258 的原生工坊版本，先读 AGENTS.md、code/tools/theme_compiler/AGENT.md 和 doc/skills/ 下的 round-dashboard-ui、dashboard-theme-compiler 两份技能。参考 doc/round66/assets/32 与 40 的手调构图。用 python3 -B code/tools/theme_compiler/agent.py init build/my-dial --base 32 创建工程，按我的原画单独设计 theme.c、数字和刻度。用同一工具 preview build/my-dial 检查五页、停车、三位数及动效，再用 build build/my-dial 生成应用与 U2 资源。不要刷板或发布。';
+function guide(key){
+ const path=key==='agent'?'code/tools/theme_compiler/AGENT.md':'doc/skills/'+key+'/SKILL.md';
+ $('#title').textContent=links[key];$('#local').href=root+path;$('#github').href=git+path;
+ $('#github').hidden=key==='agent';$('#copy').textContent='复制给 Agent';
+ $('pre').textContent=window.manuals?.[key]||(key==='agent'?promptText:key+'\n请打开本地文档或 GitHub 原文。');
+ $('#guide').replaceChildren(...Object.entries(links).map(([k,v])=>{let b=button(v,()=>guide(k));b.classList.toggle('active',key===k);return b}));
+ if(!dlg.open)dlg.showModal();$('pre').scrollTop=0
+}
+$('#docs').onclick=()=>guide('round-dashboard-ui');$('#agent').onclick=()=>guide('agent');$('#close').onclick=()=>dlg.close();
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(promptText);$('#copy').textContent='已复制'}catch{$('pre').textContent=promptText;window.getSelection().selectAllChildren($('pre'))}};
+document.onkeydown=e=>{
+ if(dlg.open||e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key.toLowerCase()==='s')guide('round-dashboard-ui');
+ if(e.key.toLowerCase()==='a')guide('agent');
+ if(!rows.length||!e.key.startsWith('Arrow'))return;e.preventDefault();
+ if(['ArrowUp','ArrowDown'].includes(e.key)){selected=(selected+(e.key==='ArrowDown'?1:rows.length-1))%rows.length;page=0}
+ else {let n=rows[selected][3].length;page=(page+(e.key==='ArrowRight'?1:n-1))%n}
+ display()
 }
 </script></html>

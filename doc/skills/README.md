@@ -8,7 +8,7 @@
 |---|---|---|
 | 画面太乱、云朵像贴图、读数与边缘 | [round-dashboard-ui](round-dashboard-ui/SKILL.md) | [原画动效](round-dashboard-ui/references/painted-theme.md) · [姿态页](round-dashboard-ui/references/imu-attitude.md) |
 | 内外圈合成、背景迟到、指针残影、DMA 交接 | [bk7258-render-engine](bk7258-render-engine/SKILL.md) | [缓冲所有权与故障注入](bk7258-render-engine/references/handoff.md) |
-| Agent 从原画设计可安装主题 | [编辑器操作指南](../../code/tools/theme_compiler/AGENT.md) | [布局与原画](round-dashboard-ui/SKILL.md) |
+| Agent 从原画开发原生 C 主题 | [编辑器操作指南](../../code/tools/theme_compiler/AGENT.md) | [布局与原画](round-dashboard-ui/SKILL.md) |
 | 把画面变成设备能加载的资源 | [dashboard-theme-compiler](dashboard-theme-compiler/SKILL.md) | [依赖与重建](dashboard-theme-compiler/references/rebuild.md) |
 | 测帧率、看日志、比较性能与回归 | [bk7258-performance](bk7258-performance/SKILL.md) | [测量手册](bk7258-performance/references/bench.md) · [日志统计脚本](bk7258-performance/scripts/tap_report.py) |
 | 新主题接入、构建开关、内存布局、开源交付 | [bk7258-firmware-architecture](bk7258-firmware-architecture/SKILL.md) | [构建矩阵与恢复](bk7258-firmware-architecture/references/delivery.md) |

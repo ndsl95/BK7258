@@ -1,10 +1,10 @@
-# 多主题 TAP1 背景编译入口
+# 原生主题开发和预渲染工具
 
-**给其他 Agent**　用 [Agent 主题编辑器](AGENT.md) 初始化工程，改布局和四张图，再用固件模拟器预览并导出完整包。
+**入口**　[Agent 操作指南](AGENT.md) · [三套原生参考](../../../themes/README.md) · [原生工坊](theme.html) · [已登记原生主题的 WiFi 切换](../../../doc/theme-wifi/native.md)
 
-**完整主题工坊**　按[构建与分区说明](../../../doc/theme-wifi/native.md)生成工坊后，打开 build/native/index.html。原画、字体、指针和动画按主题配套，69 套可导出，39 套仅预览。按 P 选择本机照片、生成数字并预览五页。按 F 可生成本主题的速度数字，调整渐变和描边，导出 PNG 或带独立数字图的完整包。
+打开 theme.html 可以查阅 108 套参考图。使用 python3 -B code/tools/theme_compiler/workshop.py 生成 build/native/index.html，包含当前仓库的 Skills 正文。图片从本地仓库读取，更新 Git 工作区后重建即可。更改参考清单时加 --index 同步 references.js。工坊只浏览原画、工程和开发文档。新主题用 agent.py init、preview、build。
 
-**旧版轻量主题编辑和手机上传**　下载或在本地打开 [background.html](background.html)，可裁切图片、调节亮度、导出静态主题和预览轻量动画。用 [wifi_pack.py](wifi_pack.py) 从现有 TAP1 动画生成可上传的轻量包。详见[单槽预算、构建与黑白恢复界面](../../../doc/theme-wifi/README.md)。
+## 底层动画资源
 
 **完整复现星月夜**　运行 `python -B code/tools/theme_compiler/compile_theme.py 1 --scene21`。需要 Python 3.10+、NumPy、Pillow、GCC 和 Node.js。此模式只接受默认的 001 原画和帧数，校验三份资源和 1040 帧像素。默认输出 build/themes/001-starry-night，目录须为空。使用 `--output` 隔离生成时，给后续构建设置同一目录的绝对路径 `BK7258_SCENE_DIR`。详见 [完整实测与构建](../../../doc/performance/starry-night/scene21.md)。
 
