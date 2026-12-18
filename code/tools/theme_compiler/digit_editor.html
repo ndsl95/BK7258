@@ -63,6 +63,7 @@ editButton.onclick=()=>{
  script.onload=()=>script.remove();document.head.append(script)
 };
 function fontReady(id,data){
+ if(window.photoLoading&&id===43){loadPhotoBase(data);return}
  if(current!==id)return;
  meta=data;srcFont=Uint8Array.from(atob(data.package),c=>c.charCodeAt(0));delete meta.package;
  stock=srcFont.slice(64+396672,64+396672+41032);
@@ -124,6 +125,7 @@ function generate(){
 }
 function paintFace(){
  let rev=++pending;
+ if(dialog.classList.contains('photo')){paintPhoto();return}
  $('#adjust').hidden=family.value==='stock';$('#localFace').hidden=family.value!=='local';
  $('#edgeVal').textContent=$('#edge').value+' px';$('#wideVal').textContent=$('#wide').value+'%';
  $('#saveFace').disabled=$('#saveSheet').disabled=true;
@@ -186,8 +188,9 @@ async function exportDigits(){
  return new Blob([header,base.subarray(64),hash,digits])
 }
 $('#saveFace').onclick=async()=>{
+ if(dialog.classList.contains('photo')){savePhoto();return}
  const name=fmt(current)+'-'+family.value;
  try{saveBlob(await exportDigits(),name+'.bktheme')}catch{$('#tip').textContent='请使用本机 Chrome 或 Edge 打开工坊以生成校验码。'}
 };
-$('#saveSheet').onclick=()=>{let name=fmt(current)+'-nums.png';sheet.toBlob(b=>saveBlob(b,name))};
+$('#saveSheet').onclick=()=>{let name=(dialog.classList.contains('photo')?'photo':fmt(current))+'-nums.png';sheet.toBlob(b=>saveBlob(b,name))};
 </script>

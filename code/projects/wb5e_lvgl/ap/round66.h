@@ -131,12 +131,14 @@ static void basic_home(void){
  for(int i=0;i<=80;i++){
   float a=(151+238*i/80.f)*.017453293f;
   int r=i%10?156:145;
+  if(native_photo)stroke(180+r*cosf(a),180+r*sinf(a),180+162*cosf(a),180+162*sinf(a),i%10?3:5,INK);
   stroke(180+r*cosf(a),180+r*sinf(a),180+162*cosf(a),180+162*sinf(a),i%10?1:3,WHITE);
   if(!(i%20)){snprintf(s,sizeof s,"%d",i*2);light(180+129*cosf(a),180+129*sinf(a),14,s);}
  }
  if(speed>=0){
   float a=(151+238*LV_MIN(speed,160)/160.f)*.017453293f;
-  stroke(180+135*cosf(a),180+135*sinf(a),180+168*cosf(a),180+168*sinf(a),6,WHITE);
+  if(native_photo)stroke(180+135*cosf(a),180+135*sinf(a),180+168*cosf(a),180+168*sinf(a),10,INK);
+  stroke(180+135*cosf(a),180+135*sinf(a),180+168*cosf(a),180+168*sinf(a),6,native_photo?GOLD:WHITE);
   number(180,165,speed,53,86);
  }else light(180,165,74,"--");
  light(180,225,17,"km/h");
@@ -159,7 +161,7 @@ static void basic_home(void){
 #endif
 static void home(void){
 #ifdef DASHBOARD_NATIVE
- if(!native_id){basic_home();return;}
+ if(!native_id||native_photo){basic_home();return;}
 #endif
  const uint16_t *m=r_meta;
 #ifdef DASHBOARD_DUAL_PLAYER

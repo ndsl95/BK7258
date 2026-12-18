@@ -1,4 +1,5 @@
 // Boot with no external theme unless both the commit record and U2 digest pass.
+bool native_photo;
 uint8_t *native_art;
 unsigned native_id,native_bar;
 
@@ -10,13 +11,14 @@ static bool native_open(void){
     return false;
 }
 bool native_boot(void){
+    native_photo=false;
     if(!native_open())return false;
     native_header h;
     if(native_header_read(&h)){
         frame_buffer_t *store=frame_buffer_display_malloc(NATIVE_FIXED+h.bar);
         if(store){
             if(native_check(&h,store->frame)){
-                native_art=store->frame;
+                native_photo=h.flags==2;native_art=store->frame;
                 native_id=h.id;native_bar=h.bar;
             }else frame_buffer_display_free(store);
         }
