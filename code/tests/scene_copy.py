@@ -7,6 +7,8 @@ port = Path('code/patches/lv_port_disp_v9.c').read_text()
 copy = port[port.index('static void *prefill_src;'):port.index('void tap_submit(')]
 program = r'''
 #include <assert.h>
+#define THEME_BENCH
+unsigned trial_bus;
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -17,7 +19,7 @@ static uint16_t src[360*360], dst[360*360];
 static frame_buffer_t buf = {dst}, *copy_buf = &buf;
 static bool lv_new_frame_flag=true, tap_unsynced=true;
 static uint16_t *in, *out;
-static unsigned width, height;
+static unsigned width, height, pixels;
 
 static void lv_dma2d_memcpy_wait_transfer_finish(void){
  if(!in)return;
@@ -27,6 +29,7 @@ static void lv_dma2d_memcpy_wait_transfer_finish(void){
 }
 static void lv_dma2d_memcpy_last_frame(void *s,void *d,unsigned w,unsigned h,unsigned a,unsigned b){
  assert(!in&&!a&&!b);
+ pixels+=w*h;
  in=s;out=d;width=w;height=h;
 }
 static void wb5e_dma2d_sync_area(void *s,void *d,unsigned w,unsigned h,unsigned x,unsigned y,unsigned dx,unsigned dy){
@@ -43,6 +46,7 @@ static void paint(void *target,void *ctx){
 }
 int main(void){
  for(int i=0;i<360*360;i++)src[i]=1+i%65534;
+ for(trial_bus=0;trial_bus<=8;trial_bus+=8)
  for(int split=0;split<=1;split++)for(int crop=0;crop<=1;crop++)for(int early=0;early<=2;early++){
   memset(dst,0,sizeof(dst));
   if(early){
@@ -60,9 +64,16 @@ int main(void){
    if(!crop||early==1||dx*dx+dy*dy<=183*183)assert(src[i]==dst[i]);
   }
  }
+ for(trial_bus=0;trial_bus<=8;trial_bus+=8)
  for(unsigned rows=140;rows<=168;rows+=28){
   memset(dst,0,sizeof(dst));
+  pixels=0;
   tap_copy_round(src,rows,paint,&rows);
+  assert(pixels==(trial_bus?115488:116288));
+  for(int y=0;y<360;y++)for(int x=0;x<360;x++){
+   int dx=x-180,dy=y-180,i=360*y+x;
+   if(dx*dx+dy*dy<=183*183&&i!=(int)(rows*360-1))assert(src[i]==dst[i]);
+  }
   assert(!in&&!dst[rows*360-1]);
   assert(!memcmp(dst+rows*360,src+rows*360,720*(280-rows)));
  }

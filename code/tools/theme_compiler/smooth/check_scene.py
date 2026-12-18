@@ -26,17 +26,46 @@ static pixel rim[PLANE_N],slots[3][129600];
 static uint16_t histories[3][15720];
 static unsigned valid[3],counter,parked[3];
 
+// An immediate repeat with an available neighbour exercises the warmed
+// prefix, unlike a repeat that first has to wait for the next key.
+static void check_warm(unsigned key,pixel *art,pixel *base,pixel *pal,
+                       uint8_t *codes,plane_run *list,float f,float t){
+ static uint32_t cold_pairs[31440],warm_pairs[31440],local[HOT_TILES*2];
+ static pixel old[129600],a[129600],b[129600];
+ uint8_t *neighbor=codes+15720*2;
+ sky_cache cold={.runs=hot,.pairs=cold_pairs,.flags=175,.rim_art=rim};
+ sky_cache warm={.runs=hot,.pairs=warm_pairs,.flags=175,.rim_art=rim,
+                 .local_pairs=local,.warm=neighbor,.warm_key=key+1};
+ memcpy(a,base,sizeof a);memcpy(b,base,sizeof b);
+ compose_cached(a,NULL,art,base,pal,codes,list,f,t,NULL,&cold,key,0);
+ compose_cached(b,NULL,art,base,pal,codes,list,f,t,NULL,&warm,key,0);
+ assert(warm.partial==key+1&&!warm.key&&!memcmp(a,b,sizeof a));
+ warm.warm=NULL;
+ for(int repeat=0;repeat<2;repeat++){
+  memcpy(old,a,sizeof old);
+  compose_cached(a,old,art,base,pal,codes,list,f,t,neighbor,&cold,key,key+1);
+  compose_cached(b,old,art,base,pal,codes,list,f,t,neighbor,&warm,key,key+1);
+  assert(!warm.partial&&warm.key==key+1&&!memcmp(a,b,sizeof a));
+ }
+}
 static sky_cache decoded={.runs=hot,.pairs=pairs,.flags=191,.rim_art=rim};
 void still_mode(int on){decoded.still=on;}
 void play(unsigned key,unsigned next,pixel *out,pixel *prev,pixel *ref,pixel *art,pixel *base,pixel *pal,uint8_t *codes,plane_run *list,uint8_t *ahead,float f,float t,float o){
  rim_draw(ref,NULL,art,f,t);
  if(decoded.still)memcpy(ref,base,216*360*2);
  sky_draw(ref,NULL,f,o);
- memcpy(hot,list,sizeof hot);
+ // Exercise both reordered passes, partial look-ahead and local tile pairs.
+ static uint32_t local[HOT_TILES*2];
+ decoded.local_pairs=local;
+ decoded.warm=(!prev&&key<196)?codes+15720*2:NULL;
+ decoded.warm_key=key+1;
+ if(counter==0||counter==392||counter==784)
+  scene_order(hot,list,counter==392?2:1);
  unsigned id=counter++%3;
  if(counter<=3)memcpy(slots[id],base,sizeof slots[id]);
  if(counter==1)for(unsigned i=0;i<PLANE_RECORDS;i++)if(hot[i].kind==32)
    memcpy(rim+hot[i].source,art+hot[i].pos,hot[i].len*2);
+ if(!prev&&key<196&&!decoded.still)check_warm(key,art,base,pal,codes,list,f,t);
  decoded.was_still=parked[id];parked[id]=decoded.still;
  decoded.history=valid[id]?histories[id]:NULL;
  compose_cached(slots[id],prev,art,base,pal,codes,list,f,t,ahead,&decoded,key,next);

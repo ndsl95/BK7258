@@ -11,6 +11,7 @@ static unsigned options=SCENE_DEFAULT;
 // Worker-local counters published together with READY. No logging in a frame.
 static unsigned part[10],ends[5],section,mark,clean_end,clean_us;
 static int profiling;
+static unsigned phase_map[5];
 static inline void split_bg(unsigned i){
  unsigned t=(unsigned)bk_aon_rtc_get_us();part[i]=t-mark;mark=t;
 }
