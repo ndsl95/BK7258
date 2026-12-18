@@ -32,12 +32,12 @@ unsigned star_brightness(void){return sf.view==SF_LIGHT?sf.brightness:star_light
 static void star_pref_update(void){
  static unsigned last;
  unsigned v=star_light_state() | (vent_save_state()<<3) | (star_light()<<6) | (vent_speed()<<14);
-#ifdef DASHBOARD_DUAL_PLAYER
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
  v|=sky_save_state()<<23;
 #endif
  if(last!=v){last=v;pref_dirty=true;}
 }
-#ifdef DASHBOARD_DUAL_PLAYER
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
 enum { DISPLAY_BACK=4 };
 static int display_row(int i){return i==4?299:96+i*49;}
 #else
@@ -153,7 +153,7 @@ static void sf_settings(void){
    text(250,y,17,MINT,INK,b);
    const char *note=sf_save(save[i]);if(note)gold(246,y+20,14,note);
   }
-#ifdef DASHBOARD_DUAL_PLAYER
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
   int y=display_row(3);
   if(f==3)sf_point(60,y,GOLD);
   sf_item(120,y,"天空笔触",f==3);
@@ -401,7 +401,7 @@ static unsigned sf_menu_input(int step,int x,int y){
   if(!f)sf_view_set(SF_READING,display_soc());
   if(f==1)sf_view_set(SF_LIGHT,0);
   if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
-#ifdef DASHBOARD_DUAL_PLAYER
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
   if(f==3){sky_choose(!sky_enabled());dirty=true;}
 #endif
   if(f==DISPLAY_BACK)sf_view_set(SF_ROOT,0);

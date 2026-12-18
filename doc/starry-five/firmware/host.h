@@ -89,6 +89,9 @@ static void check_painted_sky(void){
  puts("PASS stationary, missing speed, capped sky, painted sky and clean deceleration");
 }
 #endif
+#ifdef SF_SCENE_PREVIEW
+#include "scene21.h"
+#endif
 static int test_starry(void){
  check_painted_sky();
  bms_sample_t cells_data={.count=32,.soc=76,.pack_mv=105250,.spread_mv=18,.deciamps=184,.low_index=17,.high_index=27};
@@ -101,6 +104,9 @@ static int test_starry(void){
  lv_screen_load(page[SF_IMU].root);capture_attitude();
  value=(sc7a20_sample_t){.x_mg=-205,.y_mg=156,.z_mg=966};advance();
  assert(roll_deg<0&&pitch_deg>0);
+#ifdef SF_SCENE_PREVIEW
+ return export_scene21();
+#endif
  capture(1);
 #if ROUND_THEME_ID==1
  // Optional raw frames for cross-build comparisons. Never write into the gallery.

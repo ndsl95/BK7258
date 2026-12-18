@@ -97,22 +97,20 @@
 
 ### 星月夜
 
-**主干源码 · Scene21 双核版**　天空沿原画纹理流动，月亮缩小，电压和电流采用金蓝双色，取消底部弧线。下图是早期全星空版的 75 km/h 模拟画面，当前版本的开关和帧率见 [Scene21 实测](doc/performance/starry-night/scene21.md)。[主题代码](code/projects/wb5e_lvgl/ap/themes/001-starry-night/) · [构建与验证](code/README.md)。下方下载链接仍指向原预发布包。
+**主干源码 · Scene21 双核版**　天空沿原画纹理流动，月亮缩小，电压和电流采用金蓝双色，取消底部弧线。月亮和星光随车速缩放，天空笔触可在显示设置中开关。[Scene21 实测](doc/performance/starry-night/scene21.md) · [主题代码](code/projects/wb5e_lvgl/ap/themes/001-starry-night/) · [构建与验证](code/README.md)。
 
-![全星空开发版，LVGL 模拟](doc/starry-five/firmware/full-sky.gif)
+**01 · 五页预览**（LVGL 主机模拟）　主仪表和显示设置来自 Scene21，其余页面沿用五页预发布版示例。滚轮在五个一级页面间循环，短按进入，长按 0.7 秒后松开回首页。
 
-**01 · 已发布的五页流动星空版**（LVGL 主机模拟）　车速越快，日轮和星光越大。卷云反向旋转，蓝色笔触沿山脊流动，云影掠过屋顶。滚轮在五个一级页面间循环，短按进入，长按 0.7 秒后松开回首页。
+[下载旧版星月夜固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [烧录步骤](doc/releases/flashing.md#星月夜五页版) · [页面层级图](doc/starry-five/overview.png) · [启动动画和状态对照](doc/starry-five/firmware/README.md) · [首页静帧](doc/starry-five/firmware/scene21-home.png)
 
-[下载星月夜固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [烧录步骤](doc/releases/flashing.md#星月夜五页版) · [页面层级图](doc/starry-five/overview.png) · [启动动画和状态对照](doc/starry-five/firmware/README.md) · [首页静帧](doc/starry-five/firmware/frames/1.png)
-
-[纯背景动图](doc/starry-five/sky.png) · [村庄局部放大](doc/starry-five/village.png) · [五页操作动图](doc/starry-five/walkthrough.png) · [四行设备列表](doc/starry-five/firmware/lists.png)
+**旧版演示**　[纯背景动图](doc/starry-five/sky.png) · [村庄局部放大](doc/starry-five/village.png) · [五页操作动图](doc/starry-five/walkthrough.png) · [四行设备列表](doc/starry-five/firmware/lists.png)
 
 | 01<br>主仪表 | 02<br>电芯详情 | 03<br>车辆状态 |
 | :---: | :---: | :---: |
-| ![星月夜主仪表，星光、卷云与村庄光影随车速变化](doc/starry-five/firmware/1.png) | ![32 串电压及最高最低值](doc/starry-five/firmware/frames/2.png) | ![电机、控制器与主板温度](doc/starry-five/firmware/frames/3.png) |
+| ![星月夜 Scene21 主仪表，模拟车速从 75 降至 35 再回升](doc/starry-five/firmware/scene21.webp) | ![32 串电压及最高最低值](doc/starry-five/firmware/frames/2.png) | ![电机、控制器与主板温度](doc/starry-five/firmware/frames/3.png) |
 | 灯光与挡位<br>短按进设置 | 32 串同屏<br>压差与极值 | 温度与故障<br>[短按看详情](doc/starry-five/firmware/frames/31.png) |
 | **04<br>驻车状态** | **05<br>设置菜单** | **设置菜单<br>显示设置** |
-| ![星月夜驻车状态，山脊和地平线随横倾俯仰变化](doc/starry-five/firmware/attitude.png) | ![设置菜单的三个入口](doc/starry-five/firmware/frames/5.png) | ![首页读数、亮度和日轮满幅车速](doc/starry-five/firmware/frames/51.png) |
+| ![星月夜驻车状态，山脊和地平线随横倾俯仰变化](doc/starry-five/firmware/attitude.png) | ![设置菜单的三个入口](doc/starry-five/firmware/frames/5.png) | ![首页读数、亮度、日轮满幅和天空笔触](doc/starry-five/firmware/scene21-settings.png) |
 | [短按校准](doc/starry-five/firmware/frames/41.png)<br>静置后确认 | [短按选择](doc/starry-five/firmware/frames/50.png)<br>转动定位 | [电压或电量](doc/starry-five/firmware/frames/511.png)<br>[屏幕亮度](doc/starry-five/firmware/frames/512.png) |
 
 | 显示设置 · 日轮满幅车速 | [设置菜单 · 设备管理](doc/starry-five/firmware/README.md#搜索与选择设备) | 设置菜单 · 系统信息 |
@@ -140,8 +138,8 @@
 
 | [32 富春山居图](#富春山居图) | [40 凯风快晴](#凯风快晴) | [01 星月夜](doc/starry-five/firmware/README.md) |
 | :---: | :---: | :---: |
-| ![富春山居图五页版，LVGL 主机模拟动画](doc/landscape-five/32/32.png) | ![凯风快晴五页版，LVGL 主机模拟动画](doc/landscape-five/40/40.png) | ![星月夜五页流动星空版，LVGL 主机模拟动画](doc/starry-five/firmware/1.png) |
-| **作者手动调整**<br>[五页预览](#富春山居图) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip)<br>旧版已上板，新版待验证 | **作者手动调整**<br>[五页预览](#凯风快晴) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip)<br>旧版已上板，新版待验证 | **AI 自动生成**<br>[五页预览](#星月夜) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip)<br>旧版已上板，新版待验证 |
+| ![富春山居图五页版，LVGL 主机模拟动画](doc/landscape-five/32/32.png) | ![凯风快晴五页版，LVGL 主机模拟动画](doc/landscape-five/40/40.png) | ![星月夜 Scene21，LVGL 主机模拟动画](doc/starry-five/firmware/scene21.webp) |
+| **作者手动调整**<br>[五页预览](#富春山居图) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip)<br>旧版已上板，新版待验证 | **作者手动调整**<br>[五页预览](#凯风快晴) · [下载固件](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip)<br>旧版已上板，新版待验证 | **AI 自动生成**<br>[五页预览](#星月夜) · [旧版固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip)<br>Scene21 测速版已上板 |
 
 [富春调整前后](doc/showcase/README.md#富春山居图调整前后) · [凯风调整前后](doc/showcase/README.md#凯风快晴的山体动效) · [星月夜五页交互预览](doc/starry-five/index.html?raw=true)（下载后打开） · [跳到装配动画](#装配动画)
 

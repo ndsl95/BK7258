@@ -1,5 +1,22 @@
 # 01 星月夜 · 五页固件试用版
 
+## Scene21 主干预览
+
+[首页静帧](scene21-home.png) · [显示设置](scene21-settings.png) · [实板基准与资源构建](../../performance/starry-night/scene21.md)
+
+![Scene21 主仪表，LVGL 主机模拟](scene21.webp)
+
+主机按 44 ms 间隔采样 96 帧，模拟车速从 75 km/h 降到 35 km/h 再回升。预览按固定时间步合成，实板帧率见基准记录。复用已校验的 Scene21 资源，在配置好 SDK 的仓库根目录运行以下命令。
+
+```bash
+ROUND_HOST_ID=1 SCENE21_PREVIEW="$PWD/build/scene21-preview" bash doc/round66/host.sh --check
+python3 doc/starry-five/firmware/frames.py build/scene21-preview --scene21
+```
+
+## 五页流动星空预发布版
+
+以下安装包和配图保留发布时的效果。
+
 [下载五页流动星空版固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
 
 仅用于 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。一个固件只包含星月夜。五页预发布包已编入设备连接模块，公开源码默认使用离线接口。尚未上板或实车验证。
