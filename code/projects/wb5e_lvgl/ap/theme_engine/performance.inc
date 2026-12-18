@@ -94,7 +94,7 @@ void tap_cmd(char *out,int len,int argc,char **argv){
    if(argv[1][1]<'0'||argv[1][1]>'9'||argv[1][2])return;
    mode=mode*10+argv[1][1]-'0';
   }
-  if(mode<=12||mode==15||(mode>=17&&mode<=26)||(mode>=32&&mode<=36))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
+  if(mode<=12||mode==15||(mode>=17&&mode<=27)||(mode>=32&&mode<=36))__atomic_store_n(&testreq,mode,__ATOMIC_RELAXED);
  }
  BK_LOGI("kf","COPY_DEFAULT tap=%u\r\n",OVERLAP_MOON);
  BK_LOGI("kf","TAP_STATUS ready=%u stage=%u live=%u test=%u\r\n",tap_loaded,tap_stage,tap_live,testmode);

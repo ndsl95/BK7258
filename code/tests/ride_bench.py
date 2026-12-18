@@ -63,6 +63,7 @@ def report(path, parts=False):
     if len(chunks)<2 or b'TAP_RESULT' in chunks[-1]:
         raise ValueError('incomplete measurement')
     columns=None
+    flags=-1
     if not parts: print('mode,seconds,foreground_hz,background_hz,local_sky_hz,detail_hz,gap_max_ms,rx,used,late')
     for block in chunks[:-1]:
         def read(tag):
@@ -81,9 +82,12 @@ def report(path, parts=False):
         if parts:
             bg,fg=read(b'PART_BG '),read(b'PART_FG ')
             opts=re.findall(rb'OPTIONS value=(\d+)',block)
+            if opts: flags=int(opts[-1])
             latency=read(b'INPUT_IRQ ') if b'INPUT_IRQ ' in block else {}
             sprites=read(b'SPRITES ') if b'SPRITES ' in block else {}
-            row=dict(mode=r['mode'],tap=t['mode'],flags=int(opts[-1]) if opts else -1,
+            power=read(b'RIDE_POWER ') if b'RIDE_POWER ' in block else {}
+            cadence=read(b'CADENCE ') if b'CADENCE ' in block else {}
+            row=dict(mode=r['mode'],tap=t['mode'],flags=flags,
                      foreground=round(values[2],3),background=round(values[3],3),
                      worker_us=d['worker_us'],**bg,**fg,late=d['late'],
                      p99_us=q['p99'],max_us=q['max'],over25=q['over25'],
@@ -91,7 +95,9 @@ def report(path, parts=False):
                      input_n=latency.get('n',''),input_p50_us=latency.get('p50',''),
                      input_p95_us=latency.get('p95',''),
                      sprite_frames=sprites.get('n',''),sprite_us=sprites.get('avg_us',''),
-                     draw_us=t.get('draw',''),blend_hz=round(d['blended']/sec,3))
+                     draw_us=t.get('draw',''),blend_hz=round(d['blended']/sec,3),
+                     seq_gaps=power.get('gaps',''),hold_two=cadence.get('two',''),
+                     hold_longer=cadence.get('longer',''),throttled=cadence.get('skip',''))
             if columns is None:
                 columns=list(row)
                 print(','.join(columns))
@@ -109,7 +115,7 @@ if __name__=='__main__':
     parser.add_argument('--hz',type=int,choices=[30,36,40,45,60],default=60)
     parser.add_argument('--masks',nargs='+',type=int,choices=range(512))
     parser.add_argument('--modes',nargs='+',type=int,choices=[0,1,2],default=[1,2,0])
-    parser.add_argument('--tap',type=int,choices=[2,5,7,8,9,10,11,12,15,17,18,19,20,21,*range(22,27),*range(32,37)],help='copy trial, defaults to the firmware policy')
+    parser.add_argument('--tap',type=int,choices=[2,5,7,8,9,10,11,12,15,17,18,19,20,21,*range(22,28),*range(32,37)],help='copy trial, defaults to the firmware policy')
     parser.add_argument('--offset',type=float,default=0,help='seconds after ride starts before tap warmup')
     parser.add_argument('--parts',action='store_true',help='per-layer microseconds CSV')
     args=parser.parse_args()

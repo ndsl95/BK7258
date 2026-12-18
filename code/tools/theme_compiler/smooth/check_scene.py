@@ -54,6 +54,13 @@ void play(unsigned key,unsigned next,pixel *out,pixel *prev,pixel *ref,pixel *ar
   assert(!memcmp(full,trial,sizeof full));
   for(unsigned j=0;j<n;j++)assert(spec[j].y+spec[j].r<(n==1?140:168));
  }
+ // Tap 27 draws moon + small stars over the two large stars. Check
+ // the whole frame, including the adjacent star edges at full scale.
+ memcpy(trial,slots[id],sizeof trial);
+ sky_draw_range(trial,NULL,f,o,&scratch,1,3,1);
+ sky_draw_range(trial,NULL,f,o,&front,0,1,0);
+ sky_draw_range(trial,NULL,f,o,&front,3,SPRITE_COUNT,0);
+ assert(!memcmp(full,trial,sizeof full));
  unsigned cut=cuts[(counter/3)%4];
  sky_draw_range(slots[id],NULL,f,o,&scratch,cut,SPRITE_COUNT,1);
  valid[id]=!prev&&!decoded.still;

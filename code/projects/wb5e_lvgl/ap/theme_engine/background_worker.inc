@@ -7,6 +7,8 @@ typedef struct {
  unsigned front,overlap;
  unsigned next_key,state,repeat,issued,generation,delay_ms,key,elapsed,level,detail,blended;
 #ifdef THEME_BENCH
+ // Snapshot ownership per queued frame so switching trials cannot mix phases.
+ unsigned small_stars;
  unsigned cost[10],clean,kind;
 #endif
  float t,amount,wind_phase;
@@ -101,9 +103,14 @@ static void background_task(beken_thread_arg_t arg){
   split_bg(4);profiling=0;b->clean=clean_us;
   for(unsigned j=0;j<b->front;j++)part[5+j]=0;
 #endif
-  if(detail_ok)sky_draw_range(out,NULL,b->amount,b->t,&scratch,b->front,SPRITE_COUNT,1);
+  unsigned end=SPRITE_COUNT;
 #ifdef THEME_BENCH
-  if(b->front<SPRITE_COUNT)split_bg(9);
+  if(b->small_stars)end=3;
+#endif
+  if(detail_ok)sky_draw_range(out,NULL,b->amount,b->t,&scratch,b->front,end,1);
+#ifdef THEME_BENCH
+  if(b->front<end)split_bg(4+end);
+  for(unsigned j=end;j<SPRITE_COUNT;j++)part[5+j]=0;
   memcpy(b->cost,part,sizeof part);
   if(b->delay_ms)rtos_delay_milliseconds(b->delay_ms);
 #endif
@@ -133,9 +140,9 @@ bad:
  scene=NULL;
  BK_LOGI("kf","DUAL_ALLOC_FAIL\r\n");
 }
-// 22..26 = moon, moon + largest star, all, parallel moon, parallel all.
+// 22..27 = moon, pair, all, parallel moon, parallel all, parallel moon + small stars.
 enum {
- FRONT_MOON=22, FRONT_PAIR, FRONT_ALL, OVERLAP_MOON, OVERLAP_ALL
+ FRONT_MOON=22, FRONT_PAIR, FRONT_ALL, OVERLAP_MOON, OVERLAP_ALL, OVERLAP_SMALL
 };
 static unsigned sprite_policy(void){
  if(testmode>=32)return testmode-10;
@@ -155,6 +162,9 @@ static void schedule_bg(unsigned id,float f,float t){
  back[id].overlap=policy==OVERLAP_MOON||policy==OVERLAP_ALL;
  back[id].generation++;
 #ifdef THEME_BENCH
+ // Tap 27 keeps the two large stars on CPU2. CPU1 owns sprites 0, 3 and 4.
+ back[id].small_stars=policy==OVERLAP_SMALL;
+ if(back[id].small_stars)back[id].overlap=1;
  back[id].delay_ms=0;
  if(measuring&&testmode==4){
   if(updates==30)back[id].delay_ms=45;
@@ -257,6 +267,7 @@ static void draw_front_sprites(void *dst,void *context){
 #endif
  sky_draw_range(dst,NULL,b->amount,b->t,&local,0,b->front,0);
 #ifdef THEME_BENCH
+ if(b->small_stars)sky_draw_range(dst,NULL,b->amount,b->t,&local,3,SPRITE_COUNT,0);
  if(measuring){sprite_us+=(uint32_t)bk_aon_rtc_get_us()-start;sprite_count++;}
 #endif
 }
@@ -348,6 +359,9 @@ copy:;
  if(has_scene&&detail_ok&&b->front&&b->overlap&&p==COPY_ROUND){
   // All sprite pixels are above this row. Never draw over an active DMA.
   unsigned rows=b->front==1?140:168;
+#ifdef THEME_BENCH
+  if(b->small_stars)rows=168; // last star reaches y=151+12
+#endif
   tap_copy_round(b->frame->frame,rows,draw_front_sprites,b);
  }else{
   tap_copy_scene(has_scene?b->frame->frame:pool+24,has_scene?b->generation:0,
