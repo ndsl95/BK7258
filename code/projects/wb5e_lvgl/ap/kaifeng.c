@@ -341,7 +341,13 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
 #define light(x,y,z,s) text(x,y,z,WHITE,INK,s)
 #define dark(x,y,z,s) text(x,y,z,INK,WHITE,s)
 #define gold(x,y,z,s) text(x,y,z,GOLD,INK,s)
+#ifdef NATIVE_CAPTURE
+static bool omit_speed;
+#endif
 static void number(int x,int y,int v,int w,int h){
+#ifdef NATIVE_CAPTURE
+ if(omit_speed)return;
+#endif
  if(v<0){light(x,y,50,"--");return;}
  char buf[12];snprintf(buf,sizeof buf,"%d",v);
 #ifdef DASHBOARD_NATIVE

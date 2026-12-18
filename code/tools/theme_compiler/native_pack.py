@@ -6,6 +6,7 @@ sys.path.insert(0,str(ROOT/'code/scripts'))
 from theme_catalog import THEMES, metadata
 
 HEADER=struct.Struct('<4s7I32s')
+FONT_EXT=32+32+820*100//2
 BASE=526848
 FIXED=BASE+58112+14092+7748
 LIMIT=14*1024*1024-8192
@@ -43,9 +44,11 @@ def make(i,tmp):
 def verify(b,i):
     fields=HEADER.unpack_from(b)
     magic,k,n,bar,size,w,h,flags,digest=fields
-    if (magic,k,n,size,w,h,flags)!=(b'BKN2',i,len(b)-64,BASE,360,360,0):raise ValueError('bad header')
-    if n!=FIXED+bar+(9335488 if i==1 else 0) or n>LIMIT or bar%6 or bool(bar)!=(67<=i<=78):raise ValueError('bad size')
-    if hashlib.sha256(b[64:]).digest()!=digest:raise ValueError('bad digest')
+    if flags not in (0,1) or (magic,k,n,size,w,h)!=(b'BKN2',i,len(b)-64,BASE,360,360):raise ValueError('bad header')
+    if n!=flags*FONT_EXT+FIXED+bar+(9335488 if i==1 else 0) or n>LIMIT or bar%6 or bool(bar)!=(67<=i<=78):raise ValueError('bad size')
+    end=len(b)-flags*FONT_EXT
+    if flags and hashlib.sha256(b[end+32:]).digest()!=b[end:end+32]:raise ValueError('bad digit sheet')
+    if hashlib.sha256(b[64:end]).digest()!=digest:raise ValueError('bad digest')
     return digest
 
 def basic_font(dest):

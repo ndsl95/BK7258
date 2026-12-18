@@ -87,8 +87,35 @@ int main(int argc,char **argv){
     cursor=0;body[off+99]^=1;assert(!wifi_client(0));assert(!boot());
     for(int i=1;i<argc;i++){
         off=request("theme",argv[i]);assert(wifi_client(0));assert(boot()==body[off+4]);
-        assert(!memcmp(ram,body+off+64,NATIVE_FIXED+native_bar));
+        native_header loaded;
+        memcpy(&loaded,body+off,sizeof loaded);
+        if(loaded.flags){
+            uint8_t *payload=body+off+64;
+            assert(!memcmp(ram,payload,NATIVE_FONT_OFFSET));
+            assert(!memcmp(ram+NATIVE_FONT_OFFSET,payload+loaded.size-NATIVE_FONT_SIZE,NATIVE_FONT_SIZE));
+            unsigned end=NATIVE_FONT_OFFSET+NATIVE_FONT_SIZE;
+            assert(!memcmp(ram+end,payload+end,NATIVE_FIXED+native_bar-end));
+        }else assert(!memcmp(ram,body+off+64,NATIVE_FIXED+native_bar));
     }
+    // A custom sheet can replace exactly the original palette and numeral pixels.
+    off=request("theme",argv[1]);
+    native_header h;
+    memcpy(&h,body+off,sizeof h);
+    unsigned original=h.size;
+    uint8_t *font=body+off+64+original+32;
+    memset(font,0x77,NATIVE_FONT_SIZE);
+    SHA256(font,NATIVE_FONT_SIZE,font-32);
+    h.flags=1;h.size+=NATIVE_FONT_EXT;
+    assert(native_allowed(&h)&&native_begin());
+    for(unsigned pos=0;pos<h.size;pos+=4096){
+        unsigned take=h.size-pos;
+        assert(native_write(pos,body+off+64+pos,take<4096?take:4096));
+    }
+    assert(native_finish(&h)&&boot()==h.id);
+    assert(!memcmp(ram+NATIVE_FONT_OFFSET,font,NATIVE_FONT_SIZE));
+    assert(!memcmp(ram,body+off+64,NATIVE_FONT_OFFSET));
+    flash[NATIVE_DATA+original+100]^=1;assert(!boot());
+    flash[NATIVE_DATA+original+100]^=1;
     flash[NATIVE_DATA+551]^=1;assert(!boot());
     request("theme",argv[1]);assert(wifi_client(0)&&boot());
     request("restore",NULL);assert(wifi_client(0)&&!boot());
