@@ -38,6 +38,8 @@ test "$(wc -l < "$tmp/cores-capped.csv")" -eq 13
 test "$(wc -l < "$tmp/cores-free.csv")" -eq 13
 test "$(wc -l < "$tmp/cores-highway.csv")" -eq 25
 test "$(wc -l < "$tmp/cores-city.csv")" -eq 5
+python3 code/tests/ride_bench.py doc/performance/starry-night/data/scene21-small-stars.txt --parts > "$tmp/stars.csv"
+test "$(wc -l < "$tmp/stars.csv")" -eq 19
 cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/cp code/tests/ride_sim.c -o "$tmp/ride"
 "$tmp/ride"
 
