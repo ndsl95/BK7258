@@ -2,6 +2,12 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
+## 2026-12-20 · 星月夜 Scene21 实板回读版
+
+[下载星月夜 Scene21 固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220) · [SHA-256](../../releases/StarryNight/20261220-scene21/SHA256SUMS) · [分区写入说明](flashing.md#星月夜-scene21-回读版)
+
+仅星月夜做了专项优化，其他 107 套尚未优化。回读版需要 **16 MiB PSRAM 和 16 MiB U2**。主控与外置 NOR 需分别写入，未验证空白板完整恢复。 本包不含一键安装器。下方 12 月 18 日流动星空版保留供旧版使用。
+
 ## 2026-12-18 · 富春山居图与凯风快晴五页版
 
 [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) · [按键、动图与构建](../landscape-five/README.md) · [烧录步骤](flashing.md#富春与凯风五页版)

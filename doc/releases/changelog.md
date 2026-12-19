@@ -1,5 +1,9 @@
 # 版本记录
 
+## 2026-12-20 · 星月夜 Scene21 实板回读预发布
+
+[实板回读包](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220)包含五页导航、天空笔触、三档动画速度与 40 槽缓存。主控程序两次回读一致，单独回读的 AP 与程序对应区间相同。原板重启通过 `TAP_CHECK mismatch=0`。外置 U2 未直接回读，基础资源载荷 CRC32 与原板日志一致，重建动画的 3,397 个分块校验值均匹配程序内置表。三份动画资源均匹配[冻结清单](../../code/tools/theme_compiler/smooth/scene21.json)。已重新下载公开附件并逐字节核对，未验证空白板恢复或实车连接。
+
 ## 2026-12-18 · 星月夜 Scene21 源码基准
 
 加入天空笔触开关、分层动画、三缓冲、桌面资源编译和独立测速工具。实机测速与公开离线编译的范围见 [复现记录](../performance/starry-night/scene21.md)。本次没有替换 GitHub Release 附件。

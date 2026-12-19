@@ -44,7 +44,9 @@
 
 [五页预览](#星月夜) · [优化总结与复测方法](doc/performance/starry-night/scene21.md#本轮优化总结) · [三核复测记录](doc/performance/starry-night/data/scene21-bus-compare.txt) · [从源码构建](code/README.md)
 
-*以上数据对应本页源码。下载区的星月夜五页预发布包仍为旧版。*
+**[下载星月夜 Scene21 固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip)** · [烧录说明](doc/releases/flashing.md#星月夜-scene21-回读版) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220)
+
+> 仅星月夜做了专项优化，其他 107 套尚未优化。回读版需要 **16 MiB PSRAM 和 16 MiB U2**。主控与外置 NOR 需分别写入，未验证空白板完整恢复。
 
 ## 星月夜十步优化
 
@@ -356,7 +358,9 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 ## 固件与烧录
 
-**下载固件**　下表列出已发布的安装包。星月夜的 ZIP 仍为五页流动星空预发布版，不含 Scene21 新增的天空笔触开关。
+**星月夜 Scene21**　**[下载星月夜 Scene21 固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip)** · [烧录说明](doc/releases/flashing.md#星月夜-scene21-回读版) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220)
+
+**旧版及其他主题**　下表中的星月夜为早期流动星空版，不含 Scene21 优化。
 
 **自行构建**　先看[开发入口](code/README.md)。复现 [Scene21](doc/performance/starry-night/scene21.md) 需要 16 MiB PSRAM 和 16 MiB U2。主程序与三份动画资源分开安装，刷写前请核对分区和资源摘要。
 
@@ -369,7 +373,7 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 | 01 星月夜 · 五页流动星空版 | [页面和状态](doc/starry-five/firmware/README.md) · [烧录与校验](doc/releases/flashing.md#星月夜五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-flow-pcb1-2-20261218) |
 | 43～108 号 | [八页图鉴与状态对照](doc/showcase/round66/README.md) | [66 个独立 ZIP](doc/releases/round66.md) · [53 套指针版](https://github.com/ndsl95/BK7258/releases/tag/round53-pointers-pcb1-2-20261217) · [原版 66 套](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) |
 
-三套五页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
+上表对应的三套早期五页版和 43～108 号预发布版需要 **16 MiB PSRAM 和 8 MiB U2**。先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
 
 [版本与校验清单](doc/releases/README.md) · [编译与烧录说明](doc/releases/flashing.md) · [版本记录](doc/releases/changelog.md)
 

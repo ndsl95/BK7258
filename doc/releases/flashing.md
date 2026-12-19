@@ -10,7 +10,7 @@
 | --- | --- |
 | 仪表已能正常显示目标主题 | 直接看[操作图解](../showcase/guide.md)，无需重新烧录 |
 | U2 已安装配套字库 | 根据下方主题选择对应镜像 |
-| 新板、空白 NOR 或字库情况不明 | 01、32、40 五页版各用本包安装器。富春与星月夜旧六页版先核实共用字库，凯风旧八页版按内置或外置资源区分 |
+| 新板、空白 NOR 或字库情况不明 | [星月夜 Scene21](#星月夜-scene21-回读版)按分区写入。早期 01、32、40 五页版各用本包安装器。富春与星月夜旧六页版先核实共用字库，凯风旧八页版按内置或外置资源区分 |
 
 共用字库在 **U2 的 0x690000**，载荷 CRC32 为 `5a1099b5`。这属于外部资源存储，不能当作应用烧录地址。通用[资源安装工程](../../code/projects/bk7258_bms_nor_install/ap/ap_main.c)会同时处理图片与字库，成功日志含 `FONT_NOR_VERIFY PASS`。完整空白板安装仍待复测，不要在已有主题的板上盲目运行通用安装器。
 
@@ -53,6 +53,24 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 ## 按主题烧录
 
 烧录前核对主板、串口、主题、镜像类型和恢复文件。关闭占用串口的终端，使用 BKFIL，写入过程中保持供电。已有记录使用 921600 波特写入，关闭全片擦除，写后重启，串口日志为 115200 波特。
+
+### 星月夜 Scene21 回读版
+
+[下载星月夜 Scene21 固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip) · [SHA-256](../../releases/StarryNight/20261220-scene21/SHA256SUMS)
+
+本节仅适用于与回读板分区相同的 PCB1_2、8 MiB 主控 Flash、16 MiB PSRAM 和 **16 MiB 外置 U2**。不要沿用早期五页版安装器。完整空白板恢复尚未验证。
+
+先分别备份两颗 Flash，核实容量、分区和文件摘要。按包内 README.txt 区分芯片，地址为各自的物理字节偏移。只覆盖目标扇区，写后按文件原长回读核对 SHA-256。工具不能独立指定目标或会自动重新编码时请停止。
+
+| 目标 | 文件 | 偏移 |
+| --- | --- | --- |
+| 外置 U2，使用独立 NOR 编程工具 | U2/base.bin | `0x600000` |
+| 外置 U2 | U2/animation.bin | `0x800000` |
+| 主控 | main/smooth.bin | `0x420000` |
+| 主控 | main/planes.bin | `0x5E2000` |
+| 主控，最后写入，包含引导、CP 和 AP | main/scene21-app.bin | `0x000000` |
+
+原板启动日志为 `KF_NOR crc=501eb7a2`、`DETAIL_READY smooth=1`、`RIM_READY planes=2069`、`DUAL_WORKER cpu=2`、`TAP_READY retries=0`、`TAP_CHECK mismatch=0`。演示读数不能用于行车。
 
 ### 富春与凯风五页版
 
