@@ -1,6 +1,6 @@
 # 43～108 号动态首页
 
-[下载独立预发布固件](../releases/round66.md) · [浏览全部 66 套](../../README.md#新增主题) · [下载离线预览页](../showcase/round66/index.html?raw=true) · [查看原版静态图鉴](../showcase/round66/README.md)
+[查看历史固件校验](../releases/round66.md) · [浏览全部 66 套](../../README.md#新增主题) · [下载离线预览页](../showcase/round66/index.html?raw=true) · [查看原版静态图鉴](../showcase/round66/README.md)
 
 每张动图为 360 × 360 的透明 APNG。每 4 秒循环一次，按每秒 18 帧采样。首帧保留行驶中的车速，方便静态查看。读数来自 LVGL 主机模拟。66 套运行固件均已接入随速动效和[主题状态图标](../showcase/round66/README.md#状态图标)。实际运行时按车速和灯光信号绘制，实板帧率待测。
 

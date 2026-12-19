@@ -83,7 +83,7 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 富春与凯风五页版
 
-[下载 32 富春山居图](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) · [下载 40 凯风快晴](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip)
+旧包已下架
 
 仅适用于 PCB1_2、ST77916、16 MiB PSRAM、8 MiB U2。新版各用独立资源，不需要另装共用字库。**不能沿用旧六页或八页的安装脚本、AP 分区镜像或其他主题的资源。** 先备份主控和 U2，再核对同一个包的 ZIP 与两个镜像的 SHA-256。
 
@@ -118,7 +118,7 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 43～108 号独立主题
 
-[按编号下载并核对校验清单](round66.md)
+[按编号查看历史校验](round66.md)
 
 适用 PCB1_2、ST77916 360 × 360 圆屏、16 MiB PSRAM 和 8 MiB U2。沿用凯风快晴外置版的主题区，不依赖通用 U2 字库。**尚未上板或实车验证。**
 
@@ -128,7 +128,7 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 星月夜五页版
 
-[下载星月夜五页固件包](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [五页操作与预览](../starry-five/firmware/README.md) · [SHA-256 校验清单](../../releases/StarryNight/20261218-flow/SHA256SUMS)
+旧包已下架 · [五页操作与预览](../starry-five/firmware/README.md) · [SHA-256 校验清单](../../releases/StarryNight/20261218-flow/SHA256SUMS)
 
 适用 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。先备份主控和 U2，核对 ZIP 与包内两个镜像的 SHA-256。五页版已编译和模拟，尚未上板验证。
 
@@ -138,7 +138,7 @@ BK7258_THEME=starry BK7258_FIRMWARE_OUTPUT="$PWD/firmware/all-app_starry_app.bin
 
 ### 星月夜八页版
 
-[下载 01 星月夜八页固件包](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip)
+旧包已下架
 
 [01 星月夜 · 八页日轮版](../starry-20261217/README.md)使用 PCB1_2、16 MiB PSRAM 和 8 MiB U2，无需通用 U2 字库。先备份主控和 U2，核对[新版校验清单](../../releases/StarryNight/20261217/SHA256SUMS)。
 

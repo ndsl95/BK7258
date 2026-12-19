@@ -17,7 +17,7 @@
 
 ## 仪表固件与独立固件对照
 
-仪表版本基于仓库提交 `0b0373d`。设置保存返回 `PREF_SAVE soc=1 storage=RAM`，重启后为 `PREF_LOAD slot=-1 soc=0`，未验证到 EEPROM 持久化。启动时采到 I²C0 状态从 `0x0010` 变为 `0xC4D0`、`0xC490`。本次未将缺屏导致的触摸探测失败计入板载器件故障。
+仪表版本基于仓库提交 `45b4f12`。设置保存返回 `PREF_SAVE soc=1 storage=RAM`，重启后为 `PREF_LOAD slot=-1 soc=0`，未验证到 EEPROM 持久化。启动时采到 I²C0 状态从 `0x0010` 变为 `0xC4D0`、`0xC490`。本次未将缺屏导致的触摸探测失败计入板载器件故障。
 
 独立固件使用 BK AVDK SMP `bdbce61eee63ee122da54dc97cb975fc49f01ee1`，沿用仪表分区表。诊断期间不写 EEPROM。
 

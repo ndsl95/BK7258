@@ -8,7 +8,7 @@
 
 - [32 富春山居图与 40 凯风快晴五页版 · 动图、操作和构建](landscape-five/README.md)
 - [01 星月夜五页试用版 · 层级、按键和主机模拟](starry-five/firmware/README.md)
-- [43～108 号预发布固件与校验](releases/round66.md) · [43～108 号动态首页](round66-motion/README.md) · [53 套车速指针对照](showcase/round66/README.md#车速指针) · [主题分类、八页图鉴与离线预览](showcase/round66/README.md)
+- [43～108 号历史固件校验](releases/round66.md) · [43～108 号动态首页](round66-motion/README.md) · [53 套车速指针对照](showcase/round66/README.md#车速指针) · [主题分类、八页图鉴与离线预览](showcase/round66/README.md)
 
 **PCB1_2 从这里开始**　[项目首页](../README.md) · [滚轮与蓝牙操作](showcase/guide.md) · [版本索引](releases/README.md) · [编译与烧录](releases/flashing.md)
 

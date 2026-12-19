@@ -14,46 +14,50 @@
 
 [下载星月夜 Scene21 固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220) · [SHA-256](../../releases/StarryNight/20261220-scene21/SHA256SUMS) · [分区写入说明](flashing.md#星月夜-scene21-回读版)
 
-仅星月夜做了专项优化，其他 107 套尚未优化。回读版需要 **16 MiB PSRAM 和 16 MiB U2**。主控与外置 NOR 需分别写入，未验证空白板完整恢复。 本包不含一键安装器。下方 12 月 18 日流动星空版保留供旧版使用。
+仅星月夜做了专项优化，其他 107 套尚未优化。回读版需要 **16 MiB PSRAM 和 16 MiB U2**。主控与外置 NOR 需分别写入，未验证空白板完整恢复。本包不含一键安装器。旧流动星空版已下架。
+
+## 已下架固件
+
+以下六个预发布版本共 124 个 ZIP，包含设备连接功能，已于 2026-12-20 停止分发。保留原有开发和校验记录。
 
 ## 2026-12-18 · 富春山居图与凯风快晴五页版
 
-[GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) · [按键、动图与构建](../landscape-five/README.md) · [烧录步骤](flashing.md#富春与凯风五页版)
+旧包已下架 · [按键、动图与构建](../landscape-five/README.md) · [烧录步骤](flashing.md#富春与凯风五页版)
 
 | 主题 | 独立固件 | 界面 | 校验 |
 | --- | --- | --- | --- |
-| 32 富春山居图 | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) | [动态预览](../landscape-five/32/32.png) · [操作图](../landscape-five/32/navigation.png) | [SHA-256](../../releases/Fuchun/20261218-five/SHA256SUMS) |
-| 40 凯风快晴 | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip) | [动态预览](../landscape-five/40/40.png) · [操作图](../landscape-five/40/navigation.png) | [SHA-256](../../releases/Kaifeng/20261218-five/SHA256SUMS) |
+| 32 富春山居图 | 旧包已下架 | [动态预览](../landscape-five/32/32.png) · [操作图](../landscape-five/32/navigation.png) | [SHA-256](../../releases/Fuchun/20261218-five/SHA256SUMS) |
+| 40 凯风快晴 | 旧包已下架 | [动态预览](../landscape-five/40/40.png) · [操作图](../landscape-five/40/navigation.png) | [SHA-256](../../releases/Kaifeng/20261218-five/SHA256SUMS) |
 
 适用 PCB1_2、ST77916、16 MiB PSRAM 和 8 MiB U2。每套均含配套资源安装器和运行固件。两份公开 ZIP 及包内文件均已下载核验。SDK 编译和 LVGL 主机模拟通过，尚未上板或实车验证。
 
 ## 2026-12-18 · 01 星月夜五页流动星空版
 
-[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-flow-pcb1-2-20261218) · [动态预览](../starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261218-flow/SHA256SUMS) · [安装步骤](flashing.md#星月夜五页版)
+旧包已下架 · [动态预览](../starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261218-flow/SHA256SUMS) · [安装步骤](flashing.md#星月夜五页版)
 
 新增随速星光、卷云、天空和山脊笔触、村庄光影。保护板和控制器各有搜索与选择页，每页最多 4 台。适用 PCB1_2、ST77916、16 MiB PSRAM 和 8 MiB U2。U2 资源沿用前版。编译和 LVGL 主机模拟通过，公开 ZIP 已下载并逐项核对 SHA-256，尚未上板或实车验证。
 
 ## 2026-12-17 · 01 星月夜五页日轮版
 
-[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-5.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-pcb1-2-20261217) · [原版动态预览](https://github.com/ndsl95/BK7258/blob/697d61d82d789f08c80ef517c183a41957d55ce0/doc/starry-five/firmware/README.md) · [SHA-256](../../releases/StarryNight/20261217-five/SHA256SUMS) · [原版安装步骤](https://github.com/ndsl95/BK7258/blob/697d61d82d789f08c80ef517c183a41957d55ce0/doc/releases/flashing.md#星月夜五页版)
+旧包已下架 · 原版动态预览（历史记录） · [SHA-256](../../releases/StarryNight/20261217-five/SHA256SUMS) · 原版安装步骤（历史记录）
 
 主仪表、电芯详情、车辆状态、驻车状态和设置菜单循环翻页。长按 0.7 秒后松开回首页。适用 PCB1_2、ST77916、16 MiB PSRAM 和 8 MiB U2。已编译并通过 LVGL 主机模拟，公开 ZIP 已下载并核对校验值。尚未上板或实车验证。
 
 ## 2026-12-17 · 53 套主题车速指针
 
-[下载指针版](https://github.com/ndsl95/BK7258/releases/tag/round53-pointers-pcb1-2-20261217) · [按编号核对 SHA-256](round66.md) · [查看指针](../showcase/round66/README.md#车速指针)
+旧包已下架 · [按编号核对 SHA-256](round66.md) · [查看指针](../showcase/round66/README.md#车速指针)
 
 43～60、62～66、79～108 号更新运行固件和动态预览，53 个公开 ZIP 均已下载并核对 SHA-256。沿用对应主题原版 U2 资源与安装器，硬件要求及[烧录步骤](flashing.md#43108-号独立主题)不变。已通过 LVGL 主机模拟，未上板或实车验证。
 
 ## 2026-12-17 · 01 星月夜八页日轮版
 
-[下载独立固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-pcb1-2-20261217/BK7258-PCB1_2-001-StarryNight-20261217.zip) · [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-pcb1-2-20261217) · [历史记录](../starry-20261217/README.md) · [SHA-256](../../releases/StarryNight/20261217/SHA256SUMS) · [安装步骤](flashing.md#星月夜八页版)
+旧包已下架 · [历史记录](../starry-20261217/README.md) · [SHA-256](../../releases/StarryNight/20261217/SHA256SUMS) · [安装步骤](flashing.md#星月夜八页版)
 
 适用 PCB1_2、ST77916 圆屏、16 MiB PSRAM 和 8 MiB U2。使用同包专用安装器，资源 CRC32 为 `501eb7a2`。已独立编译、完成 LVGL 主机模拟并回读公开附件，尚未上板或实车验证。请勿使用旧六页版脚本。
 
 ## 2026-12-17 · 43～108 号预发布版
 
-[原版 66 个 ZIP 与校验记录](https://github.com/ndsl95/BK7258/blob/e16d185fe533fe8f4ad33aa4f397b4c0d120a4e9/doc/releases/round66.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) · [安装步骤](flashing.md#43108-号独立主题)
+[历史校验记录](round66.md) · 旧包已下架 · [安装步骤](flashing.md#43108-号独立主题)
 
 适用于 PCB1_2、ST77916 圆屏、16 MiB PSRAM 和 8 MiB U2。各主题使用配套资源安装器，无需另装通用 U2 字库。独立编译、LVGL 主机模拟与 66 个公开附件下载校验均已完成，实板和实车验证待完成。
 

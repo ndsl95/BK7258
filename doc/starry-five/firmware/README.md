@@ -17,7 +17,7 @@ python3 doc/starry-five/firmware/frames.py build/scene21-preview --scene21
 
 以下安装包和配图保留发布时的效果。
 
-[下载五页流动星空版固件](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
+旧包已下架 · [安装步骤](../../releases/flashing.md#星月夜五页版) · [五页层级图](../overview.png) · [连接流程](../connections.png) · [下载交互设计稿](../index.html?raw=true) · [实际绘制帧](overview.png) · [异常和确认状态](more.png) · [启动动画](startup.png) · [首页动图](1.png) · [驻车动图](attitude.png)
 
 仅用于 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。一个固件只包含星月夜。五页预发布包已编入设备连接模块，公开源码默认使用离线接口。尚未上板或实车验证。
 

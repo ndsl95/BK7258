@@ -1,6 +1,6 @@
 # 富春山居图与凯风快晴 · 五页版
 
-[下载 32 富春山居图](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) · [下载 40 凯风快晴](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip) · [返回首页](../../README.md) · [版本与下载](../releases/README.md) · [烧录说明](../releases/flashing.md#富春与凯风五页版) · [富春操作图](32/navigation.png) · [凯风操作图](40/navigation.png)
+旧包已下架 · [返回首页](../../README.md) · [版本与下载](../releases/README.md) · [烧录说明](../releases/flashing.md#富春与凯风五页版) · [富春操作图](32/navigation.png) · [凯风操作图](40/navigation.png)
 
 两套主题保留作者手调的构图，各自独立编译。仅用于 PCB1_2、ST77916 360 × 360、16 MiB PSRAM 和 8 MiB U2。下图由 LVGL 主机运行固件绘制代码生成，读数为模拟数据。**五页版尚未上板或实车验证。**
 

@@ -200,7 +200,7 @@
 
 ## 快速上手
 
-**108 套主题中，69 套有独立预发布固件，39 套仅供预览。** 这里的独立固件每包对应一套主题，换主题时要使用配套的程序和资源。
+**108 套主题保留预览，目前提供星月夜离线固件。** 手机更新请选择[星月夜 v5 Public](#wi-fi-更新)。
 
 | 目标 | 从这里开始 |
 | --- | --- |
@@ -208,7 +208,7 @@
 | 制作仪表 | [核对 PCB1_2 主板](doc/revc-jlc-20261128/README.md) → [确认存储容量](#固件与烧录) → [按主题烧录](doc/releases/flashing.md) |
 | 开发主题 | [原生参考工程](themes/README.md) → [构建与模拟](code/README.md) → [主机检查](#开发资料) |
 
-> **公开源码默认离线运行。** v5 Public 仅提供设备界面和演示数据。Wi-Fi 用于本地更新。早期三套五页预发布包包含连接模块，使用前请核对版本。演示读数不能用于行车。
+> **公开源码默认离线运行。** v5 Public 仅提供设备界面和演示数据。Wi-Fi 用于本地更新。含连接模块的旧包已下架。演示读数不能用于行车。
 
 ## 固件与烧录
 
@@ -256,18 +256,7 @@
 
 ### 早期星月夜与其他主题
 
-预发布包适用于 [RevC_JLC · PCB1_2](doc/revc-jlc-20261128/README.md)，使用 LC-OPEN-BK7258-MOD 和 ST77916 圆屏（360 × 360，QSPI1）。**下表各包需要 16 MiB PSRAM 和 8 MiB U2，均待实板验证。**
-
-| 主题 | 当前可用资料 | 固件包 |
-| --- | --- | --- |
-| 32 富春山居图 · 五页江风竹影版 | [页面和状态](doc/landscape-five/README.md) · [烧录与校验](doc/releases/flashing.md#富春与凯风五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-032-Fuchun-5.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) |
-| 40 凯风快晴 · 五页赤富士版 | [页面和状态](doc/landscape-five/README.md) · [烧录与校验](doc/releases/flashing.md#富春与凯风五页版) | [下载固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/landscape-five-pcb1-2-20261218/BK7258-PCB1_2-040-Kaifeng-5.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/landscape-five-pcb1-2-20261218) |
-| 01 星月夜 · 旧版流动星空 | [页面和状态](doc/starry-five/firmware/README.md) · [烧录与校验](doc/releases/flashing.md#星月夜五页版) | [下载旧版 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-five-flow-pcb1-2-20261218/BK7258-PCB1_2-001-StarryNight-5-Flow.zip) · [预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-five-flow-pcb1-2-20261218) |
-| 43～108 号 | [八页图鉴与状态对照](doc/showcase/round66/README.md) | [66 个独立 ZIP](doc/releases/round66.md) · [53 套指针版](https://github.com/ndsl95/BK7258/releases/tag/round53-pointers-pcb1-2-20261217) · [原版 66 套](https://github.com/ndsl95/BK7258/releases/tag/round66-pcb1-2-20261217) |
-
-仅对上表中的旧版及其他主题，先备份主控和 U2，核对 SHA-256，再按[对应主题的烧录步骤](doc/releases/flashing.md#按主题烧录)依次写入同一个 ZIP 的资源安装器和运行固件。
-
-> 星月夜旧版不含 Scene21 的天空笔触开关。使用 8 MiB U2 的设备请保留旧版，切勿写入 16 MiB 版资源。
+含设备连接功能的旧固件已下架。仍可浏览[富春山居图与凯风快晴](doc/landscape-five/README.md)、[早期星月夜](doc/starry-five/firmware/README.md)和[43～108 号八页图鉴](doc/showcase/round66/README.md)。8 MiB U2 的旧设备请勿写入 16 MiB 版资源。
 
 [版本与校验清单](doc/releases/README.md) · [编译与烧录说明](doc/releases/flashing.md) · [版本记录](doc/releases/changelog.md)
 
@@ -341,9 +330,9 @@
 
 | 主题 | 数量 | 可用内容 |
 | --- | ---: | --- |
-| [富春山居图、凯风快晴、星月夜](#仪表页面) | 3 | 五页动图与[预发布固件](#固件与烧录) |
+| [富春山居图、凯风快晴、星月夜](#仪表页面) | 3 | 五页动图与[星月夜固件](#固件与烧录) |
 | [风格设计](#风格设计) · [名画设计](#名画设计) | 39 | 随速动效，可[下载交互页](doc/bk7258-motion-gallery-20261214/index.html?raw=true)手动调速 |
-| [经典动漫](#经典动漫) · [汽车品牌](#汽车品牌) · [摩托车品牌](#摩托车品牌) · [女性向设计](#女性向设计) | 66 | 八页图鉴与[逐套下载](doc/releases/round66.md) |
+| [经典动漫](#经典动漫) · [汽车品牌](#汽车品牌) · [摩托车品牌](#摩托车品牌) · [女性向设计](#女性向设计) | 66 | 八页图鉴与[历史校验](doc/releases/round66.md) |
 
 <a name="已上板的三套主题"></a>
 
@@ -412,7 +401,7 @@ Skill 指导 AI 根据原画留白安排读数，沿画面轮廓布置刻度，�
 
 ### 新增主题
 
-**43～108 号 · 66 套八页主题**　动图来自 LVGL 主机模拟，每 4 秒循环一次。展开分类后可按编号下载独立预发布包。
+**43～108 号 · 66 套八页主题**　动图来自 LVGL 主机模拟，每 4 秒循环一次。展开分类可查看动图和页面设计。
 
 [查看八页图鉴和原图下载](doc/showcase/round66/README.md) · [下载离线预览页](doc/showcase/round66/index.html?raw=true)（约 71 MiB，保存后用浏览器打开）
 
@@ -421,7 +410,7 @@ Skill 指导 AI 根据原画留白安排读数，沿画面轮廓布置刻度，�
 
 AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘制，项目作者通过 Vibe Coding 逐轮调整。以下 66 张动态 PNG（APNG）每 4 秒循环演示一次加速和减速。观察车速、刻度、转向灯和电流，也可以留意樱花飘落、彗星划过和水面泛起的波纹。
 
-**[按编号下载固件](doc/releases/round66.md) · [烧录步骤](doc/releases/flashing.md#43108-号独立主题) · [指针对照](doc/showcase/round66/README.md#车速指针) · [状态图标对照](doc/showcase/round66/README.md#状态图标)**
+**[按编号查看历史校验](doc/releases/round66.md) · [烧录步骤](doc/releases/flashing.md#43108-号独立主题) · [指针对照](doc/showcase/round66/README.md#车速指针) · [状态图标对照](doc/showcase/round66/README.md#状态图标)**
 
 **53 套主题换上了专属车速指针。** 玫瑰金的时针沿表盘转向，猫咪日记的橘猫、草莓蛋糕的草莓沿刻度移动并保持正立。61 号宝马保留双色横标，12 套摩托车沿刻度带整段填色。
 
@@ -434,18 +423,18 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 43～60 号 · [主页面](doc/showcase/round66/sheets/43-60-main.webp) · [扩展页](doc/showcase/round66/sheets/43-60-extra.webp) · [返回分类](#主题图库)
 
-| 43<br>幽灵公主<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-043-pointers-20261217.zip) | 44<br>宝可梦<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-044-pointers-20261217.zip) | 45<br>星际牛仔<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-045-pointers-20261217.zip) |
+| 43<br>幽灵公主 | 44<br>宝可梦 | 45<br>星际牛仔 |
 | :---: | :---: | :---: |
 | ![43 幽灵公主行车首页](doc/showcase/round66/home/43.png) | ![44 宝可梦行车首页](doc/showcase/round66/home/44.png) | ![45 星际牛仔行车首页](doc/showcase/round66/home/45.png) |
-| **46<br>头文字 D<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-046-pointers-20261217.zip)** | **47<br>数码宝贝<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-047-pointers-20261217.zip)** | **48<br>海贼王<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-048-pointers-20261217.zip)** |
+| **46<br>头文字 D** | **47<br>数码宝贝** | **48<br>海贼王** |
 | ![46 头文字 D行车首页](doc/showcase/round66/home/46.png) | ![47 数码宝贝行车首页](doc/showcase/round66/home/47.png) | ![48 海贼王行车首页](doc/showcase/round66/home/48.png) |
-| **49<br>千与千寻<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-049-pointers-20261217.zip)** | **50<br>火影忍者<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-050-pointers-20261217.zip)** | **51<br>钢之炼金术师<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-051-pointers-20261217.zip)** |
+| **49<br>千与千寻** | **50<br>火影忍者** | **51<br>钢之炼金术师** |
 | ![49 千与千寻行车首页](doc/showcase/round66/home/49.png) | ![50 火影忍者行车首页](doc/showcase/round66/home/50.png) | ![51 钢之炼金术师行车首页](doc/showcase/round66/home/51.png) |
-| **52<br>死神<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-052-pointers-20261217.zip)** | **53<br>死亡笔记<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-053-pointers-20261217.zip)** | **54<br>天元突破<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-054-pointers-20261217.zip)** |
+| **52<br>死神** | **53<br>死亡笔记** | **54<br>天元突破** |
 | ![52 死神行车首页](doc/showcase/round66/home/52.png) | ![53 死亡笔记行车首页](doc/showcase/round66/home/53.png) | ![54 天元突破行车首页](doc/showcase/round66/home/54.png) |
-| **55<br>进击的巨人<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-055-pointers-20261217.zip)** | **56<br>你的名字。<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-056-pointers-20261217.zip)** | **57<br>鬼灭之刃<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-057-pointers-20261217.zip)** |
+| **55<br>进击的巨人** | **56<br>你的名字。** | **57<br>鬼灭之刃** |
 | ![55 进击的巨人行车首页](doc/showcase/round66/home/55.png) | ![56 你的名字。行车首页](doc/showcase/round66/home/56.png) | ![57 鬼灭之刃行车首页](doc/showcase/round66/home/57.png) |
-| **58<br>咒术回战<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-058-pointers-20261217.zip)** | **59<br>间谍过家家<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-059-pointers-20261217.zip)** | **60<br>葬送的芙莉莲<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-060-pointers-20261217.zip)** |
+| **58<br>咒术回战** | **59<br>间谍过家家** | **60<br>葬送的芙莉莲** |
 | ![58 咒术回战行车首页](doc/showcase/round66/home/58.png) | ![59 间谍过家家行车首页](doc/showcase/round66/home/59.png) | ![60 葬送的芙莉莲行车首页](doc/showcase/round66/home/60.png) |
 
 </details>
@@ -459,10 +448,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 61～66 号 · [主页面](doc/showcase/round66/sheets/61-66-main.webp) · [扩展页](doc/showcase/round66/sheets/61-66-extra.webp) · [返回分类](#主题图库)
 
-| 61<br>宝马<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-061-20261217.zip) | 62<br>奥迪<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-062-pointers-20261217.zip) | 63<br>梅赛德斯-奔驰<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-063-pointers-20261217.zip) |
+| 61<br>宝马 | 62<br>奥迪 | 63<br>梅赛德斯-奔驰 |
 | :---: | :---: | :---: |
 | ![61 宝马行车首页](doc/showcase/round66/home/61.png) | ![62 奥迪行车首页](doc/showcase/round66/home/62.png) | ![63 梅赛德斯-奔驰行车首页](doc/showcase/round66/home/63.png) |
-| **64<br>阿斯顿·马丁<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-064-pointers-20261217.zip)** | **65<br>柯尼塞格<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-065-pointers-20261217.zip)** | **66<br>兰博基尼<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-066-pointers-20261217.zip)** |
+| **64<br>阿斯顿·马丁** | **65<br>柯尼塞格** | **66<br>兰博基尼** |
 | ![64 阿斯顿·马丁行车首页](doc/showcase/round66/home/64.png) | ![65 柯尼塞格行车首页](doc/showcase/round66/home/65.png) | ![66 兰博基尼行车首页](doc/showcase/round66/home/66.png) |
 
 </details>
@@ -476,14 +465,14 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 67～78 号 · [主页面](doc/showcase/round66/sheets/67-78-main.webp) · [扩展页](doc/showcase/round66/sheets/67-78-extra.webp) · [返回分类](#主题图库)
 
-| 67<br>本田<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-067-20261217.zip) | 68<br>雅马哈<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-068-20261217.zip) | 69<br>铃木<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-069-20261217.zip) |
+| 67<br>本田 | 68<br>雅马哈 | 69<br>铃木 |
 | :---: | :---: | :---: |
 | ![67 本田行车首页](doc/showcase/round66/home/67.png) | ![68 雅马哈行车首页](doc/showcase/round66/home/68.png) | ![69 铃木行车首页](doc/showcase/round66/home/69.png) |
-| **70<br>川崎<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-070-20261217.zip)** | **71<br>春风<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-071-20261217.zip)** | **72<br>钱江<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-072-20261217.zip)** |
+| **70<br>川崎** | **71<br>春风** | **72<br>钱江** |
 | ![70 川崎行车首页](doc/showcase/round66/home/70.png) | ![71 春风行车首页](doc/showcase/round66/home/71.png) | ![72 钱江行车首页](doc/showcase/round66/home/72.png) |
-| **73<br>凯越<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-073-20261217.zip)** | **74<br>升仕<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-074-20261217.zip)** | **75<br>宝马摩托<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-075-20261217.zip)** |
+| **73<br>凯越** | **74<br>升仕** | **75<br>宝马摩托** |
 | ![73 凯越行车首页](doc/showcase/round66/home/73.png) | ![74 升仕行车首页](doc/showcase/round66/home/74.png) | ![75 宝马摩托行车首页](doc/showcase/round66/home/75.png) |
-| **76<br>杜卡迪<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-076-20261217.zip)** | **77<br>阿普利亚<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-077-20261217.zip)** | **78<br>KTM<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round66-pcb1-2-20261217/BK7258-PCB1_2-078-20261217.zip)** |
+| **76<br>杜卡迪** | **77<br>阿普利亚** | **78<br>KTM** |
 | ![76 杜卡迪行车首页](doc/showcase/round66/home/76.png) | ![77 阿普利亚行车首页](doc/showcase/round66/home/77.png) | ![78 KTM行车首页](doc/showcase/round66/home/78.png) |
 
 </details>
@@ -497,10 +486,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 79～84 号 · [主页面](doc/showcase/round66/sheets/79-84-main.webp) · [扩展页](doc/showcase/round66/sheets/79-84-extra.webp) · [返回分类](#主题图库)
 
-| 79<br>樱花物语<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-079-pointers-20261217.zip) | 80<br>蓝色妖姬<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-080-pointers-20261217.zip) | 81<br>蝴蝶花园<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-081-pointers-20261217.zip) |
+| 79<br>樱花物语 | 80<br>蓝色妖姬 | 81<br>蝴蝶花园 |
 | :---: | :---: | :---: |
 | ![79 樱花物语行车首页](doc/showcase/round66/home/79.png) | ![80 蓝色妖姬行车首页](doc/showcase/round66/home/80.png) | ![81 蝴蝶花园行车首页](doc/showcase/round66/home/81.png) |
-| **82<br>莫奈花园<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-082-pointers-20261217.zip)** | **83<br>向日葵<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-083-pointers-20261217.zip)** | **84<br>蒲公英<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-084-pointers-20261217.zip)** |
+| **82<br>莫奈花园** | **83<br>向日葵** | **84<br>蒲公英** |
 | ![82 莫奈花园行车首页](doc/showcase/round66/home/82.png) | ![83 向日葵行车首页](doc/showcase/round66/home/83.png) | ![84 蒲公英行车首页](doc/showcase/round66/home/84.png) |
 
 </details>
@@ -512,10 +501,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 85～90 号 · [主页面](doc/showcase/round66/sheets/85-90-main.webp) · [扩展页](doc/showcase/round66/sheets/85-90-extra.webp) · [返回分类](#主题图库)
 
-| 85<br>玫瑰金<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-085-pointers-20261217.zip) | 86<br>钻石之心<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-086-pointers-20261217.zip) | 87<br>翡翠之恋<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-087-pointers-20261217.zip) |
+| 85<br>玫瑰金 | 86<br>钻石之心 | 87<br>翡翠之恋 |
 | :---: | :---: | :---: |
 | ![85 玫瑰金行车首页](doc/showcase/round66/home/85.png) | ![86 钻石之心行车首页](doc/showcase/round66/home/86.png) | ![87 翡翠之恋行车首页](doc/showcase/round66/home/87.png) |
-| **88<br>珍珠贝母<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-088-pointers-20261217.zip)** | **89<br>黑金山茶花<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-089-pointers-20261217.zip)** | **90<br>蒂芙尼蓝<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-090-pointers-20261217.zip)** |
+| **88<br>珍珠贝母** | **89<br>黑金山茶花** | **90<br>蒂芙尼蓝** |
 | ![88 珍珠贝母行车首页](doc/showcase/round66/home/88.png) | ![89 黑金山茶花行车首页](doc/showcase/round66/home/89.png) | ![90 蒂芙尼蓝行车首页](doc/showcase/round66/home/90.png) |
 
 </details>
@@ -527,10 +516,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 91～96 号 · [主页面](doc/showcase/round66/sheets/91-96-main.webp) · [扩展页](doc/showcase/round66/sheets/91-96-extra.webp) · [返回分类](#主题图库)
 
-| 91<br>奶油小熊<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-091-pointers-20261217.zip) | 92<br>猫咪日记<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-092-pointers-20261217.zip) | 93<br>草莓蛋糕<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-093-pointers-20261217.zip) |
+| 91<br>奶油小熊 | 92<br>猫咪日记 | 93<br>草莓蛋糕 |
 | :---: | :---: | :---: |
 | ![91 奶油小熊行车首页](doc/showcase/round66/home/91.png) | ![92 猫咪日记行车首页](doc/showcase/round66/home/92.png) | ![93 草莓蛋糕行车首页](doc/showcase/round66/home/93.png) |
-| **94<br>水蜜桃<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-094-pointers-20261217.zip)** | **95<br>兔子小姐<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-095-pointers-20261217.zip)** | **96<br>云朵乐园<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-096-pointers-20261217.zip)** |
+| **94<br>水蜜桃** | **95<br>兔子小姐** | **96<br>云朵乐园** |
 | ![94 水蜜桃行车首页](doc/showcase/round66/home/94.png) | ![95 兔子小姐行车首页](doc/showcase/round66/home/95.png) | ![96 云朵乐园行车首页](doc/showcase/round66/home/96.png) |
 
 </details>
@@ -542,10 +531,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 97～102 号 · [主页面](doc/showcase/round66/sheets/97-102-main.webp) · [扩展页](doc/showcase/round66/sheets/97-102-extra.webp) · [返回分类](#主题图库)
 
-| 97<br>敦煌飞天<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-097-pointers-20261217.zip) | 98<br>凤冠霞帔<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-098-pointers-20261217.zip) | 99<br>青花瓷<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-099-pointers-20261217.zip) |
+| 97<br>敦煌飞天 | 98<br>凤冠霞帔 | 99<br>青花瓷 |
 | :---: | :---: | :---: |
 | ![97 敦煌飞天行车首页](doc/showcase/round66/home/97.png) | ![98 凤冠霞帔行车首页](doc/showcase/round66/home/98.png) | ![99 青花瓷行车首页](doc/showcase/round66/home/99.png) |
-| **100<br>月下桂花<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-100-pointers-20261217.zip)** | **101<br>江南油纸伞<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-101-pointers-20261217.zip)** | **102<br>金鱼戏莲<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-102-pointers-20261217.zip)** |
+| **100<br>月下桂花** | **101<br>江南油纸伞** | **102<br>金鱼戏莲** |
 | ![100 月下桂花行车首页](doc/showcase/round66/home/100.png) | ![101 江南油纸伞行车首页](doc/showcase/round66/home/101.png) | ![102 金鱼戏莲行车首页](doc/showcase/round66/home/102.png) |
 
 </details>
@@ -557,10 +546,10 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 103～108 号 · [主页面](doc/showcase/round66/sheets/103-108-main.webp) · [扩展页](doc/showcase/round66/sheets/103-108-extra.webp) · [返回分类](#主题图库)
 
-| 103<br>黑粉赛车<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-103-pointers-20261217.zip) | 104<br>紫罗兰赛博<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-104-pointers-20261217.zip) | 105<br>烈焰玫瑰<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-105-pointers-20261217.zip) |
+| 103<br>黑粉赛车 | 104<br>紫罗兰赛博 | 105<br>烈焰玫瑰 |
 | :---: | :---: | :---: |
 | ![103 黑粉赛车行车首页](doc/showcase/round66/home/103.png) | ![104 紫罗兰赛博行车首页](doc/showcase/round66/home/104.png) | ![105 烈焰玫瑰行车首页](doc/showcase/round66/home/105.png) |
-| **106<br>冰雪女王<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-106-pointers-20261217.zip)** | **107<br>星空独角兽<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-107-pointers-20261217.zip)** | **108<br>暗夜黑猫<br>[下载固件](https://github.com/ndsl95/BK7258/releases/download/round53-pointers-pcb1-2-20261217/BK7258-PCB1_2-108-pointers-20261217.zip)** |
+| **106<br>冰雪女王** | **107<br>星空独角兽** | **108<br>暗夜黑猫** |
 | ![106 冰雪女王行车首页](doc/showcase/round66/home/106.png) | ![107 星空独角兽行车首页](doc/showcase/round66/home/107.png) | ![108 暗夜黑猫行车首页](doc/showcase/round66/home/108.png) |
 
 </details>
@@ -606,7 +595,7 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 | 星月夜 · Scene21 回读版 | [已发布分区镜像](#固件与烧录)。原板程序两次回读一致，U2 主动画由源码重建，3,397 个分块校验值均与程序内置表一致。 |
 | 星月夜 · Scene21 双核源码 | 测速版实板验证通过，前景约 60 FPS。详见[实测数据与验证范围](doc/performance/starry-night/scene21.md) |
 | 星月夜 · 五页流动星空预发布包 | 独立编译和 LVGL 主机模拟通过。已核对分层动效、四行设备列表及公开固件包，待实板验证 |
-| 新增 66 套主题 | 已发布 [66 份独立预发布固件](doc/releases/round66.md)，其中 53 套已更新车速指针。完成 LVGL 主机模拟，待实板验证 |
+| 新增 66 套主题 | [66 份历史固件](doc/releases/round66.md)已下架，其中 53 套已更新车速指针。完成 LVGL 主机模拟，待实板验证 |
 
 旧六页富春与星月夜需要 U2 共用字库。全星空开发版重构前后 60 帧 RGB565 模拟结果相同。
 

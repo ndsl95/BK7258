@@ -1,6 +1,6 @@
 # 43～108 号圆屏仪表图鉴
 
-[返回项目首页](../../../README.md#主题图库) · [按编号下载预发布固件](../../releases/round66.md) · [下载离线预览页](index.html?raw=true)（约 71 MiB） · [下载原图](#原图下载)
+[返回项目首页](../../../README.md#主题图库) · [按编号查看历史校验](../../releases/round66.md) · [下载离线预览页](index.html?raw=true)（约 71 MiB） · [下载原图](#原图下载)
 
 AI 使用 [round-dashboard-ui](../../skills/round-dashboard-ui/SKILL.md) 自动绘制，项目作者通过 Vibe Coding 逐轮调整。以下是 66 套仪表的 LVGL 模拟截图，每套主题独立编译，尚未上板或实车验证。
 
