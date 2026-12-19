@@ -8,7 +8,7 @@
 
 [GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-pcb1-2) · [初次安装](flashing.md#星月夜-v5-public) · [手机操作](../../README.md#wi-fi-更新) · [启动自检及实测](../whole-ota/README.md)
 
-仅适用于 8 MiB 主控 Flash、16 MiB PSRAM 和 16 MiB U2 的 PCB1_2。先用串口安装配套的黑白 Public 版，再用手机上传 Public OTA BIN。公开离线版本与配对测试版使用不同配对材料。公开版通过主机测试，待单独上板复测。
+仅适用于 8 MiB 主控 Flash、16 MiB PSRAM 和 16 MiB U2 的 PCB1_2。先用串口安装配套的黑白 Public 版，再用手机上传 Public OTA BIN。两份 Public 固件均保留设备页面，不提供蚂蚁保护板和远驱控制器的搜索、绑定、连接或数据读取。开发者可自行实现接入。公开离线版本与配对测试版使用不同配对材料。公开版通过主机测试，待单独上板复测。
 
 ## 2026-12-20 · 星月夜 Scene21 实板回读版
 
