@@ -57,6 +57,9 @@ static void tap_task(beken_thread_arg_t arg){
  extern unsigned tap_sent(void);
  unsigned t=rtos_get_time(),initial=tap_sent();
  int opened=0;
+#ifdef WHOLE_OTA
+ enum theme_health failure=TH_POOL;
+#endif
  frame_buffer_t *store=frame_buffer_display_malloc(POOL_SIZE);
  if(!store)goto fail;
  pool=store->frame;
@@ -64,6 +67,9 @@ static void tap_task(beken_thread_arg_t arg){
  if(!async_read)preload_local();
 #endif
 
+#ifdef WHOLE_OTA
+ failure=TH_NOR;
+#endif
  if(bms_spi_nor_open(BMS_SPI_NOR_DEFAULT_CLOCK_HZ,&capacity))goto fail;
  opened=1;
  if(capacity!=0x1000000||bms_spi_nor_set_clock(20000000))goto fail;
@@ -71,7 +77,17 @@ static void tap_task(beken_thread_arg_t arg){
  preload_local();
  if(!sprite_store||!plane_store)goto fail;
 #endif
+#ifdef WHOLE_OTA
+ failure=TH_HEADER;
+#endif
  if(!load_span(pool,0,HEADER_BYTES))goto fail;
+#ifdef WHOLE_OTA
+ // Read even frames that are not initially visible. load_span checks each
+ // 2 KiB block against the compiled CRC table and retries at slower clocks.
+ failure=TH_ANIMATION;
+ if(!load_span(NULL,HEADER_BYTES,TOTAL-HEADER_BYTES))goto fail;
+ BK_LOGI("kf","ANIMATION_CHECK bytes=%u retries=%u\r\n",TOTAL,retries);
+#endif
  // Convert the immutable image and tile palettes once, never the tile IDs.
  uint16_t *p=(uint16_t*)(pool+24);
  for(unsigned i=0;i<129600;i++)p[i]=wire(p[i]);
@@ -84,7 +100,18 @@ static void tap_task(beken_thread_arg_t arg){
   __atomic_store_n(anchor_valid+s,1,__ATOMIC_RELEASE);
  }
  finish_local(async_read);
- load_details();prepare_digits();launch_worker();
+#ifdef WHOLE_OTA
+ async_read=0;
+ if(!sprite_store){failure=TH_SKY;goto fail;}
+ if(!plane_store){failure=TH_RIM;goto fail;}
+#endif
+ load_details();prepare_digits();
+#ifdef WHOLE_OTA
+ if(!launch_worker()){failure=TH_WORKER;goto fail;}
+ theme_report(TH_LOADED);
+#else
+ launch_worker();
+#endif
  __atomic_store_n(&tap_loaded,1,__ATOMIC_RELEASE);
  BK_LOGI("kf","TAP_READY bytes=%u retries=%u ms=%u sent=%u\r\n",HEADER_BYTES+4*STRIDE_BYTES,retries,(unsigned)(rtos_get_time()-t),tap_sent()-initial);
  unsigned cursor=0,fill=0,announced=0;
@@ -147,6 +174,9 @@ static void tap_task(beken_thread_arg_t arg){
   }else{errors++;rtos_delay_milliseconds(100);}
  }
 fail:
+#ifdef WHOLE_OTA
+ theme_report(failure);
+#endif
  drop_local();
  if(opened)bms_spi_nor_close();
  THEME_BUS_FAILED();
@@ -155,8 +185,15 @@ fail:
  rtos_delete_thread(NULL);
 }
 void tap_start(void){
- if(rtos_init_mutex(&tap_guard)!=BK_OK){drop_local();THEME_BUS_FAILED();return;}
+ if(rtos_init_mutex(&tap_guard)!=BK_OK){
+#ifdef WHOLE_OTA
+  theme_report(TH_MUTEX);
+#endif
+  drop_local();THEME_BUS_FAILED();return;}
  if(rtos_core0_create_thread(NULL,CONFIG_LVGL_TASK_PRIORITY-1,"tap_load",tap_task,4608,NULL)!=BK_OK){
+#ifdef WHOLE_OTA
+  theme_report(TH_THREAD);
+#endif
   rtos_deinit_mutex(&tap_guard);drop_local();THEME_BUS_FAILED();
   BK_LOGI("kf","TAP_THREAD_FAIL\r\n");
  }

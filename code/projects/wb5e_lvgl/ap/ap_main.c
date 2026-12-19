@@ -170,6 +170,9 @@ static bool measure_slide;
 #ifdef DASHBOARD_THEME_HTTP
 #include "theme_update.inc"
 #endif
+#ifdef WHOLE_OTA
+#include "whole_ota/service.inc"
+#endif
 
 typedef struct {
     unsigned page;
@@ -573,6 +576,9 @@ static void dashboard_present(lv_timer_t *timer)
 #else
         if(!theme_ready())
 #endif
+#endif
+#ifdef WHOLE_OTA
+        if(!theme_is_basic())
 #endif
         tap_start();
 #endif
@@ -1031,6 +1037,25 @@ static void wb5e_start(void)
 #ifndef DASHBOARD_PCB1_2
     lcd_backlight_on();
 #endif
+#ifdef WHOLE_OTA
+    if (ota_requested()) {
+        lv_vendor_start();
+        lcd_backlight_on();
+        ota_start();
+        return;
+    }
+#ifdef OTA_BASIC
+    LOGI("OTA_FACTORY_READY v5\r\n");
+#else
+    LOGI("OTA_THEME_READY v5 basic=%u\r\n",theme_is_basic());
+#endif
+#endif
+#ifdef WHOLE_OTA
+    if(!theme_is_basic()&&rtos_create_thread(NULL,BEKEN_DEFAULT_WORKER_PRIORITY,
+        "theme_check",theme_monitor,4096,NULL)!=BK_OK){
+        theme_fallback(TH_THREAD);return;
+    }
+#endif
     LOGI("display opened\r\n");
 
 #if defined(DASHBOARD_BMS_NOR) && !defined(DASHBOARD_ART)
@@ -1059,6 +1084,9 @@ static void wb5e_start(void)
 #ifdef DASHBOARD_THEME_HTTP
         lv_vendor_start();lcd_backlight_on();safe_start();
 #endif
+#ifdef WHOLE_OTA
+        theme_report(TH_SPLASH);
+#endif
         LOGE("KF splash allocation failed\r\n");
         return;
     }
@@ -1075,9 +1103,18 @@ static void wb5e_start(void)
     if (!read_theme_bank()||!kf_boot_read()){safe_start();return;}
 #endif
 #else
-    if (!kf_boot_read()) return;
+    if (!kf_boot_read()) {
+#ifdef WHOLE_OTA
+        theme_report(TH_BASE);
+#endif
+        return;
+    }
 #endif
 #ifdef DASHBOARD_STARRY_FIVE
+#ifdef WHOLE_OTA
+    if(theme_is_basic())LOGI("DASH_THEME BASIC top=5 order=1,2,5,7,6 assets=internal\r\n");
+    else
+#endif
     LOGI("DASH_THEME %s top=5 order=1,2,5,7,6 assets=U2\r\n",star_theme_name());
 #else
     LOGI("DASH_THEME kaifeng pages=8 imu_cli=7 vent_cli=8 assets=U2 vent_default=%u\r\n",VENT_DEFAULT);

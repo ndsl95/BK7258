@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仪表升级</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#06172b;color:#e9f7ff;font:16px/1.6 system-ui}main{max-width:480px;margin:auto;padding:9vw 22px}small{color:#56e3d2;letter-spacing:2px}h1{margin:8px 0}p{color:#b0c9dc}label{display:block;margin:22px 0 8px}input,button,progress{width:100%;border-radius:12px;font:inherit}input{color:inherit;background:#112d45;border:1px solid #32526b;padding:14px}button{margin:24px 0 10px;background:#52e3ce;border:0;color:#062839;padding:14px;font-weight:700}button:disabled{opacity:.5}progress{accent-color:#52e3ce}output{display:block;margin-top:12px}strong{color:#ffcf84}</style>
+<main><small>BK7258　/　PCB1_2</small><h1>更新主题 · 星月夜</h1><p>请选择星月夜 v5 BIN。更新主控程序和动画资源，保留内置黑白主题。请停车并保持供电，手机选择继续使用此无互联网连接的网络。</p>
+<label for="f">01　选择配套 OTA 文件</label><input type="file" id="f" accept=".bin"><label for="pin">02　输入仪表上的六位确认码</label><input id="pin" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="000000">
+<button id="go">上传并更新</button><progress id="bar" value="0" max="100"></progress><output id="state" aria-live="polite">仅接受配套 OTA.bin，不接受 ZIP 和串口镜像。</output><p><strong>写入和重启期间请勿断电。</strong> 页面显示上传完成后，请等待仪表显示更新结果。</p></main>
+<script>
+const el=id=>document.getElementById(id),btn=el('go'),msg=t=>el('state').textContent=t;
+btn.onclick=async()=>{
+ const f=el('f').files[0],pin=el('pin').value;
+ if(!f||!/^\d{6}$/.test(pin))return msg('请选择固件并输入六位确认码。');
+ btn.disabled=true;
+ try{
+ const head=await f.slice(0,16).arrayBuffer();
+ if(head.byteLength!==16||new TextDecoder().decode(head.slice(0,8))!=='BK21OTA5'||new DataView(head).getUint32(8,true)!==f.size){btn.disabled=false;return msg('文件格式或长度不匹配，请重新选择 OTA.bin。')}
+ const x=new XMLHttpRequest();x.open('POST','/update');x.setRequestHeader('X-Theme-Pin',pin);
+ x.upload.onprogress=e=>{let pct=Math.floor(e.loaded*100/f.size);el('bar').value=pct;msg(pct<100?'正在上传 '+pct+'%':'正在校验和写入，请查看仪表进度…')};
+ x.onload=()=>{msg(x.status===200?'写入已校验，等待仪表重启。':x.responseText||'请求被拒绝，请核对确认码。');btn.disabled=x.status===200};
+ x.onerror=()=>{msg('连接中断，请先确认仪表状态，写入中请勿断电。');btn.disabled=false};x.send(f)
+ }catch(e){btn.disabled=false;msg('无法读取文件，请重新选择。')}
+};
+</script></html>

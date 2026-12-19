@@ -14,6 +14,6 @@ bk_err_t bms_spi_nor_set_clock(uint32_t clock_hz);
 void bms_spi_nor_close(void);
 bk_err_t bms_spi_nor_read(uint32_t address, void *data, size_t size);
 bk_err_t bms_spi_nor_program_page(uint32_t address, const void *data, size_t size);
-#if !defined(DASHBOARD_BMS_NOR) || defined(DASHBOARD_THEME_HTTP)
+#if !defined(DASHBOARD_BMS_NOR) || defined(DASHBOARD_THEME_HTTP) || defined(WHOLE_OTA)
 bk_err_t bms_spi_nor_erase_image_sector(uint32_t address);
 #endif

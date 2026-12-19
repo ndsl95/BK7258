@@ -91,7 +91,8 @@ static int load_span(uint8_t *dest,unsigned off,unsigned size){
   }
   if(r>=2)bms_spi_nor_set_clock(20000000);
   if(r==6)return 0;
-  memcpy(dest,block+skip,take);off+=take;dest+=take;size-=take;
+  if(dest){memcpy(dest,block+skip,take);dest+=take;}
+  off+=take;size-=take;
  }
  return 1;
 }
@@ -101,6 +102,6 @@ static int slot_busy(const uint8_t *slot){
  for(unsigned i=0;i<3;i++)if(pinned[i][0]==slot||pinned[i][1]==slot||pinned[i][2]==slot)return 1;
  return 0;
 }
-static void launch_worker(void);
+static int launch_worker(void);
 
 #include <os/mem.h>

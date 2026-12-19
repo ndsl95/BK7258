@@ -1,5 +1,7 @@
 # BK7258 仪表文档
 
+[星月夜 v5 · 主题设置、手机 OTA 和实机故障回退](whole-ota/README.md)
+
 [星月夜 Scene21 基准、构建和回归](performance/starry-night/scene21.md) · [十步优化摘要](../README.md#星月夜十步优化)
 
 - [固件分层、主题目录、单主题构建与测试](../code/README.md)

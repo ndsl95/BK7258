@@ -6,6 +6,8 @@
 
 ## 固件开发入口
 
+- [星月夜整机 OTA](../whole-ota/README.md) 使用 `BK7258_WHOLE_OTA=basic` 或 `starry`，配套构建和发布。只发布离线版，配对材料与实测设备隔离。检查 `ap/whole_ota/`、`code/scripts/whole_ota.py` 和 `code/tests/whole_*.c`。
+
 - [原生 C 编辑器](../../code/tools/theme_compiler/AGENT.md)从 [固定参考工程](../../themes/README.md) 和 doc/round66/assets 创建独立项目。agent.py 调用 simulator.py 和 build.sh，回归见 code/tests/agent_theme.py。新 C 编译进应用。
 - [工坊](../../code/tools/theme_compiler/theme.html)优先展示 032、040、001。workshop.py 读取本地 Git 工作区，--index 更新页面索引。改技能后重新生成工坊，核对正文和链接。
 - [原生资源切换](../theme-wifi/native.md)使用 BK7258_THEME_NATIVE=1。黑白五页内置，手机只切换登记原包。不要混用单主题安装程序和多主题 U2 分区。

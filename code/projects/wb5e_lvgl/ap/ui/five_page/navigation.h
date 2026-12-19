@@ -23,15 +23,36 @@ static const char *native_name(void){
 #define SF_EFFECT_NAME "喷发速度"
 #define SF_EFFECT_TITLE "喷发速度"
 #else
+#ifdef WHOLE_OTA
+#define SF_NAME (BASIC_ACTIVE?"默认主题":"星月夜")
+#else
 #define SF_NAME "星月夜"
+#endif
 #define SF_EFFECT_NAME "日轮满幅"
 #define SF_EFFECT_TITLE "日轮满幅车速"
 #endif
 const char *star_theme_name(void){return SF_NAME;}
 enum { SF_HOME=1,SF_CELLS,SF_BMS,SF_FD,SF_STATUS,SF_MENU,SF_IMU,SF_EFFECT };
-enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT };
+enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT
+#ifdef WHOLE_OTA
+ ,SF_THEME,SF_SELECT,SF_CONFIRM
+#endif
+};
+#ifdef WHOLE_OTA
+static unsigned theme_action;
+static const char *theme_error;
+enum { ROOT_BACK=4 };
+static int root_y(int i){return i==4?300:94+i*49;}
+#else
+enum { ROOT_BACK=3 };
+static int root_y(int i){return i==3?299:109+65*i;}
+#endif
 static const unsigned sf_order[]={SF_HOME,SF_CELLS,SF_STATUS,SF_IMU,SF_MENU};
-static const char *const sf_names[]={"设置菜单","显示设置","设备管理","系统信息","首页读数","屏幕亮度"};
+static const char *const sf_names[]={"设置菜单","显示设置","设备管理","系统信息","首页读数","屏幕亮度"
+#ifdef WHOLE_OTA
+ ,"主题设置","选择主题","更新主题"
+#endif
+};
 static struct {
  enum sf_view view;
  int focus,brightness,cal_choice;
@@ -58,13 +79,20 @@ extern void theme_wifi_request(void);
 enum { DISPLAY_BACK=6 };
 #endif
 #else
+#ifdef WHOLE_OTA
+#define DISPLAY_BACK (BASIC_ACTIVE?2:5)
+#else
 enum { DISPLAY_BACK=5 };
+#endif
 #endif
 static int display_row(int i){
 #ifdef DASHBOARD_THEME_HTTP
  if(DISPLAY_BACK<5)return 93+i*(200/DISPLAY_BACK);
  return i<5?85+i*32:i==5?273:306;
 #else
+#ifdef WHOLE_OTA
+ if(BASIC_ACTIVE)return i==2?280:144+i*66;
+#endif
  return i<5?87+i*36:301;
 #endif
 }
@@ -112,6 +140,13 @@ static void sf_item(int x,int y,const char *label,bool chosen){
  }
 }
 static void sf_icon(int i,int x,int y,pixel color){
+#ifdef WHOLE_OTA
+ if(i==3){
+  disc(x,y,13,color);disc(x,y,10,INK);
+  disc(x-5,y-3,2,color);disc(x+2,y-5,2,color);disc(x+5,y+2,2,color);
+  stroke(x-7,y+9,x+2,y,3,color);return;
+ }
+#endif
  if(i==0){
   roundbox(x,y,28,20,3,INK);roundbox(x,y,24,16,2,color);roundbox(x,y,20,12,1,INK);
   stroke(x,y+7,x,y+12,2,color);stroke(x-7,y+12,x+7,y+12,2,color);
@@ -168,15 +203,44 @@ static void sf_settings(void){
  char b[48];
  if(sf.view==SF_ROOT){
   sf_heading(sf_names[0],NULL,GOLD);
-  for(int i=0;i<3;i++){
-   int y=109+65*i;pixel col=f==i?GOLD:WHITE;
+  for(int i=0;i<ROOT_BACK;i++){
+   int y=root_y(i);pixel col=f==i?GOLD:WHITE;
    if(f==i)sf_point(58,y,GOLD);
-   sf_icon(i,82,y,col);sf_item(160,y,sf_names[i+1],f==i);
+   int item=i+1;
+#ifdef WHOLE_OTA
+   if(i==3)item=SF_THEME;
+#endif
+   sf_icon(i,82,y,col);sf_item(160,y,sf_names[item],f==i);
    stroke(266,y-6,272,y,3,col);stroke(272,y,266,y+6,3,col);
   }
-  if(f<0)gold(180,299,16,"短按选择");else sf_item(180,299,"退出选择",f==3);
+  if(f<0)gold(180,299,16,"短按选择");else sf_item(180,299,"退出选择",f==ROOT_BACK);
   return;
  }
+#ifdef WHOLE_OTA
+ if(sf.view==SF_THEME||sf.view==SF_SELECT){
+  bool select=sf.view==SF_SELECT;
+  sf_heading(sf_names[sf.view],select?"主题设置":"设置菜单",MINT);
+  gold(180,94,16,select?"选择后重启生效":SF_NAME);
+  for(int i=0;i<2;i++){
+   int y=144+i*66;
+   if(select&&i==!BASIC_ACTIVE)check(88,y,1);
+   if(f==i)sf_point(109,y,GOLD);
+   sf_item(180,y,select?(i?(theme_installed()?"星月夜":"未安装"):"默认主题"):
+                        (i?"更新主题":"选择主题"),f==i);
+  }
+  sf_item(180,280,"返回",f==2);return;
+ }
+ if(sf.view==SF_CONFIRM){
+  bool wifi=theme_action==THEME_WIFI;
+  sf_heading(wifi?"更新主题":"切换主题","主题设置",MINT);
+  gold(180,102,19,wifi?"请先停车":theme_action?"星月夜":"默认主题");
+  light(180,144,17,wifi?"临时断开控制器和保护板":"是否立即重启？");
+  light(180,175,16,theme_error?theme_error:wifi?"重启并开启 WiFi":"重启后生效");
+  sf_item(180,224,"取消",f==0);
+  sf_item(180,280,wifi?"开启 WiFi":"立即重启",f==1);
+  return;
+ }
+#endif
  bool third=sf.view>=SF_READING;
  sf_heading(sf_names[sf.view],third?"显示设置":"设置菜单",third?sf_lilac:MINT);
  if(sf.view==SF_LIGHT){sf_value_editor(false);return;}
@@ -194,8 +258,8 @@ static void sf_settings(void){
   const char *keys[]={"首页读数","屏幕亮度",SF_EFFECT_NAME};
   unsigned save[]={display_save_state(),star_light_state(),vent_save_state()};
   for(int i=0;i<3;i++){
-#ifdef DASHBOARD_NATIVE
-   if(!native_id&&i==2)break;
+#ifdef BASIC_ACTIVE
+   if(BASIC_ACTIVE&&i==2)break;
 #endif
    int y=display_row(i);
    if(f==i)sf_point(60,y,GOLD);
@@ -206,7 +270,9 @@ static void sf_settings(void){
    display_value(y,b,save[i]);
   }
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
-#ifdef DASHBOARD_NATIVE
+#ifdef WHOLE_OTA
+  if(!BASIC_ACTIVE)
+#elif defined(DASHBOARD_NATIVE)
   if(native_id==1)
 #endif
   {
@@ -449,11 +515,28 @@ static unsigned sf_edit_input(bool fx,int step,int x,int y){
  vent_draft=-1;sf_view_set(SF_DISPLAY,fx?2:1);
  return SF_MENU;
 }
-static unsigned sf_menu_input(int step,int x,int y){
+static unsigned sf_menu_input(int step,int x,int y,bool moving){
+ (void)moving;
  const enum sf_view v=sf.view;
  if(v==SF_LIGHT)return sf_edit_input(false,step,x,y);
  if(v==SF_SYSTEM){if(step)return 0;sf_view_set(SF_ROOT,2);return SF_MENU;}
- const int count=v==SF_DISPLAY?DISPLAY_BACK+1:v==SF_ROOT?4:3;
+#ifdef WHOLE_OTA
+ if(v==SF_CONFIRM){
+  if(step){sf.focus^=1;return SF_MENU;}
+  if(x>=0){
+   if(sf_near(x,y,180,224,125,23))sf.focus=0;
+   else if(sf_near(x,y,180,280,125,23))sf.focus=1;
+   else return 0;
+  }
+  if(!sf.focus){
+   if(theme_action==THEME_WIFI)sf_view_set(SF_THEME,1);
+   else sf_view_set(SF_SELECT,theme_action);
+  }else if(moving)theme_error="请先停车并确认车速";
+  else if(!theme_restart(theme_action))theme_error="保存失败";
+  return SF_MENU;
+ }
+#endif
+ const int count=v==SF_DISPLAY?DISPLAY_BACK+1:v==SF_ROOT?ROOT_BACK+1:3;
  if(step){
   sf.focus=(sf.focus+count+step)%count;
   return SF_MENU;
@@ -461,25 +544,39 @@ static unsigned sf_menu_input(int step,int x,int y){
  if(x>=0){
   int choice=-1;
   for(int i=0;i<count;i++){
-   int cy=v==SF_ROOT?(i==3?299:109+65*i):v==SF_DISPLAY?display_row(i):i==2?280:144+66*i;
+   int cy=v==SF_ROOT?root_y(i):v==SF_DISPLAY?display_row(i):i==2?280:144+66*i;
    if(sf_near(x,y,180,cy,145,v==SF_DISPLAY&&count>=6?15:23))choice=i;
   }
   if(choice<0)return 0;
-  if(v==SF_ROOT&&sf.focus<0&&choice==3){sf.focus=0;return SF_MENU;}
+  if(v==SF_ROOT&&sf.focus<0&&choice==ROOT_BACK){sf.focus=0;return SF_MENU;}
   sf.focus=choice;
  }
  int f=sf.focus;
  if(v==SF_ROOT){
   if(f<0)sf.focus=0;
-  else if(f==3)sf.focus=-1;
+  else if(f==ROOT_BACK)sf.focus=-1;
+#ifdef WHOLE_OTA
+  else if(f==3)sf_view_set(SF_THEME,0);
   else sf_view_set((enum sf_view)(SF_DISPLAY+f),0);
+ }else if(v==SF_THEME||v==SF_SELECT){
+  if(f==2){
+   if(v==SF_THEME)sf_view_set(SF_ROOT,3);
+   else sf_view_set(SF_THEME,0);
+  }else if(v==SF_THEME&&!f)sf_view_set(SF_SELECT,!BASIC_ACTIVE);
+  else if(v==SF_THEME||((!f||theme_installed())&&f!=!BASIC_ACTIVE)){
+   theme_action=v==SF_THEME?THEME_WIFI:(unsigned)f;
+   theme_error=NULL;sf_view_set(SF_CONFIRM,0);
+  }
+#else
+  else sf_view_set((enum sf_view)(SF_DISPLAY+f),0);
+#endif
  }else if(v==SF_DISPLAY){
   if(!f)sf_view_set(SF_READING,display_soc());
   if(f==1)sf_view_set(SF_LIGHT,0);
 #ifdef DASHBOARD_THEME_HTTP
   if(f==DISPLAY_BACK-1){theme_wifi_request();return SF_MENU;}
 #endif
-  if(f==2){vent_draft=vent_speed();return SF_EFFECT;}
+  if(f==2&&DISPLAY_BACK>2){vent_draft=vent_speed();return SF_EFFECT;}
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
   if(DISPLAY_BACK>=5){
    if(f==3){sky_choose(!sky_enabled());dirty=true;}
@@ -585,7 +682,7 @@ unsigned star_event(unsigned active,int step,bool hold,int x,int y,bool moving){
    sf.cal=false;
   }
   return SF_IMU;
- case SF_MENU:return sf_menu_input(step,x,y);
+ case SF_MENU:return sf_menu_input(step,x,y,moving);
  case SF_EFFECT:return sf_edit_input(true,step,x,y);
  case SF_BMS:case SF_FD:return sf_link_input(active==SF_FD,step,x,y);
  default:return 0;

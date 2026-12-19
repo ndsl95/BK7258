@@ -11,8 +11,12 @@ static enum request_type parse_request(char *buf,const char *pin,unsigned *size)
     if(!end)return INVALID;
     *end=0;
     enum request_type op=!strcmp(buf,"GET / HTTP/1.1")?EDITOR:
+#ifdef WHOLE_OTA
+        !strcmp(buf,"POST /update HTTP/1.1")?INSTALL:INVALID;
+#else
         !strcmp(buf,"POST /theme HTTP/1.1")?INSTALL:
         !strcmp(buf,"POST /restore HTTP/1.1")?RESTORE:INVALID;
+#endif
     bool host=false,code=false,length=false;
     *size=0;
     for(char *line=end+2;*line;line=end+2){

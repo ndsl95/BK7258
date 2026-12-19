@@ -22,13 +22,19 @@ typedef struct { uint16_t ch,adv; uint32_t pos; } kf_glyph_t;
 #ifdef DASHBOARD_KAIFENG_NOR
 #include "nor_asset_loader.h"
 #include "kaifeng_nor_pack.h"
-#ifdef DASHBOARD_NATIVE
+#ifdef WHOLE_OTA
+#include "whole_ota/choice.h"
+#define BASIC_ACTIVE theme_is_basic()
+#elif defined(DASHBOARD_NATIVE)
+#define BASIC_ACTIVE (!native_id)
 #include "theme_engine/native_format.h"
+#endif
+#ifdef BASIC_ACTIVE
 #include "basic_font.inc"
 // A zero-filled layout lets the normal pages run without a single U2 read.
-static void basic_init(void){
- memset(native_art,0,NATIVE_FIXED);
- kf_bundle=native_art;
+static void basic_init(uint8_t *data,unsigned size){
+ memset(data,0,size);
+ kf_bundle=data;
  _Static_assert(sizeof basic_table==sizeof kf_glyphs16,"bitmap ABI");
  memcpy((void*)kf_glyphs16,basic_table,sizeof basic_table);
  uint8_t *bits=(uint8_t*)kf_bits16;
@@ -39,6 +45,8 @@ static void basic_init(void){
  uint16_t *m=(uint16_t*)r_meta;
  m[19]=116;m[20]=244;m[21]=304;
 }
+#endif
+#ifdef DASHBOARD_NATIVE
 #define boot_colors ((const uint16_t*)(native_art+NATIVE_BASE))
 #define boot_pixels (native_art+NATIVE_BASE+512)
 #define r_signals (native_art+NATIVE_BASE+NATIVE_BOOT)
@@ -139,6 +147,13 @@ static uint32_t verified_bytes, started, last_draw;
 static lv_image_dsc_t splash_desc;
 static void render_splash(bool error){
  dst=paper;
+#ifdef WHOLE_OTA
+ if(BASIC_ACTIVE){
+  memset(dst,0,259200);
+  for(int i=0;i<3;i++)disc(156+24*i,180,5,WHITE);
+  lv_obj_invalidate(splash);return;
+ }
+#endif
 #ifdef DASHBOARD_NATIVE
  if(!native_art){
   memset(dst,0,259200);
@@ -200,11 +215,20 @@ bool kf_boot_begin(void){
 #include "theme_engine/performance.inc"
 #endif
 bool kf_boot_read(void){
+#ifdef WHOLE_OTA
+ if(BASIC_ACTIVE){
+  frame_buffer_t *basic=frame_buffer_display_malloc(KF_SIZE);
+  if(!basic)return false;
+  basic_init(basic->frame,KF_SIZE);
+  BK_LOGI("kf","BASIC_READY internal font, no U2\r\n");
+  return true;
+ }
+#endif
 #ifdef DASHBOARD_NATIVE
  if(!native_art){
   frame_buffer_t *basic=frame_buffer_display_malloc(NATIVE_FIXED);
   if(!basic)return false;
-  native_art=basic->frame;native_id=native_bar=0;basic_init();
+  native_art=basic->frame;native_id=native_bar=0;basic_init(native_art,NATIVE_FIXED);
   return true;
  }
  kf_bundle=native_art;
@@ -285,8 +309,8 @@ static const kf_glyph_t *lookup(int sz,unsigned ch){
 static inline unsigned nib(const uint8_t *b,unsigned k){return (b[k/2]>>((k&1)*4))&15;}
 static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
  int sz=size>=26?30:size>=21?22:16;
-#ifdef DASHBOARD_NATIVE
- if(!native_id){sz=16;fg=(edge==RED||edge==JADE)?0:WHITE;edge=0;}
+#ifdef BASIC_ACTIVE
+ if(BASIC_ACTIVE){sz=16;fg=(edge==RED||edge==JADE)?0:WHITE;edge=0;}
 #endif
  const char *p=s;
  int w=0;
@@ -344,8 +368,8 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
 static void number(int x,int y,int v,int w,int h){
  if(v<0){light(x,y,50,"--");return;}
  char buf[12];snprintf(buf,sizeof buf,"%d",v);
-#ifdef DASHBOARD_NATIVE
- if(!native_id){
+#ifdef BASIC_ACTIVE
+ if(BASIC_ACTIVE){
   // Independent of both the uploaded sprite sheet and the small label font.
   static const uint8_t digits[]={63,6,91,79,102,109,125,7,127,111};
   int step=h*65/100,thick=LV_MAX(2,h/9),rx=(step-2*thick)/2,ry=(h-thick)/2;
@@ -391,8 +415,8 @@ static void number(int x,int y,int v,int w,int h){
 }
 static void check(int x,int y,int mode){
  disc(x,y,11,WHITE);disc(x,y,9,mode==1?JADE:RED);
-#ifdef DASHBOARD_NATIVE
- if(!native_id)disc(x,y,9,0);
+#ifdef BASIC_ACTIVE
+ if(BASIC_ACTIVE)disc(x,y,9,0);
 #endif
  if(mode==1){stroke(x-5,y,x-1,y+4,2,WHITE);stroke(x-1,y+4,x+5,y-4,2,WHITE);}
  else if(mode==2)disc(x,y,3,WHITE);
@@ -687,8 +711,8 @@ static void cells(void){
   pixel bg=lo?JADE:hi?RED:INK;
   if(lo||hi){roundbox(x+33,y,66,19,3,WHITE);roundbox(x+33,y,64,17,3,bg);}
   else rect(x+2,y-7,19,15,INK);
-#ifdef DASHBOARD_NATIVE
-  if(!native_id&&lo){
+#ifdef BASIC_ACTIVE
+  if(BASIC_ACTIVE&&lo){
    roundbox(x+33,y,64,17,3,0);bg=INK;
   }
 #endif
@@ -1351,8 +1375,8 @@ static void refresh(int n){
  else memcpy(dst,paper,360*360*2);
 #ifdef DASHBOARD_STARRY_FIVE
  star_draw(n);
-#ifdef DASHBOARD_NATIVE
- if(!native_id)for(unsigned j=0;j<129600;j++){
+#ifdef BASIC_ACTIVE
+ if(BASIC_ACTIVE)for(unsigned j=0;j<129600;j++){
   unsigned c=dst[j];
   dst[j]=((c>>11)+((c>>5)&63)+(c&31)>31)?0xffff:0;
  }
@@ -1378,6 +1402,9 @@ static void refresh(int n){
    unsigned mismatch=0;
    for(int i=0;i<129600;i++)if(wire(dst[i])!=enc[i])mismatch++;
    checked=mismatch?2:1;
+#ifdef WHOLE_OTA
+   theme_report(mismatch?TH_PIXELS:TH_PASSED);
+#endif
    BK_LOGI("kf","TAP_CHECK mismatch=%u\r\n",mismatch);
   }
   if(checked!=2){

@@ -137,6 +137,17 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
         if [[ "$psram_mhz" == 160 ]]; then
             echo 'set(dashboard_psram_160 ON)' >> "$project_dir/ap/pcb1_2.cmake"
         fi
+        if [[ "${BK7258_WHOLE_OTA:-off}" != off ]]; then
+            [[ "$dual" == 1 && "$web" == 0 && "${BK7258_THEME_BENCH:-0}" == 0 ]] || exit 1
+            case "$BK7258_WHOLE_OTA" in
+                ocean) echo 'set(ota_ocean ON)' >> "$project_dir/ap/pcb1_2.cmake" ;;
+                basic) echo 'set(ota_basic ON)' >> "$project_dir/ap/pcb1_2.cmake" ;;
+                starry) ;;
+                *) exit 1 ;;
+            esac
+            echo 'set(whole_ota ON)' >> "$project_dir/ap/pcb1_2.cmake"
+            python3 "$TASK_ROOT/code/scripts/whole_ota.py" setup "$project_dir" "$BK7258_OTA_KEY"
+        fi
         if [[ "$web" == 1 ]]; then
             echo 'set(dashboard_theme_http ON)' >> "$project_dir/ap/pcb1_2.cmake"
             if [[ "$native" == 1 ]]; then

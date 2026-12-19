@@ -174,11 +174,14 @@ bk_err_t bms_spi_nor_read(uint32_t address, void *data, size_t size)
     return transfer(command, sizeof(command), NULL, data, size);
 }
 
-#if !defined(DASHBOARD_BMS_NOR) || defined(DASHBOARD_THEME_HTTP)
+#if !defined(DASHBOARD_BMS_NOR) || defined(DASHBOARD_THEME_HTTP) || defined(WHOLE_OTA)
 /* Installer only. Never erase font, binding or unrelated sectors. */
 bk_err_t bms_spi_nor_erase_image_sector(uint32_t address)
 {
-#ifdef DASHBOARD_NATIVE
+#ifdef WHOLE_OTA
+    if(nor_capacity!=0x1000000 || !((address>=0x600000 && address<0x681000) ||
+       (address>=0x800000 && address<0xea3000)) || (address&4095))return BK_ERR_PARAM;
+#elif defined(DASHBOARD_NATIVE)
     if(nor_capacity!=0x1000000 || address<0x101000 || address>=0xf00000 || (address&4095u))
         return BK_ERR_PARAM;
 #elif defined(DASHBOARD_THEME_HTTP)
@@ -208,7 +211,10 @@ bk_err_t bms_spi_nor_erase_image_sector(uint32_t address)
 
 bk_err_t bms_spi_nor_program_page(uint32_t address, const void *data, size_t size)
 {
-#ifdef DASHBOARD_NATIVE
+#ifdef WHOLE_OTA
+    if(nor_capacity!=0x1000000 || !((address>=0x600000 && address<0x681000) ||
+       (address>=0x800000 && address<0xea3000)))return BK_ERR_PARAM;
+#elif defined(DASHBOARD_NATIVE)
     if(nor_capacity!=0x1000000 || address<0x100000 || address>=0xf00000 || size>0xf00000-address)
         return BK_ERR_PARAM;
 #elif defined(DASHBOARD_THEME_HTTP)

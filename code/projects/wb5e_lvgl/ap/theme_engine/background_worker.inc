@@ -129,7 +129,7 @@ static void background_task(beken_thread_arg_t arg){
   id=next_slot(id);
  }
 }
-static void launch_worker(void){
+static int launch_worker(void){
  frame_buffer_t *storage=plane_store;
  if(!storage)goto bad;
  scene=(const plane_run*)storage->frame;
@@ -143,12 +143,13 @@ static void launch_worker(void){
  if(rtos_core1_create_thread(NULL,5,"sky_decode",background_task,4096,NULL)!=BK_OK){
   rtos_deinit_semaphore(&wake_bg);goto bad;
  }
- worker_ok=1;return;
+ worker_ok=1;return 1;
 bad:
  for(int i=0;i<3;i++)if(back[i].frame)frame_buffer_display_free(back[i].frame);
  if(storage)frame_buffer_display_free(storage);
- scene=NULL;
+ scene=NULL;plane_store=NULL;
  BK_LOGI("kf","DUAL_ALLOC_FAIL\r\n");
+ return 0;
 }
 // 22..27 = moon, pair, all, parallel moon, parallel all, parallel moon + small stars.
 enum {

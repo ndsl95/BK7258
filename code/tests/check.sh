@@ -56,4 +56,8 @@ engine=code/projects/wb5e_lvgl/ap/theme_engine
 python3 code/tools/theme_compiler/web.py "$tmp/theme_web.inc"
 cc -std=c11 -O2 -Wall -Wextra -Werror -I"$engine" -I"$tmp" code/tests/theme_wifi.c "$engine/animation_player.c" -lm -o "$tmp/wifi"
 "$tmp/wifi"
+for mode in OTA_BASIC WHOLE_OTA; do
+    cc -std=c11 -Wall -Wextra -Werror -D"$mode" -Icode/projects/wb5e_lvgl/ap code/tests/whole_choice.c -o "$tmp/choice"
+    "$tmp/choice"
+done
 python3 -B code/tests/agent_theme.py

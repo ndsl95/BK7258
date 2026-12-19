@@ -13,7 +13,11 @@ static float phase;
 static const uint16_t *r_bar;
 static unsigned r_bar_words;
 #else
+#ifdef WHOLE_OTA
+#define ROUND_ACTIVE_ID (BASIC_ACTIVE?0:ROUND_THEME_ID)
+#else
 #define ROUND_ACTIVE_ID ROUND_THEME_ID
+#endif
 #endif
 #include "round66_motion.h"
 #include "round66_icons.h"
@@ -119,13 +123,13 @@ static void reading(int x,int y,int size,const char *s,const char *unit){
 #if defined(DASHBOARD_STARRY_FIVE) && ROUND_THEME_ID==1
  if(ROUND_ACTIVE_ID==1){star_reading(x,s,unit);return;}
 #endif
-#if !defined(DASHBOARD_STARRY_FIVE) || ROUND_THEME_ID!=1 || defined(DASHBOARD_NATIVE)
+#if !defined(DASHBOARD_STARRY_FIVE) || ROUND_THEME_ID!=1 || defined(BASIC_ACTIVE)
  char value[26];snprintf(value,sizeof value,"%s %s",s,unit);
  if(strlen(s)>5)size=size*4/5;
  text(x,y,size,r_meta[PALE]?INK:WHITE,r_meta[PALE]?WHITE:INK,value);
 #endif
 }
-#ifdef DASHBOARD_NATIVE
+#ifdef BASIC_ACTIVE
 static void basic_home(void){
  char s[24];
  for(int i=0;i<=80;i++){
@@ -161,8 +165,8 @@ static void basic_home(void){
 static inline bool project_paint(void);
 #endif
 static void home(void){
-#ifdef DASHBOARD_NATIVE
- if(!native_id){basic_home();return;}
+#ifdef BASIC_ACTIVE
+ if(BASIC_ACTIVE){basic_home();return;}
 #endif
  const uint16_t *m=r_meta;
 #ifdef DASHBOARD_DUAL_PLAYER
