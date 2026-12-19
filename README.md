@@ -6,7 +6,7 @@
 
 **星月夜 Scene21 是本项目的操作定稿。** 在 1.8 英寸圆屏上，用一个滚轮或触摸完成翻页、查看车况和调整设置。后续主题将沿用这套操作逻辑，保留各自的画面和动效。
 
-[五页操作](#仪表页面) · [开发手记](#星月夜开发手记) · [快速上手](#快速上手) · [固件与烧录](#固件与烧录) · [主题图库](#主题图库) · [装配动画](#装配动画) · [开发资料](#开发资料)
+[Wi-Fi 更新](#wi-fi-更新) · [主题设置与自动回退](#主题设置与自动回退) · [五页操作](#仪表页面) · [开发手记](#星月夜开发手记) · [快速上手](#快速上手) · [固件与烧录](#固件与烧录) · [主题图库](#主题图库) · [装配动画](#装配动画) · [开发资料](#开发资料)
 
 ## 星月夜
 
@@ -29,9 +29,9 @@
 </tr>
 </table>
 
-**[下载星月夜 Scene21 · 40 槽缓存版 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip)** · [分区烧录说明](doc/releases/flashing.md#星月夜-scene21-回读版) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220)
+**[下载星月夜 v5 手机 OTA 包（BIN，10.93 MiB）](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-Public.bin)** · [首次安装用黑白固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/BK7258-PCB1_2-Basic-v5-Public.zip) · [SHA-256](releases/StarryNight/20261220-ota-v5/SHA256SUMS)
 
-> **安装要求**　16 MiB PSRAM 和 16 MiB 外置 U2。主控与外置 NOR 需分别写入，当前 ZIP [不能通过 Wi-Fi 直接安装](#wi-fi-更新)。
+> **首次安装请先看[烧录说明](doc/releases/flashing.md#星月夜-v5-public)。** 手机包只适用于配套的 v5 Public 接收固件。公开版使用离线演示数据，不含私有蓝牙协议。[手机更新步骤](#wi-fi-更新) · [实机故障回退结果](#实机测试结果)
 
 ## 仪表页面
 
@@ -212,15 +212,47 @@
 
 ## 固件与烧录
 
+### Wi-Fi 更新
+
+**星月夜 v5 Public · PCB1_2 公开离线预发布版**　需要 8 MiB 主控 Flash、16 MiB PSRAM、16 MiB 外置 U2。只支持一套内置黑白主题和一套配套的星月夜。公开版不含控制器、BMS 私有协议，演示读数不能用于行车。
+
+| 当前仪表 | 应下载的文件 | 安装方式 |
+| --- | --- | --- |
+| 首次安装、旧固件或旧分区 | [黑白初装 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/BK7258-PCB1_2-Basic-v5-Public.zip) | 先备份两颗 Flash，核对[分区与串口烧录步骤](doc/releases/flashing.md#星月夜-v5-public)，再安装下方 OTA 包 |
+| 已装配套的 v5 Public | [星月夜手机 OTA BIN](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-Public.bin) | 手机网页直接上传，无需解压 |
+
+[预发布附件](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-pcb1-2) · [校验清单](releases/StarryNight/20261220-ota-v5/SHA256SUMS) · [构建与恢复](doc/whole-ota/README.md)
+
+1. **先下载，再连热点。** 将 `StarryNight-Scene21-WiFi-OTA-v5-Public.bin` 保存到手机。停车并保持稳定供电，进入「设置菜单 → 主题设置 → 更新主题」，转动滚轮选「开启 WiFi」，短按确认。
+2. 仪表重启到维护模式。手机连接屏幕显示的 `BK7258-xxxx`，密码 `12345678`。如提示无互联网，选择保持连接。上传前按住仪表滚轮可退出。
+3. 在手机浏览器打开 [192.168.10.1](http://192.168.10.1/)，选择 BIN 并输入屏幕上的六位 PIN。上传到 100% 后仍要等待程序和动画写入，**请勿断电**。成功后仪表关闭热点，自动重启进入星月夜。
+
+仅使用同一预发布版的配套 Public 文件。实测版、自编译版和公开版的配对材料不同。旧 Scene21 ZIP、串口镜像和[多主题试验版的 BKN2 文件](doc/theme-wifi/native.md)均不能上传。公开版共享测试配对材料，只适合台架试用。
+
+### 主题设置与自动回退
+
+首页短按滚轮，转到第 4 项「主题设置」。选择「选择主题」可查看当前主题。初装时第二项显示「未安装」，成功更新后显示「星月夜」。选中另一套主题并确认「立即重启」，仪表会记住选择。**手动切回黑白仍保留星月夜。**
+
+每次启动星月夜，仪表都会检查基础图、天空笔触、表盘、3,397 个动画数据块和首帧显示。资源校验失败或加载超过 60 秒时，仪表会尝试保存黑白主题并自动重启。**故障回退会清除星月夜的可选标记**，需要重新上传。主程序损坏或升级时断电仍可能需要串口恢复。
+
+### 实机测试结果
+
+2026-12-20，在一台 PCB1_2 上用配对测试版完成以下验证。Public 版由同一版源码独立构建，四段资源与实测包一致，已通过主机测试，仍待单独上板。
+
+| 测试 | 实机结果 |
+| --- | --- |
+| 主题切换与记忆（v4） | 黑白与星月夜双向切换成功。断电约 15 秒后恢复星月夜。黑白已验证重启记忆，未单独验证断电冷启动 |
+| 手机整机更新（v5） | 从黑白首页进入维护模式，手机上传后自动进入星月夜。启动自检 **6.008 秒**，动画读取重试 0 次，首帧像素差异 0 |
+| 动画损坏（v5） | 将天空笔触动画改动一位，设备检出错误 `failed=11`，自动重启到黑白首页，再次重启仍是黑白 |
+| 测试后恢复（v5） | 恢复原始动画和主题记录，回读 1,921,024 字节与备份完全一致，星月夜自检 **6.002 秒** |
+
+[查看串口记录与测试边界](doc/whole-ota/README.md#2026-12-20-单板验证) · [主题与自检源码](code/projects/wb5e_lvgl/ap/whole_ota/)
+
+### 旧版 Scene21 分区回读包
+
 **[下载星月夜 Scene21 · 40 槽缓存版 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip)** · [分区烧录说明](doc/releases/flashing.md#星月夜-scene21-回读版) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220)
 
 **2026-12-20 · 实板回读预发布版**　适用于分区相同的 PCB1_2，需要 8 MiB 主控 Flash、16 MiB PSRAM 和 **16 MiB 外置 U2**。请先备份两颗 Flash，核对 [SHA-256](releases/StarryNight/20261220-scene21/SHA256SUMS)，再按包内 README.txt 分别写入。原板启动校验通过，尚未验证空白板完整恢复。其他 107 套主题尚未做专项优化。
-
-### Wi-Fi 更新
-
-**当前不能通过 Wi-Fi 直接安装上面的 Scene21 ZIP。** [多主题试验固件](doc/theme-wifi/native.md)的 Wi-Fi 上传页面只接收与它配套的 BKN2 `.bktheme` 主题资源。请勿上传固件 ZIP 或解压后的 BIN 文件。
-
-后续计划支持用户通过 Wi-Fi 直接升级仪表固件和配套资源。整机 OTA 升级包尚未发布。
 
 ### 早期星月夜与其他主题
 
@@ -555,6 +587,8 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 [RevE 硬件设计进度与嘉立创工程](doc/reve-jlc-20261219/README.md) · SPI NAND 扩展仍在接线，尚未定版。
 
 ## 项目进度
+
+星月夜配对测试版已完成[手机 OTA、启动自检与动画故障回退实测](#实机测试结果)。
 
 三套五页版和 66 套八页版均已完成主机模拟。富春、星月夜旧六页版和凯风旧八页版有实板记录。星月夜 Scene21 测速版已上板，公开离线构建仍待上板复测。
 
