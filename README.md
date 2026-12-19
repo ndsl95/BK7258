@@ -10,10 +10,9 @@
 
 ## 星月夜
 
-<table>
-<tr>
-<td width="42%" align="center"><img src="doc/starry-five/firmware/scene21.webp" width="360" alt="星月夜 Scene21 主仪表，LVGL 模拟车速变化，月亮和星光随之缩放"><br><sub>Scene21 · LVGL 主机模拟</sub></td>
-<td valign="middle">
+<p align="center">
+  <img src="doc/starry-five/firmware/scene21.webp" width="720" alt="星月夜 Scene21 主仪表，LVGL 模拟车速变化，月亮和星光随之缩放"><br><sub>Scene21 · LVGL 主机模拟</sub>
+</p>
 
 **天空沿着原画的笔触流动。** 车速变化时，月亮和四颗星连续缩放。山脊、窗灯和墙面的光影各自流动，动画一直延伸到指针外圈。
 
@@ -24,10 +23,6 @@
 动画细节更新 **51.32 FPS**
 
 [实板数据](#星月夜实板更新) · [开发手记](#星月夜开发手记) · [查看主题源码](code/projects/wb5e_lvgl/ap/themes/001-starry-night/)
-
-</td>
-</tr>
-</table>
 
 **[下载星月夜 v5 手机 OTA 包（BIN，10.93 MiB）](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-Public.bin)** · [首次安装用黑白固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/BK7258-PCB1_2-Basic-v5-Public.zip) · [SHA-256](releases/StarryNight/20261220-ota-v5/SHA256SUMS)
 
