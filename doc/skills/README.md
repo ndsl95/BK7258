@@ -13,6 +13,14 @@
 | 测帧率、看日志、比较性能与回归 | [bk7258-performance](bk7258-performance/SKILL.md) | [测量手册](bk7258-performance/references/bench.md) · [日志统计脚本](bk7258-performance/scripts/tap_report.py) |
 | 新主题接入、构建开关、内存布局、开源交付 | [bk7258-firmware-architecture](bk7258-firmware-architecture/SKILL.md) | [构建矩阵与恢复](bk7258-firmware-architecture/references/delivery.md) |
 
+## 动画加速与预读
+
+| 需要判断的事 | 可直接使用的步骤 |
+|---|---|
+| 2X 时表盘 60 FPS，为什么背景还会跳 | [分项计数与对照实验](bk7258-performance/references/cache-study.md) · [预算和日志计算工具](bk7258-performance/scripts/cache_study.py) |
+| 缓存要加多少，换档时哪些帧不能淘汰 | [倍率、预读与缓存所有权](bk7258-render-engine/references/tier-cache.md) |
+| 能否共用 Unity、Blender 素材，如何核算 TAP1 | [母版导入、纹理格式和验收](dashboard-theme-compiler/references/texture-transfer.md) |
+
 ## 联合使用
 
 - “天空有一圈不动”先用 UI 技能对比裸背景和前景。裸背景就静止时查编译器遮罩，裸背景正常时查渲染器覆盖顺序。
