@@ -352,6 +352,8 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 | :---: | :---: | :---: |
 | <img src="doc/showcase/images/front.webp" width="360" alt="富春主题整机正面"> | <img src="doc/showcase/images/rear.webp" width="360" alt="后盖安装位"> | <img src="doc/showcase/images/ports.webp" width="360" alt="侧面开孔"> |
 
+[RevE 硬件设计进度与嘉立创工程](doc/reve-jlc-20261219/README.md) · SPI NAND 扩展仍在接线，尚未定版。
+
 ## 固件与烧录
 
 **下载固件**　下表列出已发布的安装包。星月夜的 ZIP 仍为五页流动星空预发布版，不含 Scene21 新增的天空笔触开关。
