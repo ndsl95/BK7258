@@ -1,6 +1,6 @@
 ---
 name: dashboard-theme-compiler
-description: 为圆屏主题离线生成或验证 RGB565 资源，处理 TAP1 图块、刻度遮罩、天空与精灵分离、相位预采样、统一绘制表及固件资源摘要配对。用于原画改动后的重烘焙、压缩误差定位或资源迁移。
+description: 为圆屏主题离线生成或验证 RGB565 资源，处理 Unity 或 Blender 序列帧导入、ASTC/ETC 格式转换评估、TAP1 图块、刻度遮罩、天空与精灵分离、相位预采样、统一绘制表及固件资源摘要配对。用于原画改动后的重烘焙、压缩误差定位或资源迁移。
 ---
 
 # 仪表主题预渲染编译
@@ -12,6 +12,8 @@ description: 为圆屏主题离线生成或验证 RGB565 资源，处理 TAP1 �
 先确定改动影响哪一份素材，保留可重复的旧图、生成参数和已验证资源摘要。仓库内以 `code/tools/theme_compiler/` 为工具根目录。对照其 README 和 smooth/README 中的实际命令，生成目录与板上安装分开管理。
 
 ## 先选择编译路径
+
+遇到 Unity、Blender、ASTC、ETC 或已有压缩素材时，读[纹理与母版转换](references/texture-transfer.md)。优先从无损源导出，检查上下方向、小端 RGB565、停车帧和各档首尾，分别核算独立纹理、动画包与运行时工作集。
 
 001 配套复现用 `python code/tools/theme_compiler/compile_theme.py 1 --scene21`。其他已登记主题按需传 --master、--counts、--sprites 和 --limit。使用空的 --output，先核对停车图、静态像素、循环首尾和预算，再看量化误差。验证新素材时不要改写基准摘要来消除失败。新主题的分区和精灵尺寸需单独定义。
 

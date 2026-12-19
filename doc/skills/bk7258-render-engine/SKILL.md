@@ -1,11 +1,15 @@
 ---
 name: bk7258-render-engine
-description: 排查 BK7258 仪表渲染异常或调整运行时。适用于 CPU1 与 CPU2 缓冲所有权、LVGL 局部刷新、DMA2D 预复制、QSPI 发屏、重复底图插值、停走残影和切页同步。纯美术调整用 round-dashboard-ui，离线格式改动用 dashboard-theme-compiler。
+description: 排查 BK7258 仪表渲染异常或调整运行时。适用于 CPU1 与 CPU2 缓冲所有权、分档预读与淘汰、动画倍率、LVGL 局部刷新、DMA2D 预复制、QSPI 发屏、重复底图插值、停走残影和切页同步。纯美术调整用 round-dashboard-ui，离线格式改动用 dashboard-theme-compiler。
 ---
 
 # BK7258 双核图形渲染
 
 先在目标仓库定位 `code/projects/wb5e_lvgl/ap`（以下称 AP），核对构建开关。星月夜的双核路径只在启用 `BK7258_DUAL_PLAYER=1` 时存在。先追当前路径再下结论，旧实验中的双帧交换实现和网页预览都不能代表板上代码。
+
+## 时间轴与素材缓存
+
+遇到高速卡顿、倍率切换、换档跳变、扩容后花屏时，按[分档预读与缓存所有权](references/tier-cache.md)逐项检查。保护当前档的策略需要轮换槽数足够覆盖本档动态帧。先核算再启用。无候选时释放锁并重试，不覆盖在用指针。
 
 ## 切换动态与静态天空
 
