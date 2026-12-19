@@ -35,6 +35,23 @@ static void drop_local(void){
  if(plane_store)frame_buffer_display_free(plane_store);
  sprite_store=NULL;plane_store=NULL;
 }
+// Called under the LVGL lock. Tags are key + 1, with zero for an empty slot.
+// Prefer empty slots, then the next eligible slot from another tier.
+// If every candidate is busy, retry after releasing the lock.
+static unsigned replacement_slot(unsigned cursor,unsigned l,const unsigned *want,unsigned used){
+ unsigned spare=EXTRA;
+ for(unsigned n=0;n<EXTRA;n++){
+  unsigned idx=(cursor+n)%EXTRA;
+  if(slot_busy(slot_ptr(ANCHORS+idx)))continue;
+  unsigned old=__atomic_load_n(&tag[idx],__ATOMIC_ACQUIRE);
+  if(!old)return idx;
+  if(old>levels[l]&&old<=levels[l+1])continue;
+  unsigned i=0;
+  while(i<used&&old!=want[i]+1)i++;
+  if(i==used&&spare==EXTRA)spare=idx;
+ }
+ return spare;
+}
 static void tap_task(beken_thread_arg_t arg){
  uint32_t capacity=0;
  extern unsigned tap_sent(void);
@@ -84,8 +101,8 @@ static void tap_task(beken_thread_arg_t arg){
   unsigned l=(q>>16)&3,ph=q&65535,near=(q>>18)&7;
   unsigned want[12],used=0,k=0,s=0,a=0;
   int found=0;
-  // Protect both the current and predicted tier. A single FIFO can borrow
-  // all 24 slots on a long steady run without evicting the displayed pair.
+  // Keep the current tier resident across loops, with spare slots for
+  // predicted transitions. Never replace pinned or imminent frames.
   // A read spans several panel refreshes. Predict forward, never block
   // the next key by fetching the frame already being displayed.
   if(q)for(unsigned pass=0;pass<2;pass++){
@@ -114,15 +131,13 @@ static void tap_task(beken_thread_arg_t arg){
   if(fixed)s=key_slot(a,k);
   else{
    lv_vendor_disp_lock();
-   for(unsigned n=0;n<EXTRA;n++){
-    s=ANCHORS+cursor++%EXTRA;
-    if(slot_busy(slot_ptr(s)))continue;
-    unsigned old=__atomic_load_n(&tag[s-ANCHORS],__ATOMIC_ACQUIRE),i=0;
-    while(i<used&&old!=want[i]+1)i++;
-    if(i==used)break;
+   unsigned spare=replacement_slot(cursor,l,want,used);
+   if(spare<EXTRA){
+    cursor=(spare+1)%EXTRA;s=ANCHORS+spare;
+    __atomic_store_n(&tag[spare],0,__ATOMIC_RELEASE);
    }
-   __atomic_store_n(&tag[s-ANCHORS],0,__ATOMIC_RELEASE);
    lv_vendor_disp_unlock();
+   if(spare==EXTRA){rtos_delay_milliseconds(1);continue;}
   }
   if(load_span(slot_ptr(s),HEADER_BYTES+k*STRIDE_BYTES,STRIDE_BYTES)){
    sky_patch(slot_ptr(s),k);

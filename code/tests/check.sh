@@ -26,6 +26,7 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -Icode/projects/wb5e_lvgl/ap code/tests/sk
 "$tmp/crc"
 python3 code/tests/sky_dial.py
 python3 code/tests/scene_copy.py
+python3 code/tests/scene_cache.py
 for batch in matrix round; do
     python3 code/tests/ride_bench.py "doc/performance/starry-night/data/scene21-copy-$batch.txt" --parts > "$tmp/$batch.csv"
 done
@@ -40,6 +41,8 @@ test "$(wc -l < "$tmp/cores-highway.csv")" -eq 25
 test "$(wc -l < "$tmp/cores-city.csv")" -eq 5
 python3 code/tests/ride_bench.py doc/performance/starry-night/data/scene21-small-stars.txt --parts > "$tmp/stars.csv"
 test "$(wc -l < "$tmp/stars.csv")" -eq 19
+python3 code/tests/ride_bench.py doc/performance/starry-night/data/scene21-cache40.txt --parts > "$tmp/cache40.csv"
+test "$(wc -l < "$tmp/cache40.csv")" -eq 17
 for trial in screen dma compare; do
     python3 code/tests/ride_bench.py "doc/performance/starry-night/data/scene21-bus-$trial.txt" --parts > "$tmp/$trial.csv"
 done
