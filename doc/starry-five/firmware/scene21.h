@@ -54,10 +54,12 @@ static int export_scene21(void){
   for(int f=0;f<196;f++)
    memcpy(clip_data+HEADER_BYTES+STRIDE_BYTES*f+2*j,sky+SKY_TILES*34+2*(f*SKY_TILES+i),2);
  }
- FILE *film=preview_file("home.raw");
+ bool hero=getenv("SCENE21_HERO")!=NULL;
+ if(hero)vent_choose(120);
+ FILE *film=preview_file(hero?"hero.raw":"home.raw");
  for(int i=0;i<96;i++){
   phase=i/96.f;preview_orbit=phase;
-  speed=lroundf(55+20*cosf(phase*6.2831853f));
+  speed=lroundf((hero?77.5f:55.f)+(hero?42.5f:20.f)*cosf(phase*6.2831853f));
   float f=clamp01(speed/(float)vent_speed());
   unsigned band=sky_band(0,f),n=levels[band+1]-levels[band];
   preview_key=levels[band]+((unsigned)(phase*n+.5f)%n);

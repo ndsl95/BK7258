@@ -13,6 +13,13 @@ ROUND_HOST_ID=1 SCENE21_PREVIEW="$PWD/build/scene21-preview" bash doc/round66/ho
 python3 doc/starry-five/firmware/frames.py build/scene21-preview --scene21
 ```
 
+项目首页首图单独使用 [2 倍速预览](scene21-2x.webp)。模拟车速从 120 km/h 降到 35 km/h 再回升，星月特效在 120 km/h 达到最大。每帧播放 22 ms，一轮 2.112 秒。以下命令只更新首图，保留五页操作示例和固件默认设置。
+
+```bash
+ROUND_HOST_ID=1 SCENE21_HERO=1 SCENE21_PREVIEW="$PWD/build/scene21-hero" bash doc/round66/host.sh --check
+python3 doc/starry-five/firmware/frames.py build/scene21-hero --scene21-hero
+```
+
 ## 五页流动星空预发布版
 
 以下安装包和配图保留发布时的效果。

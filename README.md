@@ -12,7 +12,7 @@
 
 <table>
 <tr>
-<td width="42%" align="center"><img src="doc/starry-five/firmware/scene21-2x.webp" width="360" alt="星月夜 Scene21 主仪表，LVGL 模拟车速变化，月亮和星光随之缩放"><br><sub>Scene21 · LVGL 主机模拟</sub></td>
+<td width="42%" align="center"><img src="doc/starry-five/firmware/scene21-2x.webp" width="360" alt="星月夜 Scene21 主仪表，LVGL 模拟车速从 120 km/h 降至 35 km/h 再回升至 120 km/h，月亮和星光随之缩放"><br><sub>Scene21 · LVGL 主机模拟</sub></td>
 <td valign="middle">
 
 **天空沿着原画的笔触流动。** 车速变化时，月亮和四颗星连续缩放。山脊、窗灯和墙面的光影各自流动，动画一直延伸到指针外圈。

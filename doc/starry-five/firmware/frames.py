@@ -11,7 +11,7 @@ out=folder/'frames'
 out.mkdir(parents=True,exist_ok=True)
 mask=Image.new('L',(360,360))
 ImageDraw.Draw(mask).ellipse((0,0,359,359),fill=255)
-if sys.argv[2:] == ['--scene21']:
+if sys.argv[2:] in (['--scene21'], ['--scene21-hero']):
     def capture(name, count):
         data=(Path(sys.argv[1])/(name+'.raw')).read_bytes()
         size=360*360*2
@@ -21,11 +21,14 @@ if sys.argv[2:] == ['--scene21']:
             image=Image.frombytes('RGB',(360,360),data[i*size:(i+1)*size],'raw','BGR;16')
             image.putalpha(mask)
             yield image
-    frames=list(capture('home',96))
-    frames[0].save(folder/'scene21-home.png')
-    next(capture('settings',1)).save(folder/'scene21-settings.png')
-    frames[0].save(folder/'scene21.webp',save_all=True,append_images=frames[1:],
-                   duration=44,loop=0,quality=95,method=4)
+    hero=sys.argv[2]=='--scene21-hero'
+    frames=list(capture('hero' if hero else 'home',96))
+    if not hero:
+        frames[0].save(folder/'scene21-home.png')
+        next(capture('settings',1)).save(folder/'scene21-settings.png')
+    target='scene21-2x.webp' if hero else 'scene21.webp'
+    frames[0].save(folder/target,save_all=True,append_images=frames[1:],
+                   duration=22 if hero else 44,loop=0,quality=95,method=4)
     sys.exit(0)
 for name in ('startup','attitude'):
     raw=(Path(sys.argv[1])/(name+'.raw')).read_bytes()
