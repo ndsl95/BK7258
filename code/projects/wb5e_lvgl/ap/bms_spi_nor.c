@@ -175,6 +175,18 @@ bk_err_t bms_spi_nor_read(uint32_t address, void *data, size_t size)
 }
 
 #if !defined(DASHBOARD_BMS_NOR) || defined(DASHBOARD_THEME_HTTP) || defined(WHOLE_OTA)
+bk_err_t bms_spi_nor_wait_ready(void)
+{
+    uint32_t start = rtos_get_time();
+    do {
+        uint8_t status;
+        rtos_delay_milliseconds(2);
+        BK_RETURN_ON_ERR(read_status(&status));
+        if (!(status & NOR_BUSY)) return BK_OK;
+    } while (rtos_get_time() - start < 1000u);
+    return BK_FAIL;
+}
+
 /* Installer only. Never erase font, binding or unrelated sectors. */
 bk_err_t bms_spi_nor_erase_image_sector(uint32_t address)
 {

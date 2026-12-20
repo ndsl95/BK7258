@@ -14,6 +14,7 @@ static bool ota_receive(int fd,uint8_t *p,unsigned n,unsigned offset,unsigned to
     return true;
 }
 static bool ota_install(int fd,unsigned total){
+    u2.failed=false;
     ota_manifest h;
     if(total<ART_BYTES+80||!ota_receive(fd,(uint8_t*)&h,sizeof h,0,total)||!authorized(&h,total))return false;
     frame_buffer_t *buf=frame_buffer_display_malloc(ART_BYTES);
@@ -62,6 +63,8 @@ static bool ota_client(int fd,const char *pin){
     enum request_type op=parse_request(header,pin,&total);
     bool page=op==EDITOR,ok=op==INSTALL&&ota_install(fd,total);
     const char *reply=ok?"OK":"请核对确认码、配套 OTA 包及设备状态。";
+    if(op==INSTALL&&u2.failed)
+        reply="外置存储读写失败，未提交升级。请保持供电并重新上传同一个包。";
     unsigned n=page?sizeof ota_page:strlen(reply);
     int size=snprintf(header,sizeof header,"HTTP/1.1 %s\r\nConnection: close\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nContent-Type: text/%s; charset=utf-8\r\n%sContent-Length: %u\r\n\r\n",
         page||ok?"200 OK":"400 Bad Request",page?"html":"plain",page?"Content-Encoding: gzip\r\n":"",n);

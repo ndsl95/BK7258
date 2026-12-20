@@ -27,11 +27,14 @@ static bool authorized(const ota_manifest *h,unsigned total){
 // Preserve the unused tail of the last sector and skip unchanged artwork.
 static uint8_t original[4096] __attribute__((aligned(32)));
 static uint8_t updated[4096] __attribute__((aligned(32)));
+#include "u2_retry.h"
 static bool put_range(bool ext,unsigned addr,const uint8_t *data,unsigned size){
     while(size){
         unsigned n=size>4096?4096:size;
-        if(!read_sector(ext,addr,original))return false;
-        if(memcmp(original,data,n)){
+        if(ext){
+            if(!u2_sector(addr,data,n))return false;
+        }else if(!read_sector(false,addr,original))return false;
+        else if(memcmp(original,data,n)){
             memcpy(updated,original,4096);
             memcpy(updated,data,n);
             if(!write_sector(ext,addr,updated)||!read_sector(ext,addr,original)||
@@ -55,8 +58,15 @@ static bool ota_apply(const ota_manifest *h,unsigned total,uint8_t *art,uint8_t 
     if(theme_installed()&&!choice_save(0))return false;
 #endif
     ota_progress("Animation");
-    if(!put_range(true,0x600000,art,BASE_BYTES)||
-       !put_range(true,0x800000,art+BASE_BYTES,ANIM_BYTES))return false;
+    u2=(u2_stats){.hz=6500000};
+    u2_progress();
+    bool complete=put_range(true,0x600000,art,BASE_BYTES)&&
+                  put_range(true,0x800000,art+BASE_BYTES,ANIM_BYTES);
+    LOGI("OTA_U2 summary ok=%u written=%u skipped=%u retries=%u hz=%u\r\n",
+         complete,u2.written,u2.skipped,u2.retries,u2.hz);
+    LOGI("OTA_U2 reads checks=%u unstable=%u read_errors=%u\r\n",
+         u2.checks,u2.unstable,u2.read_errors);
+    if(!complete)return false;
     ota_progress("Sky and dial");
     if(!put_range(false,SCENE_SKY,art+BASE_BYTES+ANIM_BYTES,DETAIL_BYTES)||
        !put_range(false,SCENE_RIM,art+ART_BYTES-RIM_BYTES,RIM_BYTES))return false;

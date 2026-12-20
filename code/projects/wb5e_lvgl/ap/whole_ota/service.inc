@@ -42,17 +42,11 @@ static bool ota_hash(const uint8_t *a,unsigned n,const uint8_t *b,unsigned m,uin
     return ok;
 }
 static bool read_sector(bool ext,unsigned addr,uint8_t *buf){
-    if(!ext)return !bk_flash_read_bytes(addr,buf,4096);
-    return !bms_spi_nor_read(addr,buf,2048)&&!bms_spi_nor_read(addr+2048,buf+2048,2048);
+    return !ext&&!bk_flash_read_bytes(addr,buf,4096);
 }
 static uint8_t ota_check[4096] __attribute__((aligned(32)));
 static bool write_sector(bool ext,unsigned addr,const uint8_t *buf){
-    if(ext){
-        if(bms_spi_nor_erase_image_sector(addr))return false;
-        for(unsigned j=0;j<4096;j+=256)
-            if(bms_spi_nor_program_page(addr+j,buf+j,256))return false;
-        return true;
-    }
+    if(ext)return false;
     if(addr%4096||!((addr>=SCENE_SKY&&addr<SCENE_END)||(addr>DOWNLOAD&&addr<DOWNLOAD+OTA_CAP)))return false;
     for(unsigned attempt=0;attempt<3;attempt++){
         if(!bk_flash_erase_sector(addr)&&!bk_flash_write_bytes(addr,buf,4096)&&
@@ -126,7 +120,7 @@ static void ota_worker(beken_thread_arg_t arg){
         if(server>=0)close(server);
         bk_wifi_ap_stop();goto stop;
     }
-    snprintf(note,sizeof note,"THEME   /   OTA 05\n\nWiFi   %s\nKey   %s\n\nhttp://%s/\nPIN   %s\n\nHold wheel to exit",cfg.ssid,cfg.password,ip.ip,pin);
+    snprintf(note,sizeof note,"THEME   /   OTA 05 R2\n\nWiFi   %s\nKey   %s\n\nhttp://%s/\nPIN   %s\n\nHold wheel to exit",cfg.ssid,cfg.password,ip.ip,pin);
     ota_progress(note);
     LOGI("OTA_HTTP_READY port=80\r\n");
     bool released=false;

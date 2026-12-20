@@ -143,6 +143,9 @@ def pack(theme, output, ap, installer=False, project=None, u2_art=False):
         crc = zlib.crc32(payload[i:i+STRIDE],crc)
         checks.append(crc)
     layout = zlib.crc32(('\n'.join(views)+str(theme)).encode())
+    # Distinguish compressed U2 artwork from the legacy raw layout.
+    if u2_art:
+        layout = zlib.crc32(b'KF_U2_ART/1', layout)
     header = struct.pack('<4s7I',b'KFNR',1,len(payload),crc,layout,360,456,STRIDE)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(header+payload)

@@ -1047,6 +1047,7 @@ static void wb5e_start(void)
 #ifdef OTA_BASIC
     LOGI("OTA_FACTORY_READY v5\r\n");
 #else
+    LOGI("OTA_GUARD v5-R2 confirm=2 attempts=3\r\n");
     LOGI("OTA_THEME_READY v5 basic=%u\r\n",theme_is_basic());
 #endif
 #endif

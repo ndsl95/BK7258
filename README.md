@@ -284,6 +284,14 @@
 
 [查看串口记录与测试边界](doc/whole-ota/README.md#2026-12-20-单板验证) · [主题与自检源码](code/projects/wb5e_lvgl/ap/whole_ota/)
 
+### 星月夜 OTA 排查记录
+
+**重复上传同一包，为什么还会擦写 U2？** 在一台 PCB1_2 上，旧接收程序 R1 遇到相同的资源仍写了 4 个扇区。R2 在擦除前多读一次，实测捕获到一次读数冲突。降频复读后数据与包一致，**1828 个扇区全部跳过，U2 擦写 0 次**。重启后星月夜自检用时 6.4 秒。
+
+这是 R2 源码和配对测试板的结果。**上方 v5 Public 下载包未更新。** 目前还不能确定冲突出在 U2、SPI 总线还是 DMA。
+
+[首次失败、重试与同包复测](doc/ota-u2-retry/README.md) · [SPI DMA 排查与模拟实验](doc/ota-spi-dma/README.md) · [静态素材移入 U2](doc/starry-u2-art/README.md)
+
 ### 旧版 Scene21 分区回读包
 
 **[下载星月夜 Scene21 · 40 槽缓存版 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-pcb1-2-20261220/BK7258-PCB1_2-001-StarryNight-Scene21-40.zip)** · [分区烧录说明](doc/releases/flashing.md#星月夜-scene21-回读版) · [预发布记录](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-pcb1-2-20261220)
