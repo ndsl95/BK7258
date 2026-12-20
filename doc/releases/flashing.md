@@ -27,6 +27,8 @@
 
 ## 从源码构建
 
+[主题固件编译指南](../theme-firmware/README.md)提供星月夜 R2 配套构建和其他主题的安装器路径。
+
 默认构建为离线演示版。公开源码不含 ANT 和远驱的通信及绑定实现。构建日志中的 `device links: OFF` 表示这两项已关闭。离线版无法搜索设备，首页演示读数不能用于行车。
 
 使用独立的 [Beken SDK](https://gitee.com/bekencorp/bk_avdk_smp.git) 工作目录，已验证基线为 `bdbce61eee63ee122da54dc97cb975fc49f01ee1`。准备完整子模块、BK7258 工具链、Python 3、rsync 和 Bash。构建脚本会把工程及补丁同步到 SDK，先保存 SDK 中的自行修改。

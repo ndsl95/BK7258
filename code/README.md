@@ -1,5 +1,7 @@
 # BK7258 仪表开发
 
+[主题固件编译指南](../doc/theme-firmware/README.md) · [星月夜 R2 一键构建](scripts/build_starry_r2.sh)
+
 [星月夜 U2 OTA 重试](../doc/ota-u2-retry/README.md) · [星月夜 U2 素材可选构建](../doc/starry-u2-art/README.md) · [星月夜 v5 整机 OTA 构建和测试](../doc/whole-ota/README.md#构建与验收) · [接收服务和启动自检](projects/wb5e_lvgl/ap/whole_ota/) · [打包脚本](scripts/whole_ota.py)
 
 [星月夜 Scene21 基准、构建和回归](../doc/performance/starry-night/scene21.md) · [十步优化摘要](../README.md#星月夜十步优化) · [原生主题工坊](tools/theme_compiler/README.md) · [Agent 接入](tools/theme_compiler/AGENT.md) · [WiFi 资源切换](../doc/theme-wifi/native.md)

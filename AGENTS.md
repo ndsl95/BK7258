@@ -3,6 +3,7 @@
 先在仓库根目录运行 `git status -sb`，核对分支和已有改动。按[目录与提交速查表](doc/agents/README.md)定位任务，只看相关行和当前差异。
 
 - 首次接手先看[项目首页](README.md#开发资料)和[代码目录与测试](code/README.md)。按[技能索引](doc/skills/README.md)选择界面、资源编译、渲染、性能或固件架构技能。
+- 编译可安装的主题固件先读[主题固件编译指南](doc/theme-firmware/README.md)。001 整机更新用 `bash code/scripts/build_starry_r2.sh 新输出目录`，先配好独立 SDK。已有板须核对配对来源。其他主题使用对应安装器和应用，不能当成 R2 手机包。
 - 新建主题走 [原生 C 工程](themes/README.md) 与 [Agent 接入](code/tools/theme_compiler/AGENT.md)。用 agent.py init、preview、build。手调参考为 doc/round66/assets/32 和 40，001 是 Scene21 性能基准。
 - 改主题先用 `python3 code/scripts/theme_catalog.py list` 核对编号、页数和路径。单套主题放在[主题目录](code/projects/wb5e_lvgl/ap/themes/)，共享导航看[五页界面](code/projects/wb5e_lvgl/ap/ui/five_page/)，缓冲与调度看[公共渲染引擎](code/projects/wb5e_lvgl/ap/theme_engine/)。
 - 星月夜 001 先看 [Scene21 优化总结](doc/performance/starry-night/scene21.md#本轮优化总结)，本轮默认测速用 `tap 78`，早期对照看标签 `scene21-baseline`。区分主干源码、实测固件和[已发布安装包](doc/releases/README.md)。复算现有日志无需刷板，分别报告前景发屏与背景交接频率。
