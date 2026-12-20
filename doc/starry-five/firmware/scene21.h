@@ -59,7 +59,8 @@ static int export_scene21(void){
  FILE *film=preview_file(hero?"hero.raw":"home.raw");
  for(int i=0;i<96;i++){
   phase=i/96.f;preview_orbit=phase;
-  speed=lroundf((hero?77.5f:55.f)+(hero?42.5f:20.f)*cosf(phase*6.2831853f));
+  float wave=cosf(phase*6.2831853f);
+  speed=lroundf(hero ? 60.f*(1.f-wave) : 55.f+20.f*wave);
   float f=clamp01(speed/(float)vent_speed());
   unsigned band=sky_band(0,f),n=levels[band+1]-levels[band];
   preview_key=levels[band]+((unsigned)(phase*n+.5f)%n);
