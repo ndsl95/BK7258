@@ -14,8 +14,8 @@
 | --- | --- | --- |
 | 001 星月夜 Scene21，黑白初装后用手机升级 | 本文的 R2 脚本 | 同一把本地密钥配套的初装镜像和整机 OTA 包 |
 | 用户已经安装 GitHub v5 Public，只需升级 | [下载配套 Public R2](../releases/README.md) | 已发布的 R2 Public BIN。自编译的 Local 包不能替代 |
-| 修改 032 富春山居图、040 凯风快晴或其他已登记主题 | 下方的目录工具 | 对应主题的安装器、U2 数据和主程序 |
-| 从一幅画新建五页主题 | 下方的原生 C 工程 | 可编辑源码、预览、安装器、U2 数据和主程序 |
+| 修改 032 富春山居图、040 凯风快晴或其他已登记主题 | 下方的目录工具 | 串口安装 ZIP、Wi-Fi OTA BIN 和校验清单 |
+| 从一幅画新建五页主题 | 下方的原生 C 工程 | 可编辑源码、预览、串口安装 ZIP 和 Wi-Fi OTA BIN |
 
 **只有星月夜 001 做了 Scene21 专项优化。** R2 脚本固定为 001，不能通过改编号或改扩展名把其他主题变成整机 OTA 包。需要已有硬件工程的 RevC_JLC PCB1_2、8 MiB 主控 Flash、16 MiB PSRAM、16 MiB U2 和 360×360 ST77916。容量或屏幕不同，先核对板级配置。
 
@@ -50,7 +50,57 @@ node --version
 python3 code/scripts/theme_catalog.py list
 ```
 
-## 构建星月夜 R2
+## 一次编译生成两种安装包
+
+以下命令在仓库根目录执行，先按上文设置 `BK7258_SDK_ROOT`。同一套 SDK 每次只跑一个构建。构建不会打开串口。请先审阅第三方 C 源码和安装脚本，模拟器会在电脑上执行主题代码。
+
+**已有主题**可直接选编号。以 032 富春山居图为例，换成 001 即构建星月夜。默认输出在 `build/delivery/32/`，也可用 `--output` 指定新目录。
+
+```bash
+python3 -B code/scripts/theme_catalog.py build 32
+(cd build/delivery/32 && sha256sum -c SHA256SUMS)
+```
+
+**自定义主题**可从 040 凯风快晴创建工程。只在新建时运行 init，再修改 `build/river/theme.c`。若已有工程，直接执行 build。详见[主题接入说明](../../code/tools/theme_compiler/AGENT.md)。
+
+```bash
+python3 -B code/tools/theme_compiler/agent.py init build/river --base 40
+# 修改 theme.c 后运行
+python3 -B code/tools/theme_compiler/agent.py build build/river
+OUT=build/projects/river/build
+(cd "$OUT" && sha256sum -c SHA256SUMS)
+python3 -B code/tests/serial_delivery.py "$OUT/Serial-Install.zip"
+```
+
+最后一条命令用模拟 Flash 和实际写入程序的 C 逻辑测试可信安装包，不会连接设备。自定义工程另有页面预览和 `manifest.json`。每次交付只取本次构建成功且校验通过的文件，避免混入旧产物。
+
+| 文件 | 交给谁 | 用途 |
+| --- | --- | --- |
+| `Serial-Install.zip` | Windows 电脑 | 首装或换配对时完整解压，选择 COM 后自动写入主控和 U2 |
+| `WiFi-OTA.bin` | 手机 | 已安装兼容接收端，后续更新主程序和配套资源 |
+| `SHA256SUMS` | 编译者 | 核对输出文件是否完整 |
+
+两个 Python 入口默认共用 `~/.local/share/bk7258/local-ota.key`，首次自动创建。请私下备份，换电脑时用 `export BK7258_OTA_KEY=/绝对路径/local.key` 指向原来的 32 字节二进制文件。**密钥丢失或更换后需要重新串口安装。** 已发布的 Public 和私有设备有各自的配对材料。不要提交密钥、备份或自编译固件。原 `agent.py build` 增加 `--legacy` 可生成旧安装器、应用和 U2 文件，不能混用两种流程。
+
+## Windows 串口安装
+
+**实验功能，尚未上板验证。** 仅限上述 PCB1_2，需空白主控或与安装包引导和分区表一致的 v5 主控。安装会覆盖原主程序、下载区和主题选择记录。先单独备份 U2，确认可以覆盖相应资源。主控自动备份不能恢复 U2。
+
+1. 安装 Python 3.10 以上版本、Beken BKFIL 和串口驱动。执行 `py -3 -m pip install pyserial`。BKFIL 的 `bk_loader.exe` 需自行安装，可配置环境变量 `BK_LOADER` 为其完整路径。
+2. 使用支持自动复位的串口连接，关闭串口监控，保持稳定供电。完整解压 ZIP，可先执行 `py -3 install.py --check` 仅校验文件。
+3. 双击 `Install.cmd`，按提示指定工具路径，从列表选序号或 COM 名称，核对后再次输入端口名确认。无需手填地址或逐个选 BIN。
+4. 工具以 921600 波特率读取 8 MiB 主控，备份和日志保存在 `%USERPROFILE%\BK7258-backup-*`。引导不匹配、下载首扇区非空或主题记录未知都会停止。
+5. 工具写入临时程序，经主控下载区分批传送 U2 基础图（`0x600000`）。星月夜另有四批 U2 动画（从 `0x800000` 开始）和主控天空、表盘资源。每批核对地址、长度和回读 CRC，完成后才写正式程序，初始化主题记录并回读检查。等待多次自动复位，直至串口出现 `THEME_CHECK ok`。
+
+**中断不会自动还原。** 写入后断电可能留下临时程序或部分资源。若超时，先查 `loader.log`、屏幕及 115200 串口日志，确认是否已正常启动。必要时使用本板备份恢复相互匹配的主控与 U2，避免整片擦除或写入其他设备的校准数据。不要把 ZIP 内部的中间文件单独烧录。
+
+## 手机 Wi-Fi 更新
+
+首次用同一套新工具生成的串口包安装。以后用相同配对文件重新编译，手机只需复制 `WiFi-OTA.bin`。停车后按住滚轮上电进入维护页，五页版也可从「主题设置 → 更新主题」进入。连接屏幕上的热点（密码 `12345678`），打开 [http://192.168.10.1/](http://192.168.10.1/)，选择 BIN，输入屏幕 PIN。保持供电，等写入、重启和自检结束。
+
+新版接收端按包格式选择写入范围。星月夜沿用 `BK21OTA5` 四段资源，其他主题使用 `BK21OTA6`，只写基础图和主程序，跳过星月夜的专用动画区。旧接收端不识别精简格式。选择一次主题更新会替换当前安装的主题，不能同时保存多套自定义主题。
+
+## 单独构建星月夜 R2
 
 在同一终端执行，确保 `BK7258_SDK_ROOT` 已设置。首次使用全新目录，脚本自动生成 32 字节的本地配对材料。
 
@@ -72,44 +122,24 @@ BK7258_OTA_KEY="$HOME/bk7258-builds/starry-r2-01/local.key" \
 
 | ready 文件 | 用途 |
 | --- | --- |
+| `Serial-Install.zip`、`WiFi-OTA.bin` | 串口直接安装星月夜或手机上传。手机包与下方带版本名的 OTA 文件内容一致 |
 | `Basic-v5-R2-Local-0x000000.bin` | 3,133,440 字节，已含引导、分区表、CP、AP 和物理 CRC。仅用于主控串口初装 |
 | `StarryNight-v5-R2-Local-OTA.bin` | 手机网页上传，含主程序和四段资源。不要直接烧入主控或 U2 |
 | `SHA256SUMS` | 在 ready 中运行 `sha256sum -c SHA256SUMS`。时间戳、密钥和工具链会影响整包摘要 |
 
 脚本先执行基础回归和 U2 素材测试，再从仓库原画和 C 源码重建 [Scene21](../performance/starry-night/scene21.md) 并核对摘要。随后按 basic、starry 的顺序构建并保留各自的 RBL、map 和接收端测试程序。两份基础包必须相同，两份日志都应包含 `device links: OFF` 和 `bms_ble_offline.c.obj`。最终执行故障注入、两次 HTTP 接收模拟和镜像身份检查。只有全部通过才出现 `ready/`。同一 SDK 禁止并发编译。
 
-## 其他主题
-
-先核对编号。下面用 032 举例，普通主题安装器会临时替换主程序，不能作为手机文件上传。不要把这组文件与 R2 分区或多主题试验版混用。
-
-```bash
-unset BK7258_PROTOCOL_DIR BK7258_WHOLE_OTA BK7258_U2_ART BK7258_DUAL_PLAYER
-unset BK7258_NOR_OUTPUT BK7258_PROJECT_THEME BK7258_THEME_HTTP BK7258_THEME_NATIVE BK7258_THEME_BENCH
-export BK7258_PSRAM_MIB=16
-python3 code/scripts/theme_catalog.py check 32
-python3 code/scripts/theme_catalog.py installer 32
-python3 code/scripts/theme_catalog.py app 32
-```
-
-核对 `firmware/round66/32/` 下的 `installer.bin`、`u2.bin` 和 `app-offline.bin`。按[五页烧录顺序](../releases/flashing.md#富春与凯风五页版)，先把安装器写到主控 0x0，等 `KF_NOR_VERIFY PASS` 并核对本次构建的 CRC32，再把应用写到主控 0x0。`u2.bin` 用于核对资源，不能当作主程序。新主题先在独立目录生成原生 C 工程，审阅源码后再执行预览和编译。
-
-```bash
-python3 -B code/tools/theme_compiler/agent.py init build/river --base 32
-python3 -B code/tools/theme_compiler/agent.py preview build/river
-python3 -B code/tools/theme_compiler/agent.py build build/river
-```
-
-检查 `build/projects/river/` 下的五页预览及构建清单，交付源工程、预览和配套文件。详见[主题接入说明](../../code/tools/theme_compiler/AGENT.md)。
-
 ## 验证过的构建路径
 
-使用项目 `3505643` 加本页脚本、上面的 SDK 基线，在独立检出的仓库和 SDK 中验证。以下都是编译与主机验证，本次未刷板。
+使用上面的独立 SDK 基线。以下均为编译与主机模拟，未连接实物烧录。USB 自动复位、实际 U2 写入、电源中断恢复和屏幕显示仍需实板验收。
 
 | 路径 | 本次结果 |
 | --- | --- |
-| 001 R2 | 从空目录重建 Scene21，四段资源与 R2 Public 逐字节一致。初装镜像 3,133,440 字节，Local OTA 11,379,984 字节。两个接收端的模拟上传、故障注入和 SHA-256 自检通过 |
-| 032 五页版 | 滚轮、触摸、长按、设置、姿态和故障状态模拟通过。安装器与离线应用均编译成功，两次生成的 U2 文件完全相同 |
-| 其他目录主题与新建工程 | 提供工具入口，须按目标主题单独验收，不能沿用 001 或 032 的结果 |
+| 001 星月夜 | 重建 Scene21，两个接收端通过 HTTP 上传模拟。串口模拟完成 1 批基础图、4 批动画及主控天空和表盘回读 |
+| 032 富春山居图 | 目录入口生成两种包，精简 OTA 接收和单批 U2 模拟安装通过 |
+| 040 自定义工程 | 从模板新建，修改 theme.c 动效触发车速，再执行预览、编译、SHA-256 校验和模拟安装。新版黑白及星月夜接收端均通过该精简包的主机上传测试 |
+| Windows 与串口交互 | Windows 解压自定义 ZIP 后运行 `install.py --check` 通过。模拟 COM 选口、取消、端口消失、BKFIL 报错和启动回退均符合预期 |
+| 异常路径 | 模拟校验失败、批次应答不符、下载区占用和未知主题记录，均停止安装。其他编号需各自验收 |
 
 ## R2 验收与故障定位
 

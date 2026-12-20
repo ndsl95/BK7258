@@ -28,6 +28,6 @@ python3 -B code/tools/theme_compiler/agent.py preview build/river
 python3 -B code/tools/theme_compiler/agent.py build build/river
 ```
 
-build 会先模拟，再串行构建离线应用和安装固件。结果在 build/projects/river/build/，可用 --output 指向独立输出目录。对照 manifest.json，交付项目源文件、预览、app.bin、installer.bin 及 u2.bin。001 还需要配套动画资源，见 [Scene21 指南](../../../doc/performance/starry-night/scene21.md)。
+build 先模拟再串行构建。结果在 `build/projects/river/build/`，可用 `--output` 指向独立目录。交付预览、manifest.json、Serial-Install.zip、WiFi-OTA.bin 和 SHA256SUMS。参考[编译指南](../../../doc/theme-firmware/README.md)核对配对来源并模拟安装。旧格式需显式使用 `--legacy`。
 
-新 C 代码需重新编译应用。WiFi 只切换已编入多主题固件的资源。单主题安装程序与多主题分区不同，切勿混写。没有用户授权时只产出文件，不刷板、不推送。
+新 C 代码需重新编译。首次串口安装后可通过同一配对的整机 OTA 更新主程序和资源。多主题试验版分区不同，切勿混写。未经授权只产出文件，不刷板、不推送。

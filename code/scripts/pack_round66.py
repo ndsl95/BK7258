@@ -72,7 +72,7 @@ def starry_archive(payload, folder, boot, image, ap):
 
 
 def pack(theme, output, ap, installer=False, project=None, u2_art=False):
-    if u2_art and (theme!=1 or installer or project):
+    if u2_art and (theme!=1 or installer or (project and (project/"assets").exists())):
         raise ValueError('U2 artwork requires the v5 Scene21 application')
     folder, m = metadata(theme)
     if project:

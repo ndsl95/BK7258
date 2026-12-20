@@ -31,6 +31,11 @@ static const char *native_name(void){
 #define SF_EFFECT_NAME "日轮满幅"
 #define SF_EFFECT_TITLE "日轮满幅车速"
 #endif
+#if ROUND_THEME_ID == 1
+#define SF_INSTALLED_NAME "星月夜"
+#else
+#define SF_INSTALLED_NAME SF_NAME
+#endif
 const char *star_theme_name(void){return SF_NAME;}
 enum { SF_HOME=1,SF_CELLS,SF_BMS,SF_FD,SF_STATUS,SF_MENU,SF_IMU,SF_EFFECT };
 enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT
@@ -97,7 +102,11 @@ static int display_row(int i){
 #endif
 }
 #else
+#ifdef WHOLE_OTA
+#define DISPLAY_BACK (BASIC_ACTIVE?2:3)
+#else
 enum { DISPLAY_BACK=3 };
+#endif
 static int display_row(int i){return i==3?288:107+i*59;}
 #endif
 static void sf_view_set(enum sf_view view,int index){
@@ -225,7 +234,7 @@ static void sf_settings(void){
    int y=144+i*66;
    if(select&&i==!BASIC_ACTIVE)check(88,y,1);
    if(f==i)sf_point(109,y,GOLD);
-   sf_item(180,y,select?(i?(theme_installed()?"星月夜":"未安装"):"默认主题"):
+   sf_item(180,y,select?(i?(theme_installed()?SF_INSTALLED_NAME:"未安装"):"默认主题"):
                         (i?"更新主题":"选择主题"),f==i);
   }
   sf_item(180,280,"返回",f==2);return;
@@ -233,7 +242,7 @@ static void sf_settings(void){
  if(sf.view==SF_CONFIRM){
   bool wifi=theme_action==THEME_WIFI;
   sf_heading(wifi?"更新主题":"切换主题","主题设置",MINT);
-  gold(180,102,19,wifi?"请先停车":theme_action?"星月夜":"默认主题");
+  gold(180,102,19,wifi?"请先停车":theme_action?SF_INSTALLED_NAME:"默认主题");
   light(180,144,17,wifi?"临时断开控制器和保护板":"是否立即重启？");
   light(180,175,16,theme_error?theme_error:wifi?"重启并开启 WiFi":"重启后生效");
   sf_item(180,224,"取消",f==0);

@@ -142,11 +142,12 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
             echo 'set(dashboard_psram_160 ON)' >> "$project_dir/ap/pcb1_2.cmake"
         fi
         if [[ "${BK7258_WHOLE_OTA:-off}" != off ]]; then
-            [[ "$dual" == 1 && "$web" == 0 && "${BK7258_THEME_BENCH:-0}" == 0 ]] || exit 1
+            [[ "$dual" == 1 || ( "$BK7258_WHOLE_OTA" == compact && "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "$BK7258_THEME" == kaifeng_nor && "$BK7258_ROUND_ID" != 1 && "$psram_mib" == 16 ) ]] || exit 1
+            [[ "$web" == 0 && "${BK7258_THEME_BENCH:-0}" == 0 ]] || exit 1
             case "$BK7258_WHOLE_OTA" in
                 ocean) echo 'set(ota_ocean ON)' >> "$project_dir/ap/pcb1_2.cmake" ;;
                 basic) echo 'set(ota_basic ON)' >> "$project_dir/ap/pcb1_2.cmake" ;;
-                starry) ;;
+                starry|compact) ;;
                 *) exit 1 ;;
             esac
             echo 'set(whole_ota ON)' >> "$project_dir/ap/pcb1_2.cmake"
@@ -186,7 +187,17 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
     fi
     grep -Fq 'rtos_core0_create_thread(&g_disp_thread_handle,' "$vendor_src"
 fi
-if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
+if [[ "${BK7258_SERIAL_BRIDGE:-0}" == 1 ]]; then
+    [[ "$PROJ" == bk7258_bms_nor_install && "$BK7258_THEME" == kaifeng_nor ]] || exit 1
+    src="$TASK_ROOT/code/projects/wb5e_lvgl/ap/whole_ota"
+    sync_file "$src/serial_bridge.c" "$project_dir/ap/ap_main.c"
+    for file in layout.h u2_retry.h serial_stage.h; do
+        sync_file "$src/$file" "$project_dir/ap/$file"
+    done
+    printf '\ntarget_compile_definitions(${COMPONENT_LIB} PRIVATE WHOLE_OTA)\n' >> "$project_dir/ap/CMakeLists.txt"
+    python3 -B -c 'import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from whole_ota import partitions; partitions(Path(sys.argv[2]))' "$TASK_ROOT/code/scripts" "$project_dir"
+    BK7258_THEME=serial_bridge
+elif [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     args=()
     if [[ "${BK7258_U2_ART:-0}" == 1 ]]; then
         args+=(--u2-art)

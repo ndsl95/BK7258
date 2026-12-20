@@ -29,9 +29,12 @@ def pages(theme):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["list", "pages", "check", *PROJECTS])
+    parser.add_argument("action", choices=["list", "pages", "check", "build", *PROJECTS])
     parser.add_argument("id", nargs="?", type=int)
+    parser.add_argument("--output",type=Path)
     args = parser.parse_args()
+    if args.output and args.action!="build":
+        parser.error("--output is for build only")
     if args.action == "list":
         if args.id is not None:
             parser.error("list takes no ID")
@@ -43,6 +46,10 @@ def main():
     if theme not in THEMES:
         parser.error("Use an ID from 'list'")
     metadata(theme)
+    if args.action == "build":
+        from theme_delivery import delivery
+        delivery(theme,(args.output or ROOT/"build/delivery"/str(theme)).resolve())
+        return
     if args.action == "pages":
         print(pages(theme))
         return

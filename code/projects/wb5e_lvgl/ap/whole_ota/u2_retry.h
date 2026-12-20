@@ -7,9 +7,10 @@ typedef struct {
 static u2_stats u2;
 enum { U2_SECTORS=(BASE_BYTES+4095)/4096+(ANIM_BYTES+4095)/4096 };
 
+static unsigned u2_total=U2_SECTORS;
 static void u2_progress(void){
     char note[88];
-    unsigned pct=(u2.written+u2.skipped)*100/U2_SECTORS;
+    unsigned pct=(u2.written+u2.skipped)*100/u2_total;
     snprintf(note,sizeof note,"Animation  %u%%\nRetries  %u\nKeep power on",pct,u2.retries);
     ota_progress(note);
 }
@@ -98,7 +99,7 @@ static bool u2_sector(unsigned addr,const uint8_t *data,unsigned n){
 confirmed:
         if(attempt>1)LOGI("OTA_U2 recovered addr=%x attempt=%u hz=%u\r\n",addr,attempt,u2.hz);
         unsigned count=u2.skipped+u2.written;
-        if(count==U2_SECTORS||count*20/U2_SECTORS!=(count-1)*20/U2_SECTORS)u2_progress();
+        if(count==u2_total||count*20/u2_total!=(count-1)*20/u2_total)u2_progress();
         return true;
 error:
         LOGI("OTA_U2 error op=%s addr=%x rc=%d attempt=%u hz=%u unstable=%u read_errors=%u\r\n",

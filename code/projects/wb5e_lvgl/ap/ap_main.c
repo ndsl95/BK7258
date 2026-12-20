@@ -582,6 +582,9 @@ static void dashboard_present(lv_timer_t *timer)
 #endif
         tap_start();
 #endif
+#if defined(WHOLE_OTA) && !defined(DASHBOARD_DUAL_PLAYER)
+        theme_report(TH_PASSED);
+#endif
         LOGI("FIRST_HOME_FRAME sent, backlight=P24\r\n");
     }
 #endif

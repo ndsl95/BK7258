@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 die() { echo "ERROR: $*" >&2; exit 1; }
-[[ $# == 1 && -n $1 ]] || die 'Usage: bash code/scripts/build_starry_r2.sh NEW_OUTPUT_DIRECTORY'
+[[ ( $# == 1 || $# == 2 ) && -n $1 ]] || die 'Usage: bash code/scripts/build_starry_r2.sh NEW_OUTPUT_DIRECTORY'
 : "${BK7258_SDK_ROOT:?Set BK7258_SDK_ROOT to a dedicated bk_avdk_smp checkout}"
 BK7258_SDK_ROOT=$(realpath -e -- "$BK7258_SDK_ROOT")
 export BK7258_SDK_ROOT
@@ -20,6 +20,7 @@ if [[ -n ${BK7258_OTA_KEY:-} ]]; then
     BK7258_OTA_KEY=$(realpath -e -- "$BK7258_OTA_KEY")
     [[ -f $BK7258_OTA_KEY && $(wc -c <"$BK7258_OTA_KEY") == 32 ]] || die 'Expected a 32-byte binary key'
 fi
+if [[ $# == 2 ]]; then project_dir=$(realpath -e -- "$2"); fi
 cd "$root"
 exec 9>"$BK7258_SDK_ROOT/.bk7258-r2.lock"
 flock -n 9 || die 'Another R2 build is using this SDK'
@@ -31,7 +32,8 @@ if [[ -z ${BK7258_OTA_KEY:-} ]]; then
     head -c 32 /dev/urandom >"$BK7258_OTA_KEY"
 fi
 export BK7258_OTA_KEY BK7258_SCENE_DIR="$O/scene"
-unset BK7258_PROTOCOL_DIR BK7258_PROJECT_THEME BK7258_THEME_BENCH BK7258_THEME_HTTP BK7258_THEME_NATIVE BK7258_PSRAM_MHZ
+unset BK7258_SERIAL_BRIDGE BK7258_PROTOCOL_DIR BK7258_PROJECT_THEME BK7258_THEME_BENCH BK7258_THEME_HTTP BK7258_THEME_NATIVE BK7258_PSRAM_MHZ
+if [[ $# == 2 ]]; then export BK7258_PROJECT_THEME="$project_dir"; fi
 export BK7258_THEME=kaifeng_nor BK7258_ROUND_ID=1 BK7258_PSRAM_MIB=16 BK7258_DUAL_PLAYER=1 BK7258_U2_ART=1
 trap 'echo "Stopped at line $LINENO. Inspect $O before retrying in a new directory." >&2' ERR
 P=wb5e_lvgl_pcb1_2_bms_nor
@@ -76,6 +78,7 @@ for mode in ('basic','starry'):
     if mode=='basic':
         (out/'staging/Basic-v5-R2-Local-0x000000.bin').write_bytes(image.ljust(0x2fd000,b'\xff'))
 PY
-(cd "$O/staging"; sha256sum ./*.bin >SHA256SUMS; sha256sum -c SHA256SUMS)
+python3 -B code/scripts/theme_delivery.py "$O"
+(cd "$O/staging"; sha256sum -c SHA256SUMS)
 mv "$O/staging" "$O/ready"
 echo "Offline local pair ready: $O/ready (no hardware flashed)"

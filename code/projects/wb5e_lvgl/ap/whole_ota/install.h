@@ -14,11 +14,15 @@ typedef struct {
 } ota_manifest;
 _Static_assert(sizeof(ota_manifest)==80,"manifest size");
 
+// The authenticated format selects one of two fixed layouts, never an address.
+static unsigned art_size(const ota_manifest *h){
+    return !memcmp(h->magic,"BK21OTA6",8)?BASE_BYTES:ART_BYTES;
+}
 static bool authorized(const ota_manifest *h,unsigned total){
     uint8_t expected[32];
-    if(memcmp(h->magic,"BK21OTA5",8)||h->total!=total||
+    if((memcmp(h->magic,"BK21OTA5",8)&&memcmp(h->magic,"BK21OTA6",8))||h->total!=total||
        h->rbl_size<=4096||h->rbl_size>RBL_LIMIT||
-       total!=sizeof(*h)+ART_BYTES+h->rbl_size||!ota_mac(h,48,expected))return false;
+       total!=sizeof(*h)+art_size(h)+h->rbl_size||!ota_mac(h,48,expected))return false;
     unsigned mismatch=0;
     for(unsigned i=0;i<32;i++)mismatch|=expected[i]^h->tag[i];
     return !mismatch;
@@ -49,7 +53,7 @@ static bool put_range(bool ext,unsigned addr,const uint8_t *data,unsigned size){
 static bool ota_apply(const ota_manifest *h,unsigned total,uint8_t *art,uint8_t *rbl){
     uint8_t digest[32];
     if(!authorized(h,total)||memcmp(rbl,"RBL\0",4)||memcmp(rbl+12,"app\0",4)||
-       !ota_hash(art,ART_BYTES,rbl,h->rbl_size,digest)||memcmp(h->digest,digest,32))return false;
+       !ota_hash(art,art_size(h),rbl,h->rbl_size,digest)||memcmp(h->digest,digest,32))return false;
     if(!invalidate_download())return false;
     ota_progress("Program");
     if(!put_range(false,DOWNLOAD+4096,rbl+4096,h->rbl_size-4096))return false;
@@ -59,17 +63,20 @@ static bool ota_apply(const ota_manifest *h,unsigned total,uint8_t *art,uint8_t 
 #endif
     ota_progress("Animation");
     u2=(u2_stats){.hz=6500000};
+    u2_total=art_size(h)==BASE_BYTES?(BASE_BYTES+4095)/4096:U2_SECTORS;
     u2_progress();
     bool complete=put_range(true,0x600000,art,BASE_BYTES)&&
-                  put_range(true,0x800000,art+BASE_BYTES,ANIM_BYTES);
+                  (art_size(h)==BASE_BYTES||put_range(true,0x800000,art+BASE_BYTES,ANIM_BYTES));
     LOGI("OTA_U2 summary ok=%u written=%u skipped=%u retries=%u hz=%u\r\n",
          complete,u2.written,u2.skipped,u2.retries,u2.hz);
     LOGI("OTA_U2 reads checks=%u unstable=%u read_errors=%u\r\n",
          u2.checks,u2.unstable,u2.read_errors);
     if(!complete)return false;
-    ota_progress("Sky and dial");
-    if(!put_range(false,SCENE_SKY,art+BASE_BYTES+ANIM_BYTES,DETAIL_BYTES)||
-       !put_range(false,SCENE_RIM,art+ART_BYTES-RIM_BYTES,RIM_BYTES))return false;
+    if(art_size(h)==ART_BYTES){
+        ota_progress("Sky and dial");
+        if(!put_range(false,SCENE_SKY,art+BASE_BYTES+ANIM_BYTES,DETAIL_BYTES)||
+           !put_range(false,SCENE_RIM,art+ART_BYTES-RIM_BYTES,RIM_BYTES))return false;
+    }
     ota_progress("Commit");
     if(!commit_download(rbl))return false;
 #ifdef WHOLE_OTA

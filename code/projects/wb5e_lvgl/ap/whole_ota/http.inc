@@ -16,13 +16,14 @@ static bool ota_receive(int fd,uint8_t *p,unsigned n,unsigned offset,unsigned to
 static bool ota_install(int fd,unsigned total){
     u2.failed=false;
     ota_manifest h;
-    if(total<ART_BYTES+80||!ota_receive(fd,(uint8_t*)&h,sizeof h,0,total)||!authorized(&h,total))return false;
-    frame_buffer_t *buf=frame_buffer_display_malloc(ART_BYTES);
+    if(total<BASE_BYTES+80||!ota_receive(fd,(uint8_t*)&h,sizeof h,0,total)||!authorized(&h,total))return false;
+    unsigned bytes=art_size(&h);
+    frame_buffer_t *buf=frame_buffer_display_malloc(bytes);
     uint8_t *rbl=psram_malloc(h.rbl_size);
     bool ok=false;
     if(!buf||!rbl){LOGE("OTA no buffer\r\n");goto out;}
-    if(!ota_receive(fd,buf->frame,ART_BYTES,80,total)||
-       !ota_receive(fd,rbl,h.rbl_size,ART_BYTES+80,total))goto out;
+    if(!ota_receive(fd,buf->frame,bytes,80,total)||
+       !ota_receive(fd,rbl,h.rbl_size,bytes+80,total))goto out;
     ota_progress("Checking file...");
     uint32_t cap=0;
     if(bms_spi_nor_open(6500000,&cap))goto out;

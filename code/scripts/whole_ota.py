@@ -6,13 +6,16 @@ MAGIC = b'BK21OTA5'
 SIZES = (526880, 6955944, 1839568, 539976)
 MAX_RBL = 0x1e0000
 
-def setup(project, key):
+def partitions(project):
     part = project / 'partitions/bk7258/auto_partitions.csv'
     s = part.read_text()
     old = 'ota,,1088K,data,TRUE,TRUE\nusr_config,,60K,data,TRUE,TRUE'
     if s.count(old) != 1:
         raise ValueError('Unexpected partition layout')
     part.write_text(s.replace(old, 'ota,0x2fd000,2048K,data,TRUE,TRUE\nusr_config,0x4fd000,60K,data,TRUE,TRUE\nscene,0x510000,2328K,data,TRUE,TRUE'))
+
+def setup(project,key):
+    partitions(project)
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools/theme_compiler'))
     from native_pack import basic_font
     basic_font(project/'ap/basic_font.inc')
@@ -23,14 +26,15 @@ def setup(project, key):
     (folder/'generated.inc').write_text(carray('ota_key',key)+carray('ota_page',page))
 
 def bundle(key, assets, rbl):
-    if tuple(map(len,assets)) != SIZES or not 4096 < len(rbl) <= MAX_RBL:
+    compact=len(assets)==1
+    if tuple(map(len,assets)) != (SIZES[:1] if compact else SIZES) or not 4096 < len(rbl) <= MAX_RBL:
         raise ValueError('incompatible asset or program sizes')
     if rbl[:4] != b'RBL\0' or rbl[12:16]!=b'app\0' or struct.unpack_from('<I',rbl,88)[0]+96 != len(rbl):
         raise ValueError('expected SDK CP+AP app_pack.rbl')
     if zlib.crc32(rbl[:92]) != struct.unpack_from('<I',rbl,92)[0] or zlib.crc32(rbl[96:])!=struct.unpack_from('<I',rbl,76)[0]:
         raise ValueError('RBL CRC')
     payload = b''.join(assets)+rbl
-    head = struct.pack('<8sII',MAGIC,len(payload)+80,len(rbl))+hashlib.sha256(payload).digest()
+    head = struct.pack('<8sII',b'BK21OTA6' if compact else MAGIC,len(payload)+80,len(rbl))+hashlib.sha256(payload).digest()
     return head+hmac.digest(key,head,'sha256')+payload
 
 if __name__ == '__main__':

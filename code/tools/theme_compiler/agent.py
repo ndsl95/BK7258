@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 
 from PIL import Image, ImageEnhance, ImageOps
 from simulator import ROOT, preview
@@ -58,6 +59,8 @@ def firmware(project, base, out):
     env = dict(os.environ, BK7258_PROJECT_THEME=str(project.resolve()), BK7258_ROUND_ID=str(base),
                BK7258_PSRAM_MIB='16', BK7258_THEME='kaifeng_nor', BK7258_THEME_NATIVE='0',
                BK7258_THEME_HTTP='0', BK7258_THEME_BENCH='0', BK7258_PROTOCOL_DIR='')
+    for var in ('BK7258_WHOLE_OTA','BK7258_SERIAL_BRIDGE','BK7258_U2_ART'):
+        env.pop(var,None)
     for name,target in [('installer','bk7258_bms_nor_install'),('app','wb5e_lvgl_pcb1_2_bms_nor')]:
         env['BK7258_DUAL_PLAYER'] = '1' if base == 1 and name=='app' else '0'
         env['BK7258_NOR_OUTPUT'] = str(out/(name+'.u2'))
@@ -80,6 +83,7 @@ def main():
         cmd = commands.add_parser(action,help='five-page preview' if action=='preview' else 'preview and build offline firmware')
         cmd.add_argument('folder',type=Path)
         cmd.add_argument('--output',type=Path)
+    commands.choices['build'].add_argument('--legacy',action='store_true',help='old installer/app format without OTA')
     args = cli.parse_args()
     try:
         if args.action=='init':
@@ -93,7 +97,12 @@ def main():
             tmp = Path(tmp)
             preview(args.folder,base,tmp)
             if args.action=='build':
-                firmware(args.folder,base,tmp)
+                if args.legacy:
+                    firmware(args.folder,base,tmp)
+                else:
+                    sys.path.insert(0,str(ROOT/'code/scripts'))
+                    from theme_delivery import delivery
+                    delivery(base,tmp,args.folder,announce=False)
             hashes = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(tmp.iterdir())}
             report = dict(base=base,mode=args.action,sha256=hashes)
             (tmp/'manifest.json').write_text(json.dumps(report,indent=2)+'\n')

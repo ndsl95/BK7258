@@ -55,6 +55,13 @@ int main(int argc,char **argv){
         int status;waitpid(child,&status,0);assert(status==0);
         if(i<3)assert(writes==0);
     }
-    assert(!memcmp(flash+DOWNLOAD,package+80+ART_BYTES,size-80-ART_BYTES));
+    unsigned bytes=art_size((const ota_manifest *)package);
+    assert(!memcmp(flash+DOWNLOAD,package+80+bytes,size-80-bytes));
+    assert(!memcmp(nor+0x600000,package+80,BASE_BYTES));
+    if(bytes==BASE_BYTES){
+        assert(u2.written+u2.skipped==129);
+        for(unsigned i=0;i<ANIM_BYTES;i++)assert(!nor[0x800000+i]);
+        for(unsigned i=SCENE_SKY;i<SCENE_END;i++)assert(!flash[i]);
+    }
     puts("PASS HTTP GET gzip page, truncated POST, damaged POST, fragmented real BIN and RBL readback");
 }

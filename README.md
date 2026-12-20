@@ -649,7 +649,7 @@ AI 使用 [round-dashboard-ui](doc/skills/round-dashboard-ui/SKILL.md) 自动绘
 
 ## 开发资料
 
-**[主题固件编译指南 · 从源码生成可安装的配套文件](doc/theme-firmware/README.md)**　给开发者和 Agent 的入口。星月夜 001 可用[一键脚本](code/scripts/build_starry_r2.sh)从原始素材生成黑白初装镜像和星月夜 R2 手机包。自编译版本用自己的配对材料，已装 Public 的用户请使用[公开下载](#wi-fi-更新)。
+**[主题固件编译指南 · 串口安装与手机更新](doc/theme-firmware/README.md)**　已有主题和自定义工程编译后会生成 `Serial-Install.zip` 与 `WiFi-OTA.bin`。首次在 Windows 选择 COM 口并确认，工具自动写入主控和 U2。以后用相同配对文件编译即可用手机更新。串口安装已通过模拟测试，尚待实板验证。已装 Public 的用户请使用[公开下载](#wi-fi-更新)。
 
 调整其他主题时，先对照[星月夜五页操作](#仪表页面)和[共享导航代码](code/projects/wb5e_lvgl/ap/ui/five_page/)。主题动效、缓存预算和帧率按各自画面单独验证。
 

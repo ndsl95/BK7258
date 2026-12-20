@@ -32,6 +32,7 @@ python3 code/scripts/theme_catalog.py app 1
 python3 code/scripts/theme_catalog.py installer 1
 ```
 
+- `python3 code/scripts/theme_catalog.py build 32` 自动生成 `build/delivery/32/Serial-Install.zip`、`WiFi-OTA.bin` 和校验清单。仅适用于 16 MiB PSRAM 的 PCB1_2。自定义工程和 COM 口安装见[编译指南](../doc/theme-firmware/README.md)。
 - `check` 在临时目录运行 LVGL 主机测试，保留已有画廊图片。星月夜可指定 `STARRY_RGB565=/tmp/home.raw` 导出 60 帧 360 × 360 RGB565 首页模拟画面，输出文件会覆盖同名文件。
 - `app` 默认生成 `firmware/round66/1/app-offline.bin`。仅当本地另有配套模块并显式设置 `BK7258_PROTOCOL_DIR` 时生成 `app-linked.bin`。公开版使用演示数据。
 - `installer` 生成独立的 `installer.bin`，与应用配套的资源为同目录的 `u2.bin`。不要拼接两个主控镜像。刷写前核对硬件和资源版本，已核实 U2 一致时复用现有资源。
