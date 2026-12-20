@@ -81,4 +81,5 @@
 <text x="749" y="1059" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">星月夜显示为未安装。</text>
 <text x="40" y="1136" font-size="22" fill="#ffce79" font-weight="700" text-anchor="start">实机故障注入   /   配对测试版</text>
 <text x="40" y="1174" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">改动天空笔触数据中的 1 位，仪表报告 failed=11，保存黑白选择并重启。Public 版仍待单独上板。</text>
+<text x="590" y="48" text-anchor="middle" font-size="21" font-weight="700" fill="#bdcee4" opacity=".73">© ndsl95</text>
 </svg>

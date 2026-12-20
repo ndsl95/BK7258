@@ -84,4 +84,5 @@
 <text x="765" y="1037" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">OTA_APPLY ok=1</text>
 <text x="765" y="1070" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">仅代表写入提交成功。</text>
 <text x="765" y="1101" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">还要看新程序启动自检。</text>
+<text x="590" y="48" text-anchor="middle" font-size="21" font-weight="700" fill="#bdcee4" opacity=".73">© ndsl95</text>
 </svg>

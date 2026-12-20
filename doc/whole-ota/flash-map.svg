@@ -77,4 +77,5 @@
 <text x="64" y="1015" font-size="23" fill="#57e1c2" font-weight="700" text-anchor="start">读图提示</text>
 <text x="190" y="1015" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">两条色带分别按容量绘制，灰蓝区未列作本次更新目标。</text>
 <text x="64" y="1055" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">地址为芯片内物理偏移，含末地址。U2 按 4 KiB 扇区列范围，末扇区未使用的尾部保留。</text>
+<text x="590" y="48" text-anchor="middle" font-size="21" font-weight="700" fill="#bdcee4" opacity=".73">© ndsl95</text>
 </svg>
