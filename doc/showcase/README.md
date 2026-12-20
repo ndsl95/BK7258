@@ -70,3 +70,19 @@
 长图记录六页布局的设计阶段。首页图库的 39 套预览由随速动效交互页导出为 360 × 360 的循环 APNG。每张用 4 秒演示加速和减速。原编号的静态 WebP 仍保留在[图鉴目录](themes/gallery/)。早期的[神奈川冲浪里](themes/wave.png)、[蒸汽波](themes/neon.png)、[复古像素游戏](themes/pixel.png)、[吴带当风](themes/ink.png)预览仍可单独查看。
 
 [三主题封面](images/cover.webp)使用星月夜、富春山居图和神奈川冲浪里三套表盘贴图。这里的图片均为展示用副本。修改固件美术时，请使用各主题说明中指定的源文件。
+
+## 预览水印
+
+使用 [Agent 原生主题流程](../../code/tools/theme_compiler/AGENT.md) 时，`preview` 和 `build` 都会在写入清单前给预览 PNG 和动态 WebP 加上 **© ndsl95**。星月夜首图、五页截图、姿态动画、两批图库的 APNG 以及主题编译器导出的 GIF 也在编码时加印。重复执行同一命令会从原始帧重新生成。请保留干净的原画、RGB565 帧与 MP4，不要将成品回填为输入。
+
+[透明署名图](../../code/tools/theme_compiler/ndsl95.png) 由 Pillow、Sharp 和 FFmpeg 共用，无需安装字体。水印只用于展示文件。自定义导出器在保存前对原始图调用一次 [signed](../../code/tools/theme_compiler/preview_watermark.py)，拼图直接使用已署名的单页。新主题的固件素材仍从源工程生成。
+
+在仓库根目录运行以下命令。装配动画使用 FFmpeg 从原片导出 480 × 400、12 帧/秒的循环 GIF。静态渲染图可指定原件与输出路径。
+
+```bash
+python3 -B doc/showcase/export.py
+python3 -B doc/showcase/export.py build/render/front.png doc/showcase/images/front.webp
+python3 -B code/tests/preview_watermark.py
+```
+
+[星月夜导出](../starry-five/firmware/README.md#scene21-主干预览) 可设置 `ROUND_PREVIEW_DIR` 另存结果。[图库动图](../round66-motion/README.md) 用 `ROUND_APNG_DIR` 指定输出目录。更新前检查图标、读数、透明圆角和循环时长。

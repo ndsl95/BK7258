@@ -1,6 +1,6 @@
 // Encode only the host captures. Preserve the same APNG palette and round mask as 43–108.
 const fs=require('node:fs'),zlib=require('node:zlib')
-const {paletteFor,quantizer,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
+const {preview,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
 process.chdir(process.argv[2] || __dirname)
 async function run(){
  for(const [name,count,fps] of [['startup',36,24],['attitude',72,18]]){
@@ -17,8 +17,8 @@ async function run(){
    }
    return rgb
   })
-  const palette=await paletteFor(frames)
-  fs.writeFileSync(name+'.png',encode(frames.map(quantizer(palette)),palette,fps))
+  const {colors:palette,indices}=await preview(frames,'page')
+  fs.writeFileSync(name+'.png',encode(indices,palette,fps))
  }
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

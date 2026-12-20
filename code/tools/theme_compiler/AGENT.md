@@ -20,6 +20,8 @@ python3 -B code/tools/theme_compiler/agent.py init build/river --base 32
 python3 -B code/tools/theme_compiler/agent.py preview build/river
 ```
 
+预览图和动画会自动添加 [© ndsl95 水印](../../../doc/showcase/README.md#预览水印)。自定义工程请使用没有水印的原画，避免把展示图作为设备素材。
+
 打开 build/projects/river/preview/ 的 home.png、cells.png、vehicle.png、imu.png、settings.png、park.png、fast.png、motion.webp。看 0、68、138 km/h 的数字边缘和灯位，检查告警、遮挡、姿态边缘和五页返回路径。动图为 104 km/h 的模拟数据，不代表板上帧率。001 普通主机预览走基础路径，双核合成请另验 Scene21。
 
 ## 3　编译交付

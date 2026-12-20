@@ -91,6 +91,23 @@ function encode(frames,palette,fps){
  png.push(chunk('IEND'))
  return Buffer.concat(png)
 }
+// Sign RGB preview copies before choosing the shared palette. Never mark raw captures.
+const logo=path.join(__dirname,'../../code/tools/theme_compiler/ndsl95.png')
+async function preview(frames,layout='home'){
+ const [y,width]={home:[310,74],starry:[289,74],landscape:[286,66],page:[325,65]}[layout]
+ const {data,info}=await sharp(logo).resize(width).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ const left=Math.floor((size-width)/2),top=y-Math.floor(info.height/2)
+ const signed=frames.map(frame=>{
+  const rgb=Buffer.from(frame)
+  for(let j=0,k=0;j<info.height;j++)for(let i=0;i<width;i++,k+=4){
+   const a=data[k+3],pos=((top+j)*size+left+i)*3
+   if(a)for(let c=0;c<3;c++)rgb[pos+c]=Math.round((rgb[pos+c]*(255-a)+data[k+c]*a)/255)
+  }
+  return rgb
+ })
+ const colors=await paletteFor(signed)
+ return {colors,indices:signed.map(quantizer(colors))}
+}
 async function exportTheme(page,id){
  const fps=id===35?20:id===33||id===2?15:12,count=4*fps
  const moving=[4,14,33,35].includes(id)
@@ -119,7 +136,7 @@ async function exportTheme(page,id){
   const bytes=size*size*3
   for(let i=0;i<batch;i++)frames.push(raw.subarray(bytes*i,bytes*(i+1)))
  }
- const colors=await paletteFor(frames),indices=frames.map(quantizer(colors))
+ const {colors,indices}=await preview(frames)
  if(!moving)indices.push(...indices.slice(1,-1).reverse())
  // A moving, non-zero reading doubles as the fallback still image.
  const start=Math.floor(count*.31)
@@ -135,4 +152,4 @@ module.exports=async page=>{
  for(const id of chosen)await exportTheme(page,id)
 }
 // The 43–108 LVGL preview exporter supplies RGB frames instead of a canvas.
-module.exports.codec={paletteFor,quantizer,encode}
+module.exports.codec={paletteFor,quantizer,encode,preview}

@@ -4,6 +4,10 @@
 
 路径从仓库根目录算起。先看本次任务对应的行，再打开相关文件核对。**同一项变更涉及的说明、图片和代码尽量一起提交。** 纯内部调整且用户可见行为不变时，无需重写首页。
 
+## 展示图片导出
+
+- 新主题用 [Agent 预览](../../code/tools/theme_compiler/AGENT.md)。公开图片和动画从无水印原件生成，沿用 [© ndsl95 水印与检查流程](../showcase/README.md#预览水印)。保留原始帧和固件资源，拼图不要重复加印。
+
 ## 固件开发入口
 
 - [主题固件编译指南](../theme-firmware/README.md)涵盖[成对打包](../../code/scripts/theme_delivery.py)、[串口安装](../../code/tools/serial_install/)与 Wi-Fi 更新。使用 [serial_delivery.py](../../code/tests/serial_delivery.py) 模拟安装，实机结果另记。

@@ -9,6 +9,8 @@ import zipfile
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]/'code/tools/theme_compiler'))
+from preview_watermark import signed, dial_layout
 sys.path.insert(0, str(HERE.parents[1]/'code/scripts'))
 from pack_round66 import indexed
 from bundle import OUT, extract_ap, sha
@@ -50,7 +52,7 @@ def frames(item):
         assert len(data)==360*360*2
         im = Image.frombytes('RGB',(360,360),data,'raw','BGR;16')
         im.putalpha(MASK)
-        return im
+        return signed(im, dial_layout(i) if j == 1 else 'page')
 
     def panel(path, ids, cols, size=360):
         assert len(ids)%cols==0

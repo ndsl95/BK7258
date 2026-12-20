@@ -40,8 +40,9 @@ fs.writeFileSync('vent-preview.html',html.replace('location.hash==="#vent"','tru
  if(process.argv.includes('--gif')){
  const {spawnSync}=require('child_process');
  const ffmpeg=process.env.FFMPEG_PATH||'ffmpeg';
+ const logo='../../code/tools/theme_compiler/ndsl95.png';
  const encode=(args,input)=>{
-  const result=spawnSync(ffmpeg,['-y','-loglevel','error',...args],{input,windowsHide:true,maxBuffer:1e8});
+  const result=spawnSync(ffmpeg,['-y','-loglevel','error','-filter_complex_threads','1',...args],{input,windowsHide:true,maxBuffer:1e8});
   if(result.status!==0)throw Error(result.stderr?.toString()||result.error)
  };
  await p.evaluate(()=>{
@@ -61,7 +62,7 @@ fs.writeFileSync('vent-preview.html',html.replace('location.hash==="#vent"','tru
  for(let i=0;i<350;i++)frames.push(Buffer.from(await p.evaluate(n=>window.renderStep(n),i),'base64'));
  encode(['-f','image2pipe','-framerate','25','-vcodec','mjpeg','-i','pipe:0','-an','-c:v','libx264','-preset','fast','-pix_fmt','yuv420p','-crf','14','-movflags','+faststart','fuji.mp4'],Buffer.concat(frames));
  for(const [name,x] of [['inside',0],['eruption',720]]){
-  encode(['-i','fuji.mp4','-filter_complex','crop=720:720:'+x+':0,scale=360:360:flags=lanczos,split[a][b];[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle','-loop','0',name+'.gif'])
+  encode(['-i','fuji.mp4','-i',logo,'-filter_complex','[0:v]crop=720:720:'+x+':0,scale=360:360:flags=lanczos[base];[base][1:v]overlay=(W-w)/2:276:format=rgb,split[a][b];[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle','-loop','0',name+'.gif'])
  }
  const m=await sharp('eruption.gif',{animated:true}).metadata();console.log('GIF',m.pages,m.pageHeight,m.delay.reduce((a,b)=>a+b));
   }

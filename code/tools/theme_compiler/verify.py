@@ -4,6 +4,7 @@ import json
 import subprocess
 import numpy as np
 from PIL import Image, ImageDraw
+from preview_watermark import signed
 from bake import OUT, AP, LEVELS
 
 
@@ -63,7 +64,7 @@ def verify():
         for frame in dash:
             im=Image.fromarray(rgb(frame))
             im.paste((0,0,0),(0,0,360,360),Image.eval(mask,lambda x:255-x))
-            images.append(im)
+            images.append(signed(im, "starry"))
         for ext,unit in [('webp',1),('gif',10)]:
             times=[unit*round(i*8000/(3*64*unit)) for i in range(65)]
             images[0].save(OUT/('preview.'+ext),save_all=True,append_images=images[1:],loop=0,
@@ -76,7 +77,7 @@ def verify():
         for f in sweep:
             im=Image.fromarray(rgb(f))
             im.paste((0,0,0),(0,0,360,360),Image.eval(mask,lambda x:255-x))
-            frames.append(im)
+            frames.append(signed(im, "starry"))
         frames[0].save(OUT/'sweep.webp',save_all=True,append_images=frames[1:],loop=0,
                        duration=40,lossless=True,method=3)
 

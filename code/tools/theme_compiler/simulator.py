@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 from PIL import Image, ImageDraw
+from preview_watermark import dial_layout, signed
 
 ROOT = Path(__file__).resolve().parents[3]
 PAGES = ('home','cells','vehicle','imu','settings')
@@ -24,7 +25,7 @@ def preview(project, base, out):
     def frame(i):
         im = Image.frombytes('RGB',(360,360),data[i*259200:(i+1)*259200],'raw','BGR;16')
         im.putalpha(mask)
-        return im
+        return signed(im, "page" if i >= 32 else dial_layout(base))
 
     for name,i in zip((*PAGES,'park','fast'),(2,32,33,34,35,0,3)):
         frame(i).save(out/(name+'.png'))

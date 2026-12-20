@@ -134,7 +134,7 @@ process.chdir(__dirname)
  assert.equal(info.width,360);assert.equal(info.height,360);assert.ok(info.hasAlpha)
  console.log('PASS 5-page loop, 21 map destinations, setting return paths, alerts, calibration, device links, 390 & 1440 px')
  if(process.argv.includes('--motion')){
-  const {paletteFor,quantizer,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
+  const {preview:signPreview,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
   const frames=[]
   async function add(k,count,extra={}){
    const png=await p.evaluate(([page,extra])=>capture({...initial(),page,time:.35,...extra}),[k,extra])
@@ -145,12 +145,12 @@ process.chdir(__dirname)
    const t=((i+18)%72)/72,w=t*2*Math.PI
    await add('home',1,{speed:Math.round(80*(1-Math.cos(w))),skyOnly:true,skyAngle:w-.085*2*Math.PI*Math.sin(w)})
   }
-  const skyPalette=await paletteFor(frames)
-  fs.writeFileSync('sky.png',encode(frames.map(quantizer(skyPalette)),skyPalette,18))
+  const skyPreview=await signPreview(frames,'starry')
+  fs.writeFileSync('sky.png',encode(skyPreview.indices,skyPreview.colors,18))
   const closeup=await Promise.all(frames.map(frame=>sharp(frame,{raw:{width:360,height:360,channels:3}})
    .extract({left:144,top:228,width:120,height:120}).resize(360,360,{kernel:'cubic'}).raw().toBuffer()))
-  const villagePalette=await paletteFor(closeup)
-  fs.writeFileSync('village.png',encode(closeup.map(quantizer(villagePalette)),villagePalette,18))
+  const villagePreview=await signPreview(closeup,'home')
+  fs.writeFileSync('village.png',encode(villagePreview.indices,villagePreview.colors,18))
   frames.length=0
   for(let i=0;i<30;i++)await add('home',1,{speed:Math.round(68+33*Math.sin(tau(i))),time:i/4})
   function tau(i){return i*Math.PI/15}
@@ -159,8 +159,8 @@ process.chdir(__dirname)
   await add('menu',18,{focus:-1});await add('menu',14);await add('display',10)
   await add('display',5,{focus:1});await add('display',9,{focus:2});await add('effect',12)
   await add('effect',10,{draft:80});await add('display',15,{effect:80,focus:2})
-  const palette=await paletteFor(frames)
-  fs.writeFileSync('walkthrough.png',encode(frames.map(quantizer(palette)),palette,12))
+  const walkPreview=await signPreview(frames,'page')
+  fs.writeFileSync('walkthrough.png',encode(walkPreview.indices,walkPreview.colors,12))
  }
  assert.deepEqual(errors,[]);console.log('PASS')
  }finally{await browser.close()}

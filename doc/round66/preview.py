@@ -1,8 +1,12 @@
 """Export the actual RGB565 LVGL frames from the host tests."""
 from pathlib import Path
-from PIL import Image, ImageDraw
-from concurrent.futures import ProcessPoolExecutor
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'code/tools/theme_compiler'))
+from preview_watermark import signed, dial_layout
+
 
 root = Path(sys.argv[1])
 mask = Image.new('L',(360,360))
@@ -18,6 +22,7 @@ def convert(i):
         raw = (root/str(i)/f'page{j}.raw').read_bytes()
         frame = Image.frombytes('RGB',(360,360),raw,'raw','BGR;16')
         frame.putalpha(mask)
+        frame = signed(frame, dial_layout(i) if j == 1 else 'page')
         frame.save(out/f'{j}.png',compress_level=2)
     return i
 

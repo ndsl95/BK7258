@@ -7,7 +7,7 @@ const output=process.env.ROUND_APNG_DIR||path.join(__dirname,'../showcase/round6
 fs.mkdirSync(output,{recursive:true})
 const count=72,fps=18,size=360*360
 async function render(ids){
- const {paletteFor,quantizer,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
+ const {preview,encode}=require('../bk7258-motion-gallery-20261214/apng.cjs').codec
  const lut=new Uint8Array(65536*3)
  for(let v=0;v<65536;v++){
   lut[v*3]=(v>>11)*255/31;lut[v*3+1]=((v>>5)&63)*255/63;lut[v*3+2]=(v&31)*255/31
@@ -23,8 +23,8 @@ async function render(ids){
    }
    return rgb
   })
-  const palette=await paletteFor(frames)
-  const indices=frames.map(quantizer(palette))
+  const layout=id===1?'starry':[32,40].includes(id)?'landscape':'home'
+  const {colors:palette,indices}=await preview(frames,layout)
   // Keep the fallback frame moving, with a two-digit speed.
   const offset=18
   const png=encode([...indices.slice(offset),...indices.slice(0,offset)],palette,fps)
