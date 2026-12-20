@@ -1,5 +1,8 @@
 # Compose the AP once. Exactly one backend and one renderer own each screen.
 set(srcs ap_main.c cst816_touch.c dashboard_model.c display_pref.c bms_bluetooth_page.c)
+if(starry_u2_art)
+    list(APPEND srcs u2_puff.c)
+endif()
 if(dashboard_pcb1_2)
     list(APPEND srcs wheel_test.c dashboard_slide_cache.c sc7a20.c)
 endif()

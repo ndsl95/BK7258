@@ -31,7 +31,49 @@ def indexed(folder, name, size, colors=256):
     return table, data
 
 
-def pack(theme, output, ap, installer=False, project=None):
+def starry_archive(payload, folder, boot, image, ap):
+    """Keep the exact OTA base size. The verified prefix is the temporary splash."""
+    font = (ROOT/'code/projects/wb5e_lvgl/ap/ui/five_page/font.h').read_text()
+    bitmaps, tables = font.split('};', 1)
+    bits = bytes(int(v, 16) for v in re.findall(r'0x([0-9a-fA-F]{2})', bitmaps))
+    small, large = tables.split('static const kf_glyph_t sf_glyphs22[]=')
+    def offsets(text, size):
+        for advance, pos in re.findall(r'\{\d+,(\d+),0x80000000u\+(\d+)\}', text):
+            yield int(pos), int(pos) + (int(advance)+4)*(size+6)//2
+    cutoff = max(end for _,end in offsets(small,16))
+    if cutoff != min(pos for pos,_ in offsets(large,22)) or max(end for _,end in offsets(large,22)) != len(bits):
+        raise ValueError('Unexpected five-page glyph layout')
+    # BASIC forces 16 px, including the extra menu characters.
+    ap.mkdir(parents=True, exist_ok=True)
+    (ap/'u2_font.inc').write_text('static const uint8_t basic_extra[]={' +
+                                 numbers(bits[:cutoff]) + '};\n' + tables)
+    signals = (folder/'signals.rgb').read_bytes()
+    if len(signals)!=14092 or signals[0]!=1 or signals[3] not in (22,29) or max(signals[6::3])>32:
+        raise ValueError('Invalid Starry Night signals')
+    prefix = struct.pack('<256H', *boot) + image
+    raw = bytes(payload) + signals + bits
+    encoder = zlib.compressobj(9, zlib.DEFLATED, -15)
+    stream = encoder.compress(raw) + encoder.flush()
+    if len(prefix)+len(stream)>len(payload) or len(payload)!=526848:
+        raise ValueError('Compressed artwork exceeds v5 U2 slot')
+    defines = [
+        '#define KF_U2_ART 1',
+        f'#define KF_SPLASH_BYTES {len(prefix)}u',
+        f'#define KF_DEFLATE_BYTES {len(stream)}u',
+        f'#define KF_EXPANDED_BYTES {len(raw)}u',
+        f'#define KF_EXPANDED_CRC {zlib.crc32(raw):#010x}u',
+        'static const uint8_t *kf_splash_art;',
+        '#define boot_colors ((const uint16_t *)kf_splash_art)',
+        '#define boot_pixels (kf_splash_art+512)',
+        f'#define r_signals (*(const uint8_t (*)[{len(signals)}])(kf_bundle+KF_SIZE))',
+        f'#define sf_bits (BASIC_ACTIVE ? basic_extra : kf_bundle+KF_SIZE+{len(signals)}u)',
+    ]
+    return (prefix+stream).ljust(len(payload), b'\xff'), defines
+
+
+def pack(theme, output, ap, installer=False, project=None, u2_art=False):
+    if u2_art and (theme!=1 or installer or project):
+        raise ValueError('U2 artwork requires the v5 Scene21 application')
     folder, m = metadata(theme)
     if project:
         spec=json.loads((project/'project.json').read_text(encoding='utf-8-sig'))
@@ -90,6 +132,12 @@ def pack(theme, output, ap, installer=False, project=None):
     payload.extend(bytes(-len(payload) % STRIDE))
     if BASE+32+len(payload)>END:
         raise ValueError('U2 slot overflow')
+    boot, image = indexed(folder, 'boot', (240,240))
+    if u2_art:
+        payload, art_defs = starry_archive(payload, folder, boot, image, ap)
+    else:
+        art_defs = ['static const uint16_t boot_colors[] = {'+numbers(boot)+'};',
+                    'static const uint8_t boot_pixels[] = {'+numbers(image)+'};']
     checks, crc = [], 0
     for i in range(0,len(payload),STRIDE):
         crc = zlib.crc32(payload[i:i+STRIDE],crc)
@@ -98,7 +146,6 @@ def pack(theme, output, ap, installer=False, project=None):
     header = struct.pack('<4s7I',b'KFNR',1,len(payload),crc,layout,360,456,STRIDE)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(header+payload)
-    boot, image = indexed(folder, 'boot', (240,240))
     code = ['#pragma once','#define ROUND66 1',f'#define ROUND_THEME_ID {theme}',
             f'#define KF_BASE {BASE:#x}u',
             f'#define KF_END {END:#x}u',f'#define KF_SIZE {len(payload)}u',
@@ -106,8 +153,7 @@ def pack(theme, output, ap, installer=False, project=None):
             f'_Static_assert(NOR_ASSET_CRC_STRIDE=={STRIDE},"CRC stride");',
             'static const uint8_t kf_header[] = {'+numbers(header)+'};',
             'static const uint32_t kf_checks[] = {'+numbers(checks)+'};',
-            'static const uint16_t boot_colors[] = {'+numbers(boot)+'};',
-            'static const uint8_t boot_pixels[] = {'+numbers(image)+'};',
+            *art_defs,
             'static const uint8_t *kf_bundle;',*views,'#endif']
     code.append('#if defined(DASHBOARD_NATIVE) || ROUND_THEME_ID==40')
     if theme in (1,40):
@@ -131,7 +177,7 @@ def pack(theme, output, ap, installer=False, project=None):
             row = bar[i:i+96]
             code.append(numbers(struct.unpack('<'+'H'*(len(row)//2),row))+',')
         code += ['};', '#define r_bar_words (sizeof r_bar / sizeof *r_bar)', '#endif']
-    if not installer and theme not in (47,72,79,85):
+    if not installer and not u2_art and theme not in (47,72,79,85):
         data = (folder/'signals.rgb').read_bytes()
         if len(data)!=14092 or data[0]!=theme or data[3] not in (22,29) or max(data[6::3])>32:
             raise ValueError(f'Regenerate signals.rgb for {theme} using round66_signals.cjs')
@@ -168,4 +214,5 @@ if __name__ == '__main__':
     parser.add_argument('ap',type=Path)
     parser.add_argument('--project',type=Path)
     parser.add_argument('--installer',action='store_true')
+    parser.add_argument('--u2-art',action='store_true')
     pack(**vars(parser.parse_args()))

@@ -29,6 +29,10 @@ fi
 if [[ "$web" != 0 && ( "$web" != 1 || "$dual" != 1 ) ]]; then
     echo "BK7258_THEME_HTTP=1 requires the 16 MiB 001 dual player"; exit 1
 fi
+if [[ "${BK7258_U2_ART:-0}" != 0 ]]; then
+    [[ "$BK7258_U2_ART" == 1 && "$dual" == 1 && "${BK7258_WHOLE_OTA:-}" =~ ^(basic|starry)$ ]] ||
+        { echo "BK7258_U2_ART requires the v5 basic/starry dual player"; exit 1; }
+fi
 if [[ "$dual" == 1 ]]; then
     [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor && "${BK7258_THEME:-}" == kaifeng_nor && "${BK7258_ROUND_ID:-}" == 1 && "${BK7258_PSRAM_MIB:-16}" == 16 ]] || { echo "Dual player requires 001 NOR with 16 MiB"; exit 1; }
     mkdir -p "$project_dir/ap/theme_engine"
@@ -184,6 +188,17 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
 fi
 if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     args=()
+    if [[ "${BK7258_U2_ART:-0}" == 1 ]]; then
+        args+=(--u2-art)
+        # puff builds its Huffman tables on the caller's stack during boot.
+        cfg="$project_dir/ap/config/bk7258_ap/config"
+        sed -i 's/^CONFIG_APP_MAIN_TASK_STACK_SIZE=4096$/CONFIG_APP_MAIN_TASK_STACK_SIZE=8192/' "$cfg"
+        grep -qx 'CONFIG_APP_MAIN_TASK_STACK_SIZE=8192' "$cfg"
+        puff="$SDK_ROOT/ap/components/bk_thirdparty/zlib/zlib_v1_3_1/contrib/puff"
+        sync_file "$puff/puff.c" "$project_dir/ap/u2_puff.c"
+        sync_file "$puff/puff.h" "$project_dir/ap/puff.h"
+        echo 'set(starry_u2_art ON)' >> "$project_dir/ap/pcb1_2.cmake"
+    fi
     if [[ -n "${BK7258_PROJECT_THEME:-}" ]]; then
         [[ "$native" == 0 && "$round_pages" == 5 && -n "${BK7258_NOR_OUTPUT:-}" ]] || exit 1
         args+=(--project "$BK7258_PROJECT_THEME")

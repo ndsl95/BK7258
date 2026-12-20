@@ -6,6 +6,7 @@
 
 ## 固件开发入口
 
+- [星月夜 U2 素材](../starry-u2-art/README.md)仅在 v5 双核版显式开启 `BK7258_U2_ART=1`。更改字体或基础包时运行 `python3 code/tests/u2_art.py`，程序与基础包须来自同一次构建。
 - [星月夜整机 OTA](../whole-ota/README.md) 使用 `BK7258_WHOLE_OTA=basic` 或 `starry`，配套构建和发布。黑白初装和星月夜 OTA 均只发布离线版，保留设备页面，不发布连接和绑定实现。发布前核对两个构建均为 `device links: OFF` 且使用 `bms_ble_offline.c.obj`，配对材料与实测设备隔离。检查 `ap/whole_ota/`、`code/scripts/whole_ota.py` 和 `code/tests/whole_*.c`。
 
 - [原生 C 编辑器](../../code/tools/theme_compiler/AGENT.md)从 [固定参考工程](../../themes/README.md) 和 doc/round66/assets 创建独立项目。agent.py 调用 simulator.py 和 build.sh，回归见 code/tests/agent_theme.py。新 C 编译进应用。

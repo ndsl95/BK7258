@@ -134,6 +134,10 @@ static void stroke(int x,int y,int u,int v,int w,pixel col){
  }
 }
 #ifdef DASHBOARD_KAIFENG_NOR
+#ifdef KF_U2_ART
+#include "whole_ota/u2_art.h"
+static uint8_t *u2_staging;
+#endif
 #include "kf_boot.h"
 #include "lv_vendor.h"
 #include <os/os.h>
@@ -148,7 +152,11 @@ static lv_image_dsc_t splash_desc;
 static void render_splash(bool error){
  dst=paper;
 #ifdef WHOLE_OTA
- if(BASIC_ACTIVE){
+ if(BASIC_ACTIVE
+#ifdef KF_U2_ART
+    || !kf_splash_art || error
+#endif
+ ){
   memset(dst,0,259200);
   for(int i=0;i<3;i++)disc(156+24*i,180,5,WHITE);
   lv_obj_invalidate(splash);return;
@@ -170,6 +178,17 @@ static void verified(uint32_t n){
  if(n<=verified_bytes)return; /* A slow-clock retry can restart at zero. */
  verified_bytes=n;
 #ifdef DASHBOARD_DUAL_PLAYER
+#ifdef KF_U2_ART
+ // Only expose the splash after the entire raw prefix passed the U2 block CRC.
+ if(splash&&!kf_splash_art&&n>=KF_SPLASH_BYTES){
+  kf_splash_art=u2_staging;
+  lv_vendor_disp_lock();
+  render_splash(false);
+  lv_refr_now(NULL);
+  kf_wait_splash_frame();
+  lv_vendor_disp_unlock();
+ }
+#endif
  if(!splash||n<KF_SIZE)return;
 #else
  if(!splash)return;
@@ -247,7 +266,16 @@ bool kf_boot_read(void){
 #else
  static const nor_asset_t asset={.address=KF_BASE,.size=KF_SIZE,.header=kf_header,
    .prefix_crc=kf_checks,.verified=verified};
+#ifdef KF_U2_ART
+ // Allocate the persistent block first to avoid a hole before it in the display pool.
+ frame_buffer_t *store=frame_buffer_display_malloc(KF_EXPANDED_BYTES);
+ if(!store)return false;
+ frame_buffer_t *packed=frame_buffer_display_malloc(KF_SIZE);
+ if(!packed){frame_buffer_display_free(store);return false;}
+ u2_staging=packed->frame;
+#else
  frame_buffer_t *store=frame_buffer_display_malloc(KF_SIZE);
+#endif
 #ifdef DASHBOARD_DUAL_PLAYER
  // Start after panel wake-up. Starting before display_open slows flash IPC.
 #ifdef DASHBOARD_THEME_HTTP
@@ -256,13 +284,24 @@ bool kf_boot_read(void){
  start_local();
 #endif
  uint32_t clock=0;
+#ifdef KF_U2_ART
+ bk_err_t rc=nor_asset_load(&asset,u2_staging,NULL,&clock);
+ if(rc==BK_OK&&!kf_expand_art(store->frame,u2_staging))rc=BK_FAIL;
+ BK_LOGI("kf","U2_ART rc=%d packed=%u expanded=%u\r\n",rc,KF_DEFLATE_BYTES,KF_EXPANDED_BYTES);
+#else
  bk_err_t rc=store?nor_asset_load(&asset,store->frame,NULL,&clock):BK_FAIL;
+#endif
  lv_vendor_disp_lock();
  if(rc==BK_OK)kf_bundle=store->frame;
  else if(store)frame_buffer_display_free(store);
  render_splash(rc!=BK_OK);
  lv_refr_now(NULL);
  lv_vendor_disp_unlock();
+#ifdef KF_U2_ART
+ kf_splash_art=NULL;
+ u2_staging=NULL;
+ frame_buffer_display_free(packed);
+#endif
  BK_LOGI("kf","KF_NOR rc=%d bytes=%u crc=%08x ms=%u hz=%u\r\n",rc,
          (unsigned)verified_bytes,KF_CRC,(unsigned)lv_tick_elaps(started),(unsigned)clock);
 #ifdef DASHBOARD_DUAL_PLAYER
@@ -291,7 +330,11 @@ static unsigned nextchar(const char **p){
  return a;
 }
 #ifdef DASHBOARD_STARRY_FIVE
+#ifdef KF_U2_ART
+#include "u2_font.inc"
+#else
 #include "ui/five_page/font.h"
+#endif
 #endif
 static const kf_glyph_t *lookup(int sz,unsigned ch){
  const kf_glyph_t *g=sz==30?kf_glyphs30:sz==22?kf_glyphs22:kf_glyphs16;
@@ -323,6 +366,10 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
  x-=w*size/(2*sz);
  int offset=0,h=(sz+6)*size/sz;
  const uint8_t *bits=sz==30?kf_bits30:sz==22?kf_bits22:kf_bits16;
+#ifdef DASHBOARD_STARRY_FIVE
+ // Select the internal or PSRAM glyph bank once per label, never per pixel.
+ const uint8_t *extra_bits=sf_bits;
+#endif
  pixel blend[16];
  for(int j=6;j<16;j++)blend[j]=mix(edge,fg,(j-6)*32/9);
  for(p=s;*p;){
@@ -346,7 +393,7 @@ static void text(int x,int y,int size,pixel fg,pixel edge,const char *s){
 #else
     unsigned sample_x=i*sz/size;
 #endif
-    unsigned k=nib((g->pos & 0x80000000u ? sf_bits : bits)+(g->pos & 0x7fffffffu),row+sample_x);
+    unsigned k=nib((g->pos & 0x80000000u ? extra_bits : bits)+(g->pos & 0x7fffffffu),row+sample_x);
 #else
     unsigned k=nib(bits+g->pos,row+i*sz/size);
 #endif
