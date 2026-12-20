@@ -2,11 +2,13 @@
 
 ## 星月夜 v5 Public
 
+**当前版本为 R2。** [下载黑白初装 ZIP 和星月夜 OTA BIN](README.md)。已装原版 v5 Public 的板子可直接执行第 3 步。原版接收端已通过 R2 包的主机兼容测试。自行构建和私有测试版不能使用此公开包。
+
 仅供 RevC_JLC PCB1_2 台架测试，要求主控 Flash 8 MiB、PSRAM 16 MiB、U2 16 MiB、ST77916 360 × 360。公开离线版未验证空白板安装。先核对[版本与校验](README.md)和[完整布局](../whole-ota/README.md#分区和恢复)。
 
 1. 备份主控和 U2，确认允许替换引导分区表、CP 和 AP。主控下载区首扇区必须为空，不能有待升级包。确认 0x2FD000–0x4FCFFF 为 OTA 下载区、0x4FD000–0x4FEFFF 可写主题记录、0x510000–0x755FFF 可写动画。U2 的 0x600000–0x680FFF 和 0x800000–0xEA2FFF 会用于主题。若有冲突或不明数据，停止并先迁移。
-2. 首次安装解压黑白初装 ZIP，按包内 README.txt 用 BKFIL 将唯一的物理镜像写到**主控 0x000000**，长度 0x2FD000，已含引导及分区表。不要二次加 CRC、全片擦除或写入 U2。保留 0x7FA000 起的设置和校准区。
-3. 黑白首页启动后按[手机更新步骤](../../README.md#wi-fi-更新)安装 Public OTA BIN。网页不会迁移引导分区表。旧 Scene21 ZIP、BKN2 和其他配对版本无法直接升级到本版。
+2. 首次安装解压 `BK7258-PCB1_2-Basic-v5-R2-Public.zip`，按包内 README.txt 用 BKFIL 将唯一的物理镜像写到**主控 0x000000**，长度 0x2FD000，已含引导及分区表。不要二次加 CRC、全片擦除或写入 U2。保留 0x7FA000 起的设置和校准区。
+3. 黑白首页启动后按[手机更新步骤](../../README.md#wi-fi-更新)上传 `StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin`。网页不会迁移引导分区表。旧 Scene21 ZIP、BKN2 和其他配对版本无法直接升级到本版。
 
 
 [固件版本与校验](README.md) · [操作图解](../showcase/guide.md) · [返回首页](../../README.md)

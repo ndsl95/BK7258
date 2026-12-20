@@ -4,7 +4,7 @@
 <text x="40" y="48" font-size="21" fill="#57e1c2" font-weight="700" text-anchor="start" font-family="Consolas, monospace">BK7258    /    PCB1_2    +    v5 PUBLIC</text>
 <text x="1080" y="48" font-size="21" fill="#bdcee4" font-weight="700" text-anchor="end" font-family="Consolas, monospace">OTA   /   01   —   03</text>
 <text x="40" y="105" font-size="40" fill="#f2f7ff" font-weight="700" text-anchor="start">一个手机包，写入两颗 Flash</text>
-<text x="40" y="147" font-size="23" fill="#bdcee4" font-weight="400" text-anchor="start">手机 BIN 约 10.93 MiB。16 MiB PSRAM 临时接收程序和资源，只有程序进入 OTA 下载区。</text>
+<text x="40" y="147" font-size="23" fill="#bdcee4" font-weight="400" text-anchor="start">手机 BIN 约 10.85 MiB。16 MiB PSRAM 临时接收程序和资源，只有程序进入 OTA 下载区。</text>
 <text x="40" y="206" font-size="29" fill="#f2f7ff" font-weight="700" text-anchor="start">主控 Flash   /   8 MiB</text>
 <text x="1080" y="206" font-size="22" fill="#bdcee4" font-weight="400" text-anchor="end" font-family="Consolas, monospace">0x000000  —  0x7FFFFF</text>
 <rect x="40" y="228" width="8.6328125" height="24" rx="0" fill="#ffce79" stroke="none" stroke-width="2"/>

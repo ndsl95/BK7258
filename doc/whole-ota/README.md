@@ -1,10 +1,10 @@
 # 星月夜 v5 · 主题设置与整机 OTA
 
-[返回首页](../../README.md#wi-fi-更新) · [安装说明](../releases/flashing.md#星月夜-v5-public) · [公开版校验清单](../../releases/StarryNight/20261220-ota-v5/SHA256SUMS)
+[返回首页](../../README.md#wi-fi-更新) · [安装说明](../releases/flashing.md#星月夜-v5-public) · [公开版校验清单](../../releases/StarryNight/20261220-ota-v5-r2/SHA256SUMS)
 
-**Public 公开离线版**包含黑白初装 ZIP 和星月夜手机 OTA BIN。它们使用独立的配对材料，不含私有蓝牙协议，不能与自编译版或实测板混用。公开版通过了离线编译、HTTP 分片上传、错误 PIN、破损包、写入中断及重试、模拟回读和回退测试。四段资源与实测包逐字节一致，公开版完整安装仍待上板复测。共享配对材料随固件分发，不能用作生产环境的签名信任根。仅在受控环境使用可信来源的附件。
+**v5 R2 Public 公开离线版**包含黑白初装 ZIP 和星月夜手机 OTA BIN。它们使用独立的配对材料，不含私有蓝牙协议，不能与自编译版或实测板混用。公开版通过了离线编译、HTTP 分片上传、错误 PIN、破损包、写入中断及重试、模拟回读和回退测试。四段资源与实测包逐字节一致，公开版完整安装仍待上板复测。共享配对材料随固件分发，不能用作生产环境的签名信任根。仅在受控环境使用可信来源的附件。
 
-后续源码增加了[星月夜静态资源压缩](../starry-u2-art/README.md)和[擦除前复读保护](../ota-u2-retry/README.md)。[R2 实机排查](../ota-spi-dma/README.md)使用配对测试版。以下分区图和下载说明仍对应已发布的 v5 Public。
+R2 两份公开固件均启用[星月夜静态资源压缩](../starry-u2-art/README.md)和[擦除前复读保护](../ota-u2-retry/README.md)。[R2 实机排查](../ota-spi-dma/README.md)使用配对测试版。原版 v5 Public 沿用相同分区与公开测试配对材料，旧接收端已通过 R2 包的主机上传测试。
 
 ## v5 分区与启动图解
 
@@ -12,7 +12,7 @@
 
 ### 手机包内的顺序与写入顺序
 
-[Public v5 发布包](../../releases/StarryNight/20261220-ota-v5/SHA256SUMS)共 **11,458,160 字节**。下表按文件顺序排列。接收后先校验，再写程序主体和四段资源，最后提交程序首扇区。文件偏移从 0 起算，不能当作烧录地址。
+[Public v5 R2 发布包](../../releases/StarryNight/20261220-ota-v5-r2/SHA256SUMS)共 **11,379,968 字节**。下表按文件顺序排列。接收后先校验，再写程序主体和四段资源，最后提交程序首扇区。文件偏移从 0 起算，不能当作烧录地址。
 
 | 文件偏移（字节） | 内容 | 长度（字节） | 去向 |
 | ---: | --- | ---: | --- |
@@ -21,7 +21,7 @@
 | 526,960 | TAP1 动画 | 6,955,944 | U2 `0x800000` |
 | 7,482,904 | 天空笔触 smooth.bin | 1,839,568 | 主控 `0x510000` |
 | 9,322,472 | 表盘 planes.bin | 539,976 | 主控 `0x6D2000` |
-| 9,862,448 | CP + AP 的 app_pack.rbl | 1,595,712 | 主控 `0x2FD000` 暂存，重启后由引导程序处理 |
+| 9,862,448 | CP + AP 的 app_pack.rbl | 1,517,520 | 主控 `0x2FD000` 暂存，重启后由引导程序处理 |
 
 主控 `usr_config` 位于 `0x4FD000–0x50BFFF`。其中 `0x4FD000` 和 `0x4FE000` 各占一个 4 KiB 扇区，交替记录主题选择、安装标记和一次性 Wi-Fi 请求。新记录写入另一扇区并回读，开机从校验有效的记录中取最新一条。若两条都无效，默认进入黑白主题。这两条记录只保护选择信息，无法恢复被覆盖的动画。
 
@@ -108,7 +108,7 @@
 
 ## 手机试用
 
-适用于已串口安装匹配分区表及 basic v5 Public 的 PCB1_2。要求 8 MiB 主控 Flash、16 MiB PSRAM 和 16 MiB U2。原星月夜五页 ZIP、独立回读 ZIP、SDK RBL 和多主题 .bktheme 都不能直接上传。公开版只选 `StarryNight-Scene21-WiFi-OTA-v5-Public.bin`。自行构建时应另生成配对密钥，初装与 OTA 构建必须配套。
+适用于已串口安装匹配分区表及 basic v5 Public 的 PCB1_2。要求 8 MiB 主控 Flash、16 MiB PSRAM 和 16 MiB U2。原星月夜五页 ZIP、独立回读 ZIP、SDK RBL 和多主题 .bktheme 都不能直接上传。公开版只选 `StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin`。自行构建时应另生成配对密钥，初装与 OTA 构建必须配套。
 
 1. 停车，保持稳定供电。先把 BIN 下载到手机本地文件夹，再连接屏幕显示的 BK7258 热点，Wi-Fi 密码为 `12345678`。手机提示无互联网时选择保持连接。
 2. 手动打开 http://192.168.10.1/ ，选择文件，输入屏幕上的六位 PIN，点击“上传并更新”。网页使用屏幕上的随机六位 PIN，与固定热点密码不同。无需互联网。
@@ -137,6 +137,8 @@ v5 使用 BK21OTA5 包头，拒绝旧包。仅更新手机包无法改变引导�
 使用仓库的 [Scene21 资源编译步骤](../performance/starry-night/scene21.md) 和独立 SDK 工作区。在仓库外保管 32 字节随机密钥，接收端和打包端必须配对。使用环境变量传入绝对路径，不要把密钥、含密钥的 SDK 目录或调试日志纳入仓库。此实验版使用共享密钥，不能作为公开发行签名体系，尚无防降级或断电双槽恢复。
 
 ```bash
+export BK7258_U2_ART=1
+unset BK7258_PROTOCOL_DIR
 export BK7258_THEME=kaifeng_nor BK7258_ROUND_ID=1 BK7258_PSRAM_MIB=16 BK7258_DUAL_PLAYER=1
 export BK7258_SCENE_DIR="$SCENE" BK7258_OTA_KEY="$KEY" BK7258_NOR_OUTPUT="$OUT/base.bin"
 export BK7258_SDK_ROOT="$SDK"

@@ -29,7 +29,7 @@
 </tr>
 </table>
 
-**[下载星月夜 v5 手机 OTA 包（BIN，10.93 MiB）](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-Public.bin)** · [首次安装用黑白固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/BK7258-PCB1_2-Basic-v5-Public.zip) · [SHA-256](releases/StarryNight/20261220-ota-v5/SHA256SUMS)
+**[下载星月夜 v5 R2 手机 OTA 包（BIN，10.85 MiB）](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin)** · [黑白 R2 初装 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/BK7258-PCB1_2-Basic-v5-R2-Public.zip) · [SHA-256](releases/StarryNight/20261220-ota-v5-r2/SHA256SUMS)
 
 > **首次安装请先看[烧录说明](doc/releases/flashing.md#星月夜-v5-public)。** 手机包只适用于配套的 v5 Public 接收固件。**黑白初装版和星月夜 OTA 版都只保留设备页面，不能搜索、绑定或连接蚂蚁保护板和远驱控制器。** 需要实车数据的开发者可自行实现数据接入。[手机更新步骤](#wi-fi-更新) · [实机故障回退结果](#实机测试结果)
 
@@ -214,20 +214,20 @@
 
 ### Wi-Fi 更新
 
-**星月夜 v5 Public · PCB1_2 公开离线预发布版**　需要 8 MiB 主控 Flash、16 MiB PSRAM、16 MiB 外置 U2。只支持一套内置黑白主题和一套配套的星月夜。两套主题都不提供控制器或保护板连接功能，演示读数不能用于行车。
+**星月夜 v5 R2 Public · PCB1_2 公开离线预发布版**　需要 8 MiB 主控 Flash、16 MiB PSRAM、16 MiB 外置 U2。只支持一套内置黑白主题和一套配套的星月夜。两套主题都不提供控制器或保护板连接功能，演示读数不能用于行车。
 
 | 当前仪表 | 应下载的文件 | 安装方式 |
 | --- | --- | --- |
-| 首次安装、旧固件或旧分区 | [黑白初装 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/BK7258-PCB1_2-Basic-v5-Public.zip) | 先备份两颗 Flash，核对[分区与串口烧录步骤](doc/releases/flashing.md#星月夜-v5-public)，再安装下方 OTA 包 |
-| 已装配套的 v5 Public | [星月夜手机 OTA BIN](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-Public.bin) | 手机网页直接上传，无需解压 |
+| 首次安装、旧固件或旧分区 | [黑白 R2 初装 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/BK7258-PCB1_2-Basic-v5-R2-Public.zip) | 先备份两颗 Flash，核对[分区与串口烧录步骤](doc/releases/flashing.md#星月夜-v5-public)，再安装下方 OTA 包 |
+| 已装配套的 v5 Public | [星月夜 R2 手机 OTA BIN](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin) | 手机网页直接上传，无需解压 |
 
-[预发布附件](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-pcb1-2) · [校验清单](releases/StarryNight/20261220-ota-v5/SHA256SUMS) · [构建与恢复](doc/whole-ota/README.md)
+[预发布附件](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-r2-pcb1-2) · [校验清单](releases/StarryNight/20261220-ota-v5-r2/SHA256SUMS) · [构建与恢复](doc/whole-ota/README.md)
 
-1. **先下载，再连热点。** 将 `StarryNight-Scene21-WiFi-OTA-v5-Public.bin` 保存到手机。停车并保持稳定供电，进入「设置菜单 → 主题设置 → 更新主题」，转动滚轮选「开启 WiFi」，短按确认。
+1. **先下载，再连热点。** 将 `StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin` 保存到手机。停车并保持稳定供电，进入「设置菜单 → 主题设置 → 更新主题」，转动滚轮选「开启 WiFi」，短按确认。
 2. 仪表重启到维护模式。手机连接屏幕显示的 `BK7258-xxxx`，密码 `12345678`。如提示无互联网，选择保持连接。上传前按住仪表滚轮可退出。
 3. 在手机浏览器打开 [192.168.10.1](http://192.168.10.1/)，选择 BIN 并输入屏幕上的六位 PIN。上传到 100% 后仍要等待程序和动画写入，**请勿断电**。成功后仪表关闭热点，自动重启进入星月夜。
 
-仅使用同一预发布版的配套 Public 文件。实测版、自编译版和公开版的配对材料不同。旧 Scene21 ZIP、串口镜像和[多主题试验版的 BKN2 文件](doc/theme-wifi/native.md)均不能上传。公开版共享测试配对材料，只适合台架试用。
+**已安装原版 v5 Public 的仪表可直接上传 R2 Public BIN，无需重刷黑白初装包。** 原版接收端已通过新包的主机兼容测试，跨版本升级仍待实板验证。首次升级由原程序执行，重启进入 R2 后，下一次更新才使用复读保护。实测版、自编译版和公开版的配对材料不同。旧 Scene21 ZIP、串口镜像和[多主题试验版的 BKN2 文件](doc/theme-wifi/native.md)均不能上传。公开版共享测试配对材料，只适合台架试用。
 
 ### 主题设置与自动回退
 
@@ -241,7 +241,7 @@
 
 #### 两颗 Flash 怎样分工
 
-**约 10.93 MiB 的手机包为什么能用 2 MiB 的下载区？** 仪表先在内存中接收和校验文件。只有打包后的主程序进入下载区，基础图和动画写到外置 U2，天空笔触和表盘写到主控的场景分区。手机更新不会改写引导程序或迁移分区表。
+**约 10.85 MiB 的手机包为什么能用 2 MiB 的下载区？** 仪表先在内存中接收和校验文件。只有打包后的主程序进入下载区，基础图和动画写到外置 U2，天空笔触和表盘写到主控的场景分区。手机更新不会改写引导程序或迁移分区表。
 
 ![主控 8 MiB 和 U2 16 MiB 的分区地址、主题记录、程序暂存区及四段资源位置](doc/whole-ota/flash-map.svg)
 
@@ -262,7 +262,7 @@
 | 看到的现象 | 接下来怎么做 |
 | --- | --- |
 | 显示 `Check Flash layout` | 停止上传。核对 PCB1_2 板型和分区，先按[串口初装说明](doc/releases/flashing.md#星月夜-v5-public)检查备份和配套镜像。 |
-| 网页报错或返回等待页 | 确认仪表已停止写入。核对本次屏幕 PIN、[文件校验值](releases/StarryNight/20261220-ota-v5/SHA256SUMS)和 Public 版本，重新上传完整 BIN。 |
+| 网页报错或返回等待页 | 确认仪表已停止写入。核对本次屏幕 PIN、[文件校验值](releases/StarryNight/20261220-ota-v5-r2/SHA256SUMS)和 Public 版本，重新上传完整 BIN。 |
 | 重启到黑白，星月夜仍可选 | 在「主题设置 → 选择主题」选星月夜，确认重启。手动切换不删除安装标记。 |
 | 自动重启到黑白，星月夜显示未安装 | 查看[故障编号](doc/whole-ota/README.md#自检错误码)，再从「更新主题」重新上传配套 BIN。反复失败时检查对应存储区域。 |
 | 卡在启动画面，或出现 `THEME_FALLBACK save failed` | 确认不在升级写入中。按住滚轮上电尝试进入维护模式。若记录保存失败，先排查供电和主控配置区读写。 |
@@ -273,7 +273,7 @@
 
 ### 实机测试结果
 
-2026-12-20，在一台 PCB1_2 上用配对测试版完成以下验证。Public 版由同一版源码独立构建，四段资源与实测包一致，已通过主机测试，仍待单独上板。
+2026-12-20，在一台 PCB1_2 上用配对测试版完成以下验证。下表记录早期 v4 和 v5 的配对测试版结果，R2 的测试见下方排查记录。
 
 | 测试 | 实机结果 |
 | --- | --- |
@@ -288,7 +288,7 @@
 
 **重复上传同一包，为什么还会擦写 U2？** 在一台 PCB1_2 上，旧接收程序 R1 遇到相同的资源仍写了 4 个扇区。R2 在擦除前多读一次，实测捕获到一次读数冲突。降频复读后数据与包一致，**1828 个扇区全部跳过，U2 擦写 0 次**。重启后星月夜自检用时 6.4 秒。
 
-这是 R2 源码和配对测试板的结果。**上方 v5 Public 下载包未更新。** 目前还不能确定冲突出在 U2、SPI 总线还是 DMA。
+上方两个 R2 Public 下载包均已包含复读保护。**实机数据来自配对测试板，公开离线版已通过主机测试，尚未单独上板。** 目前还不能确定冲突出在 U2、SPI 总线还是 DMA。
 
 [首次失败、重试与同包复测](doc/ota-u2-retry/README.md) · [SPI DMA 排查与模拟实验](doc/ota-spi-dma/README.md) · [静态素材移入 U2](doc/starry-u2-art/README.md)
 

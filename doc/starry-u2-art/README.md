@@ -2,7 +2,7 @@
 
 [整机 OTA 构建和验收](../whole-ota/README.md#构建与验收) · [基础资源打包](../../code/scripts/pack_round66.py) · [启动加载](../../code/projects/wb5e_lvgl/ap/kaifeng.c) · [主机回归](../../code/tests/u2_art.py)
 
-这是可选构建，默认关闭。基准为 `1fcb3d7` 的 v5，目标板为 8 MiB 主控 Flash、16 MiB U2、16 MiB PSRAM 的 PCB1_2。GitHub 已发布的 v5 文件未替换。
+这是可选构建，默认关闭。基准为 `1fcb3d7` 的 v5，目标板为 8 MiB 主控 Flash、16 MiB U2、16 MiB PSRAM 的 PCB1_2。[v5 R2 Public](../releases/README.md) 的黑白初装版和星月夜手机包均已启用此选项，原版 v5 附件保留。
 
 ## 链接与主机验证
 

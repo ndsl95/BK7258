@@ -2,13 +2,15 @@
 
 [返回首页](../../README.md) · [编译与烧录](flashing.md) · [版本记录](changelog.md) · [GitHub Releases](https://github.com/ndsl95/BK7258/releases)
 
-## 2026-12-20 · 星月夜 v5 Public
+## 2026-12-20 · 星月夜 v5 R2 Public
 
-**[下载星月夜 v5 手机 OTA 包（BIN，10.93 MiB）](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-Public.bin)** · [首次安装用黑白固件 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-pcb1-2/BK7258-PCB1_2-Basic-v5-Public.zip) · [SHA-256](../../releases/StarryNight/20261220-ota-v5/SHA256SUMS)
+**[下载星月夜 v5 R2 手机 OTA 包（BIN，10.85 MiB）](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin)** · [黑白 R2 初装 ZIP](https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/BK7258-PCB1_2-Basic-v5-R2-Public.zip) · [SHA-256](../../releases/StarryNight/20261220-ota-v5-r2/SHA256SUMS)
 
-[GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-pcb1-2) · [初次安装](flashing.md#星月夜-v5-public) · [手机操作](../../README.md#wi-fi-更新) · [启动自检及实测](../whole-ota/README.md)
+[GitHub 预发布版](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-r2-pcb1-2) · [初次安装](flashing.md#星月夜-v5-public) · [手机操作](../../README.md#wi-fi-更新) · [启动自检及实测](../whole-ota/README.md)
 
-仅适用于 8 MiB 主控 Flash、16 MiB PSRAM 和 16 MiB U2 的 PCB1_2。先用串口安装配套的黑白 Public 版，再用手机上传 Public OTA BIN。两份 Public 固件均保留设备页面，不提供蚂蚁保护板和远驱控制器的搜索、绑定、连接或数据读取。开发者可自行实现接入。公开离线版本与配对测试版使用不同配对材料。公开版通过主机测试，待单独上板复测。
+仅适用于 8 MiB 主控 Flash、16 MiB PSRAM 和 16 MiB U2 的 PCB1_2。新板先用串口安装黑白 R2 Public，再用手机上传星月夜 R2 Public BIN。已安装原版 v5 Public 的仪表沿用同一公开测试配对材料，可直接上传 R2 BIN。两份 Public 固件均保留设备页面，不提供蚂蚁保护板和远驱控制器的搜索、绑定、连接或数据读取。开发者可自行实现接入。公开离线版本与配对测试版使用不同配对材料。公开版通过主机测试，待单独上板复测。
+
+[R2 复读保护与验证](../ota-u2-retry/README.md) · [历史 v5 Public](https://github.com/ndsl95/BK7258/releases/tag/starry-scene21-ota-v5-pcb1-2)
 
 ## 2026-12-20 · 星月夜 Scene21 实板回读版
 
