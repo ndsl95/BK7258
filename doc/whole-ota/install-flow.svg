@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1150" width="1120" height="1150" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>手机上传后，仪表怎样安装更新？</title>
+<rect x="0" y="0" width="1120" height="1150" rx="18" fill="#0a1527" stroke="none" stroke-width="2"/>
+<text x="40" y="48" font-size="21" fill="#57e1c2" font-weight="700" text-anchor="start" font-family="Consolas, monospace">BK7258    /    PCB1_2    +    v5 PUBLIC</text>
+<text x="1080" y="48" font-size="21" fill="#bdcee4" font-weight="700" text-anchor="end" font-family="Consolas, monospace">OTA   /   02   —   03</text>
+<text x="40" y="105" font-size="40" fill="#f2f7ff" font-weight="700" text-anchor="start">手机上传后，仪表怎样安装更新？</text>
+<text x="40" y="147" font-size="23" fill="#bdcee4" font-weight="400" text-anchor="start">先通过串口安装配套的黑白 v5 Public。保持供电，网页上传到 100% 后仍需等待写入和重启。</text>
+<rect x="40" y="180" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="190" width="5" height="95" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="215" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">01   重启到 Wi-Fi 维护模式</text>
+<text x="61" y="248" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">主题设置 → 更新主题 → 开启 WiFi</text>
+<text x="61" y="279" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">先核对 OTA 和场景分区，再启动热点。</text>
+<polyline points="360,295 360,317" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(360 317) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="317" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="327" width="5" height="95" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="352" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">02   手机上传配套 BIN</text>
+<text x="61" y="385" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">连接屏幕上的热点，打开 192.168.10.1</text>
+<text x="61" y="416" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">输入六位 PIN，接收端校验包头和全部载荷。</text>
+<polyline points="360,432 360,454" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(360 454) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="454" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="464" width="5" height="95" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="489" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">03   Program   /   暂存主程序</text>
+<text x="61" y="522" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">擦除下载区首扇区，暂不写入有效包头。</text>
+<text x="61" y="553" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">从第二个扇区开始写入 CP + AP 程序主体。</text>
+<polyline points="360,569 360,591" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(360 591) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="591" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="601" width="5" height="95" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="626" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">04   Animation   /   写入外置 U2</text>
+<text x="61" y="659" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">若之前装过星月夜，先保存黑白选择并清除安装标记。</text>
+<text x="61" y="690" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">依次写入基础图和 TAP1 动画。</text>
+<polyline points="360,706 360,728" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(360 728) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="728" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="738" width="5" height="95" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="763" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">05   Sky and dial   /   写入主控资源</text>
+<text x="61" y="796" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">先写天空笔触 smooth.bin，再写表盘 planes.bin。</text>
+<text x="61" y="827" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">逐扇区比较，跳过相同数据，写后回读。</text>
+<polyline points="360,843 360,865" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(360 865) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="865" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="875" width="5" height="95" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="61" y="900" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">06   Commit   /   提交更新</text>
+<text x="61" y="933" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">补写 RBL 首扇区，最后写入开头的 32 字节。</text>
+<text x="61" y="964" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">保存星月夜为已安装且选中，回读确认。</text>
+<polyline points="360,980 360,1002" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(360 1002) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="1002" width="642" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="1012" width="5" height="95" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="61" y="1037" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">07   关闭热点，自动重启</text>
+<text x="61" y="1070" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">引导程序处理待安装的程序包，随后应用启动。</text>
+<text x="61" y="1101" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">接下来按图 03 检查主题和首帧。</text>
+<polyline points="682,237 744,237" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(744 237) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<rect x="744" y="180" width="336" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="745" y="190" width="5" height="95" rx="2" fill="#ff998a" stroke="none" stroke-width="2"/>
+<text x="765" y="215" font-size="25" fill="#ff998a" font-weight="700" text-anchor="start">分区不匹配</text>
+<text x="765" y="248" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">停止升级，核对板型和</text>
+<text x="765" y="279" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">串口初装分区表。</text>
+<polyline points="682,374 744,374" fill="none" stroke="#ffce79" stroke-width="3"/><path transform="translate(744 374) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ffce79"/>
+<rect x="744" y="317" width="336" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="745" y="327" width="5" height="95" rx="2" fill="#ffce79" stroke="none" stroke-width="2"/>
+<text x="765" y="352" font-size="25" fill="#ffce79" font-weight="700" text-anchor="start">验证未通过</text>
+<text x="765" y="385" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">尚未擦写下载区。检查</text>
+<text x="765" y="416" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">PIN、文件和版本配对。</text>
+<polyline points="682,511 744,511" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(744 511) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<polyline points="682,648 744,648" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(744 648) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<polyline points="682,785 744,785" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(744 785) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<rect x="744" y="454" width="336" height="389" rx="12" fill="#30202c" stroke="#694052" stroke-width="2"/>
+<text x="764" y="498" font-size="25" fill="#ff998a" font-weight="700" text-anchor="start">写入失败或中途断电</text>
+<text x="764" y="540" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start">单槽资源可能只写了一部分。</text>
+<text x="764" y="573" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start">旧资源可能已经不完整。</text>
+<text x="764" y="606" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start"></text>
+<text x="764" y="639" font-size="21" fill="#ffce79" font-weight="700" text-anchor="start">能进维护页</text>
+<text x="764" y="672" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start">重新上传完整配套 BIN。</text>
+<text x="764" y="705" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start"></text>
+<text x="764" y="738" font-size="21" fill="#ffce79" font-weight="700" text-anchor="start">无法进入维护模式</text>
+<text x="764" y="771" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start">用本板备份做串口恢复，</text>
+<text x="764" y="804" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start">同时核对主控和 U2。</text>
+<polyline points="682,922 744,922" fill="none" stroke="#ffce79" stroke-width="3"/><path transform="translate(744 922) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ffce79"/>
+<rect x="744" y="865" width="336" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="745" y="875" width="5" height="95" rx="2" fill="#ffce79" stroke="none" stroke-width="2"/>
+<text x="765" y="900" font-size="25" fill="#ffce79" font-weight="700" text-anchor="start">选择记录保存失败</text>
+<text x="765" y="933" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">尝试使下载区失效，</text>
+<text x="765" y="964" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">本次更新判为失败。</text>
+<polyline points="682,1059 744,1059" fill="none" stroke="#57e1c2" stroke-width="3"/><path transform="translate(744 1059) rotate(0)" d="M0 0L-12 -7V7Z" fill="#57e1c2"/>
+<rect x="744" y="1002" width="336" height="115" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="745" y="1012" width="5" height="95" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="765" y="1037" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">OTA_APPLY ok=1</text>
+<text x="765" y="1070" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">仅代表写入提交成功。</text>
+<text x="765" y="1101" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">还要看新程序启动自检。</text>
+</svg>

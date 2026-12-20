@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1210" width="1120" height="1210" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>重启后，如何判断星月夜已可用？</title>
+<rect x="0" y="0" width="1120" height="1210" rx="18" fill="#0a1527" stroke="none" stroke-width="2"/>
+<text x="40" y="48" font-size="21" fill="#57e1c2" font-weight="700" text-anchor="start" font-family="Consolas, monospace">BK7258    /    PCB1_2    +    v5 PUBLIC</text>
+<text x="1080" y="48" font-size="21" fill="#bdcee4" font-weight="700" text-anchor="end" font-family="Consolas, monospace">OTA   /   03   —   03</text>
+<text x="40" y="105" font-size="40" fill="#f2f7ff" font-weight="700" text-anchor="start">重启后，如何判断星月夜已可用？</text>
+<text x="40" y="147" font-size="23" fill="#bdcee4" font-weight="400" text-anchor="start">开机先看能否运行主程序，再看主题记录与自检结果。自动回退只切换主题，不恢复旧版程序。</text>
+<rect x="40" y="180" width="620" height="112" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="190" width="5" height="92" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="215" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">01   引导程序启动 CP 与 AP</text>
+<text x="61" y="248" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">若有待安装的有效程序包，先处理升级。</text>
+<text x="61" y="279" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">应用能运行，才有机会进入维护或主题自检。</text>
+<polyline points="660,236 728,236" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(728 236) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<rect x="728" y="180" width="352" height="112" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="729" y="190" width="5" height="92" rx="2" fill="#ff998a" stroke="none" stroke-width="2"/>
+<text x="749" y="215" font-size="25" fill="#ff998a" font-weight="700" text-anchor="start">主程序无法运行</text>
+<text x="749" y="248" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">无法执行主题回退。核对供电，</text>
+<text x="749" y="279" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">无法进维护模式时用串口恢复。</text>
+<polyline points="350,292 350,324" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(350 324) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="324" width="620" height="112" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="334" width="5" height="92" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="359" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">02   读取主题记录，检查维护请求</text>
+<text x="61" y="392" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">读取两个扇区中最新的有效记录。</text>
+<text x="61" y="423" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">无维护请求且未按住滚轮，继续选择主题。</text>
+<polyline points="660,380 728,380" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(728 380) rotate(0)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="728" y="324" width="352" height="112" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="729" y="334" width="5" height="92" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="749" y="359" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">请求更新或按住滚轮上电</text>
+<text x="749" y="392" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">进入 Wi-Fi 维护模式。</text>
+<text x="749" y="423" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">不启动星月夜自检，见图 02。</text>
+<polyline points="350,436 350,468" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(350 468) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="468" width="620" height="112" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="478" width="5" height="92" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="503" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">03   已安装并选中星月夜？</text>
+<text x="61" y="536" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">是，载入星月夜。首页可以先显示，后台继续自检。</text>
+<text x="61" y="567" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">手动切换主题只改选择，保留安装标记。</text>
+<polyline points="660,524 728,524" fill="none" stroke="#ffce79" stroke-width="3"/><path transform="translate(728 524) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ffce79"/>
+<rect x="728" y="468" width="352" height="112" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="729" y="478" width="5" height="92" rx="2" fill="#ffce79" stroke="none" stroke-width="2"/>
+<text x="749" y="503" font-size="25" fill="#ffce79" font-weight="700" text-anchor="start">否，使用内置黑白主题</text>
+<text x="749" y="536" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">初装版、无有效记录或选择</text>
+<text x="749" y="567" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">黑白时，直接显示黑白首页。</text>
+<polyline points="350,580 350,612" fill="none" stroke="#83baff" stroke-width="3"/><path transform="translate(350 612) rotate(90)" d="M0 0L-12 -7V7Z" fill="#83baff"/>
+<rect x="40" y="612" width="620" height="140" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="622" width="5" height="120" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="61" y="647" font-size="25" fill="#83baff" font-weight="700" text-anchor="start">04   检查资源、任务和首帧</text>
+<text x="61" y="680" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">核对基础图、天空、表盘及 3,397 个动画块。</text>
+<text x="61" y="711" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">双核动画任务启动后，比对首页首帧像素。</text>
+<text x="61" y="742" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">若已翻页，回到首页后再比对。</text>
+<polyline points="660,682 728,682" fill="none" stroke="#57e1c2" stroke-width="3"/><path transform="translate(728 682) rotate(0)" d="M0 0L-12 -7V7Z" fill="#57e1c2"/>
+<rect x="728" y="612" width="352" height="140" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="729" y="622" width="5" height="120" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="749" y="647" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">通过   /   正常使用</text>
+<text x="749" y="680" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">THEME_CHECK ok</text>
+<text x="749" y="711" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">自检完成。动画预读完成</text>
+<text x="749" y="742" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">另看 ANCHORS_READY。</text>
+<polyline points="350,752 350,804" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(350 804) rotate(90)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<text x="373" y="787" font-size="21" fill="#ff998a" font-weight="700" text-anchor="start">检测失败，或加载阶段达到 60 秒</text>
+<rect x="40" y="804" width="620" height="118" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="814" width="5" height="98" rx="2" fill="#ff998a" stroke="none" stroke-width="2"/>
+<text x="61" y="839" font-size="25" fill="#ff998a" font-weight="700" text-anchor="start">05   THEME_CHECK failed</text>
+<text x="61" y="872" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">保存黑白选择，清除星月夜安装标记并回读。</text>
+<text x="61" y="903" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">最多尝试 3 次。</text>
+<polyline points="660,863 728,863" fill="none" stroke="#ff998a" stroke-width="3"/><path transform="translate(728 863) rotate(0)" d="M0 0L-12 -7V7Z" fill="#ff998a"/>
+<rect x="728" y="804" width="352" height="118" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="729" y="814" width="5" height="98" rx="2" fill="#ff998a" stroke="none" stroke-width="2"/>
+<text x="749" y="839" font-size="25" fill="#ff998a" font-weight="700" text-anchor="start">三次都失败</text>
+<text x="749" y="872" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">停止主动重启，避免反复启动。</text>
+<text x="749" y="903" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">检查配置区写入和供电。</text>
+<polyline points="350,922 350,960" fill="none" stroke="#57e1c2" stroke-width="3"/><path transform="translate(350 960) rotate(90)" d="M0 0L-12 -7V7Z" fill="#57e1c2"/>
+<rect x="40" y="960" width="620" height="116" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="41" y="970" width="5" height="96" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="61" y="995" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">06   保存成功，自动重启到黑白</text>
+<text x="61" y="1028" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">THEME_FALLBACK BASIC</text>
+<text x="61" y="1059" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">重新进入「更新主题」，上传完整 v5 Public BIN。</text>
+<polyline points="660,1018 728,1018" fill="none" stroke="#57e1c2" stroke-width="3"/><path transform="translate(728 1018) rotate(0)" d="M0 0L-12 -7V7Z" fill="#57e1c2"/>
+<rect x="728" y="960" width="352" height="116" rx="12" fill="#142641" stroke="#385273" stroke-width="2"/>
+<rect x="729" y="970" width="5" height="96" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="749" y="995" font-size="25" fill="#57e1c2" font-weight="700" text-anchor="start">重启后核对记录</text>
+<text x="749" y="1028" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">basic=1   installed=0   wifi=0</text>
+<text x="749" y="1059" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">星月夜显示为未安装。</text>
+<text x="40" y="1136" font-size="22" fill="#ffce79" font-weight="700" text-anchor="start">实机故障注入   /   配对测试版</text>
+<text x="40" y="1174" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">改动天空笔触数据中的 1 位，仪表报告 failed=11，保存黑白选择并重启。Public 版仍待单独上板。</text>
+</svg>

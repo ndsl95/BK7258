@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1120" width="1120" height="1120" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>一个手机包，写入两颗 Flash</title>
+<rect x="0" y="0" width="1120" height="1120" rx="18" fill="#0a1527" stroke="none" stroke-width="2"/>
+<text x="40" y="48" font-size="21" fill="#57e1c2" font-weight="700" text-anchor="start" font-family="Consolas, monospace">BK7258    /    PCB1_2    +    v5 PUBLIC</text>
+<text x="1080" y="48" font-size="21" fill="#bdcee4" font-weight="700" text-anchor="end" font-family="Consolas, monospace">OTA   /   01   —   03</text>
+<text x="40" y="105" font-size="40" fill="#f2f7ff" font-weight="700" text-anchor="start">一个手机包，写入两颗 Flash</text>
+<text x="40" y="147" font-size="23" fill="#bdcee4" font-weight="400" text-anchor="start">手机 BIN 约 10.93 MiB。16 MiB PSRAM 临时接收程序和资源，只有程序进入 OTA 下载区。</text>
+<text x="40" y="206" font-size="29" fill="#f2f7ff" font-weight="700" text-anchor="start">主控 Flash   /   8 MiB</text>
+<text x="1080" y="206" font-size="22" fill="#bdcee4" font-weight="400" text-anchor="end" font-family="Consolas, monospace">0x000000  —  0x7FFFFF</text>
+<rect x="40" y="228" width="8.6328125" height="24" rx="0" fill="#ffce79" stroke="none" stroke-width="2"/>
+<rect x="48.6328125" y="228" width="172.65625" height="24" rx="0" fill="#83baff" stroke="none" stroke-width="2"/>
+<rect x="221.2890625" y="228" width="207.1875" height="24" rx="0" fill="#5394e7" stroke="none" stroke-width="2"/>
+<rect x="428.4765625" y="228" width="260" height="24" rx="0" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<rect x="688.4765625" y="228" width="7.6171875" height="24" rx="0" fill="#eab1ff" stroke="none" stroke-width="2"/>
+<rect x="696.09375" y="228" width="2.03125" height="24" rx="0" fill="#385273" stroke="none" stroke-width="2"/>
+<rect x="698.125" y="228" width="295.546875" height="24" rx="0" fill="#a39eff" stroke="none" stroke-width="2"/>
+<rect x="993.671875" y="228" width="83.28125" height="24" rx="0" fill="#385273" stroke="none" stroke-width="2"/>
+<rect x="1076.953125" y="228" width="3.046875" height="24" rx="0" fill="#ffce79" stroke="none" stroke-width="2"/>
+<rect x="40" y="280" width="1040" height="49" rx="5" fill="#142641" stroke="none" stroke-width="2"/>
+<rect x="40" y="289" width="6" height="31" rx="2" fill="#ffce79" stroke="none" stroke-width="2"/>
+<text x="60" y="312" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x000000 – 0x010FFF</text>
+<text x="340" y="312" font-size="22" fill="#ffce79" font-weight="700" text-anchor="start">引导与分区表</text>
+<text x="600" y="312" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">首次串口安装，手机 OTA 不改写</text>
+<rect x="40" y="333" width="1040" height="49" rx="5" fill="#0a1527" stroke="none" stroke-width="2"/>
+<rect x="40" y="342" width="6" height="31" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="60" y="365" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x011000 – 0x164FFF</text>
+<text x="340" y="365" font-size="22" fill="#83baff" font-weight="700" text-anchor="start">CP 程序</text>
+<text x="600" y="365" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">引导程序安装 RBL 内的 CP 部分</text>
+<rect x="40" y="386" width="1040" height="49" rx="5" fill="#142641" stroke="none" stroke-width="2"/>
+<rect x="40" y="395" width="6" height="31" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="60" y="418" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x165000 – 0x2FCFFF</text>
+<text x="340" y="418" font-size="22" fill="#83baff" font-weight="700" text-anchor="start">AP 程序</text>
+<text x="600" y="418" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">运行仪表、黑白主题及维护服务</text>
+<rect x="40" y="439" width="1040" height="49" rx="5" fill="#0a1527" stroke="none" stroke-width="2"/>
+<rect x="40" y="448" width="6" height="31" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="60" y="471" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x2FD000 – 0x4FCFFF</text>
+<text x="340" y="471" font-size="22" fill="#57e1c2" font-weight="700" text-anchor="start">OTA 暂存 · 2048 KiB</text>
+<text x="600" y="471" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">CP + AP 的 RBL 上限为 1920 KiB</text>
+<rect x="40" y="492" width="1040" height="49" rx="5" fill="#142641" stroke="none" stroke-width="2"/>
+<rect x="40" y="501" width="6" height="31" rx="2" fill="#eab1ff" stroke="none" stroke-width="2"/>
+<text x="60" y="524" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x4FD000 – 0x50BFFF</text>
+<text x="340" y="524" font-size="22" fill="#eab1ff" font-weight="700" text-anchor="start">用户配置 · 60 KiB</text>
+<text x="600" y="524" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">前两个扇区交替记录主题和维护请求</text>
+<rect x="40" y="545" width="1040" height="49" rx="5" fill="#0a1527" stroke="none" stroke-width="2"/>
+<rect x="40" y="554" width="6" height="31" rx="2" fill="#c2bdff" stroke="none" stroke-width="2"/>
+<text x="60" y="577" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x510000 – 0x6D1FFF</text>
+<text x="340" y="577" font-size="22" fill="#c2bdff" font-weight="700" text-anchor="start">天空笔触 · smooth.bin</text>
+<text x="600" y="577" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">1,839,568 字节，范围含预留空间</text>
+<rect x="40" y="598" width="1040" height="49" rx="5" fill="#142641" stroke="none" stroke-width="2"/>
+<rect x="40" y="607" width="6" height="31" rx="2" fill="#c2bdff" stroke="none" stroke-width="2"/>
+<text x="60" y="630" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x6D2000 – 0x755FFF</text>
+<text x="340" y="630" font-size="22" fill="#c2bdff" font-weight="700" text-anchor="start">表盘 · planes.bin</text>
+<text x="600" y="630" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">539,976 字节，与天空共用场景分区</text>
+<rect x="40" y="651" width="1040" height="49" rx="5" fill="#0a1527" stroke="none" stroke-width="2"/>
+<rect x="40" y="660" width="6" height="31" rx="2" fill="#ffce79" stroke="none" stroke-width="2"/>
+<text x="60" y="683" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x7FA000 – 0x7FFFFF</text>
+<text x="340" y="683" font-size="22" fill="#ffce79" font-weight="700" text-anchor="start">系统保留</text>
+<text x="600" y="683" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">保留原板设置、网络配置和校准数据</text>
+<text x="40" y="762" font-size="29" fill="#f2f7ff" font-weight="700" text-anchor="start">外置 U2 NOR   /   16 MiB</text>
+<text x="1080" y="762" font-size="22" fill="#bdcee4" font-weight="400" text-anchor="end" font-family="Consolas, monospace">0x000000  —  0xFFFFFF</text>
+<rect x="40" y="784" width="390" height="24" rx="0" fill="#385273" stroke="none" stroke-width="2"/>
+<rect x="430" y="784" width="32.75390625" height="24" rx="0" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<rect x="462.75390625" y="784" width="97.24609375" height="24" rx="0" fill="#385273" stroke="none" stroke-width="2"/>
+<rect x="560" y="784" width="431.38671875" height="24" rx="0" fill="#83baff" stroke="none" stroke-width="2"/>
+<rect x="991.38671875" y="784" width="88.61328125" height="24" rx="0" fill="#385273" stroke="none" stroke-width="2"/>
+<g transform="translate(0,556)"><rect x="40" y="280" width="1040" height="49" rx="5" fill="#142641" stroke="none" stroke-width="2"/>
+<rect x="40" y="289" width="6" height="31" rx="2" fill="#57e1c2" stroke="none" stroke-width="2"/>
+<text x="60" y="312" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x600000 – 0x680FFF</text>
+<text x="340" y="312" font-size="22" fill="#57e1c2" font-weight="700" text-anchor="start">基础图</text>
+<text x="600" y="312" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">526,880 字节</text>
+<rect x="40" y="333" width="1040" height="49" rx="5" fill="#0a1527" stroke="none" stroke-width="2"/>
+<rect x="40" y="342" width="6" height="31" rx="2" fill="#83baff" stroke="none" stroke-width="2"/>
+<text x="60" y="365" font-size="21" fill="#f2f7ff" font-weight="400" text-anchor="start" font-family="Consolas, monospace">0x800000 – 0xEA2FFF</text>
+<text x="340" y="365" font-size="22" fill="#83baff" font-weight="700" text-anchor="start">TAP1 动画</text>
+<text x="600" y="365" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">6,955,944 字节，共 3,397 个动画块</text>
+</g><rect x="40" y="971" width="1040" height="112" rx="12" fill="#192c40" stroke="none" stroke-width="2"/>
+<text x="64" y="1015" font-size="23" fill="#57e1c2" font-weight="700" text-anchor="start">读图提示</text>
+<text x="190" y="1015" font-size="22" fill="#f2f7ff" font-weight="400" text-anchor="start">两条色带分别按容量绘制，灰蓝区未列作本次更新目标。</text>
+<text x="64" y="1055" font-size="21" fill="#bdcee4" font-weight="400" text-anchor="start">地址为芯片内物理偏移，含末地址。U2 按 4 KiB 扇区列范围，末扇区未使用的尾部保留。</text>
+</svg>
