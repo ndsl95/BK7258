@@ -69,7 +69,7 @@ int main(void){
   memset(dst,0,sizeof(dst));
   pixels=0;
   tap_copy_round(src,rows,paint,&rows);
-  assert(pixels==(trial_bus?115488:116288));
+  assert(pixels==(trial_bus?111552:116288));
   for(int y=0;y<360;y++)for(int x=0;x<360;x++){
    int dx=x-180,dy=y-180,i=360*y+x;
    if(dx*dx+dy*dy<=183*183&&i!=(int)(rows*360-1))assert(src[i]==dst[i]);

@@ -348,19 +348,26 @@ void tap_copy_round(void *src,unsigned rows,void (*paint)(void *,void *),void *c
  static const uint16_t bands[][3]={{0,32,68},{32,48,24},{80,200,0},{280,48,24},{328,32,68}};
  extern unsigned trial_bus;
 #endif
- static const uint16_t tight[][3]={{0,24,84},{24,44,36},{68,212,0},{280,48,24},{328,32,72}};
+ // Keep a 3 px guard around the panel and full rows for overlapping paint.
+ static const uint16_t tight[][3]={
+  {0,8,120},{8,16,84},{24,20,56},{44,24,36},{68,12,24},{80,200,0},
+  {280,12,24},{292,24,32},{316,20,56},{336,16,84},{352,8,116}
+ };
  const uint16_t (*table)[3]=tight;
+ unsigned count=sizeof tight/sizeof *tight,mid=5;
 #ifdef THEME_BENCH
- if(!(__atomic_load_n(&trial_bus,__ATOMIC_ACQUIRE)&8))table=bands;
+ if(!(__atomic_load_n(&trial_bus,__ATOMIC_ACQUIRE)&8)){
+  table=bands;count=sizeof bands/sizeof *bands;mid=2;
+ }
 #endif
- for(unsigned i=0;i<5;i++){
+ for(unsigned i=0;i<count;i++){
   unsigned x=table[i][2],y=table[i][0],h=table[i][1];
-  if(i==2&&paint){
+  if(i==mid&&paint){
    wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,0,y,360,rows-y);
-   y=rows;h=280-rows;
+   y=rows;h=table[mid][0]+table[mid][1]-rows;
   }
   wb5e_dma2d_sync_area(src,copy_buf->frame,360,360,x,y,360-2*x,h);
-  if(i==2&&paint)paint(copy_buf->frame,ctx);
+  if(i==mid&&paint)paint(copy_buf->frame,ctx);
  }
  lv_dma2d_memcpy_wait_transfer_finish();
 }

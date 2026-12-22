@@ -40,7 +40,10 @@ static void check_warm(unsigned key,pixel *art,pixel *base,pixel *pal,
  compose_cached(a,NULL,art,base,pal,codes,list,f,t,NULL,&cold,key,0);
  compose_cached(b,NULL,art,base,pal,codes,list,f,t,NULL,&warm,key,0);
  assert(warm.partial==key+1&&!warm.key&&!memcmp(a,b,sizeof a));
+ assert(warm.warmed_limit==(f>.72f?768u:4608u));
  warm.warm=NULL;
+ // Cross the predecode threshold before consuming the cached prefix.
+ f=f>.72f?.60f:.90f;
  for(int repeat=0;repeat<2;repeat++){
   memcpy(old,a,sizeof old);
   compose_cached(a,old,art,base,pal,codes,list,f,t,neighbor,&cold,key,key+1);
