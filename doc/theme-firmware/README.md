@@ -2,6 +2,8 @@
 
 [首页](../../README.md) · [一键构建脚本](../../code/scripts/build_starry_r2.sh) · [分区与恢复](../whole-ota/README.md) · [原生主题开发](../../code/tools/theme_compiler/AGENT.md)
 
+需要连接 BMS 或远驱设备时，先按 [Rust 双协议指南](../rust-build/README.md)预检和验收。下文的公开离线构建不能用于交付私有通信版。
+
 ## 给 Agent 的任务入口
 
 可直接交给 Agent 的任务示例

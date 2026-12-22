@@ -4,6 +4,7 @@
 
 [星月夜 Scene21 基准、构建和回归](performance/starry-night/scene21.md) · [十步优化摘要](../README.md#星月夜十步优化)
 
+- [Rust 双协议构建与验收、星月夜渲染优化](rust-build/README.md)
 - [固件分层、主题目录、单主题构建与测试](../code/README.md)
 
 - [32 富春山居图与 40 凯风快晴五页版 · 动图、操作和构建](landscape-five/README.md)

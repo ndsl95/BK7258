@@ -55,7 +55,7 @@
 | --- | --- |
 | 圆屏仪表设计技能 | [技能入口](../skills/round-dashboard-ui/SKILL.md)、[原画动效与读数改版](../skills/round-dashboard-ui/references/painted-theme.md) 和 [IMU 驻车姿态页绘制](../skills/round-dashboard-ui/references/imu-attitude.md)。姿态页的取样和刻度变换对照 `kaifeng.c`，模拟帧见 `doc/bk7258-kaifeng-20261214/imu-pitch.png` 和 `imu-status.png` |
 | 翻页、长短按、车速、演示 | `ap_main.c`、`dashboard_model.c`、`hyperx_speedometer.c`，编码器输入见 [wheel_test.c](../../code/projects/bk7258_screen_test/ap/wheel_test.c) |
-| 电池、控制器、诊断、设置 | `bms_page.c`、`bms_bluetooth_page.c`、`display_pref.c`。公开版使用 `bms_ble.h` 和 `bms_ble_offline.c`。设备通信和绑定存储在仓库外，构建时通过 `BK7258_PROTOCOL_DIR` 显式指定，禁止提交私有实现及 SDK 副本 |
+| 电池、控制器、诊断、设置 | `bms_page.c`、`bms_bluetooth_page.c`、`display_pref.c`。公开版使用 `bms_ble.h` 和 `bms_ble_offline.c`。设备通信和绑定存储在仓库外，私有构建先按[双协议指南](../rust-build/README.md)核对 Rust 入口和最终链接，公开构建使用离线接口，禁止提交私有实现及 SDK 副本 |
 | 凯风快晴 | `kaifeng.c`、[主题资源与验证](../bk7258-kaifeng-20261214/RELEASE.md)。外置版见[启动验证](../bk7258-kaifeng-nor-20261215/README.md)、`kf_boot.h`、`code/scripts/pack_kaifeng_nor.py` 和 `code/projects/bk7258_bms_nor_install/ap/kaifeng_install.c`。PSRAM 分区和双核校验见[16 MiB 实板记录](../bk7258-psram16-20261215/README.md)。旧版单独保存八页图。第 8 页沿用 ui-07.png，方形山景由 pack-terrain.py 打包为 kaifeng_terrain.inc，通用图解仍以富春为例 |
 | 主题设计预览 | [随速动效](../bk7258-motion-gallery-20261214/README.md) 的 build.cjs 引用[自由布局](../bk7258-free-dials-20261214/README.md)的字图、插画和仪表代码，以及 bk7258-starry-sun-20261214/sun.js。compare.cjs 对照[首批四套动效](../bk7258-speed-art-20261214/README.md)。变更时同步离线页、相关视频和对照图，浏览器预览与固件记录分开维护。 |
 | 富春、姿态、星月夜 | `fuchun.c`、`sc7a20.c`、[富春构建资源](../bk7258-fuchun-20261214/RELEASE.md)、[星月夜资源](../bk7258-starry-night-20261212/README.md)、[星月夜安装与打包](../bk7258-starry-deploy-20261212/README.md) |
