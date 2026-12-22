@@ -59,6 +59,9 @@ def main():
         command = ["bash", "doc/round66/host.sh", "--check"]
     else:
         # Different modes never overwrite each other's application binaries.
+        from device_links import protocol_dir
+        if args.action == "app":
+            env["BK7258_PROTOCOL_DIR"] = protocol_dir()
         mode = "linked" if env.get("BK7258_PROTOCOL_DIR") else "offline"
         filename = "installer.bin" if args.action == "installer" else f"app-{mode}.bin"
         dest = ROOT / "firmware/round66" / str(theme) / filename

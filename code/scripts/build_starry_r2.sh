@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Offline PCB1_2 build. Never opens a serial port or publishes files.
+# Local PCB1_2 build. Never opens a serial port or publishes files.
 set -euo pipefail
 umask 077
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -32,7 +32,12 @@ if [[ -z ${BK7258_OTA_KEY:-} ]]; then
     head -c 32 /dev/urandom >"$BK7258_OTA_KEY"
 fi
 export BK7258_OTA_KEY BK7258_SCENE_DIR="$O/scene"
-unset BK7258_SERIAL_BRIDGE BK7258_PROTOCOL_DIR BK7258_PROJECT_THEME BK7258_THEME_BENCH BK7258_THEME_HTTP BK7258_THEME_NATIVE BK7258_PSRAM_MHZ
+unset BK7258_SERIAL_BRIDGE BK7258_PROJECT_THEME BK7258_THEME_BENCH BK7258_THEME_HTTP BK7258_THEME_NATIVE BK7258_PSRAM_MHZ
+BK7258_PROTOCOL_DIR=$(python3 code/scripts/device_links.py resolve)
+export BK7258_PROTOCOL_DIR
+backend=offline
+if [[ -n "$BK7258_PROTOCOL_DIR" ]]; then backend=rust-low-stack; fi
+echo "Application backend: $backend"
 if [[ $# == 2 ]]; then export BK7258_PROJECT_THEME="$project_dir"; fi
 export BK7258_THEME=kaifeng_nor BK7258_ROUND_ID=1 BK7258_PSRAM_MIB=16 BK7258_DUAL_PLAYER=1 BK7258_U2_ART=1
 trap 'echo "Stopped at line $LINENO. Inspect $O before retrying in a new directory." >&2' ERR
@@ -47,11 +52,12 @@ for mode in basic starry; do
  export BK7258_WHOLE_OTA=$mode BK7258_FIRMWARE_OUTPUT=$O/$mode.bin BK7258_NOR_OUTPUT=$O/$mode.base
  bash code/scripts/build.sh "$P" >"$O/$mode.log" 2>&1 || { tail -25 "$O/$mode.log";exit 1; }
  grep -E '^FLASH|device links:|verified kaifeng' "$O/$mode.log"
- grep -q 'device links: OFF' "$O/$mode.log"
- grep -q 'bms_ble_offline.c.obj' "$O/$mode.log"
+ grep -Fxq ">>> verified device backend: $backend" "$O/$mode.log"
  cp "$A/package/app_pack.rbl" "$O/$mode.rbl"
  cp "$A/bk7258_ap/app.map" "$O/$mode.map"
- ! grep -Eq '[(](bms_ble|binding_store)\.c\.obj' "$O/$mode.map" || exit 1
+ if [[ "$backend" == offline ]]; then
+    ! grep -Eq '[(](bms_ble|binding_store)\.c\.obj' "$O/$mode.map" || exit 1
+ fi
  cc -std=gnu11 -O2 -Wno-deprecated-declarations -Icode/projects/wb5e_lvgl/ap -I"$BK7258_SDK_ROOT/projects/$P/ap" code/tests/whole_http.c -lcrypto -o "$O/$mode-http"
 done
 cmp "$O/basic.base" "$O/starry.base"
@@ -81,4 +87,4 @@ PY
 python3 -B code/scripts/theme_delivery.py "$O"
 (cd "$O/staging"; sha256sum -c SHA256SUMS)
 mv "$O/staging" "$O/ready"
-echo "Offline local pair ready: $O/ready (no hardware flashed)"
+echo "Local pair ready ($backend): $O/ready (no hardware flashed)"

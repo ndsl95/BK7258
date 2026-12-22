@@ -1,4 +1,4 @@
-"""Build matched offline PCB1_2 serial / Wi-Fi packages. No serial access here."""
+"""Build matched PCB1_2 serial / Wi-Fi packages. No serial access here."""
 from pathlib import Path
 import hashlib
 import json
@@ -11,6 +11,7 @@ import tempfile
 import zipfile
 
 from whole_ota import SIZES, bundle
+from device_links import protocol_dir
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT/'code/tools/serial_install'
@@ -93,6 +94,10 @@ def add_serial(out, app, ota, work):
 def delivery(theme, out, project=None, announce=True):
     import fcntl
     sdk,env=environment()
+    env['BK7258_PROTOCOL_DIR']=protocol_dir()
+    env['BK7258_REQUIRE_RUST']=os.environ.get('BK7258_REQUIRE_RUST','0')
+    backend='rust-low-stack' if env['BK7258_PROTOCOL_DIR'] else 'offline'
+    print('Application backend:',backend,flush=True)
     key=local_key()
     env['BK7258_OTA_KEY']=str(key)
     with tempfile.TemporaryDirectory() as folder:
@@ -115,7 +120,7 @@ def delivery(theme, out, project=None, announce=True):
             env.update(BK7258_WHOLE_OTA='compact',BK7258_ROUND_ID=str(theme),
                        BK7258_FIRMWARE_OUTPUT=str(image),BK7258_NOR_OUTPUT=str(base))
             log=build(APP,env,work/'app.log')
-            check('device links: OFF' in log and 'bms_ble_offline.c.obj' in log,'Offline check failed')
+            check('>>> verified device backend: '+backend in log,'Device backend check failed')
             check(base.stat().st_size==SIZES[0],'Unexpected base size')
             rbl=(sdk/'build/bk7258'/APP/'package/app_pack.rbl').read_bytes()
             ota=work/'update.bin'

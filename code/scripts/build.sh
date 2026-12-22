@@ -120,12 +120,13 @@ if [[ "$source_proj" == wb5e_lvgl ]]; then
         esac
         sync_file "$source_file" "$project_dir/$relative_file"
     done < <(find "$TASK_ROOT/code/projects/$source_proj" -type f -print0)
+    # Kconfig edits below match whole lines, including on Windows checkouts.
+    sed -i 's/\r$//' "$project_dir/ap/config/bk7258_ap/config"
     # Always reset the selection when reusing an SDK after a private build.
     links=OFF
-    if [[ -n "${BK7258_PROTOCOL_DIR:-}" ]]; then
-        for file in bms_ble.c ant_status.c ant_status.h fardriver.c fardriver.h binding_store.c binding_store.h; do
-            sync_file "$BK7258_PROTOCOL_DIR/$file" "$project_dir/ap/device_links/$file"
-        done
+    provider=$(python3 "$TASK_ROOT/code/scripts/device_links.py" resolve)
+    if [[ -n "$provider" ]]; then
+        python3 "$provider/rust/build.py" "$project_dir/ap/device_links"
         links=ON
     fi
     printf 'set(dashboard_device_links %s)\n' "$links" > "$project_dir/ap/device_links.cmake"
@@ -262,6 +263,9 @@ if [[ "$PROJ" == wb5e_lvgl_pcb1_2_bms_nor ]]; then
 fi
 echo ">>> building PROJECT=$PROJ"
 make bk7258 PROJECT=$PROJ
+if [[ "$source_proj" == wb5e_lvgl ]]; then
+    python3 "$TASK_ROOT/code/scripts/device_links.py" verify "build/bk7258/$PROJ/bk7258_ap" "$links"
+fi
 if [[ "${BK7258_THEME:-}" == kaifeng_nor ]]; then
     python3 - "$PROJ" "$nor_image" "${psram_mib:-}" "$native" "$TASK_ROOT" <<'PY'
 from pathlib import Path

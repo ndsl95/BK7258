@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
+python3 -B code/tests/device_backend.py
 theme=code/projects/wb5e_lvgl/ap/themes/001-starry-night
 python3 code/scripts/theme_catalog.py list > "$tmp/catalog"
 test "$(wc -l < "$tmp/catalog")" -eq 69

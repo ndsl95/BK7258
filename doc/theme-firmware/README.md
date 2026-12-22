@@ -2,7 +2,7 @@
 
 [首页](../../README.md) · [一键构建脚本](../../code/scripts/build_starry_r2.sh) · [分区与恢复](../whole-ota/README.md) · [原生主题开发](../../code/tools/theme_compiler/AGENT.md)
 
-需要连接 BMS 或远驱设备时，先按 [Rust 双协议指南](../rust-build/README.md)预检和验收。下文的公开离线构建不能用于交付私有通信版。
+需要连接 BMS 或远驱设备时，先按 [Rust 双协议指南](../rust-build/README.md)预检和验收。私有通信版设置 `export BK7258_REQUIRE_RUST=1`。公开离线版请明确设置 `export BK7258_REQUIRE_RUST=0 BK7258_PROTOCOL_DIR=""`，避免读取本地私有配置。
 
 ## 给 Agent 的任务入口
 
@@ -108,7 +108,8 @@ python3 -B code/tests/serial_delivery.py "$OUT/Serial-Install.zip"
 
 ```bash
 cd "$HOME/BK7258"
-unset BK7258_OTA_KEY BK7258_PROTOCOL_DIR
+unset BK7258_OTA_KEY
+export BK7258_REQUIRE_RUST=0 BK7258_PROTOCOL_DIR=""  # 公开离线示例
 OUT="$HOME/bk7258-builds/starry-r2-01"
 bash code/scripts/build_starry_r2.sh "$OUT" && (cd "$OUT/ready" && sha256sum -c SHA256SUMS)
 ```
@@ -129,7 +130,7 @@ BK7258_OTA_KEY="$HOME/bk7258-builds/starry-r2-01/local.key" \
 | `StarryNight-v5-R2-Local-OTA.bin` | 手机网页上传，含主程序和四段资源。不要直接烧入主控或 U2 |
 | `SHA256SUMS` | 在 ready 中运行 `sha256sum -c SHA256SUMS`。时间戳、密钥和工具链会影响整包摘要 |
 
-脚本先执行基础回归和 U2 素材测试，再从仓库原画和 C 源码重建 [Scene21](../performance/starry-night/scene21.md) 并核对摘要。随后按 basic、starry 的顺序构建并保留各自的 RBL、map 和接收端测试程序。两份基础包必须相同，两份日志都应包含 `device links: OFF` 和 `bms_ble_offline.c.obj`。最终执行故障注入、两次 HTTP 接收模拟和镜像身份检查。只有全部通过才出现 `ready/`。同一 SDK 禁止并发编译。
+脚本先执行基础回归和 U2 素材测试，再从仓库原画和 C 源码重建 [Scene21](../performance/starry-night/scene21.md) 并核对摘要。随后按 basic、starry 的顺序构建并保留各自的 RBL、map 和接收端测试程序。两份基础包必须相同，两份日志的 `verified device backend` 都应与目标一致，私有版为 `rust-low-stack`，公开离线版为 `offline`。最终执行故障注入、两次 HTTP 接收模拟和镜像身份检查。只有全部通过才出现 `ready/`。同一 SDK 禁止并发编译。
 
 ## 验证过的构建路径
 
@@ -146,7 +147,7 @@ BK7258_OTA_KEY="$HOME/bk7258-builds/starry-r2-01/local.key" \
 ## R2 验收与故障定位
 
 1. **编译前**记录源码提交、SDK 提交和依赖版本。资源失败先看 `scene.log`，核对原始素材、Node、NumPy 和 Pillow。不要跳过 [Scene21 摘要校验](../../code/tools/theme_compiler/smooth/scene21.json) 或拷贝旧资源凑包。
-2. **编译后**查看 `pre.log`、`basic.log` 和 `starry.log`。检查两核链接余量和上面的离线标识。失败时从第一条编译错误排查，保留失败目录，换新输出目录重试。不要交付 `staging`、中间 `basic.bin`、`starry.bin` 或 SDK 的 `app_pack.rbl`。
+2. **编译后**查看 `pre.log`、`basic.log` 和 `starry.log`。检查两核链接余量和上面的后端标识。失败时从第一条编译错误排查，保留失败目录，换新输出目录重试。不要交付 `staging`、中间 `basic.bin`、`starry.bin` 或 SDK 的 `app_pack.rbl`。
 3. **获得刷板授权后**先备份主控和 U2，按[烧录说明](../releases/flashing.md#星月夜-v5-public)核对所有占用区及下载区首扇区。Local 初装镜像用 BKFIL 写主控 0x000000，不二次加 CRC，不全片擦除。黑白首页进入「主题设置 → 更新主题」，手机连接仪表热点（密码 `12345678`），打开 http://192.168.10.1/ 并用本次六位 PIN 上传同组 Local OTA。全程保持供电。
 4. **实机验收**串口 115200，核对 `OTA_APPLY ok=1` 后自动重启，出现 `OTA_GUARD v5-R2`、`U2_ART rc=0`、`KF_NOR rc=0`、`ANIMATION_CHECK`、`TAP_CHECK mismatch=0` 和 `THEME_CHECK ok`，再检查五页导航、切回黑白及重启记忆。网页上传 100% 不代表写入成功。
 5. **重复上传**相同资源预期跳过 1828 个 U2 扇区。若出现 `op=unstable`，保留地址、次数和降频日志。等待明确成功或返回维护页后再处理。见[复读保护记录](../ota-u2-retry/README.md)。主题回退只能切回内置黑白，主程序损坏仍需串口恢复。

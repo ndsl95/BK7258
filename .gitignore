@@ -1,6 +1,7 @@
 /sdk/
 /tools/
 /firmware/
+/.bk7258-protocol-dir
 /docs/
 /bk_flash*.log
 /BK7258-SDK-调研对比.md

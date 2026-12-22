@@ -8,7 +8,7 @@ if(dashboard_pcb1_2)
 endif()
 
 if(dashboard_device_links)
-    list(APPEND srcs device_links/bms_ble.c device_links/ant_status.c device_links/fardriver.c)
+    list(APPEND srcs device_links/bms_ble.c)
     if(dashboard_pcb1_2)
         list(APPEND srcs device_links/binding_store.c)
     endif()

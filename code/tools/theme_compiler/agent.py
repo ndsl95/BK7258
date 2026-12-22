@@ -58,7 +58,7 @@ def init(folder, base, image):
 def firmware(project, base, out):
     env = dict(os.environ, BK7258_PROJECT_THEME=str(project.resolve()), BK7258_ROUND_ID=str(base),
                BK7258_PSRAM_MIB='16', BK7258_THEME='kaifeng_nor', BK7258_THEME_NATIVE='0',
-               BK7258_THEME_HTTP='0', BK7258_THEME_BENCH='0', BK7258_PROTOCOL_DIR='')
+               BK7258_THEME_HTTP='0', BK7258_THEME_BENCH='0')
     for var in ('BK7258_WHOLE_OTA','BK7258_SERIAL_BRIDGE','BK7258_U2_ART'):
         env.pop(var,None)
     for name,target in [('installer','bk7258_bms_nor_install'),('app','wb5e_lvgl_pcb1_2_bms_nor')]:
@@ -80,7 +80,7 @@ def main():
     new.add_argument('--base',type=int,choices=REFERENCES,default=32)
     new.add_argument('--image',type=Path)
     for action in ('preview','build'):
-        cmd = commands.add_parser(action,help='five-page preview' if action=='preview' else 'preview and build offline firmware')
+        cmd = commands.add_parser(action,help='five-page preview' if action=='preview' else 'preview and build local firmware')
         cmd.add_argument('folder',type=Path)
         cmd.add_argument('--output',type=Path)
     commands.choices['build'].add_argument('--legacy',action='store_true',help='old installer/app format without OTA')
