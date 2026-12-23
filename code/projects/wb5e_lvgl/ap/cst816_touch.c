@@ -9,6 +9,7 @@
 #include "display_pref.h"
 #ifdef DASHBOARD_PCB1_2
 #include "sc7a20.h"
+#include "veml7700.h"
 #ifdef DASHBOARD_DEVICE_LINKS
 #include "device_links/binding_store.h"
 #endif
@@ -302,6 +303,7 @@ static void touch_task(beken_thread_arg_t arg)
         display_pref_flush();
 #ifdef DASHBOARD_PCB1_2
         sc7a20_poll();
+        veml7700_poll();
 #ifdef DASHBOARD_DEVICE_LINKS
         binding_store_poll();
 #endif

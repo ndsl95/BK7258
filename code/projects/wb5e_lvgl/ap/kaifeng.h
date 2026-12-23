@@ -9,6 +9,7 @@ void star_direct(unsigned screen);
 void star_queue_touch(unsigned screen, int x, int y, bool hold);
 bool star_backlight(unsigned value);
 unsigned star_brightness(void);
+unsigned star_brightness_sensitivity(void);
 #endif
 #ifdef DASHBOARD_KAIFENG_NOR
 void kf_wait_splash_frame(void);

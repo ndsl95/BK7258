@@ -28,7 +28,7 @@ typedef struct {int dev_addr,mem_addr,mem_addr_size; uint8_t *data;int data_size
 static uint8_t bank[256];
 static int writes;
 static int access_slot(const i2c_mem_param_t *p,int write){
- assert(p->dev_addr==0x55 && p->mem_addr<=80 && p->mem_addr%16==0 && p->data_size==8);
+ assert(p->dev_addr==0x55 && p->mem_addr<=0xb0 && p->mem_addr%16==0 && p->data_size==8);
  if(write){writes++;memcpy(bank+p->mem_addr,p->data,8);}
  else memcpy(p->data,bank+p->mem_addr,8);
  return 0;
@@ -38,8 +38,9 @@ static int access_slot(const i2c_mem_param_t *p,int write){
 #include "display_pref.c"
 int main(void){
  memset(bank,255,sizeof bank);
- preference_t old_light=brightness,old_vent=vent,old_display=display;
- display_pref_load();assert(star_light()==85&&!display_soc()&&vent_speed()==75);
+ preference_t old_light=brightness,old_sens=sensitivity,old_vent=vent,old_display=display;
+ display_pref_load();assert(star_light()==STAR_LIGHT_AUTO&&!display_soc()&&vent_speed()==75);
+ assert(star_light_sensitivity()==STAR_LIGHT_SENS_DEFAULT);
  star_light_choose(8);star_light_choose(93);star_light_choose(105);
  display_pref_flush();assert(!writes);
  star_light_choose(10);display_choose(true);vent_choose(130);
@@ -53,6 +54,13 @@ int main(void){
  memcpy(bank+0x50,"USED",4);
  star_light_choose(90);display_pref_flush();
  assert(star_light_state()==PREF_RAM&&star_light()==90&&writes==4&&!memcmp(bank+0x50,"USED",4));
+ star_light_sensitivity_choose(STAR_LIGHT_SENS_MAX+1);display_pref_flush();assert(writes==4);
+ star_light_sensitivity_choose(0);display_pref_flush();
+ assert(star_light_sensitivity_state()==PREF_SAVED&&writes==5&&!memcmp(bank+0xa0,"SNS1",4));
+ star_light_sensitivity_choose(STAR_LIGHT_SENS_MAX);display_pref_flush();assert(writes==6);
+ sensitivity=old_sens;display_pref_load();assert(star_light_sensitivity()==STAR_LIGHT_SENS_MAX);
+ bank[0xb7]^=1;sensitivity=old_sens;display_pref_load();assert(star_light_sensitivity()==0);
+ assert(!memcmp(bank+0x50,"USED",4));
  puts("PASS U10 simulated reload, ranges, corruption recovery and foreign data protection");
 }
 ''')

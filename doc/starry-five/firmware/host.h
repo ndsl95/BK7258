@@ -1,9 +1,12 @@
 /* Uses production dispatch and rendering. Only peripherals are replaced. */
-static unsigned mock_light=85,current=1;
+static unsigned mock_light=85,mock_sensitivity=STAR_LIGHT_SENS_DEFAULT,current=1;
 unsigned star_light(void){return mock_light;}
 unsigned star_light_state(void){return PREF_DEFAULT;}
 void star_light_choose(unsigned v){mock_light=v;}
-bool star_backlight(unsigned v){return v>=10&&v<=100;}
+unsigned star_light_sensitivity(void){return mock_sensitivity;}
+unsigned star_light_sensitivity_state(void){return PREF_DEFAULT;}
+void star_light_sensitivity_choose(unsigned v){mock_sensitivity=v;}
+bool star_backlight(unsigned v){return v==STAR_LIGHT_AUTO||(v>=10&&v<=100);}
 static void input(int step,bool hold,int x,int y,bool moving){
  unsigned to=star_event(current,step,hold,x,y,moving);
  if(to){assert(to<=8&&page[to].root);current=to;star_enter(to);}
@@ -164,16 +167,16 @@ static int test_starry(void){
  wheel(1);capture(5);wheel(0);capture(50);wheel(-1);wheel(0);assert(sf.focus<0);wheel(1);assert(current==1);
  wheel(0);assert(current==6&&sf.focus==0);wheel(0);assert(sf.view==SF_DISPLAY);capture(51);
  wheel(0);capture(511);wheel(1);wheel(0);assert(display_soc());hold();
- wheel(-1);tap(173,110);tap(123,105);tap(148,144);assert(!display_soc());
+ wheel(-1);tap(173,110);tap(123,display_row(0));tap(148,144);assert(!display_soc());
  wheel(1);wheel(0);capture(512);wheel(1);assert(star_brightness()==90);hold();assert(star_brightness()==85);
- wheel(-1);tap(176,108);tap(159,166);tap(308,231);tap(140,300);assert(star_light()==90);
+ wheel(-1);tap(176,108);tap(159,display_row(1));tap(308,231);tap(140,300);assert(star_light()==90);
  wheel(1);wheel(0);assert(current==8);capture(513);
  wheel(1);assert(vent_draft==80);hold();assert(vent_speed()==75);
- wheel(0);wheel(0);wheel(-1);wheel(-1);wheel(0);assert(current==8);
+ wheel(0);wheel(0);tap(180,display_row(2));assert(current==8);
  tap(80,230);assert(vent_draft==30);tap(278,230);assert(vent_draft==140);
  tap(224,301);assert(vent_speed()==75&&current==6&&sf.focus==2);
  wheel(0);wheel(1);wheel(0);assert(vent_speed()==80&&current==6);vent_choose(75);
- wheel(1);wheel(0);wheel(1);wheel(0);assert(sf.view==SF_DEVICES);capture(52);
+ tap(180,display_row(DISPLAY_BACK));wheel(1);wheel(0);assert(sf.view==SF_DEVICES);capture(52);
  for(int fd=0;fd<2;fd++){
   if(fd)wheel(1);
   wheel(0);assert(current==3+fd);capture(521+fd);
@@ -225,9 +228,15 @@ static int test_starry(void){
  }
  wheel(0);wheel(0);wheel(1);wheel(0);assert(sf.view==SF_LIGHT);
  for(int i=0;i<22;i++)wheel(-1);
- assert(star_brightness()==10);tap(224,301);assert(star_brightness()==90);
+ assert(star_brightness()==STAR_LIGHT_AUTO);tap(224,301);assert(star_brightness()==90);
  wheel(0);for(int i=0;i<4;i++)wheel(1);
  assert(star_brightness()==100);star_queue_touch(current,133,301,true);assert(current==1&&star_brightness()==90);
+ wheel(0);wheel(0);tap(180,display_row(DISPLAY_SENS));assert(sf.view==SF_SENSITIVITY);
+ wheel(1);assert(star_brightness_sensitivity()==3&&star_light_sensitivity()==2&&star_brightness()==90);
+ tap(224,302);assert(sf.view==SF_DISPLAY&&sf.focus==DISPLAY_SENS&&star_light_sensitivity()==2);
+ wheel(0);tap(278,207);assert(star_brightness_sensitivity()==STAR_LIGHT_SENS_MAX);
+ wheel(0);assert(sf.view==SF_DISPLAY&&star_light_sensitivity()==STAR_LIGHT_SENS_MAX);
+ wheel(0);wheel(-1);hold();assert(star_brightness_sensitivity()==STAR_LIGHT_SENS_MAX);
  puts("PASS five-page wheel, touch, hold, links, preferences, IMU, missing data and fault states");
  return 0;
 }

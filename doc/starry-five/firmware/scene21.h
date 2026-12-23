@@ -70,14 +70,23 @@ static int export_scene21(void){
  }
  fclose(film);
  wheel(0);wheel(0);assert(sf.view==SF_DISPLAY);
- wheel(-1);wheel(-1);assert(sf.focus==4&&animation_rate()==2);
- wheel(0);assert(animation_rate()==3);
+ tap(120,display_row(SF_RATE_ROW));assert(sf.view==SF_RATE&&sf.rate==2&&animation_rate()==2);
+ wheel(1);assert(sf.rate==3&&animation_rate()==2);
+ FILE *rate=preview_file("animation-speed.raw");
+ assert(fwrite(page[6].buf,1,sizeof parked,rate)==sizeof parked);
+ fclose(rate);
+ tap(224,302);assert(sf.view==SF_DISPLAY&&sf.focus==SF_RATE_ROW&&animation_rate()==2);
+ wheel(0);wheel(1);wheel(0);assert(sf.view==SF_DISPLAY&&animation_rate()==3);
  FILE *settings=preview_file("settings.raw");
  assert(fwrite(page[6].buf,1,sizeof parked,settings)==sizeof parked);
  fclose(settings);
- wheel(0);assert(animation_rate()==4);
- tap(250,display_row(4));assert(animation_rate()==2);
- tap(180,display_row(4)+30);assert(animation_rate()==2&&sf.focus==4);
+ wheel(0);tap(250,146);assert(sf.view==SF_RATE&&sf.rate==4&&animation_rate()==3);
+ tap(136,302);assert(sf.view==SF_DISPLAY&&animation_rate()==4);
+ wheel(0);tap(110,146);wheel(0);assert(sf.view==SF_DISPLAY&&animation_rate()==2);
+ assert(display_row(SF_RATE_ROW)-display_row(3)==display_row(DISPLAY_SENS)-display_row(SF_RATE_ROW));
+ tap(120,display_row(DISPLAY_SENS));assert(sf.view==SF_SENSITIVITY);
+ tap(224,302);assert(sf.view==SF_DISPLAY&&sf.focus==DISPLAY_SENS);
+ wheel(-1);assert(sf.focus==SF_RATE_ROW);
  wheel(-1);assert(sf.focus==3);
  wheel(0);assert(!sky_enabled());wheel(0);assert(sky_enabled());
  free(sky);free(planes);free(clip_data);

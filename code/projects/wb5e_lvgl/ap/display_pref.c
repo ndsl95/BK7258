@@ -12,6 +12,7 @@
 typedef struct {
     const char *magic;
     uint8_t first, minimum, maximum, step;
+    bool allow_zero;
     int active;
     uint8_t sequence, persisted;
     uint32_t selection, completed; /* low byte = value, upper bytes = revision */
@@ -34,13 +35,20 @@ static preference_t sky={.magic="SKY1",.first=6,.maximum=1,.step=1,.active=-1,.s
 /* U10 bank 0x55, offsets 0x40 / 0x50. Never overwrite a foreign record. */
 static preference_t brightness = {
     .magic="SBL1", .first=4, .minimum=STAR_LIGHT_MIN, .maximum=STAR_LIGHT_MAX,
-    .step=STAR_LIGHT_STEP, .active=-1, .selection=STAR_LIGHT_DEFAULT, .completed=STAR_LIGHT_DEFAULT
+    .step=STAR_LIGHT_STEP, .allow_zero=true, .active=-1,
+    .selection=STAR_LIGHT_AUTO, .completed=STAR_LIGHT_AUTO
+};
+/* Independent U10 bank 0x55 offsets 0xa0 / 0xb0. */
+static preference_t sensitivity = {
+    .magic="SNS1", .first=10, .maximum=STAR_LIGHT_SENS_MAX, .step=1, .active=-1,
+    .selection=STAR_LIGHT_SENS_DEFAULT, .completed=STAR_LIGHT_SENS_DEFAULT
 };
 #endif
 
 static bool allowed(const preference_t *p, unsigned value)
 {
-    return value >= p->minimum && value <= p->maximum && (value-p->minimum)%p->step == 0;
+    return (p->allow_zero && value == 0) ||
+           (value >= p->minimum && value <= p->maximum && (value-p->minimum)%p->step == 0);
 }
 static unsigned state(const preference_t *p)
 {
@@ -66,6 +74,9 @@ unsigned sky_save_state(void){return state(&sky);}
 unsigned star_light(void) { return __atomic_load_n(&brightness.selection,__ATOMIC_ACQUIRE) & 255; }
 void star_light_choose(unsigned value) { choose(&brightness,value); }
 unsigned star_light_state(void) { return state(&brightness); }
+unsigned star_light_sensitivity(void) { return __atomic_load_n(&sensitivity.selection, __ATOMIC_ACQUIRE) & 255; }
+void star_light_sensitivity_choose(unsigned value) { choose(&sensitivity,value); }
+unsigned star_light_sensitivity_state(void) { return state(&sensitivity); }
 #endif
 bool display_soc(void) { return __atomic_load_n(&display.selection, __ATOMIC_ACQUIRE) & 1; }
 unsigned display_save_state(void) { return state(&display); }
@@ -143,7 +154,8 @@ void display_pref_load(void)
 #ifdef DASHBOARD_PCB1_2
     load_pref(&display,0);
 #ifdef DASHBOARD_STARRY_FIVE
-    load_pref(&brightness,STAR_LIGHT_DEFAULT);
+    load_pref(&brightness,STAR_LIGHT_AUTO);
+    load_pref(&sensitivity,STAR_LIGHT_SENS_DEFAULT);
 #ifdef DASHBOARD_DUAL_PLAYER
     load_pref(&sky,1);
     load_pref(&rate,2);
@@ -175,6 +187,7 @@ void display_pref_flush(void)
     flush_pref(&display,"PREF_SAVE soc");
 #ifdef DASHBOARD_STARRY_FIVE
     flush_pref(&brightness,"PREF_SAVE brightness");
+    flush_pref(&sensitivity,"PREF_SAVE light_sensitivity");
 #ifdef DASHBOARD_DUAL_PLAYER
     flush_pref(&sky,"PREF_SAVE sky");
     flush_pref(&rate,"PREF_SAVE animation_half_steps");

@@ -14,10 +14,12 @@
 #include "lvgl.h"
 #include "lv_vendor.h"
 #include "dashboard_speed.h"
+#include "display_pref.h"
 #include "cst816_touch.h"
 #ifdef DASHBOARD_PCB1_2
 #include "dashboard_slide_cache.h"
 #include "sc7a20.h"
+#include "veml7700.h"
 #if defined(DASHBOARD_KAIFENG)
 #define DASHBOARD_ART
 #include "kaifeng.h"
@@ -86,13 +88,32 @@ static uint32_t display_frames_sent(void)
 
 #ifdef DASHBOARD_STARRY_FIVE
 #include <driver/pwm.h>
+
+enum { BACKLIGHT_FADE_MS = 240, BACKLIGHT_STEP_MS = 12, BACKLIGHT_REFRESH_MS = 150 };
+static unsigned backlight_applied, backlight_target, backlight_from;
+static uint32_t backlight_since;
+
+static unsigned ambient_brightness(uint16_t raw, unsigned sensitivity)
+{
+    static const unsigned scale[] = {50, 75, 100, 150, 200};
+    _Static_assert(sizeof(scale) / sizeof(scale[0]) == STAR_LIGHT_SENS_MAX + 1,
+                   "auto brightness sensitivity levels");
+    uint32_t count = ((uint32_t)raw * scale[sensitivity] + 50u) / 100u;
+    static const struct { uint16_t count; uint8_t percent; } curve[] = {
+        {0, 15}, {40, 25}, {200, 40}, {800, 60}, {3000, 85}, {12000, 100},
+    };
+    for (unsigned i = 1; i < sizeof(curve) / sizeof(curve[0]); ++i) {
+        if (count > curve[i].count) continue;
+        unsigned span = curve[i].count - curve[i - 1].count;
+        unsigned delta = curve[i].percent - curve[i - 1].percent;
+        return curve[i - 1].percent + ((count - curve[i - 1].count) * delta + span / 2) / span;
+    }
+    return STAR_LIGHT_MAX;
+}
 /* PCB1_2 P24 = PWM4, active low. 26 MHz / 13000 = 2 kHz. */
-bool star_backlight(unsigned value)
+static bool apply_backlight(unsigned value)
 {
     static bool started;
-    static unsigned applied;
-    if (value == applied && started) return true;
-    if (value < 10 || value > 100) return false;
     const unsigned duty = (100-value)*130;
     if (!started) {
         pwm_init_config_t init = {.period_cycle=13000,.duty_cycle=duty};
@@ -103,16 +124,67 @@ bool star_backlight(unsigned value)
         pwm_period_duty_config_t cfg = {.period_cycle=13000,.duty_cycle=duty};
         if (bk_pwm_set_period_duty(4,&cfg)!=BK_OK) goto fail;
     }
-    applied=value;
+    __atomic_store_n(&backlight_applied, value, __ATOMIC_RELAXED);
     return true;
 fail:
     LOGE("STAR_PWM_FAILED P24 value=%u\r\n",value);
     if (started) bk_pwm_stop(4);
     started=false;
+    __atomic_store_n(&backlight_applied, 0, __ATOMIC_RELAXED);
     gpio_dev_unmap(LCD_BL_PIN);
     bk_gpio_enable_output(LCD_BL_PIN);
     bk_gpio_set_output_low(LCD_BL_PIN);
     return false;
+}
+
+bool star_backlight(unsigned value)
+{
+    unsigned applied = __atomic_load_n(&backlight_applied, __ATOMIC_RELAXED);
+    unsigned target = __atomic_load_n(&backlight_target, __ATOMIC_RELAXED);
+    if (value == STAR_LIGHT_AUTO) {
+        veml7700_sample_t light;
+        value = STAR_LIGHT_DEFAULT;
+        if (veml7700_latest(&light)) {
+            value = ambient_brightness(light.filtered, star_brightness_sensitivity());
+            if (applied && value + 2 >= target && target + 2 >= value) return true;
+        }
+    }
+    if (value < STAR_LIGHT_MIN || value > STAR_LIGHT_MAX) return false;
+    if (!applied && !apply_backlight(value)) return false;
+    if (!applied || value != target) {
+        /* Retarget from the level on the pin when an edit interrupts a fade. */
+        backlight_from = applied ? applied : value;
+        backlight_since = rtos_get_time();
+        __atomic_store_n(&backlight_target, value, __ATOMIC_RELAXED);
+    }
+    return true;
+}
+
+static void update_backlight(uint32_t now)
+{
+    static uint32_t stepped_at, refreshed_at;
+    static unsigned requested = STAR_LIGHT_MAX + 1, last_sensitivity;
+    unsigned applied = __atomic_load_n(&backlight_applied, __ATOMIC_RELAXED);
+    unsigned target = __atomic_load_n(&backlight_target, __ATOMIC_RELAXED);
+    if (applied && applied != target && now - stepped_at >= BACKLIGHT_STEP_MS) {
+        stepped_at = now;
+        uint32_t elapsed = now - backlight_since;
+        unsigned value = target;
+        if (elapsed < BACKLIGHT_FADE_MS) {
+            int delta = (int)target - (int)backlight_from;
+            value = (int)backlight_from + delta * (int)elapsed / BACKLIGHT_FADE_MS;
+        }
+        if (value != applied) apply_backlight(value);
+    }
+
+    unsigned setting = star_brightness();
+    unsigned sensitivity = star_brightness_sensitivity();
+    if (setting != requested || sensitivity != last_sensitivity || now - refreshed_at >= BACKLIGHT_REFRESH_MS) {
+        requested = setting;
+        last_sensitivity = sensitivity;
+        refreshed_at = now;
+        star_backlight(setting);
+    }
 }
 #endif
 
@@ -129,7 +201,6 @@ static void lcd_backlight_on(void)
 #include "dashboard_model.h"
 #include "bms_page.h"
 #include "bms_bluetooth_page.h"
-#include "display_pref.h"
 
 enum {
     DASH_HOME = 1,
@@ -596,6 +667,10 @@ static void dashboard_present(lv_timer_t *timer)
     {
         present_page_request();
     }
+#ifdef DASHBOARD_STARRY_FIVE
+    /* The first-frame GPIO handoff must finish before PWM owns P24. */
+    if (backlight_enabled) update_backlight(rtos_get_time());
+#endif
     /* Only the slide itself is rendered here. BLE keeps running and
        its mailbox retains the latest snapshot until the slide ends. */
     if (dashboard_sliding_to) return;
@@ -668,9 +743,6 @@ static void dashboard_present(lv_timer_t *timer)
     if (now - utility_at >= 150) {
         utility_at = now;
         dashboard_utility_update(&motor, &battery);
-#ifdef DASHBOARD_STARRY_FIVE
-        star_backlight(star_brightness());
-#endif
 #if defined(DASHBOARD_ART) && !defined(DASHBOARD_KAIFENG)
         if (active_dashboard_page() == DASH_IMU)
             fc_imu_update(motor_bound && (!motor.motion_valid || motor.rpm != 0), false);
@@ -936,6 +1008,22 @@ static void imu_status_cmd(char *out, int out_len, int argc, char **argv)
          (unsigned)(rtos_get_time() - s.timestamp_ms));
 }
 
+static void ambient_status_cmd(char *out, int out_len, int argc, char **argv)
+{
+    veml7700_sample_t light;
+    bool fresh = veml7700_latest(&light);
+    LOGI("ALS fresh=%u raw=%u filtered=%u samples=%u errors=%u age_ms=%u\r\n",
+         (unsigned)fresh, (unsigned)light.raw, (unsigned)light.filtered,
+         (unsigned)light.samples, (unsigned)light.errors,
+         light.samples ? (unsigned)(rtos_get_time() - light.timestamp_ms) : 0u);
+#ifdef DASHBOARD_STARRY_FIVE
+    LOGI("BACKLIGHT setting=%u applied=%u gpio_alt=%u target=%u sensitivity=%u\r\n", star_light(),
+         __atomic_load_n(&backlight_applied, __ATOMIC_RELAXED),
+         (bk_gpio_get_value(LCD_BL_PIN) >> 6) & 1u,
+         __atomic_load_n(&backlight_target, __ATOMIC_RELAXED), star_light_sensitivity() + 1);
+#endif
+}
+
 /* Exercise the same queue and focus handling as the physical encoder.
  * dash_swipe intentionally bypasses widget focus. */
 static void dashboard_wheel_cmd(char *out, int out_len, int argc, char **argv)
@@ -975,6 +1063,7 @@ static const struct cli_command qspi_probe_commands[] = {
 #ifdef DASHBOARD_PCB1_2
     {"dash_wheel", "dash_wheel prev|next|press|hold", dashboard_wheel_cmd},
     {"imu_status", "imu_status", imu_status_cmd},
+    {"ambient_status", "ambient_status", ambient_status_cmd},
 #endif
     {"fd_scan", "fd_scan", fd_scan_cmd},
     {"ant_scan", "ant_scan", ant_scan_cmd},

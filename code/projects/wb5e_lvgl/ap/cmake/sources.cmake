@@ -4,7 +4,7 @@ if(starry_u2_art)
     list(APPEND srcs u2_puff.c)
 endif()
 if(dashboard_pcb1_2)
-    list(APPEND srcs wheel_test.c dashboard_slide_cache.c sc7a20.c)
+    list(APPEND srcs wheel_test.c dashboard_slide_cache.c sc7a20.c veml7700.c)
 endif()
 
 if(dashboard_device_links)

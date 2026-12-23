@@ -38,7 +38,7 @@ static const char *native_name(void){
 #endif
 const char *star_theme_name(void){return SF_NAME;}
 enum { SF_HOME=1,SF_CELLS,SF_BMS,SF_FD,SF_STATUS,SF_MENU,SF_IMU,SF_EFFECT };
-enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT
+enum sf_view { SF_ROOT,SF_DISPLAY,SF_DEVICES,SF_SYSTEM,SF_READING,SF_LIGHT,SF_SENSITIVITY,SF_RATE
 #ifdef WHOLE_OTA
  ,SF_THEME,SF_SELECT,SF_CONFIRM
 #endif
@@ -53,65 +53,71 @@ enum { ROOT_BACK=3 };
 static int root_y(int i){return i==3?299:109+65*i;}
 #endif
 static const unsigned sf_order[]={SF_HOME,SF_CELLS,SF_STATUS,SF_IMU,SF_MENU};
-static const char *const sf_names[]={"设置菜单","显示设置","设备管理","系统信息","首页读数","屏幕亮度"
+static const char *const sf_names[]={"设置菜单","显示设置","设备管理","系统信息","首页读数","屏幕亮度","自动亮度","动画速度"
 #ifdef WHOLE_OTA
  ,"主题设置","选择主题","更新主题"
 #endif
 };
+static const char *const sf_sensitivity_names[]={"最低","低","默认","高","最高"};
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+enum { SF_RATE_FIRST=2, SF_RATE_LAST=4, SF_RATE_ROW=4 };
+static const char *const sf_rate_names[]={"1X","1.5X","2X"};
+#endif
 static struct {
  enum sf_view view;
- int focus,brightness,cal_choice;
+ int focus,brightness,sensitivity,cal_choice;
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+ int rate;
+#endif
  bool fault,cal,cal_wait,pwm_error;
  unsigned origin;
 } sf={.focus=-1,.origin=SF_HOME};
 static const pixel sf_lilac=RGB(0xc1bcff);
 static int sf_limit(int v,int a,int b){return v<a?a:v>b?b:v;}
 unsigned star_brightness(void){return sf.view==SF_LIGHT?sf.brightness:star_light();}
+unsigned star_brightness_sensitivity(void){return sf.view==SF_SENSITIVITY?sf.sensitivity:star_light_sensitivity();}
 static void star_pref_update(void){
- static unsigned last;
+ static unsigned last,last_sensitivity;
  unsigned v=star_light_state() | (vent_save_state()<<3) | (star_light()<<6) | (vent_speed()<<14);
+ unsigned sensitivity=star_light_sensitivity_state() | (star_light_sensitivity()<<3);
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
  v|=(sky_save_state()<<23)|(animation_rate_state()<<26)|(animation_rate()<<28);
 #endif
- if(last!=v){last=v;pref_dirty=true;}
+ if(last!=v||last_sensitivity!=sensitivity){last=v;last_sensitivity=sensitivity;pref_dirty=true;}
 }
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
 #ifdef DASHBOARD_THEME_HTTP
 extern void theme_wifi_request(void);
 #ifdef DASHBOARD_NATIVE
-#define DISPLAY_BACK (native_id==1?6:native_id?4:3)
+#define DISPLAY_SENS (native_id==1?6:native_id?4:3)
 #else
-enum { DISPLAY_BACK=6 };
+enum { DISPLAY_SENS=6 };
 #endif
 #else
 #ifdef WHOLE_OTA
-#define DISPLAY_BACK (BASIC_ACTIVE?2:5)
+#define DISPLAY_SENS (BASIC_ACTIVE?2:5)
 #else
-enum { DISPLAY_BACK=5 };
+enum { DISPLAY_SENS=5 };
 #endif
 #endif
+#else
+#ifdef WHOLE_OTA
+#define DISPLAY_SENS (BASIC_ACTIVE?2:3)
+#else
+enum { DISPLAY_SENS=3 };
+#endif
+#endif
+#define DISPLAY_BACK (DISPLAY_SENS+1)
 static int display_row(int i){
-#ifdef DASHBOARD_THEME_HTTP
- if(DISPLAY_BACK<5)return 93+i*(200/DISPLAY_BACK);
- return i<5?85+i*32:i==5?273:306;
-#else
-#ifdef WHOLE_OTA
- if(BASIC_ACTIVE)return i==2?280:144+i*66;
-#endif
- return i<5?87+i*36:301;
-#endif
+ return DISPLAY_BACK>=5?84+216*i/DISPLAY_BACK:105+184*i/DISPLAY_BACK;
 }
-#else
-#ifdef WHOLE_OTA
-#define DISPLAY_BACK (BASIC_ACTIVE?2:3)
-#else
-enum { DISPLAY_BACK=3 };
-#endif
-static int display_row(int i){return i==3?288:107+i*59;}
-#endif
 static void sf_view_set(enum sf_view view,int index){
  sf.view=view;sf.focus=index;
  if(view==SF_LIGHT){sf.brightness=star_light();sf.pwm_error=false;}
+ if(view==SF_SENSITIVITY)sf.sensitivity=star_light_sensitivity();
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+ if(view==SF_RATE)sf.rate=animation_rate();
+#endif
 }
 static void sf_point(int x,int y,pixel col){
 #if ROUND_THEME_ID==32 || defined(DASHBOARD_NATIVE)
@@ -169,8 +175,20 @@ static void sf_icon(int i,int x,int y,pixel color){
   disc(x,y,13,INK);disc(x,y,11,color);disc(x,y,9,INK);light(x,y,16,"i");
  }
 }
+static int sf_editor_slots(bool effect){
+ return effect?(VENT_MAX-VENT_MIN)/VENT_STEP:1+(STAR_LIGHT_MAX-STAR_LIGHT_MIN)/STAR_LIGHT_STEP;
+}
+static int sf_editor_index(bool effect,int value){
+ if(effect)return (value-VENT_MIN)/VENT_STEP;
+ return value==STAR_LIGHT_AUTO?0:1+(value-STAR_LIGHT_MIN)/STAR_LIGHT_STEP;
+}
+static int sf_editor_value(bool effect,int index){
+ if(effect)return VENT_MIN+index*VENT_STEP;
+ return index==0?STAR_LIGHT_AUTO:STAR_LIGHT_MIN+(index-1)*STAR_LIGHT_STEP;
+}
 static void sf_value_editor(bool effect){
- int v=effect?vent_draft:sf.brightness,lo=effect?VENT_MIN:STAR_LIGHT_MIN,hi=effect?VENT_MAX:STAR_LIGHT_MAX;
+ int v=effect?vent_draft:sf.brightness,slots=sf_editor_slots(effect),index=sf_editor_index(effect,v);
+ bool automatic=!effect&&v==STAR_LIGHT_AUTO;
 #ifdef DASHBOARD_NATIVE
  if(effect&&ROUND_ACTIVE_ID==32)river_leaf(284,176,.6f,-.28f,JADE);
  if(effect&&ROUND_ACTIVE_ID==40)glow(270,169,9+v/8,RGB(0xff7012),25);
@@ -182,20 +200,44 @@ static void sf_value_editor(bool effect){
 #else
  if(effect)glow(270,169,9+v/8,RGB(0xff7012),25);
 #endif
- number(180,127,v,v>=100?50:65,76);light(180,181,21,effect?"km/h":"%");
- for(int t=lo;t<=hi;t+=5){
-  int x=82+196*(t-lo)/(hi-lo),h=(t-lo)%10?4:8;
-  rect(x-1,229-h,3,2*h+1,INK);rect(x,230-h,1,2*h-1,t<=v?GOLD:WHITE);
+ if(automatic)light(180,145,34,"自动");
+ else{number(180,127,v,v>=100?50:65,76);light(180,181,21,effect?"km/h":"%");}
+ for(int t=0;t<=slots;t++){
+  int x=82+196*t/slots,h=t%2?4:8;
+  rect(x-1,229-h,3,2*h+1,INK);rect(x,230-h,1,2*h-1,t<=index?GOLD:WHITE);
  }
- sf_point(82+196*(v-lo)/(hi-lo),229,GOLD);
+ sf_point(82+196*index/slots,229,GOLD);
  light(51,228,30,"-");light(309,228,30,"+");
- light(82,253,14,effect?"30":"10");light(278,253,14,effect?"140":"100");
- gold(180,262,16,!effect&&sf.pwm_error?"调节失败":effect?"每格 5 km/h":"每格 5 %");
+ light(82,253,14,effect?"30":"自动");light(278,253,14,effect?"140":"100");
+ if(!effect&&sf.pwm_error)gold(180,262,16,"调节失败");
+ else if(!automatic)gold(180,262,16,effect?"每格 5 km/h":"每格 5 %");
  text(136,302,18,MINT,INK,"保存");light(224,302,18,"取消");
 }
 static const char *sf_save(unsigned state){
  return state==PREF_RAM?"仅本次有效":state==PREF_PENDING?"保存中":NULL;
 }
+static void sf_sensitivity_editor(void){
+ light(180,143,30,sf_sensitivity_names[sf.sensitivity]);
+ for(int i=0;i<=STAR_LIGHT_SENS_MAX;i++){
+  int x=82+196*i/STAR_LIGHT_SENS_MAX;
+  if(i==sf.sensitivity)sf_point(x,207,GOLD);
+  else disc(x,207,3,WHITE);
+ }
+ light(51,207,30,"-");light(309,207,30,"+");
+ light(82,236,14,"最低");light(278,236,14,"最高");
+ gold(180,263,16,"仅自动有效");
+ text(136,302,18,MINT,INK,"保存");light(224,302,18,"取消");
+}
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+static void sf_rate_editor(void){
+ for(int rate=SF_RATE_FIRST;rate<=SF_RATE_LAST;rate++){
+  int i=rate-SF_RATE_FIRST;
+  sf_item(110+70*i,146,sf_rate_names[i],rate==sf.rate);
+ }
+ gold(180,227,16,"动画越快，背景流畅度越低");
+ text(136,302,18,MINT,INK,"保存");light(224,302,18,"取消");
+}
+#endif
 // Compact rows leave no vertical room for a second line of save status.
 static void display_value(int y,const char *value,unsigned state){
  const char *note=sf_save(state);
@@ -253,6 +295,10 @@ static void sf_settings(void){
  bool third=sf.view>=SF_READING;
  sf_heading(sf_names[sf.view],third?"显示设置":"设置菜单",third?sf_lilac:MINT);
  if(sf.view==SF_LIGHT){sf_value_editor(false);return;}
+ if(sf.view==SF_SENSITIVITY){sf_sensitivity_editor();return;}
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+ if(sf.view==SF_RATE){sf_rate_editor();return;}
+#endif
  if(sf.view==SF_SYSTEM){
   gold(180,98,24,SF_NAME);
   const char *keys[]={"主控","屏幕","姿态传感器","主题存储"};
@@ -274,7 +320,11 @@ static void sf_settings(void){
    if(f==i)sf_point(60,y,GOLD);
    sf_item(120,y,keys[i],f==i);
    if(!i)strcpy(b,display_soc()?"剩余电量":"电池电压");
-   else if(i==1)snprintf(b,sizeof b,"%u %%",star_light());
+   else if(i==1){
+    unsigned value=star_light();
+    if(value==STAR_LIGHT_AUTO)strcpy(b,"自动");
+    else snprintf(b,sizeof b,"%u %%",value);
+   }
    else snprintf(b,sizeof b,"%u km/h",vent_speed());
    display_value(y,b,save[i]);
   }
@@ -289,17 +339,19 @@ static void sf_settings(void){
   if(f==3)sf_point(60,y,GOLD);
   sf_item(120,y,"天空笔触",f==3);
   display_value(y,sky_enabled()?"开启":"关闭",sky_save_state());
-  y=display_row(4);
-  if(f==4)sf_point(60,y,GOLD);
-  sf_item(120,y,"动画速度",f==4);
-  unsigned rate=animation_rate();
-  display_value(y,rate==4?"2X":rate==3?"1.5X":"1X",animation_rate_state());
-  gold(180,y+30,14,"动画越快，背景流畅度越低");
+  y=display_row(SF_RATE_ROW);
+  if(f==SF_RATE_ROW)sf_point(60,y,GOLD);
+  sf_item(120,y,sf_names[SF_RATE],f==SF_RATE_ROW);
+  display_value(y,sf_rate_names[animation_rate()-SF_RATE_FIRST],animation_rate_state());
   }
 #endif
 #ifdef DASHBOARD_THEME_HTTP
-  sf_item(180,display_row(DISPLAY_BACK-1),"WiFi",f==DISPLAY_BACK-1);
+  sf_item(180,display_row(DISPLAY_SENS-1),"WiFi",f==DISPLAY_SENS-1);
 #endif
+  int y=display_row(DISPLAY_SENS);
+  if(f==DISPLAY_SENS)sf_point(60,y,GOLD);
+  sf_item(120,y,sf_names[SF_SENSITIVITY],f==DISPLAY_SENS);
+  display_value(y,sf_sensitivity_names[star_light_sensitivity()],star_light_sensitivity_state());
   sf_item(180,display_row(DISPLAY_BACK),"返回",f==DISPLAY_BACK);return;
  }
  bool reading=sf.view==SF_READING;
@@ -499,21 +551,20 @@ static bool sf_near(int x,int y,int cx,int cy,int w,int h){
 }
 static unsigned sf_edit_input(bool fx,int step,int x,int y){
  int *draft=fx?&vent_draft:&sf.brightness;
- int lo=fx?VENT_MIN:STAR_LIGHT_MIN,hi=fx?VENT_MAX:STAR_LIGHT_MAX;
+ int slots=sf_editor_slots(fx);
  bool cancel=false;
  if(x>=0){
   if(abs(y-229)<=24){
    if(x<79||x>281)step=x<79?-1:1;
    else{
-    int slots=(hi-lo)/5;
-    *draft=lo+5*sf_limit(((x-82)*slots+98)/196,0,slots);
+    *draft=sf_editor_value(fx,sf_limit(((x-82)*slots+98)/196,0,slots));
     return fx?SF_EFFECT:SF_MENU;
    }
   }else if(abs(y-302)<=22&&x>=92&&x<=269)cancel=x>=180;
   else return 0;
  }
  if(step){
-  *draft=sf_limit(*draft+step*5,lo,hi);
+  *draft=sf_editor_value(fx,sf_limit(sf_editor_index(fx,*draft)+step,0,slots));
   return fx?SF_EFFECT:SF_MENU;
  }
  if(!cancel){
@@ -524,10 +575,50 @@ static unsigned sf_edit_input(bool fx,int step,int x,int y){
  vent_draft=-1;sf_view_set(SF_DISPLAY,fx?2:1);
  return SF_MENU;
 }
+static unsigned sf_sensitivity_input(int step,int x,int y){
+ if(x>=0&&abs(y-207)<=24){
+  if(x<79||x>281)step=x<79?-1:1;
+  else{
+   sf.sensitivity=sf_limit(((x-82)*STAR_LIGHT_SENS_MAX+98)/196,0,STAR_LIGHT_SENS_MAX);
+   return SF_MENU;
+  }
+ }
+ if(step){
+  sf.sensitivity=sf_limit(sf.sensitivity+step,0,STAR_LIGHT_SENS_MAX);
+  return SF_MENU;
+ }
+ if(x>=0&&(abs(y-302)>22||x<92||x>269))return 0;
+ if(x<180)star_light_sensitivity_choose(sf.sensitivity);
+ sf_view_set(SF_DISPLAY,DISPLAY_SENS);
+ return SF_MENU;
+}
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+static unsigned sf_rate_input(int step,int x,int y){
+ if(step){
+  sf.rate=sf_limit(sf.rate+step,SF_RATE_FIRST,SF_RATE_LAST);
+  return SF_MENU;
+ }
+ if(x>=75&&x<285&&abs(y-146)<=24){
+  sf.rate=SF_RATE_FIRST+(x-75)/70;
+  return SF_MENU;
+ }
+ if(x>=0&&(abs(y-302)>22||x<92||x>269))return 0;
+ if(x<180&&sf.rate!=(int)animation_rate()){
+  animation_rate_choose(sf.rate);
+  dirty=true;
+ }
+ sf_view_set(SF_DISPLAY,SF_RATE_ROW);
+ return SF_MENU;
+}
+#endif
 static unsigned sf_menu_input(int step,int x,int y,bool moving){
  (void)moving;
  const enum sf_view v=sf.view;
  if(v==SF_LIGHT)return sf_edit_input(false,step,x,y);
+ if(v==SF_SENSITIVITY)return sf_sensitivity_input(step,x,y);
+#if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
+ if(v==SF_RATE)return sf_rate_input(step,x,y);
+#endif
  if(v==SF_SYSTEM){if(step)return 0;sf_view_set(SF_ROOT,2);return SF_MENU;}
 #ifdef WHOLE_OTA
  if(v==SF_CONFIRM){
@@ -554,7 +645,8 @@ static unsigned sf_menu_input(int step,int x,int y,bool moving){
   int choice=-1;
   for(int i=0;i<count;i++){
    int cy=v==SF_ROOT?root_y(i):v==SF_DISPLAY?display_row(i):i==2?280:144+66*i;
-   if(sf_near(x,y,180,cy,145,v==SF_DISPLAY&&count>=6?15:23))choice=i;
+   int height=v==SF_DISPLAY?(count>=6?15:21):23;
+   if(sf_near(x,y,180,cy,145,height))choice=i;
   }
   if(choice<0)return 0;
   if(v==SF_ROOT&&sf.focus<0&&choice==ROOT_BACK){sf.focus=0;return SF_MENU;}
@@ -583,18 +675,16 @@ static unsigned sf_menu_input(int step,int x,int y,bool moving){
   if(!f)sf_view_set(SF_READING,display_soc());
   if(f==1)sf_view_set(SF_LIGHT,0);
 #ifdef DASHBOARD_THEME_HTTP
-  if(f==DISPLAY_BACK-1){theme_wifi_request();return SF_MENU;}
+  if(f==DISPLAY_SENS-1){theme_wifi_request();return SF_MENU;}
 #endif
-  if(f==2&&DISPLAY_BACK>2){vent_draft=vent_speed();return SF_EFFECT;}
+  if(f==2&&DISPLAY_SENS>2){vent_draft=vent_speed();return SF_EFFECT;}
 #if defined(DASHBOARD_DUAL_PLAYER) || defined(SF_SCENE_PREVIEW)
-  if(DISPLAY_BACK>=5){
+  if(DISPLAY_SENS>=5){
    if(f==3){sky_choose(!sky_enabled());dirty=true;}
-   if(f==4){
-    unsigned rate=animation_rate();
-    animation_rate_choose(rate==4?2:rate+1);dirty=true;
-   }
+   if(f==SF_RATE_ROW)sf_view_set(SF_RATE,0);
   }
 #endif
+  if(f==DISPLAY_SENS)sf_view_set(SF_SENSITIVITY,0);
   if(f==DISPLAY_BACK)sf_view_set(SF_ROOT,0);
  }else if(v==SF_READING){
   if(f<2){display_choose(f==1);dirty=true;}
