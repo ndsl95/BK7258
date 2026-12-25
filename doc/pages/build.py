@@ -377,7 +377,7 @@ def write_subpage(t: dict, prev_t: dict, next_t: dict, hero_img: str, extra_asse
 def build_index(themes: list[dict]) -> None:
     counts = {k: sum(1 for t in themes if t["cat"] == k) for k in CAT_LABELS}
     cards_json = json.dumps([
-        [t["id"], t["num"], t["name"], t["pages"], t["cat"]]
+        [t["id"], t["num"], t["name"], t["pages"], t["cat"], t["thumb"]]
         for t in themes
     ], ensure_ascii=False)
 
@@ -431,6 +431,7 @@ def build_index(themes: list[dict]) -> None:
         <a href="#perf">性能调优</a>
         <a href="#skills">Skill 心得</a>
         <a href="#themes">108 套主题图鉴</a>
+        <a href="#videos">视频与 3D</a>
         <a href="https://github.com/ndsl95/BK7258/actions">Actions CI</a>
       </nav>
     </header>
@@ -544,7 +545,7 @@ def build_index(themes: list[dict]) -> None:
 
     <section id="themes">
       <h2>全部 108 套主题图鉴</h2>
-      <p class="sec-desc">点击任意主题卡片进入该主题的<strong>独立详情子页面</strong>（#001/#032/#040 含动态预览与全部子页；#043～#108 含全部 <strong>9 个独立切片页</strong>）。</p>
+      <p class="sec-desc">全部缩略图均展示带<strong>车速数字、刻度与专属指针</strong>的完整主仪表画面；点击卡片进入独立详情页。</p>
       <div class="filter-bar">
         <button class="filter-btn active" data-cat="all">全部 (108)</button>
         <button class="filter-btn" data-cat="five">五页主推 ({counts['five']})</button>
@@ -556,6 +557,61 @@ def build_index(themes: list[dict]) -> None:
         <input class="search-input" id="themeSearch" type="search" placeholder="搜索编号或主题名…">
       </div>
       <div class="theme-grid" id="themeGrid"></div>
+    </section>
+
+    <section id="videos">
+      <h2>实拍与演示视频</h2>
+      <p class="sec-desc">已从立创开源工程完整同步 3 段实拍/模拟演示视频（<code>doc/showcase/videos/</code>）及外壳装配动画。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>《星月夜》实板演示</h3>
+          <video controls preload="metadata" style="width:100%;border-radius:10px;margin-top:8px;background:#000;">
+            <source src="assets/videos/03-starry-night-live.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card">
+          <h3>圆屏硬件实拍测试</h3>
+          <video controls preload="metadata" style="width:100%;border-radius:10px;margin-top:8px;background:#000;">
+            <source src="assets/videos/02-hardware-demo.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card">
+          <h3>主板三页模拟演示（实机配色版）</h3>
+          <video controls preload="metadata" style="width:100%;border-radius:10px;margin-top:8px;background:#000;">
+            <source src="assets/videos/01-ui-sim-3pages.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="card">
+          <h3>快拆外壳装配动画</h3>
+          <video controls preload="metadata" style="width:100%;border-radius:10px;margin-top:8px;background:#000;">
+            <source src="assets/videos/assembly.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section id="enclosure">
+      <h2>3D 外壳模型 & 装配动画</h2>
+      <p class="sec-desc">RevC 快拆外壳（底部 1/4″-20 螺纹）全部 STEP / STL / Blender 源文件均已开源在仓库 <code>外壳/</code> 目录。</p>
+      <div class="grid">
+        <div class="card">
+          <h3>完整装配体（STEP）</h3>
+          <p>含 PCB 与圆屏的完整结构装配模型（2.19 MB）。</p>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/%E5%A4%96%E5%A3%B3/BK7258_Motorcycle_Enclosure_RevC/00_full_assembly_with_pcb_lcd.step" target="_blank">00_full_assembly_with_pcb_lcd.step →</a></p>
+        </div>
+        <div class="card">
+          <h3>前圈 / 中框 / 后盖（STL & STEP）</h3>
+          <p>可直接切片 3D 打印的三件套结构件 + Blender 预览文件。</p>
+          <p style="margin-top:8px;">
+            <a href="https://github.com/ndsl95/BK7258/tree/main/%E5%A4%96%E5%A3%B3/BK7258_Motorcycle_Enclosure_RevC" target="_blank">浏览全部 3D 文件 →</a>
+          </p>
+        </div>
+        <div class="card">
+          <h3>参数化生成脚本</h3>
+          <p>用于修改开口尺寸、配合公差并重新导出全部模型。</p>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/%E5%A4%96%E5%A3%B3/bk7258_enclosure.py" target="_blank">bk7258_enclosure.py →</a></p>
+        </div>
+      </div>
     </section>
 
     <footer>
@@ -572,13 +628,13 @@ def build_index(themes: list[dict]) -> None:
     function render() {{
       const q = search.value.trim().toLowerCase();
       grid.innerHTML = "";
-      for (const [id, num, name, pages, cat] of THEMES) {{
+      for (const [id, num, name, pages, cat, thumb] of THEMES) {{
         if (currentCat !== "all" && cat !== currentCat) continue;
         if (q && !name.toLowerCase().includes(q) && !num.includes(q) && !String(id).includes(q)) continue;
         const a = document.createElement("a");
         a.className = "theme-card";
         a.href = `themes/${{num}}.html`;
-        a.innerHTML = `<img loading="lazy" src="assets/themes/${{num}}.png" alt="${{name}}"><div class="theme-name">${{name}}</div><div class="theme-meta">#${{num}} · ${{pages}} 页</div>`;
+        a.innerHTML = `<img loading="lazy" src="${{thumb}}" alt="${{name}}"><div class="theme-name">${{name}}</div><div class="theme-meta">#${{num}} · ${{pages}} 页</div>`;
         grid.appendChild(a);
       }}
     }}
@@ -621,6 +677,15 @@ def main() -> None:
     # Hero animation
     shutil.copy2(ROOT / "doc/starry-five/firmware/scene21-2x.webp", OUT / "assets/scene21-2x.webp")
 
+    # Videos (3 synced from OSHWHub + assembly animation)
+    vid_out = OUT / "assets/videos"
+    vid_out.mkdir(parents=True, exist_ok=True)
+    for vf in (ROOT / "doc/showcase/videos").glob("*.mp4"):
+        shutil.copy2(vf, vid_out / vf.name)
+    asm_mp4 = ROOT / "doc/showcase/animations/assembly.mp4"
+    if asm_mp4.is_file():
+        shutil.copy2(asm_mp4, vid_out / "assembly.mp4")
+
     # Slice exact 360x360 circular home dashboards from overview.jpg for themes 002..042
     overview_img = Image.open(FREE_DIALS_OVERVIEW).convert("RGB")
     free_index = {tid: idx for idx, tid in enumerate(FREE_DIALS_IDS)}
@@ -654,19 +719,24 @@ def main() -> None:
                     extra_assets.append((f"assets/detail/{out_name}", label, is_round))
             if extra_assets:
                 hero_img = extra_assets[0][0]
+            # Use static pointer home screenshot for the gallery thumbnail
+            t["thumb"] = extra_assets[1][0] if len(extra_assets) > 1 else hero_img
         elif t["source"] == "round66":
             src_dir = ROUND66 / str(tid)
             shutil.copy2(src_dir / "home.png", OUT / f"assets/themes/{num}.png")
-            hero_img = f"assets/themes/{num}.png"
-            # Add animated home preview if available
+            # Add all 9 sliced real pages!
+            extra_assets.extend(round66_pages[tid])
+            # Use p01 (complete home screen with speed digits & custom pointer!) as thumbnail and hero fallback
+            p01_rel = round66_pages[tid][0][0]
+            t["thumb"] = p01_rel
+            hero_img = p01_rel
+            # Also include animated home preview if available (shown in detail gallery)
             anim = ROUND66_HOME_ANIM / f"{tid}.webp"
             if anim.is_file():
                 anim_out = f"assets/detail/{num}-anim.webp"
                 shutil.copy2(anim, OUT / anim_out)
-                extra_assets.append((anim_out, "动态首页预览", True))
+                extra_assets.insert(0, (anim_out, "动态首页预览", True))
                 hero_img = anim_out
-            # Add all 9 sliced real pages!
-            extra_assets.extend(round66_pages[tid])
         else:
             idx = free_index[tid]
             x = 45 + (idx % 5) * 400
@@ -674,6 +744,7 @@ def main() -> None:
             crop = overview_img.crop((x, y, x + 360, y + 360))
             crop.save(OUT / f"assets/themes/{num}.png", format="PNG", optimize=True)
             hero_img = f"assets/themes/{num}.png"
+            t["thumb"] = hero_img
             if str(tid) in free_manifest:
                 for entry in free_manifest[str(tid)]:
                     extra_assets.append((entry["src"], entry["label"], True))

@@ -7,6 +7,7 @@ on:
       - "doc/pages/**"
       - "doc/round66/assets/**"
       - "doc/showcase/round66/sheets/**"
+      - "doc/showcase/videos/**"
       - "doc/landscape-five/**"
       - "doc/bk7258-free-dials-20261214/overview.jpg"
       - ".github/workflows/pages.yml"
