@@ -6,6 +6,7 @@ on:
     paths:
       - "doc/pages/**"
       - "doc/round66/assets/**"
+      - "doc/bk7258-free-dials-20261214/assets/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -27,23 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Assemble site
+      - name: Build 108-theme Pages site
         run: |
-          mkdir -p _site/assets/themes
-          cp doc/pages/index.html _site/index.html
-          cp doc/starry-five/firmware/scene21-2x.webp _site/assets/
-          cp doc/starry-five/firmware/scene21-home.png _site/assets/
-          cp doc/starry-five/firmware/scene21-settings.png _site/assets/
-          cp doc/starry-five/firmware/startup.png _site/assets/
-          cp doc/starry-five/firmware/lists.png _site/assets/
-          for d in doc/round66/assets/*/; do
-            id=$(basename "$d")
-            if [ -f "$d/home.png" ]; then
-              cp "$d/home.png" "_site/assets/themes/${id}.png"
-            fi
-          done
-          touch _site/.nojekyll
-          echo "Themes copied: $(ls _site/assets/themes/*.png | wc -l)"
+          python3 doc/pages/build.py
+          echo "Subpages: $(ls _site/themes/*.html | wc -l)"
+          echo "Thumbnails: $(ls _site/assets/themes/*.png | wc -l)"
           du -sh _site
 
       - uses: actions/configure-pages@v5
