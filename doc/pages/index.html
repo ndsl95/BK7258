@@ -3,71 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BK7258 电摩圆屏仪表 · 星月夜 Scene21</title>
+  <title>BK7258 快拆式电摩圆屏仪表 · 工程复盘、69套主题图鉴与 Skills 心得</title>
   <style>
     :root {
       --bg: #0b1020;
-      --bg-soft: #111830;
+      --bg-soft: #10172e;
       --card: #141d38;
+      --card-hover: #192447;
       --border: #24325b;
       --text: #e8eefc;
       --muted: #98a6cc;
       --gold: #f5c85b;
       --blue: #58a6ff;
       --green: #3fb950;
+      --red: #ff7b72;
+      --purple: #d2a8ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at 20% 0%, #1a2752 0%, var(--bg) 50%);
+      background: radial-gradient(circle at 18% 0%, #1a2752 0%, var(--bg) 48%);
       color: var(--text);
       line-height: 1.65;
     }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 40px;
-      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    code {
+      background: rgba(255,255,255,0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--gold);
     }
-    .brand { font-size: 18px; font-weight: 700; color: var(--gold); letter-spacing: 0.4px; }
-    nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 20px 72px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.86); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; padding: 14px 0;
+      border-bottom: 1px solid var(--border); margin-bottom: 36px;
+    }
+    .brand { font-size: 17px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px; }
+    nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; }
     nav a { color: var(--muted); }
     nav a:hover { color: var(--text); text-decoration: none; }
     .hero {
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px;
-      align-items: center; margin-bottom: 44px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px;
+      align-items: center; margin-bottom: 48px;
     }
-    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; text-align: center; } }
     .badge {
       display: inline-block; font-size: 12px; color: var(--gold);
       background: rgba(245, 200, 91, 0.12); border: 1px solid rgba(245, 200, 91, 0.35);
       border-radius: 999px; padding: 3px 12px; margin-bottom: 14px;
     }
-    h1 { font-size: 38px; line-height: 1.2; margin-bottom: 14px; letter-spacing: -0.3px; }
-    .lead { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
-    .metrics {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 26px;
+    h1 { font-size: 38px; line-height: 1.2; margin-bottom: 14px; }
+    h2 {
+      font-size: 24px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 10px;
     }
+    .sec-desc { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    section { margin-top: 56px; scroll-margin-top: 76px; }
+    .lead { color: var(--muted); font-size: 15.5px; margin-bottom: 22px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
     .metric {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 10px; text-align: center;
     }
     .metric strong { display: block; font-size: 20px; color: var(--gold); }
     .metric span { font-size: 12px; color: var(--muted); }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-    @media (max-width: 780px) { .actions { justify-content: center; } }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 820px) { .actions { justify-content: center; } }
     .btn {
-      display: inline-block; padding: 10px 18px; border-radius: 10px;
-      font-weight: 600; font-size: 14px; transition: opacity .15s;
+      display: inline-block; padding: 9px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 13.5px; transition: opacity .15s;
     }
     .btn:hover { opacity: 0.9; text-decoration: none; }
     .btn-primary { background: var(--gold); color: #0b1020; }
     .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .hero-media {
       background: var(--bg-soft); border: 1px solid var(--border);
-      border-radius: 20px; padding: 18px; text-align: center;
+      border-radius: 22px; padding: 18px; text-align: center;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
     }
     .hero-media img {
@@ -75,39 +93,91 @@
       display: block; margin: 0 auto 10px;
     }
     .caption { font-size: 12px; color: var(--muted); }
-    section { margin-top: 44px; }
-    h2 { font-size: 22px; margin-bottom: 16px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px;
     }
-    .card h3 { font-size: 15px; margin-bottom: 6px; color: var(--text); }
-    .card p { font-size: 13px; color: var(--muted); }
-    .gallery {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+    .card h3 { font-size: 15.5px; margin-bottom: 6px; color: var(--text); }
+    .card p, .card li { font-size: 13.5px; color: var(--muted); }
+    .card ul { padding-left: 18px; margin-top: 6px; }
+    .card li { margin-bottom: 4px; }
+    .issue-tag {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      margin-bottom: 8px; font-weight: 600;
     }
-    .shot {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; text-align: center;
+    .tag-hw { background: rgba(255, 123, 114, 0.14); color: var(--red); border: 1px solid rgba(255, 123, 114, 0.35); }
+    .tag-perf { background: rgba(245, 200, 91, 0.14); color: var(--gold); border: 1px solid rgba(245, 200, 91, 0.35); }
+    .tag-ota { background: rgba(88, 166, 255, 0.14); color: var(--blue); border: 1px solid rgba(88, 166, 255, 0.35); }
+    .tag-ui { background: rgba(210, 168, 255, 0.14); color: var(--purple); border: 1px solid rgba(210, 168, 255, 0.35); }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
     }
-    .shot img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
-    .shot span { font-size: 12px; color: var(--muted); }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #192447; color: var(--gold); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+    .bar-track { background: #0f162b; border-radius: 999px; height: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold)); border-radius: 999px; }
     .note {
       background: rgba(88, 166, 255, 0.08); border: 1px solid rgba(88, 166, 255, 0.28);
       border-radius: 12px; padding: 14px 18px; font-size: 13px; color: var(--muted);
-      margin-top: 22px;
+      margin-top: 18px;
     }
-    footer {
-      margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--border);
-      font-size: 13px; color: var(--muted); display: flex;
-      justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    /* Themes gallery */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px;
+    }
+    .filter-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--gold); color: #0b1020; border-color: var(--gold); font-weight: 600;
+    }
+    .search-input {
+      margin-left: auto; background: var(--bg-soft); border: 1px solid var(--border);
+      color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 13px;
+      min-width: 190px; outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
+    .theme-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px;
+    }
+    .theme-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px; text-align: center;
+      cursor: pointer; transition: transform .15s, border-color .15s;
+    }
+    .theme-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .theme-card img {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+      border-radius: 50%; display: block; margin-bottom: 8px;
+      background: #0b1020;
+    }
+    .theme-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .theme-meta { font-size: 11px; color: var(--muted); }
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 8, 18, 0.9); align-items: center; justify-content: center;
+      padding: 20px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { text-align: center; max-width: 460px; }
+    .lightbox-inner img {
+      width: 100%; max-width: 380px; border-radius: 50%;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65); margin-bottom: 14px;
     }
     .status-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
       background: var(--green); margin-right: 6px; vertical-align: middle;
+    }
+    footer {
+      margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); display: flex;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
   </style>
 </head>
@@ -116,19 +186,23 @@
     <header>
       <div class="brand">BK7258 · 电摩圆屏仪表</div>
       <nav>
-        <a href="#pages">五页操作</a>
-        <a href="#gallery">界面预览</a>
+        <a href="#hardware">硬件与选型</a>
+        <a href="#pitfalls">踩坑与排障</a>
+        <a href="#perf">性能调优</a>
+        <a href="#skills">Skill 心得</a>
+        <a href="#themes">69 套主题图鉴</a>
         <a href="https://github.com/ndsl95/BK7258/actions">Actions CI</a>
-        <a href="https://github.com/ndsl95/BK7258">GitHub 仓库</a>
       </nav>
     </header>
 
+    <!-- HERO -->
     <div class="hero">
       <div>
-        <div class="badge">星月夜 Scene21 · 1.8 英寸圆屏 · 双核渲染</div>
-        <h1>让天空沿着原画笔触流动</h1>
+        <div class="badge">嘉立创开源 CERN-OHL-W-2.0 · 复刻成本约 ¥150 · RevC_JLC (PCB1_2)</div>
+        <h1>BK7258 快拆式电摩圆屏仪表</h1>
         <p class="lead">
-          基于 BK7258 的电摩圆屏仪表固件。车速变化时，月亮和四颗星连续缩放，山脊、窗灯与墙面光影各自流动；单滚轮或触摸即可完成五页循环与设置调整。
+          直径 46.4 mm 四层圆板 + 1.8 英寸 360×360 QSPI 电容触摸圆屏。单侧拨滚轮完成五页循环与设置；停车快拆带走。
+          从选型、原理图、驱动、LVGL 9.4 移植到《星月夜》60 FPS 双核优化，全程记录工程踩坑与可复用 AI Skill 经验。
         </p>
         <div class="metrics">
           <div class="metric"><strong>60.00</strong><span>前景发屏 FPS</span></div>
@@ -138,62 +212,275 @@
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin">下载 v5 R2 手机 OTA</a>
           <a class="btn btn-ghost" href="https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/BK7258-PCB1_2-Basic-v5-R2-Public.zip">初装 ZIP</a>
-          <a class="btn btn-ghost" href="https://github.com/ndsl95/BK7258/blob/main/doc/releases/flashing.md">烧录说明</a>
+          <a class="btn btn-ghost" href="https://oshwhub.com/ndsl95/project_cmbezcyc" target="_blank">立创开源工程</a>
+          <a class="btn btn-ghost" href="https://github.com/ndsl95/BK7258" target="_blank">GitHub 源码</a>
         </div>
         <div class="note">
-          公开版固件仅保留设备界面，不含蚂蚁保护板 / 远驱控制器私有通信协议。首次安装请先阅读烧录说明。
+          公开版固件仅保留设备界面，不含蚂蚁保护板 / 远驱控制器私有通信协议；演示读数不可作为实际行车依据。星月夜 R2 需 <strong>16 MiB U2</strong>，早期 8 MiB 样板请勿直接刷入。
         </div>
       </div>
       <div class="hero-media">
         <img src="assets/scene21-2x.webp" alt="星月夜 Scene21 主仪表动图">
-        <div class="caption">Scene21 · LVGL 主机模拟（0 → 120 → 0 km/h）</div>
+        <div class="caption">星月夜 Scene21 · LVGL 主机模拟（0 → 120 → 0 km/h）</div>
       </div>
     </div>
 
-    <section id="pages">
-      <h2>五页操作逻辑</h2>
-      <div class="grid">
-        <div class="card"><h3>01 · 主仪表</h3><p>短按滚轮直接进入设置选择；转动滚轮或左右滑动在五页间循环。</p></div>
-        <div class="card"><h3>02 · 电芯详情</h3><p>有数据时停留在总览，无数据时进入保护板连接页。</p></div>
-        <div class="card"><h3>03 · 车辆状态</h3><p>短按查看故障详情，再按一次返回主状态视图。</p></div>
-        <div class="card"><h3>04 · 驻车状态</h3><p>打开姿态校准，默认选中取消，车辆静止后可确认归零。</p></div>
-        <div class="card"><h3>05 · 设置菜单</h3><p>支持天空笔触开关、动画速度 1×/1.5×/2× 及五档自动背光。</p></div>
-        <div class="card"><h3>长按 0.7 秒返回</h3><p>任意页按住滚轮或屏幕满 0.7 秒再松开，放弃未保存调整并回主仪表。</p></div>
+    <!-- HARDWARE -->
+    <section id="hardware">
+      <h2>硬件选型与核心架构</h2>
+      <p class="sec-desc">为什么做独立仪表、为什么从 ESP32-S3 换到 BK7258，以及 RevC_JLC (PCB1_2) 的核心器件清单。</p>
+      <div class="grid" style="margin-bottom:18px;">
+        <div class="card">
+          <h3>为什么做独立仪表</h3>
+          <p>12 寸前轮短行程电摩车把震动明显，手机 K80 Pro 主摄曾出现持续抖动无法对焦；独立快拆仪表避免 OIS 受损，停车还能随身带走（底部 1/4″-20 螺纹快拆）。</p>
+        </div>
+        <div class="card">
+          <h3>为什么选 BK7258</h3>
+          <p>ESP32-S3 原型虽已打通远驱 72530 蓝牙数据，但界面负载下难稳 60 FPS；BK7258 模组占板面积更小，双核 AP + Wi-Fi/BLE 集成度高，给圆板走线留足空间。</p>
+        </div>
+        <div class="card">
+          <h3>PSRAM 与显示池</h3>
+          <p>16 MiB PSRAM 布局下显示缓冲池从 5,568 KiB 扩大到 <strong>11,712 KiB</strong>，依次打开全部 8 页后仍有约 6.80 MiB 可用，默认跑在 160 MHz。</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>位号 / 功能</th><th>型号 / 规格</th><th>立创编号</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>U1 主控</td><td>LC-OPEN-BK7258-MOD</td><td>C55863540</td><td>嘉立创模组，实板验证 16 MiB PSRAM</td></tr>
+            <tr><td>圆屏总成</td><td>W180TE010I-18Z(CTP-A1)</td><td>整套采购</td><td>乐康 1.8″ 360×360，ST77916 (QSPI1) + CST816D (I²C)</td></tr>
+            <tr><td>J5 排线座</td><td>FH12A-18S-0.5SH(55)</td><td>C597997</td><td>18P 0.5 mm 上接触式，注意折回朝向</td></tr>
+            <tr><td>SW1 侧拨滚轮</td><td>SIQ-02FVS3</td><td>C29780879</td><td>A/B 相接 P19/P18，按压 P43（低电平有效）</td></tr>
+            <tr><td>U2 外置 Flash</td><td>W25Q128JVSIQ / W25Q64</td><td>C113767 / C2943203</td><td>星月夜 R2 需 16 MiB；实板曾焊到 8 MiB（EF 40 17）</td></tr>
+            <tr><td>U8 姿态 / U9 光感 / U10 存储</td><td>SC7A20TR / VEML7700-TR / FT24C16A</td><td>C5126709 / C504893 / C232876</td><td>共用 I²C 总线：驻车倾角、自动背光、偏好双槽存储</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section id="gallery">
-      <h2>界面预览</h2>
-      <div class="gallery">
-        <div class="shot"><img src="assets/scene21-home.png" alt="Scene21 主仪表静帧"><span>主仪表静帧</span></div>
-        <div class="shot"><img src="assets/scene21-settings.png" alt="显示设置"><span>显示设置</span></div>
-        <div class="shot"><img src="assets/startup.png" alt="启动动画"><span>启动动画</span></div>
-        <div class="shot"><img src="assets/lists.png" alt="四行设备列表"><span>设备列表</span></div>
+    <!-- PITFALLS -->
+    <section id="pitfalls">
+      <h2>踩坑与排障实录</h2>
+      <p class="sec-desc">从打板焊接、驱动适配到双核渲染和 OTA 升级，实际踩过并解决的关键问题。</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="issue-tag tag-hw">硬件 · I²C</span>
+          <h3>EEPROM 校验失败 → 居然是 U9 光感焊反</h3>
+          <p>触摸、加速度计 U8、环境光 U9 和 EEPROM U10 共用 I²C 总线。逐个隔离排查：拆掉 U8 故障仍在，拆掉 U9 后总线和 EEPROM 瞬间恢复；复核确认是 <strong>VEML7700-TR 侧视型光感装反</strong>。重焊后 U8、U9、U10 全部通过。</p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-hw">硬件 · Flash / FPC</span>
+          <h3>U2 容量不符与 J5 排线挤压</h3>
+          <p>BOM 设计为 16 MiB W25Q128，但样板两次读取 JEDEC ID 均为 <code>EF 40 17</code>（8 MiB W25Q64）。此外 J5 为上接触式，装屏后排线受挤压，下版拟上移 3～4 mm，并把 U2 从 SPI0 改为 QSPI0 提速。</p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-perf">渲染 · 边缘与残影</span>
+          <h3>两个边缘问题，两个不同原因</h3>
+          <ul>
+            <li><strong>IMU 页留黑边</strong>：175 px 半径留了 5 px 静止圈，改为 182 px 过扫描并裁到 360 列，覆盖 361°×3 俯仰全部 1,083 组变换。</li>
+            <li><strong>指针旁一圈不动</strong>：预处理把半径 143～171 整圈排除，改为按真实 SVG 刻度、弧线与文字做精确遮罩，释放外圈天空流动。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-perf">渲染 · 月亮跳变</span>
+          <h3>满幅旋转流畅，低速变速却跳</h3>
+          <p>最初四档底图把月亮直径也写死在档位里，跨档时必然跳变。拆出干净底片 + 独立预乘透明度精灵（月亮 + 四颗星），用定点双线性连续缩放，并与天空档号滞回彻底解耦。</p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-ota">OTA · 扇区与回退</span>
+          <h3>2 MiB 下载区装 10.85 MiB 升级包</h3>
+          <p>压缩程序（1.5 MB）暂存下载区 <code>0x2FD000–0x4FCFFF</code>，其余资源直写对应分区，全部回读校验通过后再 Commit。R2 针对偶发读错多擦写问题，新增 6.5 MHz 二次复读确认与降频重试；启动自检失败自动回退黑白主题。</p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-hw">背光 · AI 协作</span>
+          <h3>亮度百分比变了但屏幕不动 + PCB 经验</h3>
+          <p>修复了自动背光百分比变化却未实际调光的 bug，加入 240 ms 渐变与五档灵敏度。PCB 方面：AI 直接布线尚不可用，拆成「原理图 → 功能分组 → 人工布线 → AI 核对网络表」四步效率最高。</p>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2>开发与文档</h2>
-      <div class="grid">
+    <!-- PERF -->
+    <section id="perf">
+      <h2>《星月夜》性能调优路线</h2>
+      <p class="sec-desc">最早全效果实时绘制仅 <strong>10.97 FPS</strong>；先减少无谓工作（离线烘焙 TAP1 图块），再优化由谁执行（双核分工 + DMA2D 五段圆屏裁切）。</p>
+      <div class="grid-2">
         <div class="card">
-          <h3><a href="https://github.com/ndsl95/BK7258/blob/main/doc/theme-firmware/README.md">主题固件编译指南</a></h3>
-          <p>PCB1_2 外置 NOR 69 套主题目录、构建命令与串口打包说明。</p>
+          <h3>背景 FPS 逐轮实测</h3>
+          <div style="margin-top:14px;">
+            <div class="bar-row"><span>原版双核</span><div class="bar-track"><div class="bar-fill" style="width:64.5%"></div></div><strong>38.68</strong></div>
+            <div class="bar-row"><span>PSRAM 120→160MHz</span><div class="bar-track"><div class="bar-fill" style="width:75.0%"></div></div><strong>45.01</strong></div>
+            <div class="bar-row"><span>提高背景上限</span><div class="bar-track"><div class="bar-fill" style="width:85.9%"></div></div><strong>51.55</strong></div>
+            <div class="bar-row"><span>同步复制</span><div class="bar-track"><div class="bar-fill" style="width:97.8%"></div></div><strong>58.70</strong></div>
+            <div class="bar-row"><span>圆屏五段裁切</span><div class="bar-track"><div class="bar-fill" style="width:99.2%"></div></div><strong style="color:var(--gold)">59.50</strong></div>
+          </div>
         </div>
         <div class="card">
-          <h3><a href="https://github.com/ndsl95/BK7258/blob/main/doc/rust-build/README.md">公开 / 私有双轨构建</a></h3>
-          <p>通过 BK7258_REQUIRE_RUST 与 BK7258_PROTOCOL_DIR 隔离私有 Rust 协议。</p>
-        </div>
-        <div class="card">
-          <h3><a href="https://github.com/ndsl95/BK7258/actions/workflows/bk7258.yml"><span class="status-dot"></span>bk7258 CI</a></h3>
-          <p>GitHub Actions (ubuntu-22.04) 自动运行主机校验 code/tests/check.sh。</p>
+          <h3>Rust 低栈双协议 & 三项渲染优化（同板 10 分钟对照）</h3>
+          <table style="margin-top:10px; border:none;">
+            <thead><tr><th>指标</th><th>原版</th><th>优化版</th></tr></thead>
+            <tbody>
+              <tr><td>协议解析平均耗时</td><td>288.90 μs</td><td><strong style="color:var(--gold)">71.23 μs（4.06×）</strong></td></tr>
+              <tr><td>任务栈峰值</td><td>688 B</td><td>584 B</td></tr>
+              <tr><td>AP1 / AP0 占用</td><td>92.48% / 60.93%</td><td>91.28% / 62.50%</td></tr>
+              <tr><td>后台渲染超预算占比</td><td>30.05%</td><td><strong style="color:var(--green)">17.00%</strong></td></tr>
+              <tr><td>AP Flash 增量</td><td>—</td><td>仅 +88 B</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <h2>5 套 AI Skill 心得沉淀</h2>
+      <p class="sec-desc">把反复踩坑得到的 UI、渲染、编译器、性能分析和交付经验写成仓库内可复用的 Skill 文档（<code>doc/skills/</code>）。</p>
+      <div class="grid">
+        <div class="card">
+          <span class="issue-tag tag-ui">round-dashboard-ui</span>
+          <h3>圆屏仪表 UI 设计</h3>
+          <ul>
+            <li>让原画留白决定数据位置，不套死模板</li>
+            <li>每个主题单独设计有轮廓辨识度的指针</li>
+            <li>连续动效与阈值动效分开，满幅不改真实读数</li>
+            <li>统一五页滚轮交互 + 0.7 秒长按返回</li>
+          </ul>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/doc/skills/round-dashboard-ui/SKILL.md" target="_blank">阅读 SKILL.md →</a></p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-perf">bk7258-render-engine</span>
+          <h3>双核图形渲染引擎</h3>
+          <ul>
+            <li>画清每块缓冲的写入者、读者和覆盖时机</li>
+            <li>先消灭重复写入和无效搬运，再加缓存</li>
+            <li>按物理缓冲保存静态态，防停走残影</li>
+            <li>用固定输入扫全相位，排查天空/精灵跳变</li>
+          </ul>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/doc/skills/bk7258-render-engine/SKILL.md" target="_blank">阅读 SKILL.md →</a></p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-ota">dashboard-theme-compiler</span>
+          <h3>主题预渲染编译器</h3>
+          <ul>
+            <li>每帧只从不可变原图采样，严禁累积变形</li>
+            <li>变化尺寸的元素拆为干净底片 + 独立精灵</li>
+            <li>用真实几何轮廓生成遮罩，避免整圈静止带</li>
+            <li>区分空间量化、时间采样与档位误差</li>
+          </ul>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/doc/skills/dashboard-theme-compiler/SKILL.md" target="_blank">阅读 SKILL.md →</a></p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-perf">bk7258-performance</span>
+          <h3>实测性能分析</h3>
+          <ul>
+            <li>区分 <code>sent</code> / <code>bg</code> / <code>unique</code> / <code>blended</code> 四种帧率</li>
+            <li>先算非常驻帧每圈带宽再决定缓存槽数</li>
+            <li>单变量 A/B 对照，保留慢帧与异常窗口</li>
+            <li>平均 FPS 不够看，必须看 p95/p99 长尾</li>
+          </ul>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/doc/skills/bk7258-performance/SKILL.md" target="_blank">阅读 SKILL.md →</a></p>
+        </div>
+        <div class="card">
+          <span class="issue-tag tag-hw">bk7258-firmware-architecture</span>
+          <h3>固件架构与交付</h3>
+          <ul>
+            <li>数据层、主题层、引擎层、平台层严格解耦</li>
+            <li>用干净工作树验证，防缓存掩盖缺失依赖</li>
+            <li>公开离线版与私有 Rust 协议彻底双轨隔离</li>
+            <li>七态交付口径：源码/检查/编译/烧录/启动/实测/发布</li>
+          </ul>
+          <p style="margin-top:8px;"><a href="https://github.com/ndsl95/BK7258/blob/main/doc/skills/bk7258-firmware-architecture/SKILL.md" target="_blank">阅读 SKILL.md →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THEMES GALLERY -->
+    <section id="themes">
+      <h2>全部 69 套外置 NOR 主题图鉴</h2>
+      <p class="sec-desc">点击任意主题卡片可放大预览原尺寸圆形首页效果；支持按分类筛选和按编号/名称搜索。</p>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-cat="all">全部 (69)</button>
+        <button class="filter-btn" data-cat="five">五页主推 (3)</button>
+        <button class="filter-btn" data-cat="anime">经典动漫 (18)</button>
+        <button class="filter-btn" data-cat="car">汽车品牌 (6)</button>
+        <button class="filter-btn" data-cat="moto">摩托品牌 (12)</button>
+        <button class="filter-btn" data-cat="female">花卉/珠宝/萌系/国风 (30)</button>
+        <input class="search-input" id="themeSearch" type="search" placeholder="搜索编号或主题名…">
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
     </section>
 
     <footer>
-      <span>© ndsl95 · BK7258 电摩圆屏仪表</span>
-      <span>由 GitHub Actions 自动部署至 GitHub Pages</span>
+      <span>© ndsl95 · BK7258 电摩圆屏仪表 · <a href="https://github.com/ndsl95/BK7258/actions/workflows/bk7258.yml"><span class="status-dot"></span>bk7258 CI</a></span>
+      <span>由 GitHub Actions 自动部署至 GitHub Pages · <a href="https://oshwhub.com/ndsl95/project_cmbezcyc" target="_blank">立创开源广场</a></span>
     </footer>
   </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <div class="lightbox-inner">
+      <img id="lbImg" src="" alt="">
+      <div id="lbTitle" style="font-size:18px;font-weight:700;color:var(--gold);"></div>
+      <div id="lbMeta" style="font-size:13px;color:var(--muted);margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = [
+      [1,"星月夜",5,"five"],[32,"富春山居图",5,"five"],[40,"凯风快晴",5,"five"],
+      [43,"幽灵公主",8,"anime"],[44,"宝可梦",8,"anime"],[45,"星际牛仔",8,"anime"],
+      [46,"头文字 D",8,"anime"],[47,"数码宝贝",8,"anime"],[48,"海贼王",8,"anime"],
+      [49,"千与千寻",8,"anime"],[50,"火影忍者",8,"anime"],[51,"钢之炼金术师",8,"anime"],
+      [52,"死神",8,"anime"],[53,"死亡笔记",8,"anime"],[54,"天元突破",8,"anime"],
+      [55,"进击的巨人",8,"anime"],[56,"你的名字。",8,"anime"],[57,"鬼灭之刃",8,"anime"],
+      [58,"咒术回战",8,"anime"],[59,"间谍过家家",8,"anime"],[60,"葬送的芙莉莲",8,"anime"],
+      [61,"宝马",8,"car"],[62,"奥迪",8,"car"],[63,"梅赛德斯-奔驰",8,"car"],
+      [64,"阿斯顿·马丁",8,"car"],[65,"柯尼塞格",8,"car"],[66,"兰博基尼",8,"car"],
+      [67,"本田",8,"moto"],[68,"雅马哈",8,"moto"],[69,"铃木",8,"moto"],
+      [70,"川崎",8,"moto"],[71,"春风",8,"moto"],[72,"钱江",8,"moto"],
+      [73,"凯越",8,"moto"],[74,"升仕",8,"moto"],[75,"宝马摩托",8,"moto"],
+      [76,"杜卡迪",8,"moto"],[77,"阿普利亚",8,"moto"],[78,"KTM",8,"moto"],
+      [79,"樱花物语",8,"female"],[80,"蓝色妖姬",8,"female"],[81,"蝴蝶花园",8,"female"],
+      [82,"莫奈花园",8,"female"],[83,"向日葵",8,"female"],[84,"蒲公英",8,"female"],
+      [85,"玫瑰金",8,"female"],[86,"钻石之心",8,"female"],[87,"翡翠之恋",8,"female"],
+      [88,"珍珠贝母",8,"female"],[89,"黑金山茶花",8,"female"],[90,"蒂芙尼蓝",8,"female"],
+      [91,"奶油小熊",8,"female"],[92,"猫咪日记",8,"female"],[93,"草莓蛋糕",8,"female"],
+      [94,"水蜜桃",8,"female"],[95,"兔子小姐",8,"female"],[96,"云朵乐园",8,"female"],
+      [97,"敦煌飞天",8,"female"],[98,"凤冠霞帔",8,"female"],[99,"青花瓷",8,"female"],
+      [100,"月下桂花",8,"female"],[101,"江南油纸伞",8,"female"],[102,"金鱼戏莲",8,"female"],
+      [103,"黑粉赛车",8,"female"],[104,"紫罗兰赛博",8,"female"],[105,"烈焰玫瑰",8,"female"],
+      [106,"冰雪女王",8,"female"],[107,"星空独角兽",8,"female"],[108,"暗夜黑猫",8,"female"]
+    ];
+    let currentCat = "all";
+    const grid = document.getElementById("themeGrid");
+    const search = document.getElementById("themeSearch");
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      grid.innerHTML = "";
+      for (const [id, name, pages, cat] of THEMES) {
+        if (currentCat !== "all" && cat !== currentCat) continue;
+        const num = String(id).padStart(3, "0");
+        if (q && !name.toLowerCase().includes(q) && !num.includes(q) && !String(id).includes(q)) continue;
+        const card = document.createElement("div");
+        card.className = "theme-card";
+        card.innerHTML = `<img loading="lazy" src="assets/themes/${id}.png" alt="${name}"><div class="theme-name">${name}</div><div class="theme-meta">#${num} · ${pages} 页</div>`;
+        card.onclick = () => {
+          document.getElementById("lbImg").src = `assets/themes/${id}.png`;
+          document.getElementById("lbTitle").textContent = `#${num} · ${name}`;
+          document.getElementById("lbMeta").textContent = `${pages} 页导航 · 点击空白处关闭`;
+          document.getElementById("lightbox").classList.add("open");
+        };
+        grid.appendChild(card);
+      }
+    }
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        render();
+      };
+    });
+    search.oninput = render;
+    render();
+  </script>
 </body>
 </html>

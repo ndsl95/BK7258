@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "doc/pages/**"
+      - "doc/round66/assets/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -28,15 +29,22 @@ jobs:
 
       - name: Assemble site
         run: |
-          mkdir -p _site/assets
+          mkdir -p _site/assets/themes
           cp doc/pages/index.html _site/index.html
           cp doc/starry-five/firmware/scene21-2x.webp _site/assets/
           cp doc/starry-five/firmware/scene21-home.png _site/assets/
           cp doc/starry-five/firmware/scene21-settings.png _site/assets/
           cp doc/starry-five/firmware/startup.png _site/assets/
           cp doc/starry-five/firmware/lists.png _site/assets/
+          for d in doc/round66/assets/*/; do
+            id=$(basename "$d")
+            if [ -f "$d/home.png" ]; then
+              cp "$d/home.png" "_site/assets/themes/${id}.png"
+            fi
+          done
           touch _site/.nojekyll
-          ls -lh _site _site/assets
+          echo "Themes copied: $(ls _site/assets/themes/*.png | wc -l)"
+          du -sh _site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
