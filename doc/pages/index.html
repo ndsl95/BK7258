@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BK7258 电摩圆屏仪表 · 星月夜 Scene21</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #111830;
+      --card: #141d38;
+      --border: #24325b;
+      --text: #e8eefc;
+      --muted: #98a6cc;
+      --gold: #f5c85b;
+      --blue: #58a6ff;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1a2752 0%, var(--bg) 50%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 40px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 18px; font-weight: 700; color: var(--gold); letter-spacing: 0.4px; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--text); text-decoration: none; }
+    .hero {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px;
+      align-items: center; margin-bottom: 44px;
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+    .badge {
+      display: inline-block; font-size: 12px; color: var(--gold);
+      background: rgba(245, 200, 91, 0.12); border: 1px solid rgba(245, 200, 91, 0.35);
+      border-radius: 999px; padding: 3px 12px; margin-bottom: 14px;
+    }
+    h1 { font-size: 38px; line-height: 1.2; margin-bottom: 14px; letter-spacing: -0.3px; }
+    .lead { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 26px;
+    }
+    .metric {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 10px; text-align: center;
+    }
+    .metric strong { display: block; font-size: 20px; color: var(--gold); }
+    .metric span { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 780px) { .actions { justify-content: center; } }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; transition: opacity .15s;
+    }
+    .btn:hover { opacity: 0.9; text-decoration: none; }
+    .btn-primary { background: var(--gold); color: #0b1020; }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .hero-media {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .hero-media img {
+      width: 100%; max-width: 360px; border-radius: 50%;
+      display: block; margin: 0 auto 10px;
+    }
+    .caption { font-size: 12px; color: var(--muted); }
+    section { margin-top: 44px; }
+    h2 { font-size: 22px; margin-bottom: 16px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 6px; color: var(--text); }
+    .card p { font-size: 13px; color: var(--muted); }
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+    }
+    .shot {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; text-align: center;
+    }
+    .shot img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
+    .shot span { font-size: 12px; color: var(--muted); }
+    .note {
+      background: rgba(88, 166, 255, 0.08); border: 1px solid rgba(88, 166, 255, 0.28);
+      border-radius: 12px; padding: 14px 18px; font-size: 13px; color: var(--muted);
+      margin-top: 22px;
+    }
+    footer {
+      margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); display: flex;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .status-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); margin-right: 6px; vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">BK7258 · 电摩圆屏仪表</div>
+      <nav>
+        <a href="#pages">五页操作</a>
+        <a href="#gallery">界面预览</a>
+        <a href="https://github.com/ndsl95/BK7258/actions">Actions CI</a>
+        <a href="https://github.com/ndsl95/BK7258">GitHub 仓库</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div>
+        <div class="badge">星月夜 Scene21 · 1.8 英寸圆屏 · 双核渲染</div>
+        <h1>让天空沿着原画笔触流动</h1>
+        <p class="lead">
+          基于 BK7258 的电摩圆屏仪表固件。车速变化时，月亮和四颗星连续缩放，山脊、窗灯与墙面光影各自流动；单滚轮或触摸即可完成五页循环与设置调整。
+        </p>
+        <div class="metrics">
+          <div class="metric"><strong>60.00</strong><span>前景发屏 FPS</span></div>
+          <div class="metric"><strong>59.97</strong><span>背景交接 FPS</span></div>
+          <div class="metric"><strong>51.32</strong><span>动画细节 FPS</span></div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/StarryNight-Scene21-WiFi-OTA-v5-R2-Public.bin">下载 v5 R2 手机 OTA</a>
+          <a class="btn btn-ghost" href="https://github.com/ndsl95/BK7258/releases/download/starry-scene21-ota-v5-r2-pcb1-2/BK7258-PCB1_2-Basic-v5-R2-Public.zip">初装 ZIP</a>
+          <a class="btn btn-ghost" href="https://github.com/ndsl95/BK7258/blob/main/doc/releases/flashing.md">烧录说明</a>
+        </div>
+        <div class="note">
+          公开版固件仅保留设备界面，不含蚂蚁保护板 / 远驱控制器私有通信协议。首次安装请先阅读烧录说明。
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="assets/scene21-2x.webp" alt="星月夜 Scene21 主仪表动图">
+        <div class="caption">Scene21 · LVGL 主机模拟（0 → 120 → 0 km/h）</div>
+      </div>
+    </div>
+
+    <section id="pages">
+      <h2>五页操作逻辑</h2>
+      <div class="grid">
+        <div class="card"><h3>01 · 主仪表</h3><p>短按滚轮直接进入设置选择；转动滚轮或左右滑动在五页间循环。</p></div>
+        <div class="card"><h3>02 · 电芯详情</h3><p>有数据时停留在总览，无数据时进入保护板连接页。</p></div>
+        <div class="card"><h3>03 · 车辆状态</h3><p>短按查看故障详情，再按一次返回主状态视图。</p></div>
+        <div class="card"><h3>04 · 驻车状态</h3><p>打开姿态校准，默认选中取消，车辆静止后可确认归零。</p></div>
+        <div class="card"><h3>05 · 设置菜单</h3><p>支持天空笔触开关、动画速度 1×/1.5×/2× 及五档自动背光。</p></div>
+        <div class="card"><h3>长按 0.7 秒返回</h3><p>任意页按住滚轮或屏幕满 0.7 秒再松开，放弃未保存调整并回主仪表。</p></div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <h2>界面预览</h2>
+      <div class="gallery">
+        <div class="shot"><img src="assets/scene21-home.png" alt="Scene21 主仪表静帧"><span>主仪表静帧</span></div>
+        <div class="shot"><img src="assets/scene21-settings.png" alt="显示设置"><span>显示设置</span></div>
+        <div class="shot"><img src="assets/startup.png" alt="启动动画"><span>启动动画</span></div>
+        <div class="shot"><img src="assets/lists.png" alt="四行设备列表"><span>设备列表</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>开发与文档</h2>
+      <div class="grid">
+        <div class="card">
+          <h3><a href="https://github.com/ndsl95/BK7258/blob/main/doc/theme-firmware/README.md">主题固件编译指南</a></h3>
+          <p>PCB1_2 外置 NOR 69 套主题目录、构建命令与串口打包说明。</p>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/ndsl95/BK7258/blob/main/doc/rust-build/README.md">公开 / 私有双轨构建</a></h3>
+          <p>通过 BK7258_REQUIRE_RUST 与 BK7258_PROTOCOL_DIR 隔离私有 Rust 协议。</p>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/ndsl95/BK7258/actions/workflows/bk7258.yml"><span class="status-dot"></span>bk7258 CI</a></h3>
+          <p>GitHub Actions (ubuntu-22.04) 自动运行主机校验 code/tests/check.sh。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© ndsl95 · BK7258 电摩圆屏仪表</span>
+      <span>由 GitHub Actions 自动部署至 GitHub Pages</span>
+    </footer>
+  </div>
+</body>
+</html>
