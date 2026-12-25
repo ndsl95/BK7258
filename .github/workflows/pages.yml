@@ -32,10 +32,15 @@ jobs:
 
       - name: Build 108-theme Pages site
         run: |
-          python3 -m pip install -q Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          python3 -m pip install -q Pillow playwright
+          python3 -m playwright install chromium --with-deps
+          python3 doc/pages/render_free_dials.py
           python3 doc/pages/build.py
           echo "Subpages: $(ls _site/themes/*.html | wc -l)"
           echo "Thumbnails: $(ls _site/assets/themes/*.png | wc -l)"
+          echo "Detail slices: $(ls _site/assets/detail/* | wc -l)"
           du -sh _site
 
       - uses: actions/configure-pages@v5
