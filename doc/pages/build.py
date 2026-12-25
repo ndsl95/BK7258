@@ -113,16 +113,16 @@ def slice_round66_sheets() -> dict[int, list[tuple[str, str, bool]]]:
     """Slice all 9 individual 360x360 pages for themes 43..108 from sheets/*-{main,extra}.webp."""
     result: dict[int, list[tuple[str, str, bool]]] = {tid: [] for tid in range(43, 109)}
     # Measured exact geometry across all sheets:
-    # row pitch = 398 px, col pitch = 402 px, first col x ≈ 332, first row y ≈ 196, cell 360x360
+    # row pitch = 398 px, col pitch = 402 px, first col x ≈ 332, first row y ≈ 221, cell 360x360
     ROW_PITCH = 398
     COL_PITCH = 402
     CELL = 360
     COL_X0 = 332
-    ROW_Y0 = 196
+    ROW_Y0 = 221
 
     def detect_grid_origin(img: Image.Image) -> tuple[int, int]:
-        # Sample background at (16, 150) and fine-center the first tile by checking row/col borders
-        # Fall back to exact measured constants (332, 196) if sheet layout is standard.
+        # Sample background at (10, 400) and find exact left/top rim of first circle
+        # (starting below the header divider line at y=205 so title text is skipped).
         w, h = img.size
         px = img.load()
         bg = px[10, ROW_Y0 + 180]
@@ -135,11 +135,11 @@ def slice_round66_sheets() -> dict[int, list[tuple[str, str, bool]]]:
             if diff(px[x, ymid]) > 22:
                 x_start = x
                 break
-        # Find exact top edge of first circle along its middle vertical line
+        # Find exact top edge of first circle below the header rule (y >= 205)
         xmid = x_start + 180
         y_start = ROW_Y0
-        for y in range(max(140, ROW_Y0 - 40), min(h - 1, ROW_Y0 + 40)):
-            if diff(px[xmid, y]) > 22:
+        for y in range(205, min(h - 1, 255)):
+            if diff(px[xmid, y]) > 28:
                 y_start = y
                 break
         return x_start, y_start
