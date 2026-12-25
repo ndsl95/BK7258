@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Build GitHub Pages site for ndsl95/BK7258 with all 108 themes and individual subpages."""
+"""Build GitHub Pages site for ndsl95/BK7258 with all 108 themes and full detail subpages."""
 import html
 import json
 import re
 import shutil
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "_site"
 ROUND66 = ROOT / "doc/round66/assets"
+ROUND66_HOME_ANIM = ROOT / "doc/showcase/round66/home"
+ROUND66_SHEETS = ROOT / "doc/showcase/round66/sheets"
 FREE_DIALS_OVERVIEW = ROOT / "doc/bk7258-free-dials-20261214/overview.jpg"
 NAMES_JS = ROOT / "doc/bk7258-free-dials-20261214/names.js"
 
@@ -16,11 +20,65 @@ NAMES_JS = ROOT / "doc/bk7258-free-dials-20261214/names.js"
 FREE_DIALS_IDS = [i for i in range(1, 43) if i not in (32, 40)]
 
 FIVE_PAGE = {1, 32, 40}
-FEATURED_GIF = {
-    1: ("doc/starry-five/firmware/scene21-2x.webp", "星月夜 Scene21 动态预览（0 → 120 → 0 km/h）"),
-    32: ("doc/showcase/animations/fuchun.gif", "富春山居图竹叶随速点亮动图"),
-    40: ("doc/showcase/animations/kaifeng.gif", "凯风快晴火山随速喷发动图"),
+
+FEATURED_EXTRA = {
+    1: [
+        ("doc/starry-five/firmware/scene21-2x.webp", "星月夜 Scene21 动态预览（0 → 120 → 0 km/h）", True),
+        ("doc/starry-five/firmware/scene21-home.png", "主仪表静帧", True),
+        ("doc/starry-five/firmware/startup.png", "启动动画", True),
+        ("doc/starry-five/firmware/scene21-settings.png", "显示设置", True),
+        ("doc/starry-five/firmware/attitude.png", "驻车姿态", False),
+        ("doc/starry-five/firmware/lists.png", "四行设备列表", False),
+        ("doc/starry-five/firmware/more.png", "更多页面", False),
+        ("doc/starry-five/firmware/overview.png", "五页总览", False),
+    ],
+    32: [
+        ("doc/showcase/animations/fuchun.gif", "富春山居图竹叶随速点亮动图", True),
+        ("doc/landscape-five/32/32.png", "主仪表静帧", True),
+        ("doc/landscape-five/32/startup.png", "启动画面", True),
+        ("doc/landscape-five/32/attitude.png", "驻车姿态", False),
+        ("doc/landscape-five/32/lists.png", "设备与菜单列表", False),
+        ("doc/landscape-five/32/more.png", "设置与更多页面", False),
+        ("doc/landscape-five/32/navigation.png", "五页导航图", False),
+        ("doc/landscape-five/32/overview.png", "五页总览", False),
+    ],
+    40: [
+        ("doc/showcase/animations/kaifeng.gif", "凯风快晴火山随速喷发动图", True),
+        ("doc/landscape-five/40/40.png", "主仪表静帧", True),
+        ("doc/landscape-five/40/startup.png", "启动画面", True),
+        ("doc/landscape-five/40/attitude.png", "驻车姿态", False),
+        ("doc/landscape-five/40/lists.png", "设备与菜单列表", False),
+        ("doc/landscape-five/40/more.png", "设置与更多页面", False),
+        ("doc/landscape-five/40/navigation.png", "五页导航图", False),
+        ("doc/landscape-five/40/overview.png", "五页总览", False),
+    ],
 }
+
+SHEET_GROUPS = [
+    ("43-60", list(range(43, 61))),
+    ("61-66", list(range(61, 67))),
+    ("67-78", list(range(67, 79))),
+    ("79-84", list(range(79, 85))),
+    ("85-90", list(range(85, 91))),
+    ("91-96", list(range(91, 97))),
+    ("97-102", list(range(97, 103))),
+    ("103-108", list(range(103, 109))),
+]
+
+MAIN_PAGE_LABELS = [
+    ("p01", "仪表首页"),
+    ("p02", "电池保护板"),
+    ("p03", "保护板连接"),
+    ("p04", "控制器连接"),
+    ("p05", "温度与故障"),
+    ("p06", "显示设置"),
+]
+
+EXTRA_PAGE_LABELS = [
+    ("p00", "启动加载"),
+    ("p07", "动效满幅车速"),
+    ("p08", "驻车姿态"),
+]
 
 CAT_LABELS = {
     "five": "五页主推",
@@ -49,6 +107,69 @@ def category_of(tid: int) -> str:
 def load_free_names() -> dict[int, str]:
     text = NAMES_JS.read_text(encoding="utf-8")
     return {int(k): v for k, v in re.findall(r'"(\d+)":\s*"([^"]+)"', text)}
+
+
+def slice_round66_sheets() -> dict[int, list[tuple[str, str, bool]]]:
+    """Slice all 9 individual 360x360 pages for themes 43..108 from sheets/*-{main,extra}.webp."""
+    result: dict[int, list[tuple[str, str, bool]]] = {tid: [] for tid in range(43, 109)}
+    # Measured exact geometry across all sheets:
+    # row pitch = 398 px, col pitch = 402 px, first col x ≈ 332, first row y ≈ 196, cell 360x360
+    ROW_PITCH = 398
+    COL_PITCH = 402
+    CELL = 360
+    COL_X0 = 332
+    ROW_Y0 = 196
+
+    def detect_grid_origin(img: Image.Image) -> tuple[int, int]:
+        # Sample background at (16, 150) and fine-center the first tile by checking row/col borders
+        # Fall back to exact measured constants (332, 196) if sheet layout is standard.
+        w, h = img.size
+        px = img.load()
+        bg = px[10, ROW_Y0 + 180]
+        def diff(c):
+            return abs(c[0] - bg[0]) + abs(c[1] - bg[1]) + abs(c[2] - bg[2])
+        # Find exact left edge of first circle along its middle horizontal line
+        ymid = ROW_Y0 + 180
+        x_start = COL_X0
+        for x in range(max(260, COL_X0 - 40), min(w - 1, COL_X0 + 40)):
+            if diff(px[x, ymid]) > 22:
+                x_start = x
+                break
+        # Find exact top edge of first circle along its middle vertical line
+        xmid = x_start + 180
+        y_start = ROW_Y0
+        for y in range(max(140, ROW_Y0 - 40), min(h - 1, ROW_Y0 + 40)):
+            if diff(px[xmid, y]) > 22:
+                y_start = y
+                break
+        return x_start, y_start
+
+    for stem, ids in SHEET_GROUPS:
+        main_img = Image.open(ROUND66_SHEETS / f"{stem}-main.webp").convert("RGB")
+        extra_img = Image.open(ROUND66_SHEETS / f"{stem}-extra.webp").convert("RGB")
+        mx0, my0 = detect_grid_origin(main_img)
+        ex0, ey0 = detect_grid_origin(extra_img)
+
+        for r, tid in enumerate(ids):
+            num = f"{tid:03d}"
+            # Main 6 pages: 01..06
+            for c, (code, label) in enumerate(MAIN_PAGE_LABELS):
+                x = mx0 + c * COL_PITCH
+                y = my0 + r * ROW_PITCH
+                crop = main_img.crop((x, y, x + CELL, y + CELL))
+                out_rel = f"assets/detail/{num}-{code}.jpg"
+                crop.save(OUT / out_rel, format="JPEG", quality=88, optimize=True)
+                result[tid].append((out_rel, label, True))
+            # Extra 3 pages: 00, 07, 08
+            for c, (code, label) in enumerate(EXTRA_PAGE_LABELS):
+                x = ex0 + c * COL_PITCH
+                y = ey0 + r * ROW_PITCH
+                crop = extra_img.crop((x, y, x + CELL, y + CELL))
+                out_rel = f"assets/detail/{num}-{code}.jpg"
+                crop.save(OUT / out_rel, format="JPEG", quality=88, optimize=True)
+                result[tid].append((out_rel, label, True))
+
+    return result
 
 
 def collect_themes() -> list[dict]:
@@ -135,6 +256,7 @@ nav a:hover { color: var(--text); text-decoration: none; }
 .card li { margin-bottom: 4px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.pages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .issue-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-bottom: 8px; font-weight: 600; }
 .tag-hw { background: rgba(255,123,114,0.14); color: var(--red); border: 1px solid rgba(255,123,114,0.35); }
 .tag-perf { background: rgba(245,200,91,0.14); color: var(--gold); border: 1px solid rgba(245,200,91,0.35); }
@@ -152,29 +274,26 @@ footer {
 """
 
 
-def write_subpage(t: dict, prev_t: dict, next_t: dict, extra_assets: list[tuple[str, str]]) -> None:
+def write_subpage(t: dict, prev_t: dict, next_t: dict, hero_img: str, extra_assets: list[tuple[str, str, bool]]) -> None:
     tid = t["id"]
     num = t["num"]
     name_e = html.escape(t["name"])
     cat_e = html.escape(t["cat_label"])
     status_e = html.escape(t["status"])
 
-    # Build gallery cards
     asset_html = []
-    for rel_src, label in extra_assets:
-        is_round = "首页" in label or "动态" in label
+    for rel_src, label, is_round in extra_assets:
         rad = "50%" if is_round else "12px"
         asset_html.append(
             f'<div class="card" style="text-align:center;">'
-            f'<img src="../{rel_src}" alt="{html.escape(label)}" style="width:100%;max-width:340px;border-radius:{rad};display:block;margin:0 auto 10px;background:#0b1020;">'
+            f'<img loading="lazy" src="../{rel_src}" alt="{html.escape(label)}" style="width:100%;max-width:300px;border-radius:{rad};display:block;margin:0 auto 10px;background:#0b1020;">'
             f'<div style="font-size:13px;color:var(--muted);">{html.escape(label)}</div></div>'
         )
     gallery_block = "\n".join(asset_html)
 
-    build_block = ""
     if t["has_nor"]:
         build_block = f"""
-        <div class="card" style="margin-top:20px;">
+        <div class="card" style="margin-top:24px;">
           <h3>构建此主题（PCB1_2 外置 NOR · 公开离线版）</h3>
           <p style="margin-top:6px;">
             <code>BK7258_REQUIRE_RUST=0 BK7258_PROTOCOL_DIR="" python3 code/scripts/theme_catalog.py build {tid}</code>
@@ -182,12 +301,12 @@ def write_subpage(t: dict, prev_t: dict, next_t: dict, extra_assets: list[tuple[
         </div>"""
     else:
         build_block = f"""
-        <div class="card" style="margin-top:20px;">
-          <h3>资源状态</h3>
-          <p>当前为主题 #{num}「{name_e}」的自由布局设计预览稿（来源于 <code>doc/bk7258-free-dials-20261214/</code>），尚未打包为外置 NOR 固件。</p>
+        <div class="card" style="margin-top:24px;">
+          <h3>完整 7 页交互预览说明</h3>
+          <p>主题 #{num}「{name_e}」的完整 7 页（行车仪表、电芯电压、保护板连接、控制器连接、温度与故障、显示设置、驻车姿态）交互版保存在仓库
+          <a href="https://github.com/ndsl95/BK7258/blob/main/doc/bk7258-free-dials-20261214/README.md" target="_blank">doc/bk7258-free-dials-20261214/</a>，下载后可用浏览器直接切换查看。</p>
         </div>"""
 
-    hero_img = extra_assets[0][0]
     page_html = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -214,14 +333,12 @@ def write_subpage(t: dict, prev_t: dict, next_t: dict, extra_assets: list[tuple[
     </header>
 
     <div class="hero">
-      <div>
-        <img src="../{hero_img}" alt="{name_e}">
-      </div>
+      <div><img src="../{hero_img}" alt="{name_e}"></div>
       <div>
         <div class="badge">#{num} · {cat_e}</div>
         <h1 style="font-size:36px;margin-bottom:12px;">{name_e}</h1>
         <p style="color:var(--muted);margin-bottom:18px;">
-          {status_e} · 导航页数：<strong>{t["pages"]} 页</strong>
+          {status_e} · 导航页数：<strong>{t["pages"]} 页</strong> · 本页包含 <strong>{len(extra_assets)}</strong> 张画面切片
         </p>
         <table style="max-width:460px;">
           <tr><th>主题编号</th><td><code>#{num}</code></td></tr>
@@ -233,8 +350,8 @@ def write_subpage(t: dict, prev_t: dict, next_t: dict, extra_assets: list[tuple[
       </div>
     </div>
 
-    <h2 style="font-size:22px;margin-bottom:16px;">画面与资源预览</h2>
-    <div class="grid-2">
+    <h2 style="font-size:22px;margin-bottom:16px;">全部页面切片预览</h2>
+    <div class="pages-grid">
       {gallery_block}
     </div>
 
@@ -260,7 +377,7 @@ def write_subpage(t: dict, prev_t: dict, next_t: dict, extra_assets: list[tuple[
 def build_index(themes: list[dict]) -> None:
     counts = {k: sum(1 for t in themes if t["cat"] == k) for k in CAT_LABELS}
     cards_json = json.dumps([
-        [t["id"], t["num"], t["name"], t["pages"], t["cat"], t["cat_label"]]
+        [t["id"], t["num"], t["name"], t["pages"], t["cat"]]
         for t in themes
     ], ensure_ascii=False)
 
@@ -427,7 +544,7 @@ def build_index(themes: list[dict]) -> None:
 
     <section id="themes">
       <h2>全部 108 套主题图鉴</h2>
-      <p class="sec-desc">点击任意主题卡片，进入该主题的<strong>独立详情子页面</strong>（查看全部预览图、资源状态与上一套/下一套切换）。</p>
+      <p class="sec-desc">点击任意主题卡片进入该主题的<strong>独立详情子页面</strong>（#001/#032/#040 含动态预览与全部子页；#043～#108 含全部 <strong>9 个独立切片页</strong>）。</p>
       <div class="filter-bar">
         <button class="filter-btn active" data-cat="all">全部 (108)</button>
         <button class="filter-btn" data-cat="five">五页主推 ({counts['five']})</button>
@@ -443,7 +560,7 @@ def build_index(themes: list[dict]) -> None:
 
     <footer>
       <span>© ndsl95 · BK7258 电摩圆屏仪表 · <a href="https://github.com/ndsl95/BK7258/actions/workflows/bk7258.yml"><span class="status-dot"></span>bk7258 CI</a></span>
-      <span>由 GitHub Actions 自动生成 108 个主题子页面并部署</span>
+      <span>由 GitHub Actions 自动切片生成 108 个主题子页面并部署</span>
     </footer>
   </div>
 
@@ -493,9 +610,11 @@ def main() -> None:
     shutil.copy2(ROOT / "doc/starry-five/firmware/scene21-2x.webp", OUT / "assets/scene21-2x.webp")
 
     # Slice exact 360x360 circular home dashboards from overview.jpg for themes 002..042
-    from PIL import Image
     overview_img = Image.open(FREE_DIALS_OVERVIEW).convert("RGB")
     free_index = {tid: idx for idx, tid in enumerate(FREE_DIALS_IDS)}
+
+    # Slice all 9 inner pages for themes 43..108 from round66 sheets
+    round66_pages = slice_round66_sheets()
 
     themes = collect_themes()
     assert len(themes) == 108, f"Expected 108 themes, got {len(themes)}"
@@ -503,38 +622,43 @@ def main() -> None:
     for i, t in enumerate(themes):
         tid = t["id"]
         num = t["num"]
-        extra_assets: list[tuple[str, str]] = []
+        extra_assets: list[tuple[str, str, bool]] = []
 
-        if t["source"] == "round66":
+        if tid in FIVE_PAGE:
             src_dir = ROUND66 / str(tid)
             shutil.copy2(src_dir / "home.png", OUT / f"assets/themes/{num}.png")
-            if tid in FEATURED_GIF:
-                gif_rel, gif_label = FEATURED_GIF[tid]
-                gif_src = ROOT / gif_rel
-                if gif_src.is_file():
-                    gif_name = f"{num}{gif_src.suffix}"
-                    shutil.copy2(gif_src, OUT / f"assets/detail/{gif_name}")
-                    extra_assets.append((f"assets/detail/{gif_name}", gif_label))
-            extra_assets.append((f"assets/themes/{num}.png", "首页主仪表 (home.png)"))
-            for fname, label in [
-                ("boot.png", "启动画面 (boot.png)"),
-                ("page.png", "子页底图 (page.png)"),
-                ("scene.png", "原画场景 (scene.png)"),
-                ("nums.png", "数字字形图集 (nums.png)"),
-            ]:
-                fp = src_dir / fname
+            hero_img = f"assets/themes/{num}.png"
+            for rel_path, label, is_round in FEATURED_EXTRA[tid]:
+                fp = ROOT / rel_path
                 if fp.is_file():
-                    shutil.copy2(fp, OUT / f"assets/detail/{num}-{fname}")
-                    extra_assets.append((f"assets/detail/{num}-{fname}", label))
+                    out_name = f"{num}-feat-{fp.name}"
+                    shutil.copy2(fp, OUT / f"assets/detail/{out_name}")
+                    extra_assets.append((f"assets/detail/{out_name}", label, is_round))
+            if extra_assets:
+                hero_img = extra_assets[0][0]
+        elif t["source"] == "round66":
+            src_dir = ROUND66 / str(tid)
+            shutil.copy2(src_dir / "home.png", OUT / f"assets/themes/{num}.png")
+            hero_img = f"assets/themes/{num}.png"
+            # Add animated home preview if available
+            anim = ROUND66_HOME_ANIM / f"{tid}.webp"
+            if anim.is_file():
+                anim_out = f"assets/detail/{num}-anim.webp"
+                shutil.copy2(anim, OUT / anim_out)
+                extra_assets.append((anim_out, "动态首页预览", True))
+                hero_img = anim_out
+            # Add all 9 sliced real pages!
+            extra_assets.extend(round66_pages[tid])
         else:
             idx = free_index[tid]
             x = 45 + (idx % 5) * 400
             y = 144 + (idx // 5) * 430
             crop = overview_img.crop((x, y, x + 360, y + 360))
             crop.save(OUT / f"assets/themes/{num}.png", format="PNG", optimize=True)
-            extra_assets.append((f"assets/themes/{num}.png", "首页主仪表预览（360×360 自由布局版）"))
+            hero_img = f"assets/themes/{num}.png"
+            extra_assets.append((hero_img, "首页主仪表预览（360×360 自由布局版）", True))
 
-        write_subpage(t, themes[i - 1], themes[(i + 1) % 108], extra_assets)
+        write_subpage(t, themes[i - 1], themes[(i + 1) % 108], hero_img, extra_assets)
 
     build_index(themes)
     (OUT / ".nojekyll").touch()
