@@ -1,0 +1,48 @@
+name: bk7258
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build mode (public uses offline stub; private Rust protocol should run in a private repo)"
+        required: false
+        default: public
+        type: choice
+        options:
+          - public
+
+permissions:
+  contents: read
+
+env:
+  # Public repo always builds in offline mode (no private protocol code).
+  BK7258_REQUIRE_RUST: "0"
+  BK7258_PROTOCOL_DIR: ""
+
+jobs:
+  bk7258:
+    name: bk7258
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install host check dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc python3-pil
+
+      - name: Show build mode
+        run: |
+          echo "mode=${{ inputs.mode || 'public' }}"
+          echo "BK7258_REQUIRE_RUST=$BK7258_REQUIRE_RUST"
+          echo "BK7258_PROTOCOL_DIR=${BK7258_PROTOCOL_DIR:-<empty>}"
+          gcc --version | head -n 1
+          python3 --version
+
+      - name: Run host checks (code/tests/check.sh)
+        run: bash code/tests/check.sh
