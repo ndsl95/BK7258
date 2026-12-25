@@ -6,7 +6,7 @@ on:
     paths:
       - "doc/pages/**"
       - "doc/round66/assets/**"
-      - "doc/bk7258-free-dials-20261214/assets/**"
+      - "doc/bk7258-free-dials-20261214/overview.jpg"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -30,6 +30,7 @@ jobs:
 
       - name: Build 108-theme Pages site
         run: |
+          python3 -m pip install -q Pillow
           python3 doc/pages/build.py
           echo "Subpages: $(ls _site/themes/*.html | wc -l)"
           echo "Thumbnails: $(ls _site/assets/themes/*.png | wc -l)"

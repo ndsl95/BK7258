@@ -9,8 +9,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "_site"
 ROUND66 = ROOT / "doc/round66/assets"
-FREE_DIALS = ROOT / "doc/bk7258-free-dials-20261214/assets"
+FREE_DIALS_OVERVIEW = ROOT / "doc/bk7258-free-dials-20261214/overview.jpg"
 NAMES_JS = ROOT / "doc/bk7258-free-dials-20261214/names.js"
+
+# Exact order of the 40 themes rendered in overview.jpg (see gallery.cjs)
+FREE_DIALS_IDS = [i for i in range(1, 43) if i not in (32, 40)]
 
 FIVE_PAGE = {1, 32, 40}
 FEATURED_GIF = {
@@ -489,6 +492,11 @@ def main() -> None:
     # Hero animation
     shutil.copy2(ROOT / "doc/starry-five/firmware/scene21-2x.webp", OUT / "assets/scene21-2x.webp")
 
+    # Slice exact 360x360 circular home dashboards from overview.jpg for themes 002..042
+    from PIL import Image
+    overview_img = Image.open(FREE_DIALS_OVERVIEW).convert("RGB")
+    free_index = {tid: idx for idx, tid in enumerate(FREE_DIALS_IDS)}
+
     themes = collect_themes()
     assert len(themes) == 108, f"Expected 108 themes, got {len(themes)}"
 
@@ -519,13 +527,12 @@ def main() -> None:
                     shutil.copy2(fp, OUT / f"assets/detail/{num}-{fname}")
                     extra_assets.append((f"assets/detail/{num}-{fname}", label))
         else:
-            src_png = FREE_DIALS / f"{tid:02d}.png"
-            shutil.copy2(src_png, OUT / f"assets/themes/{num}.png")
-            src_webp = FREE_DIALS / f"{tid:02d}.webp"
-            if src_webp.is_file():
-                shutil.copy2(src_webp, OUT / f"assets/detail/{num}.webp")
-                extra_assets.append((f"assets/detail/{num}.webp", "动效预览"))
-            extra_assets.append((f"assets/themes/{num}.png", "自由布局首页设计稿"))
+            idx = free_index[tid]
+            x = 45 + (idx % 5) * 400
+            y = 144 + (idx // 5) * 430
+            crop = overview_img.crop((x, y, x + 360, y + 360))
+            crop.save(OUT / f"assets/themes/{num}.png", format="PNG", optimize=True)
+            extra_assets.append((f"assets/themes/{num}.png", "首页主仪表预览（360×360 自由布局版）"))
 
         write_subpage(t, themes[i - 1], themes[(i + 1) % 108], extra_assets)
 
