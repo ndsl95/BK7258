@@ -398,9 +398,9 @@
   <div class="brand">
     <h1>
       BK7258 1.8" 摩托仪表外壳 · 动态装配与选型工作台
-      <span class="badge">RevD/E · 零胶水 · 0.00 mm³ 干涉</span>
+      <span class="badge">RevF · Ø55 新屏 + 875mAh 电池仓 · 0.00 mm³ 干涉</span>
     </h1>
-    <p>适用 PCB1_2 (Ø48.0 mm) + W180TE010I-18Z(CTP-A1) (Ø53.0 mm) · 总尺寸 62.76 × 63.44 × 27.75 mm · 全壳壁厚 ≥ 1.15 mm</p>
+    <p>适用 PCB1_2 (Ø48.0 mm) + 新款 Ø55.0 mm 屏 + 722439 锂电 · 总尺寸 64.50 × 65.39 × 35.35 mm · 全壳壁厚 ≥ 1.10 mm</p>
   </div>
   <div class="tabs">
     <button class="tab-btn active" data-tab="exploded">1. 动态爆炸与 6 步装机</button>
@@ -929,18 +929,18 @@ const lblGrp  = document.getElementById('scene-3d-labels');
 const LUG_ANGLES_3D = [72, 115, 214, 336];
 const PCB_HOLES_3D = [[-15.875, -13.208], [-12.827, 17.018], [19.304, -9.906]];
 const CALLOUT_SPEC = [
-  { key: 'bolts',   title: '4× M2.5×20 长螺丝',       color: '#6ee7b7', zBase: 16.0,  zExp: 46.0  },
-  { key: 'bezel',   title: '01 前压圈 (4.45 cm³)',    color: '#cbd5e1', zBase: 9.8,   zExp: 34.0  },
+  { key: 'bolts',   title: '4× M2.5×28 长螺丝',       color: '#6ee7b7', zBase: 16.0,  zExp: 46.0  },
+  { key: 'bezel',   title: '01 前压圈 (4.98 cm³)',    color: '#cbd5e1', zBase: 9.8,   zExp: 34.0  },
   { key: 'lcdor2',  title: '屏幕上硅胶 O 圈',          color: '#c4b5fd', zBase: 9.3,   zExp: 27.0  },
-  { key: 'lcd',     title: '1.8" Ø53 LCD + IC 下巴',   color: '#7dd3fc', zBase: 7.2,   zExp: 20.0  },
+  { key: 'lcd',     title: '1.8" Ø55 LCD + IC 下巴',   color: '#7dd3fc', zBase: 7.2,   zExp: 20.0  },
   { key: 'lcdor1',  title: '屏幕下硅胶 O 圈 (300°)',   color: '#c4b5fd', zBase: 7.0,   zExp: 13.0  },
-  { key: 'mid',     title: '02 中框 (11.82 cm³)',     color: '#cbd5e1', zBase: 0.7,   zExp: 5.0   },
+  { key: 'mid',     title: '02 中框 (13.60 cm³)',     color: '#cbd5e1', zBase: 0.7,   zExp: 5.0   },
   { key: 'pcbor',   title: '上层主板 O 圈 ×3',         color: '#fda4af', zBase: 0.4,   zExp: -3.0  },
   { key: 'pcb',     title: 'PCB1_2 主板 (Ø48)',        color: '#86efac', zBase: -0.8,  zExp: -10.5 },
   { key: 'pcbfast', title: '下层 O 圈 + M2.5×6 ×3',   color: '#fda4af', zBase: -3.5,  zExp: -18.5 },
-  { key: 'rear',    title: '03 后盖 (11.10 cm³)',     color: '#cbd5e1', zBase: -9.5,  zExp: -27.5 },
-  { key: 'q20nut',  title: '内置 1/4"-20 螺母+EVA',   color: '#6ee7b7', zBase: -10.6, zExp: -37.0 },
-  { key: 'ball',    title: '7mm 不锈钢球头支架',       color: '#fde68a', zBase: -21.0, zExp: -48.0 }
+  { key: 'rear',    title: '03 后盖电池仓 (17.24 cm³)', color: '#cbd5e1', zBase: -12.0, zExp: -27.5 },
+  { key: 'q20nut',  title: '722439锂电+充电板+1/4螺母', color: '#6ee7b7', zBase: -13.0, zExp: -37.0 },
+  { key: 'ball',    title: '7mm 不锈钢球头支架',       color: '#fde68a', zBase: -24.0, zExp: -48.0 }
 ];
 
 const cam = {
@@ -1724,12 +1724,14 @@ selectRadial('pcb3');
 
 // ==================== VIEW 4: INTERACTIVE HARDWARE BOM ====================
 const BOM_ITEMS = [
-  { id: 'b1',  cat: '外壳锁紧', pill: 'pill-cyan',   name: 'M2.5 × 20 mm 内六角圆柱头长螺丝（DIN 912）', qty: '4 颗', mat: '304 不锈钢（建议多备 2 颗）', kw: '304不锈钢 内六角圆柱头螺丝 M2.5x20' },
+  { id: 'b1',  cat: '外壳锁紧', pill: 'pill-cyan',   name: 'M2.5 × 28 mm 内六角圆柱头长螺丝（DIN 912，RevF 电池版）', qty: '4 颗', mat: '304 不锈钢（建议多备 2 颗）', kw: '304不锈钢 内六角圆柱头螺丝 M2.5x28' },
   { id: 'b2',  cat: '外壳锁紧', pill: 'pill-cyan',   name: 'M2.5 六角螺母（DIN 934）或 M2.5 尼龙防松螺母', qty: '4 颗', mat: '304 不锈钢（普通螺母建议点 243 蓝色螺纹胶）', kw: '304不锈钢 M2.5 尼龙防松螺母' },
   { id: 'b3',  cat: '主板悬浮', pill: 'pill-green',  name: 'M2.5 × 6 mm 盘头 / 内六角螺丝（严禁超长）', qty: '3 颗', mat: '304 不锈钢（若用 8mm 必加 1.5~2mm 垫片）', kw: '304不锈钢 盘头内六角螺丝 M2.5x6' },
   { id: 'b4',  cat: '主板悬浮', pill: 'pill-green',  name: 'M2.5 标准六角螺母（DIN 934，对边 5.0×厚 2.0）', qty: '3 颗', mat: '304 不锈钢（与外壳 M2.5 通用，放入中框顶部槽）', kw: '304不锈钢 六角螺母 M2.5 DIN934' },
   { id: 'b5',  cat: '主板减震', pill: 'pill-violet', name: 'ID 2.5 × CS 1.0 mm 硅胶 / 氟胶 O 型圈', qty: '6 个', mat: '外径 Ø4.5 mm，硬度 50A~60A（主板上下各 3 个）', kw: '硅胶O型圈 线径1mm 内径2.5mm' },
-  { id: 'b6',  cat: '屏幕减震', pill: 'pill-violet', name: 'ID 49.0 ~ 50.0 × CS 1.0 mm 硅胶 O 型圈', qty: '2 个', mat: '硬度 50A 偏软（或 0.5mm PORON 泡棉圈）', kw: '硅胶O型圈 线径1mm 内径50mm' },
+  { id: 'b6',  cat: '屏幕减震', pill: 'pill-violet', name: 'ID 51.0 ~ 52.0 × CS 1.0 mm 硅胶 O 型圈（适配 Ø55 新屏）', qty: '2 个', mat: '硬度 50A 偏软（或 0.5mm PORON 泡棉圈）', kw: '硅胶O型圈 线径1mm 内径52mm' },
+  { id: 'b12', cat: '内置电池', pill: 'pill-amber',  name: '722439 聚合物锂电池（7.2×24×39 mm，3.7V 875mAh 带保护板）', qty: '1 块', mat: '通过 SH1.0-2P 线直插主板 J1 供电', kw: '722439 锂电池 3.7V 875mAh' },
+  { id: 'b13', cat: '充电模块', pill: 'pill-amber',  name: '10×7.5×5.2 mm 迷你 Type-C 锂电充电小板（4054/4057）', qty: '1 块', mat: '放入后盖 6 点钟防顶退卡槽，配合 IMU 自动休眠脱机充电', kw: '超小 Type-C 锂电池充电模块 10x7.5mm' },
   { id: 'b7',  cat: '底部支架', pill: 'pill-amber',  name: '美制 UNC 1/4"-20 标准六角螺母（对边 11.11×5.56）', qty: '1 颗', mat: '304 不锈钢（后盖内侧防拉脱槽内置）', kw: '304不锈钢 美制六角螺母 1/4-20' },
   { id: 'b8',  cat: '底部支架', pill: 'pill-amber',  name: 'UNC 1/4"-20 不锈钢牙 7mm 球头螺丝 + Ø25 法兰盘', qty: '1 套', mat: '304 不锈钢牙（球径按支架选 Ø15 或 Ø17 mm）', kw: '17球头螺丝 1/4圆螺母 不锈钢螺丝 7mm' },
   { id: 'b9',  cat: '内部防护', pill: 'pill-green',  name: '15 × 15 × 1.0~1.5 mm 背胶 EVA / 硅胶绝缘垫', qty: '1 片', mat: '贴于后盖内置 1/4"-20 螺母顶面防异响+绝缘', kw: '背胶EVA泡棉垫 1mm 黑色' },

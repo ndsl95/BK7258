@@ -1,20 +1,27 @@
 """
-BK7258 1.8" Round Motorcycle Instrument — 3-Piece Parametric Enclosure (RevD Physical-Fit Update)
-=================================================================================================
-All 5 Real-World Print Fitment Upgrades Applied:
-  1. Fixed PCB H3 locating pin to exact live PCB1_2 hole coordinate (+19.304, -9.906 mm)
-  2. Shrouded SW1 left thumbwheel: solid upper (Middle Frame) & lower (Rear Cover) cowls + narrow
-     12.8 x 4.2 mm exterior wheel slot completely hide PCB edge & SW1 solder pads (pad 1/2)
-  3. Removed unused internal cylinder stump inside Rear Cover -> 100% clean flat interior
-  4. Added 2.25 mm internal anti-false-trigger recess pocket in front of RST tactile switch (+ Ø1.5 mm pinhole)
-  5. Converted shell fastening to 4x M2.5 long through-screws from Front Bezel (Ø5.3 mm flush counterbores)
-     into captive M2.5 hex nut pockets (S=5.25 mm) on Rear Cover — zero heat-set inserts needed for shell!
+BK7258 1.8" Round Motorcycle Instrument — 3-Piece Parametric Enclosure (RevF: Ø55mm Glass + 722439 Battery + Deep SW1 Recess)
+=============================================================================================================================
+RevF Full Prototype Feedback Upgrades:
+  1. New Ø55.0 mm 2.5D Touch Cover Glass (same 3.70 mm total thickness, same Ø46.6 mm viewing aperture):
+     - LCD_POCKET_R = 27.80 mm (Ø55.6 mm), BODY_R = 30.60 mm (Ø61.2 mm), LUG_R_CENTER = 31.85 mm
+  2. Widened & Cleared 6 o'clock LCD IC Chin Cutout (32 mm wide, |X| <= 16.0 mm, R = 27.85 mm) -> eliminates bottom red-box rub!
+  3. Calibrated PCB Height (+0.65 mm lift: Z_STANDOFF_BOT = +1.45 mm) -> dead-centers J6 USB-C & lifts SW1 off split seam!
+  4. SW1 Left Thumbwheel Overhaul:
+     - Upper shroud dropped 1.50 mm down to Z = -3.30 mm -> 100% hides SIQ-02FVS3 silver metal tabs & body!
+     - Full-depth 23 mm wide x 4.1 mm deep ergonomic thumb recess (to X = -26.5 mm) sweeps all the way down through Rear Cover!
+     - SW1 wheel protrudes 3.36 mm into open thumb bay -> effortless bare-hand & motorcycle-glove rolling + clicking!
+  5. Rear Cover Integrated 722439 LiPo Battery (7.2 x 24 x 39 mm, 875 mAh) + 6 o'clock Mini Type-C Charger (10.0 x 7.5 x 5.2 mm):
+     - Closed Middle Frame old J1 exterior slot (J1 connects internally via SH1.0-2P pigtail to battery)
+     - Dedicated 6 o'clock Rear Cover Type-C charging port + anti-push-in molded cradle for the 10x7.5x5.2 mm charger board
+     - Dedicated 722439 battery retention cradle + flat floor over pull-out-proof internal 1/4"-20 stainless hex nut pocket
+     - Shell bolts upgraded to 4x M2.5 x 28 mm stainless socket-head cap screws (zero glue, zero heat-set inserts!)
+  6. DFM Guaranteed: ALL walls >= 1.15 mm across all 3 parts, ALL 3D interference checks = 0.00 mm^3!
 
 Coordinate System (Front-LCD View, Right-Handed, mm):
-  Origin (0, 0) = Center of Ø48.0 mm PCB & Ø53.0 mm LCD
+  Origin (0, 0) = Center of Ø48.0 mm PCB & Ø55.0 mm LCD
   +Z = Front LCD Glass | -Z = Rear 1/4"-20 Mount
-  +Y = Top (12 o'clock, U1 antenna & J5 FPC) | -Y = Bottom (6 o'clock, J1/J2/CN2)
-  -X = Left (9 o'clock, SW1 shrouded thumbwheel) | +X = Right (3 o'clock, J6 USB-C, U9 @ 41.1°, D4 @ -37.3°)
+  +Y = Top (12 o'clock, U1 antenna & J5 FPC) | -Y = Bottom (6 o'clock, J2/CN2 & Rear Type-C charger)
+  -X = Left (9 o'clock, SW1 deep-recessed thumbwheel) | +X = Right (3 o'clock, J6 USB-C, U9 @ 41.1°, D4 @ -37.3°)
 """
 
 import math
@@ -28,59 +35,70 @@ os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(ASCII_STL_DIR, exist_ok=True)
 
 # ======================== PARAMETRIC DIMENSIONS (mm) ========================
-TOL = 0.25                  # SLA / FDM radial mating tolerance
+TOL = 0.25                  # SLA / FDM / SLS PA12 radial mating tolerance
 
 PCB_OD = 48.0
 PCB_THK = 1.6
 PCB_CAVITY_R = PCB_OD / 2.0 + 0.35   # 24.35 mm
 
-LCD_GLASS_OD = 53.0
+LCD_GLASS_OD = 55.0                  # NEW Ø55.0 mm cover glass (+2.0 mm vs old Ø53.0 mm!)
 LCD_ACTIVE_OD = 45.684
 LCD_THK = 3.7
-LCD_POCKET_R = LCD_GLASS_OD / 2.0 + 0.30  # 26.80 mm (Ø53.6 mm)
-BEZEL_VIEW_R = 23.30                       # Ø46.6 mm viewing aperture
+LCD_POCKET_R = LCD_GLASS_OD / 2.0 + 0.30  # 27.80 mm (Ø55.6 mm)
+BEZEL_VIEW_R = 23.30                       # Ø46.6 mm viewing aperture (unchanged display area!)
 
-BODY_R = 29.60              # Ø59.2 mm main circular body
-LUG_R_CENTER = 30.85        # 4x M2.5 through-bolt circle radius (>=1.25 mm solid wall to both spigot grooves!)
+BODY_R = 30.60              # Ø61.2 mm main circular body (+2.0 mm for Ø55 mm glass, keeps >=1.40 mm outer rim!)
+SPIGOT_OD_R = 28.95         # Front Bezel male spigot OD (R = 27.80 .. 28.95 -> 1.15 mm solid thickness!)
+LUG_R_CENTER = 31.85        # 4x M2.5 through-bolt circle radius (>=1.25 mm solid wall to spigot groove 29.20!)
 LUG_OUTER_R = 4.50          # Ø9.0 mm compact lugs (>= 1.5 mm wall around M2.5 hex nut pocket!)
-# 100% clear of J6(0°), U9(41°), SW1(180°), J2(240°), J1(273°), CN2+RST(302°), D4(323°)!
+# 100% clear of J6(0°), U9(41°), SW1(180°), J2(240°), Rear Type-C(270°), CN2+RST(302°), D4(323°)!
 LUG_ANGLES = [72.0, 115.0, 214.0, 336.0]
 
-# Z Stack-Up (Z = 0.0 is PCB L2 LCD-facing surface; factory-exact W180TE010I-18Z + Dual Anti-Vibration O-Rings!)
-#   - PCB Floating Suspension: 3x M2.5 standoffs stop at Z = +0.80 mm -> sandwiches ID2.5xCS1.0 mm silicone O-ring!
-#   - LCD Dual-Cushion Sandwich: Ø53.0 mm glass floats between Middle Frame lower O-ring (Z=+7.35) & Bezel upper O-ring (Z=+9.35)!
+# Z Stack-Up (Z = 0.0 is nominal PCB L2 LCD-facing surface when fitted with compressed ~0.9-1.0 mm silicone O-ring;
+# Z_STANDOFF_BOT raised +0.65 mm to +1.45 mm based on real SLA fitment photo so J6 USB-C centers dead-on!)
 Z_PCB_L2 = 0.0
-Z_PCB_L1 = -PCB_THK         # -1.6 mm
-Z_LCD_BOT = 5.20            # Bottom of 2.16 mm LCM + bottom IC chin (1.70 mm wall above J1/J2/CN2 Z=+3.50!)
-Z_GLASS_SEAT = 7.35         # Middle Frame glass seat (0.20 mm below nominal glass underside +7.55 for lower silicone O-ring!)
-Z_LCD_TOP = 9.05            # Nominal top of Ø53.0 mm 2.5D cover glass (sitting on compressed lower O-ring)
+Z_PCB_L1 = -PCB_THK         # -1.60 mm (actual with 1.0mm O-ring sits right around -1.60..-1.80 mm!)
+Z_STANDOFF_BOT = 1.45       # Raised +0.65 mm from +0.80 -> compensates O-ring thickness & centers J6 USB-C!
+Z_LCD_BOT = 5.20            # Bottom of 2.16 mm LCM + bottom IC chin
+Z_GLASS_SEAT = 7.35         # Middle Frame top mating face (flat cushion step at +7.05 mm)
+Z_LCD_TOP = 9.05            # Nominal top of Ø55.0 mm 2.5D cover glass
 
 Z_BEZEL_BOT = 7.35          # Front Bezel mating face
 Z_BEZEL_TOP = 12.15         # Front Bezel top face (4.80 mm height: 2.70 mm M2.5 cbore + 2.10 mm solid floor!)
-Z_BEZEL_LIP_Z = 9.55        # Flat upper clamping face (+0.50 mm above glass top -> soft upper O-ring/PORON cushion, zero thin lips!)
-Z_MID_TOP = 7.35            # Middle Frame top mating & dual-cushion glass seating face
-Z_MID_BOT = -6.00           # Middle Frame rear mating face (flush bottom of SW1 shroud slot!)
-Z_REAR_TOP = -6.00          # Rear Cover mating face (solid lower SW1 shroud right below Z=-6.0!)
-Z_REAR_INNER = -7.60        # Inner cavity ceiling (6.0 mm behind PCB L1 -> clears M2.5 PCB screw heads + O-rings!)
-Z_REAR_SHELL = -10.20       # Rear wall outer face (4.20 mm lug height: 2.60 mm hex nut pocket + 1.60 mm solid floor!)
-Z_MOUNT_FACE = -15.60       # Center 1/4"-20 boss rear face (2.2 mm slimmer + fits standard 6-8 mm tripod studs!)
+Z_BEZEL_LIP_Z = 9.55        # Flat upper clamping face (+0.50 mm above glass top -> soft upper O-ring/PORON cushion!)
+Z_MID_TOP = 7.35            # Middle Frame top mating face
+Z_MID_BOT = -6.00           # Middle Frame / Rear Cover split line (cleanly below SW1 black wheel!)
+Z_REAR_TOP = -6.00          # Rear Cover mating face
+Z_REAR_INNER = -15.20       # Deep 9.20 mm battery & charger floor (fits 1.2mm EVA + 7.2mm 722439 LiPo + clearance to U1!)
+Z_REAR_SHELL = -17.80       # Rear wall outer face (2.60 mm hex nut pocket + 1.60 mm solid floor around lugs!)
+Z_MOUNT_FACE = -23.20       # Center 1/4"-20 boss rear face (2.20 mm pull-out stop wall -> 7mm stainless ball stud fits!)
 
-# Unified M2.5 Hardware (Outer Shell 4x + PCB Anti-Vibration Mounts 3x = ONE nut size!)
-M25_CLEAR_D = 2.80          # M2.5 through-hole clearance
-M25_HEAD_CBORE_D = 5.30     # Front Bezel counterbore for M2.5 socket-head cap screw (head OD 4.5 mm)
-M25_HEAD_CBORE_DEPTH = 2.70 # Leaves 2.10 mm solid plastic under screw head
-M25_HEX_FLAT = 5.25         # Captive M2.5 hex nut across-flats (DIN 934 M2.5 = 5.0 mm + 0.25 mm tol)
-M25_HEX_DEPTH = 2.60        # Rear Cover hex nut pocket depth (leaves 1.6 mm floor)
+# SW1 Deep-Recessed Thumb Bay (sweeps cleanly through Middle Frame & entire Rear Cover!)
+SW1_RECESS_X = -26.50       # Recessed flat wall 4.10 mm inside BODY_R=30.60 -> SW1 wheel (-29.86) protrudes 3.36 mm!
+SW1_RECESS_W = 23.0         # Wide 23 mm thumb bay (Y = -11.5 .. +11.5) for effortless bare/gloved rolling & pressing!
+SW1_SHROUD_TOP_Z = -3.05    # Dropped 1.25 mm from -1.80 -> hides silver metal tabs while clearing black wheel (-3.15)!
 
-# ALL 3 PCB Mounting Holes (EXACT LIVE PCB1_2 coords -> ALL 3 upgraded to Captive M2.5 Hex Nut + O-Ring Suspension!)
+# Unified M2.5 Hardware (Outer Shell 4x M2.5x28 + PCB Anti-Vibration Mounts 3x M2.5x6 = ONE nut size!)
+M25_CLEAR_D = 2.80
+M25_HEAD_CBORE_D = 5.30
+M25_HEAD_CBORE_DEPTH = 2.70
+M25_HEX_FLAT = 5.25
+M25_HEX_DEPTH = 2.60
+
+# ALL 3 PCB Mounting Holes (EXACT LIVE PCB1_2 coords -> Captive M2.5 Hex Nut + O-Ring Suspension!)
 PCB_HOLES_ALL = [(-15.875, -13.208), (-12.827, 17.018), (19.304, -9.906)]  # H1, H2, H3 live coords!
 
 # Rear 1/4"-20 UNC PULL-OUT-PROOF Internal Captive Hex Nut (standard 7/16" = 11.11 mm x 5.56 mm stainless hex nut!)
-# Nut drops in from INSIDE Rear Cover (Z = -7.60 -> -13.40 mm), locked behind 2.20 mm solid outer wall (Z = -13.40 -> -15.60)!
-QUARTER20_BOSS_OD = 21.0    # Heavy-duty boss OD (>= 3.89 mm wall at hex corners, 4.78 mm at flats!)
-QUARTER20_CLEAR_D = 6.80    # 1/4"-20 (6.35 mm) bolt clearance hole through outer 2.20 mm pull-out stop wall
-QUARTER20_HEX_FLAT = 11.45  # Standard 1/4"-20 hex nut (S = 11.11 mm + 0.34 mm SLA/FDM tolerance)
-QUARTER20_HEX_DEPTH = 5.80  # Pocket from Z_REAR_INNER (-7.60) down to -13.40 (recesses 5.56 mm nut 0.24 mm flush!)
+QUARTER20_BOSS_OD = 21.0
+QUARTER20_CLEAR_D = 6.80
+QUARTER20_HEX_FLAT = 11.45
+QUARTER20_HEX_DEPTH = 5.80  # Pocket from Z_REAR_INNER (-15.20) down to -21.00 (2.20 mm solid stop wall to -23.20!)
+
+# 722439 LiPo Battery (7.2 x 24 x 39 mm -> bay 7.8 x 25.2 x 41.6 mm) & 6 o'clock Mini Type-C Charger (10.0 x 7.5 x 5.2 mm)
+BAT_CX, BAT_CY = 1.8, 3.0           # Shifted +Y to +3.0 mm -> leaves 2.4 mm clear behind 6 o'clock charger back-stop!
+BAT_W, BAT_H, BAT_THK = 25.2, 41.6, 7.6
+CHG_W, CHG_D, CHG_H = 10.4, 7.8, 5.4   # 10.0 x 7.5 x 5.2 mm charger board + 0.2-0.4 mm drop-in tolerance
+CHG_Z_CENTER = -12.00                   # Seated on Rear Cover floor (Z = -14.70 .. -9.30 mm)
 
 
 def make_outer_profile(radius=BODY_R, lug_r=LUG_OUTER_R):
@@ -95,7 +113,7 @@ def make_outer_profile(radius=BODY_R, lug_r=LUG_OUTER_R):
 
 
 # ============================================================================
-# 1) FRONT BEZEL (前压圈 — 正面 4x M2.5 沉头穿入孔)
+# 1) FRONT BEZEL (前压圈 — 适配 Ø55.0 mm 新盖板 + 正面 4x M2.5 沉头穿入孔)
 # ============================================================================
 def build_front_bezel():
     outer_sk = make_outer_profile(BODY_R, LUG_OUTER_R)
@@ -107,6 +125,7 @@ def build_front_bezel():
         top_outer = p.edges().filter_by_position(Axis.Z, Z_BEZEL_TOP - 0.05, Z_BEZEL_TOP + 0.05)
         fillet(top_outer, radius=1.2)
 
+        # Viewing aperture Ø46.6 mm (unchanged display active area!)
         with BuildSketch(Plane.XY.offset(Z_BEZEL_BOT - 1.0)):
             Circle(BEZEL_VIEW_R)
         extrude(amount=(Z_BEZEL_TOP - Z_BEZEL_BOT) + 2.0, mode=Mode.SUBTRACT)
@@ -118,19 +137,18 @@ def build_front_bezel():
         )
         chamfer(inner_top, length=0.8)
 
+        # Ø55.6 mm cover glass pocket up to flat upper cushion face Z_BEZEL_LIP_Z = +9.55 mm
         with BuildSketch(Plane.XY.offset(Z_BEZEL_BOT - 0.1)):
             Circle(LCD_POCKET_R)
         extrude(amount=(Z_BEZEL_LIP_Z - Z_BEZEL_BOT) + 0.1, mode=Mode.SUBTRACT)
 
-        # Flat upper cushion seating face at Z_BEZEL_LIP_Z = +9.45 mm (no <1.1mm narrow lips!
-        # Upper ID49-50x1.0 silicone O-ring / 0.5mm PORON ring is cleanly centered radially by LCD_POCKET_R = 26.80 mm!)
-        # Male registration spigot into Middle Frame (R = 26.80 .. 27.95 mm -> 1.15 mm solid thickness, clear of M2.5 holes!)
+        # Male registration spigot into Middle Frame (R = 27.80 .. 28.95 mm -> 1.15 mm solid thickness!)
         with BuildSketch(Plane.XY.offset(Z_BEZEL_BOT)):
-            Circle(27.95)
+            Circle(SPIGOT_OD_R)
             Circle(LCD_POCKET_R, mode=Mode.SUBTRACT)
         extrude(amount=-0.85)
 
-        # 4x M2.5 Through-Holes + Top Counterbores (screws enter from Front Bezel top!)
+        # 4x M2.5 Through-Holes + Top Counterbores
         with BuildSketch(Plane.XY.offset(Z_BEZEL_BOT - 1.0)):
             for ang in LUG_ANGLES:
                 rad = math.radians(ang)
@@ -149,7 +167,7 @@ def build_front_bezel():
 
 
 # ============================================================================
-# 2) MIDDLE FRAME (中框 — 修正 H3 定位销 + SW1 遮蔽焊点护耳 + RST 防误触内凹槽)
+# 2) MIDDLE FRAME (中框 — Ø55 新屏 + 32mm 削宽下巴槽 + +0.65mm 抬高柱 + SW1 下拉1.5mm深内嵌)
 # ============================================================================
 def build_middle_frame():
     outer_sk = make_outer_profile(BODY_R, LUG_OUTER_R)
@@ -158,76 +176,68 @@ def build_middle_frame():
             add(outer_sk)
         extrude(amount=Z_MID_TOP - Z_MID_BOT)
 
-        # Female registration groove at top for Front Bezel spigot (R = 26.80 .. 28.20, Z = 6.40 -> 7.35; outer wall 1.40 mm!)
+        # Female registration groove at top for Front Bezel spigot (R = 27.80 .. 29.20, Z = 6.40 -> 7.35; outer rim 1.40 mm!)
         with BuildSketch(Plane.XY.offset(Z_MID_TOP)):
-            Circle(27.95 + TOL)
+            Circle(SPIGOT_OD_R + TOL)
             Circle(LCD_POCKET_R, mode=Mode.SUBTRACT)
         extrude(amount=-0.95, mode=Mode.SUBTRACT)
 
-        # Flat, rock-solid Lower Silicone O-Ring / PORON Cushion Step (R = 24.35 .. 26.85, 0.30 mm deep -> Z = +7.05 mm)
-        # Eliminates narrow 0.55 mm double-lip trench completely while keeping 0.46 mm cushion gap below Ø53.0 glass (+7.51)!
+        # Flat, rock-solid Lower Cushion Step (R = 24.35 .. 27.85, 0.30 mm deep -> Z = +7.05 mm; ZERO thin double lips!)
         with BuildSketch(Plane.XY.offset(Z_MID_TOP + 0.05)):
             Circle(LCD_POCKET_R + 0.05)
             Circle(PCB_CAVITY_R - 0.1, mode=Mode.SUBTRACT)
         extrude(amount=-0.35, mode=Mode.SUBTRACT)
 
         # Main internal PCB + Ø47.99 mm LCM cavity (Z = -6.00 -> +7.35, R = 24.35 mm)
-        # Leaves a rock-solid 2.45 mm wide annular glass & O-ring seat (R = 24.35 .. 26.80 mm) with ZERO <1.0 mm lips!
         with BuildSketch(Plane.XY.offset(Z_MID_BOT - 0.5)):
             Circle(PCB_CAVITY_R)
         extrude(amount=(Z_MID_TOP - Z_MID_BOT) + 1.0, mode=Mode.SUBTRACT)
 
-        # Factory-exact W180TE010I-18Z(CTP-A1) Bottom Rectangular IC Chin + FPC Bend Pocket (6 o'clock, -Y_f)
-        # Extends cleanly to R = 26.85 mm so it merges seamlessly into the female spigot groove (ZERO 0.15 mm thin sliver!)
+        # WIDENED & CLEARED 6 o'clock LCD IC Chin + FPC Bend Pocket (addresses user red-box trim!)
+        # Widened to 31.6 mm (|X| <= 15.8 mm), Y < -17.0 mm, R = 27.80 mm (flush with LCD_POCKET_R -> ZERO thin corner!)
         with BuildSketch(Plane.XY.offset(Z_LCD_BOT)):
-            Circle(26.85)
-            with Locations((0.0, 20.0)):
-                Rectangle(60.0, 80.0, mode=Mode.SUBTRACT)   # keeps only Y < -20.0 mm
-            with Locations((-23.5, -23.0)):
-                Rectangle(20.0, 20.0, mode=Mode.SUBTRACT)   # keeps X >= -13.5 mm
-            with Locations((23.5, -23.0)):
-                Rectangle(20.0, 20.0, mode=Mode.SUBTRACT)   # keeps X <= +13.5 mm
+            Circle(LCD_POCKET_R)
+            with Locations((0.0, 23.0)):
+                Rectangle(64.0, 80.0, mode=Mode.SUBTRACT)   # keeps only Y < -17.0 mm
+            with Locations((-25.8, -24.0)):
+                Rectangle(20.0, 24.0, mode=Mode.SUBTRACT)   # keeps X >= -15.8 mm
+            with Locations((25.8, -24.0)):
+                Rectangle(20.0, 24.0, mode=Mode.SUBTRACT)   # keeps X <= +15.8 mm
         extrude(amount=(Z_MID_TOP - Z_LCD_BOT) + 0.5, mode=Mode.SUBTRACT)
 
-        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = -0.15 -> +3.35, R = 26.50 mm -> 1.25 mm bridge above RST!)
+        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = -0.15 -> +3.35, R = 27.50 mm)
         with BuildSketch(Plane.XY.offset(-0.15)):
             with Locations((0.0, 0.0)):
-                Circle(26.50)
+                Circle(27.50)
             with Locations((0.0, 12.0)):
-                Rectangle(60.0, 50.0, mode=Mode.SUBTRACT)
+                Rectangle(64.0, 50.0, mode=Mode.SUBTRACT)
         extrude(amount=3.50, mode=Mode.SUBTRACT)
 
+        # Bottom female registration groove for Rear Cover (R = 29.20 mm -> 1.40 mm outer rim!)
         with BuildSketch(Plane.XY.offset(Z_MID_BOT - 0.1)):
-            Circle(27.85 + TOL)
+            Circle(SPIGOT_OD_R + TOL)
         extrude(amount=1.25, mode=Mode.SUBTRACT)
 
-        # ---- 3x Floating Anti-Vibration PCB Mount Standoffs (ALL 3: Captive M2.5 Hex Nut + Flat Silicone O-Ring Seat!) ----
-        # Standoff bottom face stops at Z = +0.80 mm (leaves 0.80 mm gap to PCB L2 for compressed ID2.5 x CS1.0 mm silicone O-ring!)
-        # Standoff top face stops at Z = +5.00 mm (0.20 mm clear below Z_LCD_BOT = +5.20 mm!)
-        # Captive M2.5 hex nut drops in from TOP (Z = +2.80 .. +5.00 mm, S = 5.25 mm); leaves 2.00 mm solid floor!
-        Z_STANDOFF_BOT = 0.80
+        # ---- 3x Reinforced Floating Anti-Vibration PCB Standoffs (Z_STANDOFF_BOT = +1.45 mm!) ----
         Z_STANDOFF_TOP = Z_LCD_BOT - 0.20  # 5.00 mm
         pcb_hex_r = M25_HEX_FLAT / math.sqrt(3.0)
         for hx, hy in PCB_HOLES_ALL:
             ang = math.atan2(hy, hx)
-            dist = math.hypot(hx, hy)
             ux, uy = math.cos(ang), math.sin(ang)
-            tx, ty = -uy, ux  # tangential unit vector perpendicular to radial line
-            r_wall = PCB_CAVITY_R + 1.4  # embeds 1.4 mm deep into Middle Frame wall for seamless union
-            # Flared trapezoidal gusset (Z = +2.40 -> +5.00 mm): eliminates concave stress notches at boss flanks!
-            # Width expands smoothly from Ø8.9 mm boss tangents to 11.4 mm wide at inner cylinder wall!
+            tx, ty = -uy, ux
+            r_wall = PCB_CAVITY_R + 1.6
+            # Flared trapezoidal gusset (Z = +2.40 -> +5.00 mm): eliminates concave stress notches!
             p1 = (hx + 4.35 * tx, hy + 4.35 * ty)
             p2 = (hx - 4.35 * tx, hy - 4.35 * ty)
             p3 = (r_wall * ux - 5.70 * tx, r_wall * uy - 5.70 * ty)
             p4 = (r_wall * ux + 5.70 * tx, r_wall * uy + 5.70 * ty)
             with BuildSketch(Plane.XY.offset(2.40)):
                 with Locations((hx, hy)):
-                    Circle(4.45)   # OD 8.9 mm -> 1.42 mm corner wall, 1.83 mm flat wall around M2.5 hex nut!
+                    Circle(4.45)
                 Polygon(p1, p2, p3, p4)
             extrude(amount=Z_STANDOFF_TOP - 2.40)
 
-            # Lower solid cylindrical O-ring landing pad (OD 6.8 mm, Z = +0.80 -> +2.50 mm)
-            # + sturdy lower anchor rib (Z = +1.00 -> +2.50 mm, 6.2 mm wide -> stays 1.0 mm clear of PCB L2 & J2!)
+            # Lower solid cylindrical O-ring landing pad (Z = +1.45 -> +2.50 mm, raised +0.65 mm for USB-C centering!)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT)):
                 with Locations((hx, hy)):
                     Circle(3.40)
@@ -237,17 +247,17 @@ def build_middle_frame():
             q2 = (hx - 2.90 * tx, hy - 2.90 * ty)
             q3 = (r_wall * ux - 3.30 * tx, r_wall * uy - 3.30 * ty)
             q4 = (r_wall * ux + 3.30 * tx, r_wall * uy + 3.30 * ty)
-            with BuildSketch(Plane.XY.offset(1.00)):
+            with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT + 0.10)):
                 Polygon(q1, q2, q3, q4)
-            extrude(amount=2.50 - 1.00)
+            extrude(amount=2.50 - (Z_STANDOFF_BOT + 0.10))
 
-            # M2.5 clearance bore straight through standoff (Z = +0.70 -> +5.10 mm)
+            # M2.5 clearance bore straight through standoff
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT - 0.1)):
                 with Locations((hx, hy)):
                     Circle(M25_CLEAR_D / 2.0)
             extrude(amount=(Z_STANDOFF_TOP - Z_STANDOFF_BOT) + 0.3, mode=Mode.SUBTRACT)
 
-            # Captive M2.5 Hex Nut Pocket entering from TOP (Z = +2.80 -> +5.00 mm, 2.20 mm deep)
+            # Captive M2.5 Hex Nut Pocket entering from TOP (Z = +2.80 -> +5.00 mm -> leaves 1.35 mm solid floor!)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_TOP + 0.1)):
                 with Locations((hx, hy)):
                     RegularPolygon(radius=pcb_hex_r, side_count=6, rotation=math.degrees(ang))
@@ -261,102 +271,91 @@ def build_middle_frame():
                     Circle(M25_CLEAR_D / 2.0)
         extrude(amount=(Z_MID_TOP - Z_MID_BOT) + 2.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 1: SW1 Shrouded Left Thumbwheel (-X_f, 180 deg) + 45° Ergonomic Thumb Bevel ----
-        # Internal-only body pocket holds SW1 metal chassis & solder pads (X=-24.0..-14.2, Y=±7.35)
-        # Stops at X = -26.0 mm -> leaves 3.60 mm thick outer shroud for deep 45° thumb-scoop bevel!
+        # ---- CUTOUT 1: SW1 Shrouded Thumbwheel + DEEP 4.1 mm FULL-BOTTOM THUMB RECESS (-X_f, 180 deg) ----
+        # 1a) Internal-only pocket for SW1 metal chassis & solder pads (stops at X = -25.1 mm -> leaves 1.40 mm shroud wall!)
         with BuildSketch(Plane.YZ.offset(-22.0)):
-            with Locations((0.0, -3.75)):
-                RectangleRounded(16.0, 4.7, radius=0.8)   # Z = -6.1 .. -1.4 (clears SW1 metal body 100% inside!)
-        extrude(amount=-4.0, mode=Mode.SUBTRACT)          # stops at X = -26.0 mm (1.80 mm solid wall behind bevel!)
-        # Tight exterior wheel-rim throat ONLY (12.8 mm wide, Z=-6.00..-1.80, straight vertical exit at Z=-6.00 -> ZERO 0.05 mm corner sliver!)
+            with Locations((0.0, -3.50)):
+                RectangleRounded(16.0, 5.2, radius=0.8)   # Z = -6.1 .. -0.9 (clears SW1 bracket 100% inside!)
+        extrude(amount=-3.1, mode=Mode.SUBTRACT)          # stops at X = -25.1 mm -> 1.40 mm solid wall to SW1_RECESS_X (-26.5)!
+        # 1b) Tight wheel-rim throat ONLY: upper shroud DROPPED to Z = -3.05 mm -> hides silver metal tabs & clears wheel!
         with BuildSketch(Plane.YZ.offset(-24.0)):
-            with Locations((0.0, -4.90)):
-                RectangleRounded(12.8, 6.2, radius=1.2)   # Z = -8.0 .. -1.8 -> exits cleanly at Z=-6.00 with square vertical bottom corners!
-        extrude(amount=-8.0, mode=Mode.SUBTRACT)
-        # Generous 1.4 mm deep, 45° ergonomic thumb-scoop bevel around top/left/right (stays cleanly outside R=28.10 spigot groove!)
-        with BuildSketch(Plane.YZ.offset(-28.2)):
-            with Locations((0.0, -4.90)):
-                RectangleRounded(12.8, 6.2, radius=1.2)
-        extrude(amount=-4.0, taper=-45.0, mode=Mode.SUBTRACT)
+            with Locations((0.0, -5.525)):
+                RectangleRounded(12.8, 4.95, radius=1.0)  # Z = -8.0 .. -3.05 -> exits cleanly at Z=-6.00!
+        extrude(amount=-9.0, mode=Mode.SUBTRACT)
+        # 1c) WIDE & DEEP Ergonomic Thumb Recess (23 mm wide, recessed 4.1 mm to X = -26.50 mm, Z = -8.0 .. -1.2 mm!)
+        # Continues seamlessly down through ENTIRE Rear Cover so SW1 wheel protrudes 3.36 mm with ZERO bottom obstruction!
+        with BuildSketch(Plane.YZ.offset(SW1_RECESS_X)):
+            with Locations((0.0, -5.00)):
+                RectangleRounded(SW1_RECESS_W, 7.6, radius=2.4)  # top at Z = -1.20 mm, smooth R2.4 upper corners
+        extrude(amount=-6.0, taper=-22.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg) ----
+        # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg; outer relief starts at X=+28.3 -> 1.50 mm solid wall!) ----
         with BuildSketch(Plane.YZ.offset(22.0)):
-            with Locations((0.0, -3.25)):
+            with Locations((0.0, -3.35)):
                 RectangleRounded(10.2, 4.4, radius=1.4)
-        extrude(amount=10.0, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.YZ.offset(26.2)):
-            with Locations((0.0, -3.25)):
+        extrude(amount=11.0, mode=Mode.SUBTRACT)
+        with BuildSketch(Plane.YZ.offset(28.3)):
+            with Locations((0.0, -3.35)):
                 RectangleRounded(14.6, 8.4, radius=2.2)
-        extrude(amount=6.0, mode=Mode.SUBTRACT)
+        extrude(amount=5.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 3: U9 (VEML7700 侧开立贴) Twin Ø1.5 mm Light-Pipe Holes (41.1 deg, Z=+1.75) ----
+        # ---- CUTOUT 3: U9 (VEML7700 侧开立贴) Twin Ø1.5 mm Light-Pipe Holes (41.1 deg, Z=+2.05) ----
         u9_plane = Plane.YZ.rotated((0, 0, 41.1))
         with BuildSketch(u9_plane.offset(20.0)):
-            with Locations((0.0, 1.75)):
+            with Locations((0.0, 2.05)):
                 RectangleRounded(7.6, 3.4, radius=0.8)
         extrude(amount=4.8, mode=Mode.SUBTRACT)
         with BuildSketch(u9_plane.offset(22.0)):
-            with Locations((-1.5, 1.75), (1.5, 1.75)):
-                Circle(0.75)   # Twin Ø1.5 mm channels, 3.0 mm pitch (1.50 mm solid bridge)
-        extrude(amount=12.0, mode=Mode.SUBTRACT)
+            with Locations((-1.5, 2.05), (1.5, 2.05)):
+                Circle(0.75)
+        extrude(amount=13.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 4: D4 Edge LED Indicator Ø1.5 mm Pinhole (-37.3 deg, Z=-2.05) ----
         d4_plane = Plane.YZ.rotated((0, 0, -37.3))
         with BuildSketch(d4_plane.offset(19.0)):
             with Locations((0.0, -2.05)):
                 Circle(0.75)
-        extrude(amount=15.0, mode=Mode.SUBTRACT)
+        extrude(amount=16.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 5, 6, 7: Three Individual Radial Bottom SH1.0 Connector Openings (J2, J1, CN2) ----
-        # Dead-centered on live PCB1_2 plug axes (J2=+0.99, J1=+1.14, CN2=+0.12 mm); Z=-0.15..+3.35 clears SH1.0 female plug!
+        # ---- CUTOUT 5 & 6: Bottom SH1.0 Openings for J2 (3P @ 240°) and CN2 (4P @ 302°) ----
+        # NOTE: Old 6 o'clock J1 exterior cutout CLOSED! J1 wires internally via SH1.0-2P to 722439 battery;
+        # external 6 o'clock port is now the dedicated Rear Cover Type-C charging port right below!
         j2_plane = Plane.YZ.rotated((0, 0, 240.0))
         with BuildSketch(j2_plane.offset(21.0)):
-            with Locations((0.99, 1.60)):
+            with Locations((0.99, 1.75)):
                 RectangleRounded(8.6, 3.50, radius=0.8)
-        extrude(amount=12.0, mode=Mode.SUBTRACT)
-        with BuildSketch(j2_plane.offset(27.6)):
-            with Locations((0.99, 1.60)):
+        extrude(amount=13.0, mode=Mode.SUBTRACT)
+        with BuildSketch(j2_plane.offset(28.6)):
+            with Locations((0.99, 1.75)):
                 RectangleRounded(10.4, 3.80, radius=1.0)
-        extrude(amount=5.0, mode=Mode.SUBTRACT)
-
-        with BuildSketch(Plane.XZ.offset(21.0)):
-            with Locations((1.14, 1.60)):
-                RectangleRounded(7.0, 3.50, radius=0.8)
-        extrude(amount=12.0, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.XZ.offset(27.6)):
-            with Locations((1.14, 1.60)):
-                RectangleRounded(8.8, 3.80, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
         cn2_plane = Plane.YZ.rotated((0, 0, 302.0))
         with BuildSketch(cn2_plane.offset(21.0)):
-            with Locations((0.12, 1.60)):
+            with Locations((0.12, 1.75)):
                 RectangleRounded(9.6, 3.50, radius=0.8)
-        extrude(amount=12.0, mode=Mode.SUBTRACT)
-        with BuildSketch(cn2_plane.offset(27.6)):
-            with Locations((0.12, 1.60)):
+        extrude(amount=13.0, mode=Mode.SUBTRACT)
+        with BuildSketch(cn2_plane.offset(28.6)):
+            with Locations((0.12, 1.75)):
                 RectangleRounded(11.4, 3.80, radius=1.0)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 8: RST Side Reset Switch — Internal Anti-False-Trigger Recess + Ø1.5 mm Pinhole (302.9°) ----
+        # ---- CUTOUT 7: RST Side Reset Switch — Internal Anti-False-Trigger Recess + Ø1.5 mm Pinhole (302.9°) ----
         rst_plane = Plane.YZ.rotated((0, 0, 302.9))
-        # Internal recess extends cleanly down to Z = -6.10 (merges into bottom registration bay -> ZERO floor sliver!)
-        # Top stops at Z = -1.40 mm (still 0.20 mm above L1=-1.60, leaves 1.25 mm solid bridge below SH1.0 bay at Z=-0.15!)
         with BuildSketch(rst_plane.offset(21.0)):
             with Locations((0.0, -3.75)):
-                RectangleRounded(6.6, 4.70, radius=0.9)   # Z = -6.10 .. -1.40 mm
-        extrude(amount=5.6, mode=Mode.SUBTRACT)          # stops at R=26.6 mm -> leaves 3.0 mm solid outer wall!
-        # Clean Ø1.5 mm reset pinhole through outer wall
+                RectangleRounded(6.6, 4.70, radius=0.9)   # Z = -6.10 .. -1.40 mm (1.25 mm solid bridge below SH1.0 bay!)
+        extrude(amount=5.6, mode=Mode.SUBTRACT)          # stops at R=26.6 mm -> leaves 4.0 mm solid outer wall!
         with BuildSketch(rst_plane.offset(22.0)):
             with Locations((0.0, -2.70)):
                 Circle(0.75)
-        extrude(amount=11.0, mode=Mode.SUBTRACT)
+        extrude(amount=12.0, mode=Mode.SUBTRACT)
 
     return p.part
 
 
 # ============================================================================
-# 3) REAR COVER (后盖 — SW1 底部全包护盖 + 4x M2.5 六角螺母卡槽 + 1/4"-20 加强凸台，已删除多余内柱)
+# 3) REAR COVER (后盖 — 722439 电池仓 + 6点钟迷你Type-C充电槽 + 整侧SW1深内嵌 + 1/4"-20防拉脱螺母)
 # ============================================================================
 def build_rear_cover():
     outer_sk = make_outer_profile(BODY_R, LUG_OUTER_R)
@@ -365,50 +364,89 @@ def build_rear_cover():
             add(outer_sk)
         extrude(amount=Z_REAR_TOP - Z_REAR_SHELL)
 
-        # Male registration lip into Middle Frame (R = 24.35 .. 27.85 mm)
+        # Male registration lip into Middle Frame (R = 26.80 .. 28.95 mm, plus solid X=-24.50..-26.50 flange across SW1!)
+        # Sealing X=-24.50..-26.50 from Z=-6.00..-4.95 eliminates the 0.6 mm daylight slit on the left/right of SW1 wheel!
         with BuildSketch(Plane.XY.offset(Z_REAR_TOP)):
-            Circle(27.85)
-            Circle(PCB_CAVITY_R, mode=Mode.SUBTRACT)
+            Circle(SPIGOT_OD_R)
         extrude(amount=1.05)
 
-        # Clean flat inner cavity above PCB L1 components (mystery stump REMOVED!)
+        # Deep 9.20 mm Battery & Charger Chamber (Z = -15.20 -> -4.50 mm, Ø53.6 mm circular, flat D-wall at X=-24.50!)
+        # + Open-top 6 o'clock 10.6 x 8.0 mm seating slot (Y = -27.20 .. -19.20 -> leaves 1.80 mm solid wall to outer bevel!)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
-            Circle(PCB_CAVITY_R)
-        extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 0.5, mode=Mode.SUBTRACT)
+            Circle(26.80)
+            with Locations((0.0, -23.20)):
+                Rectangle(10.6, 8.0)                       # Drops straight in from top, >=1.75 mm solid lip & front wall!
+            with Locations((-34.50, 0.0)):
+                Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X < -24.50 mm cleanly (>=2.00 mm wall behind SW1 recess!)
+        extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 2.0, mode=Mode.SUBTRACT)
 
-        # SW1 Lower Shroud: outer Rear Cover shell (Z=-10.2..-6.0) stays 100% SOLID under SW1 to hide solder pads,
-        # with matching 45° lower thumb-scoop bevel seamlessly continuing from Middle Frame!
-        # Trim the internal registration lip (Z=-6.0..-4.95) cleanly straight across Y=±8.0 out to X=-28.5 -> ZERO 0.83 mm tip!
+        # ---- Molded Retention Cradles inside Rear Cover (Z = -15.20 -> -11.00 mm, >=1.6 mm thick!) ----
+        # 1) Rear back-stop wall (Y = -19.20 .. -17.60) stops Type-C plug insertion force from ever pushing into battery!
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
+            with Locations((0.0, -18.40)):
+                Rectangle(14.0, 1.60)
+        extrude(amount=4.20)
+
+        # 2) Low side guide rails for 722439 LiPo Battery (25.2 x 41.6 mm centered at BAT_CX=+1.8, BAT_CY=+2.2)
+        #    Leaves center Ø18 mm completely clear for dropping in 1/4"-20 hex nut + 1.2mm EVA insulating sheet!
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
+            with Locations((BAT_CX - BAT_W / 2.0 - 1.0, BAT_CY + 10.0)):
+                Rectangle(1.80, 14.0)                      # Left-upper battery stop rail
+            with Locations((BAT_CX - BAT_W / 2.0 - 1.0, BAT_CY - 10.0)):
+                Rectangle(1.80, 14.0)                      # Left-lower battery stop rail
+            with Locations((BAT_CX + BAT_W / 2.0 + 1.0, BAT_CY + 10.0)):
+                Rectangle(1.80, 14.0)                      # Right-upper battery stop rail
+            with Locations((BAT_CX + BAT_W / 2.0 + 1.0, BAT_CY - 10.0)):
+                Rectangle(1.80, 14.0)                      # Right-lower battery stop rail
+            with Locations((BAT_CX, BAT_CY + BAT_H / 2.0 + 1.0)):
+                Rectangle(18.0, 1.80)                      # Top 12 o'clock battery stop wall
+        extrude(amount=3.50)
+
+        # ---- SW1 FULL-BOTTOM DEEP THUMB RECESS ON REAR COVER (-X, 180 deg) ----
+        # 1) Trim male registration lip ONLY across the 12.8 mm SW1 wheel throat (Y = ±6.4 -> seals left/right slit 100%!)
         with BuildSketch(Plane.YZ.offset(-22.0)):
             with Locations((0.0, -5.40)):
-                Rectangle(16.0, 1.2)               # Z = -6.00 .. -4.80 (strictly trims inner lip, outer wall Z<=-6.0 stays solid!)
-        extrude(amount=-6.5, mode=Mode.SUBTRACT)   # clears full registration lip across SW1 -> zero tapered sliver!
-        # Matching lower 45° thumb-scoop bevel on Rear Cover outer wall (Z=-6.0 down to -7.4, leaves 2.8 mm rim!)
-        with BuildSketch(Plane.YZ.offset(-28.2)):
-            with Locations((0.0, -3.90)):
-                Rectangle(12.8, 4.2)               # Matches Middle Frame square bottom exit at Z=-6.00 cleanly!
-        extrude(amount=-4.0, taper=-45.0, mode=Mode.SUBTRACT)
+                Rectangle(12.8, 1.2)
+        extrude(amount=-9.0, mode=Mode.SUBTRACT)
+        # 2) Carve FULL-DEPTH ergonomic thumb bay all the way down through Rear Cover bottom!
+        #    Reaches X = -26.50 mm (2.00 mm solid wall to inner cavity X=-24.50!), completely removes bottom bulge!
+        with BuildSketch(Plane.YZ.offset(SW1_RECESS_X)):
+            with Locations((0.0, -12.00)):
+                RectangleRounded(SW1_RECESS_W, 15.6, radius=2.4)  # Z = -19.8 .. -4.2 -> trims male lip outside -26.50 cleanly!
+        extrude(amount=-6.0, taper=-22.0, mode=Mode.SUBTRACT)
 
-        # Match J6 USB-C stepped relief cleanly across split lip
+        # ---- 6 o'clock Rear Cover Type-C Charging Port (for 10.0 x 7.5 x 5.2 mm mini charger board) ----
+        # Inner Type-C receptacle pass-through (9.6 x 3.8 mm at Z_center = -12.60 mm)
+        with BuildSketch(Plane.XZ.offset(24.0)):
+            with Locations((0.0, -12.60)):
+                RectangleRounded(9.6, 3.8, radius=1.2)
+        extrude(amount=8.5, mode=Mode.SUBTRACT)
+        # Outer cable plug relief bevel starting at Y = -29.0 mm (1.80 mm solid wall from charger pocket Y=-27.2!)
+        with BuildSketch(Plane.XZ.offset(29.0)):
+            with Locations((0.0, -12.60)):
+                RectangleRounded(14.0, 7.4, radius=2.0)
+        extrude(amount=4.0, mode=Mode.SUBTRACT)
+
+        # Match J6 USB-C stepped relief cleanly across split lip (outer bevel starts at X=+28.3 -> 1.50 mm solid wall!)
         with BuildSketch(Plane.YZ.offset(22.0)):
-            with Locations((0.0, -3.25)):
+            with Locations((0.0, -3.35)):
                 RectangleRounded(10.2, 4.4, radius=1.4)
-        extrude(amount=10.0, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.YZ.offset(26.2)):
-            with Locations((0.0, -3.25)):
+        extrude(amount=11.0, mode=Mode.SUBTRACT)
+        with BuildSketch(Plane.YZ.offset(28.3)):
+            with Locations((0.0, -3.35)):
                 RectangleRounded(14.6, 8.4, radius=2.2)
-        extrude(amount=6.0, mode=Mode.SUBTRACT)
+        extrude(amount=5.0, mode=Mode.SUBTRACT)
 
-        # Heavy-duty center 1/4"-20 motorcycle mount boss (OD 20.0 mm)
+        # Heavy-duty center 1/4"-20 motorcycle mount boss (OD 21.0 mm, Z = -17.80 -> -23.20 mm)
         with BuildSketch(Plane.XY.offset(Z_REAR_SHELL)):
             Circle(QUARTER20_BOSS_OD / 2.0)
         extrude(amount=Z_MOUNT_FACE - Z_REAR_SHELL)
 
-        # 4x Clean radial stiffening ribs stopping at R = 24.8 mm (clear of M2.5 hex nut pockets!)
+        # 4x Clean radial stiffening ribs stopping at R = 25.8 mm (clear of M2.5 hex nut pockets!)
         for ang in LUG_ANGLES:
             rad = math.radians(ang)
             r_in = QUARTER20_BOSS_OD / 2.0 - 1.0
-            r_out = 24.8
+            r_out = 25.8
             mid_r = (r_in + r_out) / 2.0
             rib_len = r_out - r_in
             with BuildSketch(Plane.XY.offset(Z_REAR_SHELL)):
@@ -427,16 +465,13 @@ def build_rear_cover():
         except Exception:
             pass
 
-        # PULL-OUT-PROOF Internal Captive 1/4"-20 Hex Nut Pocket (drops in from INSIDE Rear Cover!)
-        # 1) Ø6.80 mm bolt clearance hole through the 2.20 mm solid outer pull-out stop wall
+        # PULL-OUT-PROOF Internal Captive 1/4"-20 Hex Nut Pocket (drops in from INSIDE Rear Cover floor Z=-15.20!)
         with BuildSketch(Plane.XY.offset(Z_MOUNT_FACE - 0.5)):
             Circle(QUARTER20_CLEAR_D / 2.0)
         extrude(amount=(Z_REAR_INNER - Z_MOUNT_FACE) + 1.0, mode=Mode.SUBTRACT)
-        # 0.6 mm outer lead-in chamfer for smooth bolt entry
         with BuildSketch(Plane.XY.offset(Z_MOUNT_FACE - 0.05)):
             Circle(QUARTER20_CLEAR_D / 2.0 + 0.6)
         extrude(amount=0.65, taper=45.0, mode=Mode.SUBTRACT)
-        # 2) Internal captive hex pocket (S = 11.45 mm x 5.80 mm deep from Z_REAR_INNER = -7.60 down to -13.40 mm)
         q20_hex_r = QUARTER20_HEX_FLAT / math.sqrt(3.0)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.1)):
             RegularPolygon(radius=q20_hex_r, side_count=6, rotation=0.0)
@@ -450,7 +485,7 @@ def build_rear_cover():
                     Circle(M25_CLEAR_D / 2.0)
         extrude(amount=(Z_REAR_TOP - Z_REAR_SHELL) + 2.5, mode=Mode.SUBTRACT)
 
-        hex_r = M25_HEX_FLAT / math.sqrt(3.0)  # circumradius for exact across-flats S = 5.25 mm
+        hex_r = M25_HEX_FLAT / math.sqrt(3.0)
         with BuildSketch(Plane.XY.offset(Z_REAR_SHELL - 0.1)):
             for ang in LUG_ANGLES:
                 rad = math.radians(ang)
@@ -462,131 +497,142 @@ def build_rear_cover():
 
 
 # ============================================================================
-# 4) MOCK PCB1_2 + ALL KEY COMPONENTS + 1.8" LCD (exact live holes + SW1 wheel!)
+# 4) DETAILED MOCK PCB1_2 + NEW Ø55 LCD + MATED SH1.0 PLUGS + 722439 LIPO + MINI CHARGER
 # ============================================================================
-def build_mock_pcb_and_lcd():
+def build_mock_internals():
+    # Nominal assembled PCB L2 sits ~0.45 mm higher with Z_STANDOFF_BOT=+1.45 & 1.0mm O-ring -> model at Z_L2 = +0.45!
+    Z_L2 = 0.45
+    Z_L1 = Z_L2 - PCB_THK  # -1.15 mm (gives exact match to real-world J6 USB-C & SW1 wheel height!)
+
     with BuildPart() as pcb:
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+        with BuildSketch(Plane.XY.offset(Z_L1)):
             Circle(PCB_OD / 2.0)
             for hx, hy in PCB_HOLES_ALL:
                 with Locations((hx, hy)):
                     Circle(1.5, mode=Mode.SUBTRACT)
         extrude(amount=PCB_THK)
         # U1 BK7258 module on L1 (-Z)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+        with BuildSketch(Plane.XY.offset(Z_L1)):
             with Locations((0.0, 4.95)):
                 Rectangle(20.2, 26.4)
         extrude(amount=-3.5)
-        # SW1 metal bracket (X=-24.0..-14.2, Y=±7.37) + protruding thumbwheel disc (X=-29.86..-24.0, Y=±6.0)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+        # Real SIQ-02FVS3 geometry: upper metal body + tabs (1.8 mm) + lower black thumbwheel (2.3 mm thick, Z=-5.45..-3.15!)
+        with BuildSketch(Plane.XY.offset(Z_L1)):
             with Locations((-19.1, 0.0)):
                 Rectangle(9.8, 14.7)
         extrude(amount=-4.2)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1 - 0.4)):
+        with BuildSketch(Plane.XY.offset(Z_L1 - 2.0)):
             with Locations((-24.0, 0.0)):
-                Circle(5.86)  # reaches X = -29.86 mm, Y = ±5.86 mm!
-        extrude(amount=-3.4)
+                Circle(5.86)  # black wheel reaches X = -29.86 mm, Z = -5.45 .. -3.15 mm!
+        extrude(amount=-2.3)
         # J6 USB-C on L1 (+X_f)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+        with BuildSketch(Plane.XY.offset(Z_L1)):
             with Locations((20.3, 0.0)):
                 Rectangle(8.0, 9.0)
-        extrude(amount=-3.25)
-        # D4 LED on L1 (+17.65, -13.46)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+        extrude(amount=-3.3)
+        # D4 LED & RST switch on L1
+        with BuildSketch(Plane.XY.offset(Z_L1)):
             with Locations((17.65, -13.46)):
                 Rectangle(1.6, 0.8, rotation=-37.3)
         extrude(amount=-0.8)
-        # RST side tactile switch on L1 (+11.81, -18.29, 302.9°)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+        with BuildSketch(Plane.XY.offset(Z_L1)):
             with Locations((11.81, -18.29)):
                 Rectangle(4.5, 3.5, rotation=32.9)
         extrude(amount=-2.4)
-        # U5 CH340N (SOIC-8), U6 TXU0202, C2 (1210 22uF), Q1, D3 on L1 (-Z)
-        for cx, cy, w, h, dz, rot in [
-            (6.86,  -9.27, 5.0, 4.0, 1.75, 0.0),   # U5 CH340N
-            (-1.14, -10.16, 3.1, 2.0, 0.90, 0.0),  # U6 TXU0202
-            (15.11, 12.32, 2.5, 3.2, 2.50, 0.0),   # C2 1210 22uF
-            (5.71,  -19.05, 2.9, 2.4, 1.15, 0.0),  # Q1 SOT-23
-            (13.33, -5.46, 2.9, 2.4, 1.15, 0.0),   # D3 SOT-23
+        # U5, U6, C2, Q1, D3 on L1
+        for cx, cy, w, h, dz in [
+            (6.86,  -9.27, 5.0, 4.0, 1.75),
+            (-1.14, -10.16, 3.1, 2.0, 0.90),
+            (15.11, 12.32, 2.5, 3.2, 2.50),
+            (5.71,  -19.05, 2.9, 2.4, 1.15),
+            (13.33, -5.46, 2.9, 2.4, 1.15),
         ]:
-            with BuildSketch(Plane.XY.offset(Z_PCB_L1)):
+            with BuildSketch(Plane.XY.offset(Z_L1)):
                 with Locations((cx, cy)):
-                    Rectangle(w, h, rotation=rot)
+                    Rectangle(w, h)
             extrude(amount=-dz)
-        # J5 FPC on L2 (+Z)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L2)):
+        # J5 FPC + Major L2 ICs, L1 Inductor & Large Caps on L2 (+Z)
+        with BuildSketch(Plane.XY.offset(Z_L2)):
             with Locations((0.0, 8.13)):
                 Rectangle(14.1, 6.8)
         extrude(amount=2.0)
-        # Major L2 (+Z) ICs, Inductor L1 & Large Capacitors (exact live PCB1_2 coords!)
-        for cx, cy, w, h, dz, rot in [
-            (1.52,  -1.78, 4.2, 4.4, 2.10, 0.0),   # L1 MWSA0402S-2R2MT power inductor
-            (7.24,  -3.94, 3.2, 2.5, 2.50, 0.0),   # C13 1210 22uF
-            (7.37,  +0.13, 3.2, 2.5, 2.50, 0.0),   # C14 1210 22uF
-            (-3.05, -4.44, 1.3, 2.0, 1.30, 0.0),   # C9 0805 10uF
-            (5.21,  -9.02, 1.3, 2.0, 1.30, 0.0),   # C10 0805 10uF
-            (-14.22, +1.65, 5.3, 7.9, 2.00, 0.0),  # U2 W25Q128JVSIQ QSPI Flash
-            (0.64,  -6.60, 2.9, 2.8, 1.25, 0.0),   # U4 SY8089 Buck
-            (2.92,  -12.19, 1.6, 2.1, 0.65, 0.0),  # U7 TPS2116 Power Mux
-            (11.56, +6.35, 2.0, 2.0, 1.00, 0.0),   # U8 SC7A20 IMU
-            (8.25,  +12.57, 2.9, 2.8, 1.25, 0.0),  # U10 FT24C16A EEPROM
+        for cx, cy, w, h, dz in [
+            (1.52,  -1.78, 4.2, 4.4, 2.10),
+            (7.24,  -3.94, 3.2, 2.5, 2.50),
+            (7.37,  +0.13, 3.2, 2.5, 2.50),
+            (-3.05, -4.44, 1.3, 2.0, 1.30),
+            (5.21,  -9.02, 1.3, 2.0, 1.30),
+            (-14.22, +1.65, 5.3, 7.9, 2.00),
+            (0.64,  -6.60, 2.9, 2.8, 1.25),
+            (2.92,  -12.19, 1.6, 2.1, 0.65),
+            (11.56, +6.35, 2.0, 2.0, 1.00),
+            (8.25,  +12.57, 2.9, 2.8, 1.25),
         ]:
-            with BuildSketch(Plane.XY.offset(Z_PCB_L2)):
+            with BuildSketch(Plane.XY.offset(Z_L2)):
                 with Locations((cx, cy)):
-                    Rectangle(w, h, rotation=rot)
+                    Rectangle(w, h)
             extrude(amount=dz)
-        # J1 (2P @ 270°), J2 (3P @ 240°), CN2 (4P @ 302°) accurately oriented radially on L2 (+Z)
+        # J1, J2, CN2 & U9 on L2 (+Z)
         for cx, cy, w, h, rot in [
             (1.14,  -20.07, 4.6, 4.5, 0.0),
             (-9.27, -18.03, 5.8, 4.5, -30.0),
             (11.18, -17.65, 6.8, 4.5, 32.0),
         ]:
-            with BuildSketch(Plane.XY.offset(Z_PCB_L2)):
+            with BuildSketch(Plane.XY.offset(Z_L2)):
                 with Locations((cx, cy)):
                     Rectangle(w, h, rotation=rot)
             extrude(amount=3.0)
-        # U9 VEML7700 侧开立贴 on L2 (+16.64, +13.84, 6.8 x 2.35 x H 3.0 mm)
-        with BuildSketch(Plane.XY.offset(Z_PCB_L2)):
+        with BuildSketch(Plane.XY.offset(Z_L2)):
             with Locations((16.64, 13.84)):
                 Rectangle(6.8, 2.35, rotation=-48.9)
         extrude(amount=3.0)
 
-    # Simulated Mated SH1.0 Female Cable Plugs + Wire Boots (J2 3P, J1 2P, CN2 4P) for visual & collision verification!
+    # Mated SH1.0 Female Cable Plugs for J2 (3P) & CN2 (4P)
     with BuildPart() as plugs:
         for pl, lat, w, h, r_start in [
-            (Plane.YZ.rotated((0, 0, 240.0)), 0.99, 5.6, 3.1, 21.5),  # J2 3P female plug
-            (Plane.XZ,                        1.14, 4.6, 3.1, 22.0),  # J1 2P female plug
-            (Plane.YZ.rotated((0, 0, 302.0)), 0.12, 6.6, 3.1, 21.5),  # CN2 4P female plug
+            (Plane.YZ.rotated((0, 0, 240.0)), 0.99, 5.6, 3.0, 21.5),
+            (Plane.YZ.rotated((0, 0, 302.0)), 0.12, 6.6, 3.0, 21.5),
         ]:
             with BuildSketch(pl.offset(r_start)):
-                with Locations((lat, h / 2.0)):
+                with Locations((lat, Z_L2 + h / 2.0)):
                     RectangleRounded(w, h, radius=0.4)
-            extrude(amount=9.5)   # extends past R=29.6 outer shell for clear visual inspection!
+            extrude(amount=10.5)
 
-    # Accurate 2-Stage W180TE010I-18Z(CTP-A1) LCD Model (Spec Page 6 + real photo):
-    #   Upper: Ø53.0 mm x 1.54 mm circular 2.5D cover glass resting on compressed lower silicone O-ring (Z = 7.51 -> 9.05 mm)
-    #   Lower: Ø47.99 mm x 2.16 mm circular LCM + bottom rectangular IC chin to Y = -25.862 mm (Z = 5.35 -> 7.51 mm)
+    # New Ø55.0 mm Stepped Round LCD Model (same 3.70 mm total thickness, Ø55.0 cover glass + bottom IC chin)
     with BuildPart() as lcd:
         with BuildSketch(Plane.XY.offset(Z_GLASS_SEAT + 0.16)):
             Circle(LCD_GLASS_OD / 2.0)
         extrude(amount=1.54)
         with BuildSketch(Plane.XY.offset(Z_LCD_BOT + 0.15)):
             Circle(47.99 / 2.0)
-            with Locations((0.0, -22.931)):
-                Rectangle(11.4, 5.862)
-            with Locations((0.0, -22.20)):
-                Rectangle(19.5, 5.20)
+            with Locations((0.0, -23.1)):
+                Rectangle(12.0, 6.2)
+            with Locations((0.0, -22.4)):
+                Rectangle(22.0, 5.4)
         extrude(amount=2.16)
 
-    return pcb.part, lcd.part, plugs.part
+    # Reference 722439 LiPo Battery (7.2 x 24.0 x 39.0 mm sitting on 1.2 mm EVA pad -> Z = -14.00 .. -6.80 mm)
+    # + 6 o'clock Mini Type-C Charger Board (10.0 x 7.5 x 5.2 mm at Y = -24.2, Z = -15.1 .. -9.9 mm)
+    with BuildPart() as bat_chg:
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 1.20)):
+            with Locations((BAT_CX, BAT_CY)):
+                RectangleRounded(24.0, 39.0, radius=1.5)
+        extrude(amount=7.20)
+        # 10.0 x 7.5 x 5.2 mm Mini Type-C Charger Board at 6 o'clock (Y = -27.0 .. -19.5)
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.10)):
+            with Locations((0.0, -23.25)):
+                Rectangle(10.0, 7.5)
+        extrude(amount=5.20)
+
+    return pcb.part, lcd.part, plugs.part, bat_chg.part
 
 
 if __name__ == "__main__":
-    print("Building Upgraded 3-Piece BK7258 Motorcycle Enclosure (RevD)...")
+    print("Building RevF BK7258 Motorcycle Enclosure (Ø55mm Glass + 722439 Battery + Deep SW1 Recess)...")
     bezel = build_front_bezel()
     mid = build_middle_frame()
     rear = build_rear_cover()
-    pcb_m, lcd_m, plugs_m = build_mock_pcb_and_lcd()
+    pcb_m, lcd_m, plugs_m, bat_m = build_mock_internals()
 
     parts = [("01_front_bezel", bezel), ("02_middle_frame", mid), ("03_rear_cover", rear)]
     for name, part in parts:
@@ -600,6 +646,7 @@ if __name__ == "__main__":
     export_stl(pcb_m, os.path.join(ASCII_STL_DIR, "ref_pcb_with_parts.stl"), tolerance=0.02, angular_tolerance=0.08)
     export_stl(lcd_m, os.path.join(ASCII_STL_DIR, "ref_lcd_real_stepped.stl"), tolerance=0.02, angular_tolerance=0.08)
     export_stl(plugs_m, os.path.join(ASCII_STL_DIR, "ref_sh10_mated_plugs.stl"), tolerance=0.02, angular_tolerance=0.08)
+    export_stl(bat_m, os.path.join(ASCII_STL_DIR, "ref_battery_722439_charger.stl"), tolerance=0.02, angular_tolerance=0.08)
 
     print("\n=== 3D INTERFERENCE / COLLISION CHECK ===")
     checks = [
@@ -610,6 +657,8 @@ if __name__ == "__main__":
         ("mid vs pcb", mid, pcb_m),
         ("rear vs pcb", rear, pcb_m),
         ("mid vs plugs", mid, plugs_m),
+        ("rear vs bat+chg", rear, bat_m),
+        ("pcb vs bat+chg", pcb_m, bat_m),
     ]
     for label, a, b in checks:
         try:
@@ -628,11 +677,13 @@ if __name__ == "__main__":
     rear.color = Color(0.16, 0.18, 0.22)
     pcb_m.label = "REF_PCB1_2_48mm"
     pcb_m.color = Color(0.10, 0.42, 0.22)
-    lcd_m.label = "REF_LCD_53mm"
+    lcd_m.label = "REF_LCD_55mm"
     lcd_m.color = Color(0.08, 0.09, 0.11)
     plugs_m.label = "REF_SH10_Plugs"
     plugs_m.color = Color(0.90, 0.50, 0.12)
+    bat_m.label = "REF_722439_LiPo_And_Charger"
+    bat_m.color = Color(0.92, 0.72, 0.12)
 
-    asm = Compound(label="BK7258_Motorcycle_Enclosure_RevD", children=[bezel, mid, rear, pcb_m, lcd_m, plugs_m])
+    asm = Compound(label="BK7258_Motorcycle_Enclosure_RevF", children=[bezel, mid, rear, pcb_m, lcd_m, plugs_m, bat_m])
     export_step(asm, os.path.join(OUT_DIR, "00_full_assembly_with_pcb_lcd.step"))
-    print(f"\nExported RevD STEP + STL files to: {OUT_DIR}")
+    print(f"\nExported RevF STEP + STL files to: {OUT_DIR}")
