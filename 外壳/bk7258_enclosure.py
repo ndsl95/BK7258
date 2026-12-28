@@ -282,12 +282,12 @@ def build_middle_frame():
             with Locations((0.0, -5.825)):
                 RectangleRounded(12.8, 4.35, radius=0.9)  # Z = -8.0 .. -3.65 -> exits cleanly at Z=-6.00!
         extrude(amount=-9.0, mode=Mode.SUBTRACT)
-        # 1c) WIDE & DEEP Ergonomic Thumb Recess (23 mm wide, recessed 4.1 mm to X = -26.50 mm, Z = -8.0 .. -1.6 mm!)
-        # Continues seamlessly down through ENTIRE Rear Cover so SW1 wheel protrudes 3.36 mm with ZERO bottom obstruction!
+        # 1c) CLOSED Ergonomic Pill Thumb Pocket (23 x 8.8 mm inner -> ~26.5 x 13.2 mm flared outer bay at 28°!)
+        # Identical geometry shared with Rear Cover so seam at Z=-6.00 matches seamlessly while keeping Rear Cover bottom round!
         with BuildSketch(Plane.YZ.offset(SW1_RECESS_X)):
-            with Locations((0.0, -5.20)):
-                RectangleRounded(SW1_RECESS_W, 7.2, radius=2.4)  # top at Z = -1.60 mm, smooth R2.4 upper corners
-        extrude(amount=-6.0, taper=-22.0, mode=Mode.SUBTRACT)
+            with Locations((0.0, -5.60)):
+                RectangleRounded(SW1_RECESS_W, 8.8, radius=3.2)   # Z = -10.00 .. -1.20 mm -> flares to -12.18 .. +0.98 mm!
+        extrude(amount=-6.0, taper=-28.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg; dead-centered on Z=-3.25 for L1=-1.60!) ----
         with BuildSketch(Plane.YZ.offset(22.0)):
@@ -408,12 +408,12 @@ def build_rear_cover():
             with Locations((0.0, -5.75)):
                 Rectangle(12.8, 1.90)
         extrude(amount=-9.0, mode=Mode.SUBTRACT)
-        # 2) Carve FULL-DEPTH ergonomic thumb bay all the way down through Rear Cover bottom!
-        #    Reaches X = -26.50 mm (2.00 mm solid wall to inner cavity X=-24.50!), completely removes bottom bulge!
+        # 2) Matching CLOSED Ergonomic Pill Thumb Pocket (Z = -10.00 .. -1.20 -> flares to Z=-12.18 mm!)
+        # Leaves a sleek, unbroken 5.62 mm tall circular lower rim (Z=-17.80..-12.18) around Rear Cover bottom!
         with BuildSketch(Plane.YZ.offset(SW1_RECESS_X)):
-            with Locations((0.0, -12.00)):
-                RectangleRounded(SW1_RECESS_W, 15.6, radius=2.4)
-        extrude(amount=-6.0, taper=-22.0, mode=Mode.SUBTRACT)
+            with Locations((0.0, -5.60)):
+                RectangleRounded(SW1_RECESS_W, 8.8, radius=3.2)
+        extrude(amount=-6.0, taper=-28.0, mode=Mode.SUBTRACT)
 
         # ---- 6 o'clock Rear Cover Type-C Charging Port (for 10.0 x 7.5 x 5.2 mm mini charger board) ----
         # Inner Type-C receptacle pass-through (9.6 x 3.8 mm at Z_center = -12.60 mm)
