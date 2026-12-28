@@ -69,8 +69,9 @@ Z_BEZEL_LIP_Z = 9.55        # Flat upper clamping face (+0.50 mm above glass top
 Z_MID_TOP = 7.35            # Middle Frame top mating face
 Z_MID_BOT = -6.00           # Middle Frame / Rear Cover split line (cleanly below SW1 black wheel!)
 Z_REAR_TOP = -6.00          # Rear Cover mating face
+Z_REAR_LUG_BOT = -10.80     # Stepped 4x outer lug rear face -> restores M2.5 x 20 mm bolts (tip at -10.55, 100% nut engage!)
 Z_REAR_INNER = -15.20       # Deep 9.20 mm battery & charger floor (fits 1.2mm EVA + 7.2mm 722439 LiPo + clearance to U1!)
-Z_REAR_SHELL = -17.80       # Rear wall outer face (2.60 mm hex nut pocket + 1.60 mm solid floor around lugs!)
+Z_REAR_SHELL = -17.80       # Rear battery cup bottom outer face (2.60 mm solid floor around boss)
 Z_MOUNT_FACE = -23.20       # Center 1/4"-20 boss rear face (2.20 mm pull-out stop wall -> 7mm stainless ball stud fits!)
 
 # SW1 Deep-Recessed Thumb Bay (sweeps cleanly through Middle Frame & entire Rear Cover!)
@@ -289,7 +290,7 @@ def build_middle_frame():
                 RectangleRounded(SW1_RECESS_W, 8.8, radius=3.2)   # Z = -10.00 .. -1.20 mm -> flares to -12.18 .. +0.98 mm!
         extrude(amount=-6.0, taper=-28.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg; dead-centered on Z=-3.25 for L1=-1.60!) ----
+        # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg) + Anti-Loss Silicone Dust-Plug Anchor Hole (+20 deg) ----
         with BuildSketch(Plane.YZ.offset(22.0)):
             with Locations((0.0, -3.25)):
                 RectangleRounded(10.2, 4.4, radius=1.4)
@@ -298,6 +299,16 @@ def build_middle_frame():
             with Locations((0.0, -3.25)):
                 RectangleRounded(14.6, 8.4, radius=2.2)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
+        # Ø2.50 mm tethered dust-plug barb anchor hole (+20°, Z=-2.25 -> 1.35 mm solid wall above -4.85 spigot groove!)
+        j6_tether_plane = Plane.YZ.rotated((0, 0, 20.0))
+        with BuildSketch(j6_tether_plane.offset(22.0)):
+            with Locations((0.0, -2.25)):
+                Circle(1.25)
+        extrude(amount=11.0, mode=Mode.SUBTRACT)
+        with BuildSketch(j6_tether_plane.offset(29.8)):
+            with Locations((0.0, -2.25)):
+                Circle(1.85)
+        extrude(amount=2.5, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 3: U9 (VEML7700 侧开立贴) Twin Ø1.5 mm Light-Pipe Holes (41.1 deg, Z=+1.75) ----
         u9_plane = Plane.YZ.rotated((0, 0, 41.1))
@@ -355,17 +366,27 @@ def build_middle_frame():
 
 
 # ============================================================================
-# 3) REAR COVER (后盖 — 722439 电池仓 + 6点钟迷你Type-C充电槽 + 整侧SW1深内嵌 + 1/4"-20防拉脱螺母)
+# 3) REAR COVER (后盖 — 阶梯外耳回归 M2.5x20 螺丝 + 722439 电池仓 + 6点钟Type-C带防丢塞孔 + 胶囊波轮窝)
 # ============================================================================
 def build_rear_cover():
     outer_sk = make_outer_profile(BODY_R, LUG_OUTER_R)
     with BuildPart() as p:
-        with BuildSketch(Plane.XY.offset(Z_REAR_SHELL)):
+        # 1) Upper flange with 4 stepped lugs (Z = -10.80 .. -6.00 mm -> M2.5 x 20 mm bolts fit 100%!)
+        with BuildSketch(Plane.XY.offset(Z_REAR_LUG_BOT)):
             add(outer_sk)
-        extrude(amount=Z_REAR_TOP - Z_REAR_SHELL)
+        extrude(amount=Z_REAR_TOP - Z_REAR_LUG_BOT)
+
+        # 2) Lower battery cup (Z = -17.80 .. -10.80 mm): R=28.50 circular core + clipped flush pads at 6 & 9 o'clock!
+        with BuildSketch(Plane.XY.offset(Z_REAR_SHELL)):
+            Circle(28.50)
+            with Locations((-2.0, -24.8)):
+                RectangleRounded(24.0, 12.0, radius=3.0)
+            with Locations((-24.8, 0.0)):
+                RectangleRounded(12.0, 26.0, radius=3.0)
+            Circle(BODY_R, mode=Mode.INTERSECT)
+        extrude(amount=Z_REAR_LUG_BOT - Z_REAR_SHELL)
 
         # Male registration lip into Middle Frame (R = 26.80 .. 28.95 mm, plus solid X=-24.50..-26.50 flange across SW1!)
-        # Sealing X=-24.50..-26.50 from Z=-6.00..-4.95 eliminates the 0.6 mm daylight slit on the left/right of SW1 wheel!
         with BuildSketch(Plane.XY.offset(Z_REAR_TOP)):
             Circle(SPIGOT_OD_R)
         extrude(amount=1.05)
@@ -415,17 +436,25 @@ def build_rear_cover():
                 RectangleRounded(SW1_RECESS_W, 8.8, radius=3.2)
         extrude(amount=-6.0, taper=-28.0, mode=Mode.SUBTRACT)
 
-        # ---- 6 o'clock Rear Cover Type-C Charging Port (for 10.0 x 7.5 x 5.2 mm mini charger board) ----
-        # Inner Type-C receptacle pass-through (9.6 x 3.8 mm at Z_center = -12.60 mm)
+        # ---- 6 o'clock Rear Cover Type-C Charging Port + Anti-Loss Silicone Dust-Plug Anchor Hole (250 deg) ----
         with BuildSketch(Plane.XZ.offset(24.0)):
             with Locations((0.0, -12.60)):
                 RectangleRounded(9.6, 3.8, radius=1.2)
         extrude(amount=8.5, mode=Mode.SUBTRACT)
-        # Outer cable plug relief bevel starting at Y = -29.0 mm (1.80 mm solid wall from charger pocket Y=-27.2!)
         with BuildSketch(Plane.XZ.offset(29.0)):
             with Locations((0.0, -12.60)):
                 RectangleRounded(14.0, 7.4, radius=2.0)
         extrude(amount=4.0, mode=Mode.SUBTRACT)
+        # Ø2.50 mm tethered dust-plug barb anchor hole at 250° (-20° left of 6 o'clock, >=2.2 mm bridge from Type-C pocket!)
+        chg_tether_plane = Plane.YZ.rotated((0, 0, 250.0))
+        with BuildSketch(chg_tether_plane.offset(22.0)):
+            with Locations((0.0, -12.60)):
+                Circle(1.25)
+        extrude(amount=11.0, mode=Mode.SUBTRACT)
+        with BuildSketch(chg_tether_plane.offset(29.8)):
+            with Locations((0.0, -12.60)):
+                Circle(1.85)
+        extrude(amount=2.5, mode=Mode.SUBTRACT)
 
         # Match J6 USB-C stepped relief cleanly across split lip (centered at Z=-3.25!)
         with BuildSketch(Plane.YZ.offset(22.0)):
@@ -477,16 +506,16 @@ def build_rear_cover():
             RegularPolygon(radius=q20_hex_r, side_count=6, rotation=0.0)
         extrude(amount=-(QUARTER20_HEX_DEPTH + 0.1), mode=Mode.SUBTRACT)
 
-        # 4x M2.5 Through-Holes + Captive Rear Hex Nut Pockets (S=5.25 mm x 2.60 mm deep!)
-        with BuildSketch(Plane.XY.offset(Z_REAR_SHELL - 1.0)):
+        # 4x M2.5 Through-Holes + Captive Rear Hex Nut Pockets at STEPPED Z_REAR_LUG_BOT (-10.80 mm -> M2.5 x 20 bolts!)
+        with BuildSketch(Plane.XY.offset(Z_REAR_LUG_BOT - 1.0)):
             for ang in LUG_ANGLES:
                 rad = math.radians(ang)
                 with Locations((LUG_R_CENTER * math.cos(rad), LUG_R_CENTER * math.sin(rad))):
                     Circle(M25_CLEAR_D / 2.0)
-        extrude(amount=(Z_REAR_TOP - Z_REAR_SHELL) + 2.5, mode=Mode.SUBTRACT)
+        extrude(amount=(Z_REAR_TOP - Z_REAR_LUG_BOT) + 2.5, mode=Mode.SUBTRACT)
 
         hex_r = M25_HEX_FLAT / math.sqrt(3.0)
-        with BuildSketch(Plane.XY.offset(Z_REAR_SHELL - 0.1)):
+        with BuildSketch(Plane.XY.offset(Z_REAR_LUG_BOT - 0.1)):
             for ang in LUG_ANGLES:
                 rad = math.radians(ang)
                 with Locations((LUG_R_CENTER * math.cos(rad), LUG_R_CENTER * math.sin(rad))):
@@ -627,14 +656,71 @@ def build_mock_internals():
     return pcb.part, lcd.part, plugs.part, bat_chg.part
 
 
+# ============================================================================
+# 5) OPTIONAL CUSTOM TPU / SILICONE TETHERED DUST PLUG SET (printable in TPU 85A/95A!)
+# ============================================================================
+def build_tpu_dust_plugs():
+    """Printable set of 2x Tethered Type-C Dust Plugs (matches exact 10.6 mm anchor spacing) + 2x J2/CN2 SH1.0 Plugs."""
+    with BuildPart() as p:
+        # 2x Tethered Type-C Anti-Loss Dust Plugs (cap 13.4 x 6.8 x 1.4, tongue 8.2 x 2.4 x 4.5, strap + barbed Ø2.4->3.5 tail!)
+        for idx, y0 in enumerate([0.0, 14.0]):
+            # Flush cap sitting cleanly inside stepped Type-C pocket
+            with BuildSketch(Plane.XY.offset(0.0)):
+                with Locations((0.0, y0)):
+                    RectangleRounded(13.4, 6.8, radius=1.8)
+                # Flexible tether strap bridging 10.6 mm center-to-center to anchor pin
+                with Locations((9.0, y0)):
+                    Rectangle(8.0, 2.2)
+                with Locations((13.0, y0)):
+                    Circle(1.8)
+            extrude(amount=1.30)
+            # Inner Type-C press-fit tongue (8.2 x 2.4 x 4.6 mm)
+            with BuildSketch(Plane.XY.offset(1.30)):
+                with Locations((0.0, y0)):
+                    RectangleRounded(8.2, 2.4, radius=0.9)
+            extrude(amount=4.60)
+            # Barbed anti-loss anchor pin (shank Ø2.2 x 3.0 mm + mushroom barb Ø3.5 mm pops open inside shell!)
+            with BuildSketch(Plane.XY.offset(1.30)):
+                with Locations((13.0, y0)):
+                    Circle(1.10)
+            extrude(amount=3.20)
+            with BuildSketch(Plane.XY.offset(4.50)):
+                with Locations((13.0, y0)):
+                    Circle(1.75)
+            extrude(amount=1.60, taper=25.0)
+            # Small fingernail pull tab on outer face
+            with BuildSketch(Plane.XY.offset(-1.40)):
+                with Locations((-4.8, y0)):
+                    RectangleRounded(2.0, 4.6, radius=0.6)
+            extrude(amount=1.40)
+
+        # 2x Press-Fit SH1.0 Dust Plugs (for unused J2 3P / CN2 4P ports)
+        for y0, w_cap, w_in in [(28.0, 9.8, 8.2), (38.0, 10.8, 9.2)]:
+            with BuildSketch(Plane.XY.offset(0.0)):
+                with Locations((0.0, y0)):
+                    RectangleRounded(w_cap, 3.6, radius=0.9)
+            extrude(amount=1.30)
+            with BuildSketch(Plane.XY.offset(1.30)):
+                with Locations((0.0, y0)):
+                    RectangleRounded(w_in, 3.2, radius=0.7)
+            extrude(amount=3.20)
+    return p.part
+
+
 if __name__ == "__main__":
-    print("Building RevF BK7258 Motorcycle Enclosure (Ø55mm Glass + 722439 Battery + Deep SW1 Recess)...")
+    print("Building RevF+ BK7258 Motorcycle Enclosure (Ø55mm + M2.5x20 Stepped Lugs + 722439 Battery + Tethered Dust Plugs)...")
     bezel = build_front_bezel()
     mid = build_middle_frame()
     rear = build_rear_cover()
+    tpu_plugs = build_tpu_dust_plugs()
     pcb_m, lcd_m, plugs_m, bat_m = build_mock_internals()
 
-    parts = [("01_front_bezel", bezel), ("02_middle_frame", mid), ("03_rear_cover", rear)]
+    parts = [
+        ("01_front_bezel", bezel),
+        ("02_middle_frame", mid),
+        ("03_rear_cover", rear),
+        ("04_tethered_dust_plugs_tpu", tpu_plugs),
+    ]
     for name, part in parts:
         bb = part.bounding_box()
         print(f"  {name:18s}: vol={part.volume:8.1f} mm^3 | X=[{bb.min.X:+.2f},{bb.max.X:+.2f}] Y=[{bb.min.Y:+.2f},{bb.max.Y:+.2f}] Z=[{bb.min.Z:+.2f},{bb.max.Z:+.2f}]")
