@@ -400,7 +400,7 @@
       BK7258 1.8" 摩托仪表外壳 · 动态装配与选型工作台
       <span class="badge">RevF+ · Ø55 新屏 + 875mAh + M2.5×20 阶梯耳 + 防丢硅胶塞</span>
     </h1>
-    <p>适用 PCB1_2 (Ø48.0 mm) + 新款 Ø55.0 mm 屏 + 722439 锂电 · 总尺寸 64.50 × 65.39 × 35.35 mm · 三件体积 33.29 cm³ · 0.00 mm³ 干涉</p>
+    <p>适用 PCB1_2 (Ø48.0 mm) + 新款 Ø55.0 mm 屏 + 722439 锂电 · 总尺寸 64.50 × 65.39 × 35.35 mm · 三件体积 33.52 cm³ · 0.00 mm³ 干涉</p>
   </div>
   <div class="tabs">
     <button class="tab-btn active" data-tab="exploded">1. 动态爆炸与 6 步装机</button>
@@ -934,11 +934,11 @@ const CALLOUT_SPEC = [
   { key: 'lcdor2',  title: '屏幕上硅胶 O 圈',          color: '#c4b5fd', zBase: 9.3,   zExp: 27.0  },
   { key: 'lcd',     title: '1.8" Ø55 LCD + IC 下巴',   color: '#7dd3fc', zBase: 7.2,   zExp: 20.0  },
   { key: 'lcdor1',  title: '屏幕下硅胶 O 圈 (300°)',   color: '#c4b5fd', zBase: 7.0,   zExp: 13.0  },
-  { key: 'mid',     title: '02 中框 (13.63 cm³)',     color: '#cbd5e1', zBase: 0.7,   zExp: 5.0   },
+  { key: 'mid',     title: '02 中框 (13.62 cm³)',     color: '#cbd5e1', zBase: 0.7,   zExp: 5.0   },
   { key: 'pcbor',   title: '上层主板 O 圈 ×3',         color: '#fda4af', zBase: 0.4,   zExp: -3.0  },
   { key: 'pcb',     title: 'PCB1_2 主板 (Ø48)',        color: '#86efac', zBase: -0.8,  zExp: -10.5 },
   { key: 'pcbfast', title: '下层 O 圈 + M2.5×6 ×3',   color: '#fda4af', zBase: -3.5,  zExp: -18.5 },
-  { key: 'rear',    title: '03 后盖电池仓 (14.68 cm³)', color: '#cbd5e1', zBase: -12.0, zExp: -27.5 },
+  { key: 'rear',    title: '03 后盖电池仓 (14.92 cm³)', color: '#cbd5e1', zBase: -12.0, zExp: -27.5 },
   { key: 'q20nut',  title: '722439锂电+充电板+1/4螺母', color: '#6ee7b7', zBase: -13.0, zExp: -37.0 },
   { key: 'ball',    title: '7mm 不锈钢球头支架',       color: '#fde68a', zBase: -24.0, zExp: -48.0 }
 ];
@@ -1732,7 +1732,8 @@ const BOM_ITEMS = [
   { id: 'b6',  cat: '屏幕减震', pill: 'pill-violet', name: 'ID 51.0 ~ 52.0 × CS 1.0 mm 硅胶 O 型圈（适配 Ø55 新屏）', qty: '2 个', mat: '硬度 50A 偏软（或 0.5mm PORON 泡棉圈）', kw: '硅胶O型圈 线径1mm 内径52mm' },
   { id: 'b12', cat: '内置电池', pill: 'pill-amber',  name: '722439 聚合物锂电池（7.2×24×39 mm，3.7V 875mAh 带保护板）', qty: '1 块', mat: '通过 SH1.0-2P 线直插主板 J1 供电', kw: '722439 锂电池 3.7V 875mAh' },
   { id: 'b13', cat: '充电模块', pill: 'pill-amber',  name: '10×7.5×5.2 mm 迷你 Type-C 锂电充电小板（4054/4057）', qty: '1 块', mat: '放入后盖 6 点钟防顶退卡槽，配合 IMU 自动休眠脱机充电', kw: '超小 Type-C 锂电池充电模块 10x7.5mm' },
-  { id: 'b14', cat: '防尘防护', pill: 'pill-cyan',   name: '带防丢尾扣 Type-C 硅胶防尘塞（配 Ø2.5mm 壳体锚孔）', qty: '2 个', mat: '黑色软硅胶（杆径 Ø2.0~2.4）；或打印 04_tethered_dust_plugs_tpu.stl', kw: 'Type-C 防尘塞 带防丢尾扣 硅胶' },
+  { id: 'b14', cat: '防尘防护', pill: 'pill-cyan',   name: '横向带防丢尾扣 Type-C 硅胶防尘塞（15.3×4.5mm，孔距 6.7mm / Ø1.6×4.0）', qty: '2 个', mat: 'J6 与 6 点钟口均已 1:1 定制 17mm 沉台 + Ø1.80 平行锚孔', kw: 'Type-C 硅胶防尘塞 带尾扣 横向 13.5x4.5' },
+  { id: 'b15', cat: '防尘防护', pill: 'pill-cyan',   name: 'J2/CN2 串口防尘塞（9×3.5/10×4 腰型硅胶塞 或 SH1.0 3P/4P 空白胶壳）', qty: '2 个', mat: '软硅胶浅堵头（≤3.5mm防顶弯针脚）或原厂 SH1.0 盲壳封尾', kw: '硅胶椭圆孔塞 腰型孔堵头 10x4mm / SH1.0 3P 4P 胶壳' },
   { id: 'b7',  cat: '底部支架', pill: 'pill-amber',  name: '美制 UNC 1/4"-20 标准六角螺母（对边 11.11×5.56）', qty: '1 颗', mat: '304 不锈钢（后盖内侧防拉脱槽内置）', kw: '304不锈钢 美制六角螺母 1/4-20' },
   { id: 'b8',  cat: '底部支架', pill: 'pill-amber',  name: 'UNC 1/4"-20 不锈钢牙 7mm 球头螺丝 + Ø25 法兰盘', qty: '1 套', mat: '304 不锈钢牙（球径按支架选 Ø15 或 Ø17 mm）', kw: '17球头螺丝 1/4圆螺母 不锈钢螺丝 7mm' },
   { id: 'b9',  cat: '内部防护', pill: 'pill-green',  name: '15 × 15 × 1.0~1.5 mm 背胶 EVA / 硅胶绝缘垫', qty: '1 片', mat: '贴于后盖内置 1/4"-20 螺母顶面防异响+绝缘', kw: '背胶EVA泡棉垫 1mm 黑色' },

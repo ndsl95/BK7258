@@ -215,8 +215,11 @@ def build_middle_frame():
         extrude(amount=3.50, mode=Mode.SUBTRACT)
 
         # Bottom female registration groove for Rear Cover (R = 29.20 mm -> 1.40 mm outer rim!)
+        # Notched cleanly across J6 + tether zone (X > 21.5, Y in [-9.5, +9.5]) so tether bore has >=1.85 mm solid lower wall!
         with BuildSketch(Plane.XY.offset(Z_MID_BOT - 0.1)):
             Circle(SPIGOT_OD_R + TOL)
+            with Locations((28.0, 0.0)):
+                Rectangle(13.0, 19.0, mode=Mode.SUBTRACT)
         extrude(amount=1.25, mode=Mode.SUBTRACT)
 
         # ---- 3x Reinforced Floating Anti-Vibration PCB Standoffs (Z_STANDOFF_BOT = +1.45 mm!) ----
@@ -290,25 +293,22 @@ def build_middle_frame():
                 RectangleRounded(SW1_RECESS_W, 8.8, radius=3.2)   # Z = -10.00 .. -1.20 mm -> flares to -12.18 .. +0.98 mm!
         extrude(amount=-6.0, taper=-28.0, mode=Mode.SUBTRACT)
 
-        # ---- CUTOUT 2: J6 Stepped USB-C Port (+X_f, 0 deg) + Anti-Loss Silicone Dust-Plug Anchor Hole (+20 deg) ----
+        # ---- CUTOUT 2: J6 USB-C Port (+X_f, 0 deg) 1:1 Custom Fit for 15.3x4.5mm Horizontal Tethered Silicone Plug ----
+        # Plug spec: 8.0x3.5mm Type-C tongue, 13.5x4.5mm body (+1.8mm pull tab on -Y), parallel Ø1.6mm pin @ +Y=6.70mm (4.0mm neck)!
+        # Inner slot exits cleanly at Z=-6.00 (closed by Rear Cover below) -> eliminates thin bottom strip!
         with BuildSketch(Plane.YZ.offset(22.0)):
-            with Locations((0.0, -3.25)):
-                RectangleRounded(10.2, 4.4, radius=1.4)
+            with Locations((0.0, -3.80)):
+                RectangleRounded(9.2, 5.5, radius=1.2)     # Y = -4.60..+4.60, Z = -6.55..-1.05 -> exits 90° crisp at Z=-6.00!
         extrude(amount=11.0, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.YZ.offset(28.3)):
-            with Locations((0.0, -3.25)):
-                RectangleRounded(14.6, 8.4, radius=2.2)
-        extrude(amount=5.0, mode=Mode.SUBTRACT)
-        # Ø2.50 mm tethered dust-plug barb anchor hole (+20°, Z=-2.25 -> 1.35 mm solid wall above -4.85 spigot groove!)
-        j6_tether_plane = Plane.YZ.rotated((0, 0, 20.0))
-        with BuildSketch(j6_tether_plane.offset(22.0)):
-            with Locations((0.0, -2.25)):
-                Circle(1.25)
+        with BuildSketch(Plane.YZ.offset(27.00)):
+            with Locations((0.50, -3.25)):
+                RectangleRounded(17.0, 7.8, radius=2.0)    # Y = -8.00..+9.00, Z = -7.15..+0.65 (3.5mm tongue enters J6 ~0.8-1.0mm!)
+        extrude(amount=6.0, mode=Mode.SUBTRACT)
+        # Parallel Ø1.80 mm tether pin bore at Y = +6.70 mm, Z = -3.25 mm (wall X=23.41..27.00 = 3.59 mm -> snug 4.0mm silicone neck!)
+        with BuildSketch(Plane.YZ.offset(22.0)):
+            with Locations((6.70, -3.25)):
+                Circle(0.90)
         extrude(amount=11.0, mode=Mode.SUBTRACT)
-        with BuildSketch(j6_tether_plane.offset(29.8)):
-            with Locations((0.0, -2.25)):
-                Circle(1.85)
-        extrude(amount=2.5, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 3: U9 (VEML7700 侧开立贴) Twin Ø1.5 mm Light-Pipe Holes (41.1 deg, Z=+1.75) ----
         u9_plane = Plane.YZ.rotated((0, 0, 41.1))
@@ -386,27 +386,34 @@ def build_rear_cover():
             Circle(BODY_R, mode=Mode.INTERSECT)
         extrude(amount=Z_REAR_LUG_BOT - Z_REAR_SHELL)
 
-        # Male registration lip into Middle Frame (R = 26.80 .. 28.95 mm, plus solid X=-24.50..-26.50 flange across SW1!)
+        # Male registration lip into Middle Frame (R = 26.80 .. 28.95 mm, notched cleanly across J6 + tether zone!)
         with BuildSketch(Plane.XY.offset(Z_REAR_TOP)):
             Circle(SPIGOT_OD_R)
+            with Locations((28.0, 0.0)):
+                Rectangle(13.0, 19.4, mode=Mode.SUBTRACT)
         extrude(amount=1.05)
 
-        # Deep 9.20 mm Battery & Charger Chamber (Z = -15.20 -> -4.50 mm, Ø53.6 mm circular, flat D-wall at X=-24.50!)
-        # + Open-top 6 o'clock 10.6 x 8.0 mm seating slot (Y = -27.20 .. -19.20 -> leaves 1.80 mm solid wall to outer bevel!)
+        # Deep 9.20 mm Battery & Charger Chamber (Z = -15.20 -> -4.50 mm, Ø53.6 mm circular, D-flats at X=-24.50 & X=+25.20!)
+        # + Open-top 6 o'clock 10.4 x 6.4 mm charger PCB seating slot (Y = -25.40 .. -19.00 -> Type-C front overhangs to -27.0!)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
             Circle(26.80)
-            with Locations((0.0, -23.20)):
-                Rectangle(10.6, 8.0)                       # Drops straight in from top, >=1.75 mm solid lip & front wall!
+            with Locations((0.0, -22.20)):
+                Rectangle(10.4, 6.4)                       # Y = -25.40..-19.00 -> 1.20 mm solid bridge between Type-C throat & tether bore!
             with Locations((-34.50, 0.0)):
-                Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X < -24.50 mm cleanly (>=2.00 mm wall behind SW1 recess!)
+                Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X < -24.50 mm (>=2.00 mm wall behind SW1 recess!)
+            with Locations((+35.20, 0.0)):
+                Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X > +25.20 mm (>=1.80 mm solid wall behind J6 recess!)
         extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 2.0, mode=Mode.SUBTRACT)
 
-        # ---- Molded Retention Cradles inside Rear Cover (Z = -15.20 -> -11.00 mm, >=1.6 mm thick!) ----
-        # 1) Rear back-stop wall (Y = -19.20 .. -17.60) stops Type-C plug insertion force from ever pushing into battery!
+        # ---- Molded Retention Cradles inside Rear Cover (Z = -15.20 -> -9.70 mm, >=1.6 mm thick!) ----
+        # 1) Rear back-stop wall (Y = -19.00 .. -17.40) stops Type-C plug insertion force from ever pushing into battery!
+        #    + Left tether backing pad (X = -9.2..-5.2, Y = -27.5..-25.20) sets EXACT 4.00 mm wall thickness for Ø1.6x4.0mm barb!
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
-            with Locations((0.0, -18.40)):
+            with Locations((0.0, -18.20)):
                 Rectangle(14.0, 1.60)
-        extrude(amount=4.20)
+            with Locations((-7.20, -26.35)):
+                Rectangle(4.00, 2.30)
+        extrude(amount=5.50)
 
         # 2) Low side guide rails for 722439 LiPo Battery (25.2 x 41.6 mm centered at BAT_CX=+1.8, BAT_CY=+2.2)
         #    Leaves center Ø18 mm completely clear for dropping in 1/4"-20 hex nut + 1.2mm EVA insulating sheet!
@@ -436,35 +443,26 @@ def build_rear_cover():
                 RectangleRounded(SW1_RECESS_W, 8.8, radius=3.2)
         extrude(amount=-6.0, taper=-28.0, mode=Mode.SUBTRACT)
 
-        # ---- 6 o'clock Rear Cover Type-C Charging Port + Anti-Loss Silicone Dust-Plug Anchor Hole (250 deg) ----
+        # ---- 6 o'clock Rear Cover Type-C Charging Port 1:1 Custom Fit for 15.3x4.5mm Horizontal Tethered Silicone Plug ----
         with BuildSketch(Plane.XZ.offset(24.0)):
             with Locations((0.0, -12.60)):
-                RectangleRounded(9.6, 3.8, radius=1.2)
+                RectangleRounded(9.2, 4.0, radius=1.2)     # X = -4.60..+4.60 -> 1.20 mm solid bridge to Ø1.80 tether bore!
         extrude(amount=8.5, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.XZ.offset(29.0)):
-            with Locations((0.0, -12.60)):
-                RectangleRounded(14.0, 7.4, radius=2.0)
-        extrude(amount=4.0, mode=Mode.SUBTRACT)
-        # Ø2.50 mm tethered dust-plug barb anchor hole at 250° (-20° left of 6 o'clock, >=2.2 mm bridge from Type-C pocket!)
-        chg_tether_plane = Plane.YZ.rotated((0, 0, 250.0))
-        with BuildSketch(chg_tether_plane.offset(22.0)):
-            with Locations((0.0, -12.60)):
-                Circle(1.25)
-        extrude(amount=11.0, mode=Mode.SUBTRACT)
-        with BuildSketch(chg_tether_plane.offset(29.8)):
-            with Locations((0.0, -12.60)):
-                Circle(1.85)
-        extrude(amount=2.5, mode=Mode.SUBTRACT)
-
-        # Match J6 USB-C stepped relief cleanly across split lip (centered at Z=-3.25!)
-        with BuildSketch(Plane.YZ.offset(22.0)):
-            with Locations((0.0, -3.25)):
-                RectangleRounded(10.2, 4.4, radius=1.4)
-        extrude(amount=11.0, mode=Mode.SUBTRACT)
-        with BuildSketch(Plane.YZ.offset(28.3)):
-            with Locations((0.0, -3.25)):
-                RectangleRounded(14.6, 8.4, radius=2.2)
+        with BuildSketch(Plane.XZ.offset(29.20)):
+            with Locations((-0.50, -12.60)):
+                RectangleRounded(17.0, 7.4, radius=2.0)    # X = -9.00..+8.00, Z = -16.30..-8.90 (3.5mm tongue enters Type-C 1.3mm!)
         extrude(amount=5.0, mode=Mode.SUBTRACT)
+        # Parallel Ø1.80 mm tether pin bore at X = -6.70 mm, Z = -12.60 mm (wall Y=-25.20..-29.20 = EXACT 4.00 mm neck!)
+        with BuildSketch(Plane.XZ.offset(23.0)):
+            with Locations((-6.70, -12.60)):
+                Circle(0.90)
+        extrude(amount=11.0, mode=Mode.SUBTRACT)
+
+        # Match J6 USB-C outer stepped relief cleanly across split lip (centered at Y=+0.50, Z=-3.25!)
+        with BuildSketch(Plane.YZ.offset(27.00)):
+            with Locations((0.50, -3.25)):
+                RectangleRounded(17.0, 7.8, radius=2.0)
+        extrude(amount=6.0, mode=Mode.SUBTRACT)
 
         # Heavy-duty center 1/4"-20 motorcycle mount boss (OD 21.0 mm, Z = -17.80 -> -23.20 mm)
         with BuildSketch(Plane.XY.offset(Z_REAR_SHELL)):
@@ -647,11 +645,16 @@ def build_mock_internals():
             with Locations((BAT_CX, BAT_CY)):
                 RectangleRounded(24.0, 39.0, radius=1.5)
         extrude(amount=7.20)
-        # 10.0 x 7.5 x 5.2 mm Mini Type-C Charger Board at 6 o'clock (Y = -27.0 .. -19.5)
+        # 10.0 x 7.5 x 5.2 mm Mini Type-C Charger Board at 6 o'clock:
+        # 10.0 x 5.7 x 5.2 mm PCB+IC (Y = -25.1 .. -19.4) + overhanging 9.0 x 3.2 x 3.2 mm Type-C metal shell (Y = -27.0 .. -23.8)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.10)):
-            with Locations((0.0, -23.25)):
-                Rectangle(10.0, 7.5)
+            with Locations((0.0, -22.25)):
+                Rectangle(10.0, 5.7)
         extrude(amount=5.20)
+        with BuildSketch(Plane.XZ.offset(23.80)):
+            with Locations((0.0, -12.60)):
+                RectangleRounded(8.94, 3.2, radius=1.1)
+        extrude(amount=3.20)
 
     return pcb.part, lcd.part, plugs.part, bat_chg.part
 
