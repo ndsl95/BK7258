@@ -54,11 +54,11 @@ LUG_OUTER_R = 4.50          # Ø9.0 mm compact lugs (>= 1.5 mm wall around M2.5 
 # 100% clear of J6(0°), U9(41°), SW1(180°), J2(240°), Rear Type-C(270°), CN2+RST(302°), D4(323°)!
 LUG_ANGLES = [72.0, 115.0, 214.0, 336.0]
 
-# Z Stack-Up (Z = 0.0 is PCB L2 LCD-facing surface; Z_STANDOFF_BOT = 0.00 mm for direct bolt mount without PCB O-rings!
-# If adding compressed ~0.8 mm silicone O-rings later, simply set Z_STANDOFF_BOT = +0.80 mm!)
+# Z Stack-Up (Z = 0.0 is PCB L2 LCD-facing surface WITH compressed 0.80 mm ID2.5xCS1.0 silicone O-ring!
+# Z_STANDOFF_BOT = +0.80 mm -> once O-rings are installed, PCB L2 sits dead-on Z=0.00 & J6 USB-C centers perfectly!)
 Z_PCB_L2 = 0.0
 Z_PCB_L1 = -PCB_THK         # -1.60 mm
-Z_STANDOFF_BOT = 0.00       # Direct flush mount -> J6 USB-C (-1.60..-4.86) dead-centers in -1.05..-5.45 window!
+Z_STANDOFF_BOT = 0.80       # Reserves 0.80 mm for compressed ID2.5xCS1.0 silicone O-ring -> PCB L2 = 0.00, J6 dead-center!
 Z_LCD_BOT = 5.20            # Bottom of 2.16 mm LCM + bottom IC chin
 Z_GLASS_SEAT = 7.35         # Middle Frame top mating face (flat cushion step at +7.05 mm)
 Z_LCD_TOP = 9.05            # Nominal top of Ø55.0 mm 2.5D cover glass
@@ -237,7 +237,7 @@ def build_middle_frame():
                 Polygon(p1, p2, p3, p4)
             extrude(amount=Z_STANDOFF_TOP - 2.40)
 
-            # Lower solid cylindrical PCB landing pad (Z = 0.00 -> +2.50 mm -> 2.80 mm solid floor under M2.5 hex nut!)
+            # Lower solid cylindrical O-ring landing pad (Z = +0.80 -> +2.50 mm -> 2.00 mm solid floor under M2.5 hex nut!)
             with BuildSketch(Plane.XY.offset(Z_STANDOFF_BOT)):
                 with Locations((hx, hy)):
                     Circle(3.40)
