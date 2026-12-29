@@ -166,6 +166,84 @@ def engrave_sun_icon(ang_deg, z_center, scale=1.0, depth=0.38, radius=BODY_R):
     extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
 
 
+def engrave_reset_icon(ang_deg, z_center, scale=1.0, depth=0.38, radius=BODY_R):
+    """Crisp debossed circular reset arrow icon onto outer cylindrical wall."""
+    pl = Plane.YZ.rotated((0, 0, ang_deg)).offset(radius - depth)
+    r_out = 1.25 * scale
+    r_in = 0.78 * scale
+    # Build 270-deg open ring (from 55 deg CCW to 325 deg) + clockwise arrowhead at 55 deg
+    arc_pts = []
+    n_seg = 28
+    a_start, a_end = math.radians(55.0), math.radians(325.0)
+    for i in range(n_seg + 1):
+        a = a_start + (a_end - a_start) * i / n_seg
+        arc_pts.append((r_out * math.cos(a), r_out * math.sin(a)))
+    for i in range(n_seg, -1, -1):
+        a = a_start + (a_end - a_start) * i / n_seg
+        arc_pts.append((r_in * math.cos(a), r_in * math.sin(a)))
+    # Arrowhead at a_start pointing clockwise (tangent dir = (sin(a), -cos(a)))
+    r_mid = 0.5 * (r_out + r_in)
+    cx, cy = r_mid * math.cos(a_start), r_mid * math.sin(a_start)
+    ux, uy = math.cos(a_start), math.sin(a_start)       # radial outward
+    tx, ty = math.sin(a_start), -math.cos(a_start)      # clockwise forward
+    ah_len = 0.72 * scale
+    ah_half = 0.56 * scale
+    arrow_pts = [
+        (cx + tx * ah_len, cy + ty * ah_len),
+        (cx - tx * (0.20 * scale) + ux * ah_half, cy - ty * (0.20 * scale) + uy * ah_half),
+        (cx - tx * (0.20 * scale) - ux * ah_half, cy - ty * (0.20 * scale) - uy * ah_half),
+    ]
+    with BuildSketch(pl) as sk:
+        with Locations((0.0, z_center)):
+            Polygon(*arc_pts)
+            Polygon(*arrow_pts)
+    extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
+
+
+def engrave_uart_icon(ang_deg, z_center, ch_dots=1, scale=1.0, depth=0.38, radius=BODY_R):
+    """Crisp debossed bidirectional TX/RX arrows + channel dot(s) onto outer cylindrical wall."""
+    pl = Plane.YZ.rotated((0, 0, ang_deg)).offset(radius - depth)
+    s = scale
+    # Shift slightly left when dot indicator is on the right so overall icon centers cleanly
+    ox = -0.35 * s
+    y_off = 0.58 * s
+    sh_h = 0.38 * s
+    hd_h = 0.96 * s
+    # Upper right-pointing arrow (->)
+    up_arrow = [
+        (ox - 1.55 * s, y_off - sh_h / 2),
+        (ox + 0.65 * s, y_off - sh_h / 2),
+        (ox + 0.65 * s, y_off - hd_h / 2),
+        (ox + 1.55 * s, y_off),
+        (ox + 0.65 * s, y_off + hd_h / 2),
+        (ox + 0.65 * s, y_off + sh_h / 2),
+        (ox - 1.55 * s, y_off + sh_h / 2),
+    ]
+    # Lower left-pointing arrow (<-)
+    dn_arrow = [
+        (ox + 1.55 * s, -y_off + sh_h / 2),
+        (ox - 0.65 * s, -y_off + sh_h / 2),
+        (ox - 0.65 * s, -y_off + hd_h / 2),
+        (ox - 1.55 * s, -y_off),
+        (ox - 0.65 * s, -y_off - hd_h / 2),
+        (ox - 0.65 * s, -y_off - sh_h / 2),
+        (ox + 1.55 * s, -y_off - sh_h / 2),
+    ]
+    with BuildSketch(pl) as sk:
+        with Locations((0.0, z_center)):
+            Polygon(*up_arrow)
+            Polygon(*dn_arrow)
+            dot_x = ox + 2.25 * s
+            dot_r = 0.30 * s
+            if ch_dots == 1:
+                with Locations((dot_x, 0.0)):
+                    Circle(dot_r)
+            else:
+                with Locations((dot_x, +0.48 * s), (dot_x, -0.48 * s)):
+                    Circle(dot_r)
+    extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
+
+
 # ============================================================================
 # 1) FRONT BEZEL (前压圈 — 适配 Ø55.0 mm 新盖板 + 正面 4x M2.5 沉头穿入孔)
 # ============================================================================
@@ -428,13 +506,13 @@ def build_middle_frame():
                 Circle(0.75)
         extrude(amount=12.0, mode=Mode.SUBTRACT)
 
-        # ---- DEBOSSED PORT LABELS & ICONS (0.38 mm crisp engraved legends on outer wall!) ----
-        engrave_cyl_text("USB",   0.0,   +3.50, font_size=2.6)   # 3 o'clock J6 Debug USB-C
-        engrave_sun_icon(41.1,           -2.10, scale=1.0)       # U9 VEML7700 Ambient Light Sensor (sun icon)
-        engrave_cyl_text("UART1", 242.0, -3.10, font_size=2.3)   # J2 SH1.0-3P UART
-        engrave_cyl_text("UART2", 302.0, +5.25, font_size=2.2)   # CN2 SH1.0-4P UART+3V3
-        engrave_cyl_text("RST",   291.5, -2.70, font_size=2.2)   # Reset pinhole left label
-        engrave_cyl_text("LED",   322.7, +1.80, font_size=2.0)   # D4 Status LED pinhole
+        # ---- DEBOSSED PORT LABELS & ICONS (LED & USB text; all others crisp universal icons!) ----
+        engrave_cyl_text("USB",  0.0,    +3.50, font_size=2.6)      # 3 o'clock J6 Debug USB-C
+        engrave_sun_icon(41.1,           -2.10, scale=1.0)          # U9 Ambient Light Sensor (sun icon)
+        engrave_uart_icon(242.0,         -3.10, ch_dots=1, scale=1.0)   # J2 SH1.0-3P UART (bidirectional arrows + 1 dot)
+        engrave_uart_icon(302.0,         +5.25, ch_dots=2, scale=0.82)  # CN2 SH1.0-4P UART (bidirectional arrows + 2 dots)
+        engrave_reset_icon(294.5,        -2.70, scale=0.95)         # Reset pinhole left circular arrow icon
+        engrave_cyl_text("LED",  322.7,  +1.80, font_size=2.0)      # D4 Status LED pinhole
 
     return p.part
 
