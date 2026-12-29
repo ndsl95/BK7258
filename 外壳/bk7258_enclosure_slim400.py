@@ -113,6 +113,42 @@ def engrave_cyl_text(text, ang_deg, z_center, font_size=2.4, depth=0.38, radius=
         extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
 
 
+def engrave_bolt_icon(ang_deg, z_center, h=2.8, depth=0.38, radius=BODY_R):
+    """Crisp debossed lightning bolt icon (charging port) onto outer cylindrical wall."""
+    s = h / 2.8
+    pts = [
+        ( 0.18 * s,  1.40 * s),
+        (-0.92 * s, -0.15 * s),
+        (-0.05 * s, -0.15 * s),
+        (-0.22 * s, -1.40 * s),
+        ( 0.92 * s,  0.15 * s),
+        ( 0.05 * s,  0.15 * s),
+    ]
+    pl = Plane.YZ.rotated((0, 0, ang_deg)).offset(radius - depth)
+    with BuildSketch(pl) as sk:
+        with Locations((0.0, z_center)):
+            Polygon(*pts)
+    extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
+
+
+def engrave_sun_icon(ang_deg, z_center, scale=1.0, depth=0.38, radius=BODY_R):
+    """Crisp debossed sun/brightness icon (ambient light sensor) onto outer cylindrical wall."""
+    pl = Plane.YZ.rotated((0, 0, ang_deg)).offset(radius - depth)
+    r_core = 0.68 * scale
+    r_ray_mid = 1.38 * scale
+    ray_len = 0.62 * scale
+    ray_w = 0.38 * scale
+    with BuildSketch(pl) as sk:
+        with Locations((0.0, z_center)):
+            Circle(r_core)
+            for k in range(8):
+                a_deg = k * 45.0
+                a_rad = math.radians(a_deg)
+                with Locations((r_ray_mid * math.cos(a_rad), r_ray_mid * math.sin(a_rad))):
+                    RectangleRounded(ray_len, ray_w, radius=ray_w * 0.45, rotation=a_deg)
+    extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
+
+
 # ============================================================================
 # 1) FRONT BEZEL (前压圈 — 适配 Ø55.0 mm 新盖板 + 4x M2.5x20 沉头孔)
 # ============================================================================
@@ -360,11 +396,11 @@ def build_middle_frame():
                 Rectangle(10.4, 6.15)
         extrude(amount=0.80, mode=Mode.SUBTRACT)
 
-        # ---- DEBOSSED PORT LABELS (0.38 mm crisp engraved legends on outer wall!) ----
+        # ---- DEBOSSED PORT LABELS & ICONS (0.38 mm crisp engraved legends on outer wall!) ----
         engrave_cyl_text("USB",   0.0,   +3.50, font_size=2.6)   # 3 o'clock J6 Debug USB-C
-        engrave_cyl_text("ALS",   41.1,  -2.10, font_size=2.4)   # U9 VEML7700 Ambient Light Sensor
+        engrave_sun_icon(41.1,           -2.10, scale=1.0)       # U9 VEML7700 Ambient Light Sensor (sun icon)
         engrave_cyl_text("UART1", 242.0, -3.10, font_size=2.3)   # J2 SH1.0-3P UART
-        engrave_cyl_text("CHG",   270.0, -2.40, font_size=2.5)   # 6 o'clock Battery Charging Type-C
+        engrave_bolt_icon(270.0,         -2.40, h=2.85)          # 6 o'clock Battery Charging Type-C lightning icon
         engrave_cyl_text("UART2", 302.0, +5.25, font_size=2.2)   # CN2 SH1.0-4P UART+3V3
         engrave_cyl_text("RST",   291.5, -2.70, font_size=2.2)   # Reset pinhole left label
         engrave_cyl_text("LED",   322.7, +1.80, font_size=2.0)   # D4 Status LED pinhole
