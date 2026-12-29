@@ -221,6 +221,17 @@ def engrave_uart_icon(ang_deg, z_center, has_power=False, scale=1.0, depth=0.38,
     extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
 
 
+def engrave_rear_text(lines, z_shell, depth=0.35):
+    """Deboss crisp non-mirrored spec lines on rear cover back face (viewed from -Z with +Y up)."""
+    pl = Plane.XY.rotated((0, 180, 0)).offset(-(z_shell + depth))
+    with BuildSketch(pl) as sk:
+        for txt, x_pos, y_pos, fsize in lines:
+            with Locations((x_pos, y_pos)):
+                Text(txt, font_size=fsize, font="Arial", font_style=FontStyle.BOLD,
+                     align=(Align.CENTER, Align.CENTER))
+    extrude(sk.sketch, amount=depth + 1.5, mode=Mode.SUBTRACT)
+
+
 # ============================================================================
 # 1) FRONT BEZEL (前压圈 — 适配 Ø55.0 mm 新盖板 + 4x M2.5x20 沉头孔)
 # ============================================================================
@@ -629,6 +640,13 @@ def build_rear_cover():
                 with Locations((LUG_R_CENTER * math.cos(rad), LUG_R_CENTER * math.sin(rad))):
                     RegularPolygon(radius=hex_r, side_count=6, rotation=ang)
         extrude(amount=M25_HEX_DEPTH + 0.1, mode=Mode.SUBTRACT)
+
+        # Debossed edition & battery spec legend on flat Rear Cover back face (Z_REAR_SHELL = -12.90 mm)
+        engrave_rear_text([
+            ("BK7258",          0.0, +21.8, 2.2),
+            ("402540 / 402535", 0.0, -16.4, 2.5),
+            ("3.7V 400mAh",     0.0, -20.2, 2.5),
+        ], Z_REAR_SHELL)
 
     return p.part
 
