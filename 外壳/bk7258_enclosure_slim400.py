@@ -181,11 +181,11 @@ def engrave_reset_icon(ang_deg, z_center, scale=1.0, depth=0.38, radius=BODY_R):
     extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
 
 
-def engrave_uart_icon(ang_deg, z_center, ch_dots=1, scale=1.0, depth=0.38, radius=BODY_R):
-    """Crisp debossed bidirectional TX/RX arrows + channel dot(s) onto outer cylindrical wall."""
+def engrave_uart_icon(ang_deg, z_center, has_power=False, scale=1.0, depth=0.38, radius=BODY_R):
+    """Crisp debossed bidirectional TX/RX arrows (⇄), with a smaller '+' for powered port (⇄+)."""
     pl = Plane.YZ.rotated((0, 0, ang_deg)).offset(radius - depth)
     s = scale
-    ox = -0.35 * s
+    ox = -0.50 * s if has_power else 0.0
     y_off = 0.58 * s
     sh_h = 0.38 * s
     hd_h = 0.96 * s
@@ -211,14 +211,13 @@ def engrave_uart_icon(ang_deg, z_center, ch_dots=1, scale=1.0, depth=0.38, radiu
         with Locations((0.0, z_center)):
             Polygon(*up_arrow)
             Polygon(*dn_arrow)
-            dot_x = ox + 2.25 * s
-            dot_r = 0.30 * s
-            if ch_dots == 1:
-                with Locations((dot_x, 0.0)):
-                    Circle(dot_r)
-            else:
-                with Locations((dot_x, +0.48 * s), (dot_x, -0.48 * s)):
-                    Circle(dot_r)
+            if has_power:
+                plus_x = ox + 2.40 * s
+                arm = 1.20 * s
+                bar = 0.38 * s
+                with Locations((plus_x, 0.0)):
+                    Rectangle(arm, bar)
+                    Rectangle(bar, arm)
     extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
 
 
@@ -472,9 +471,9 @@ def build_middle_frame():
         # ---- DEBOSSED PORT LABELS & ICONS (LED & USB text; all others crisp universal icons!) ----
         engrave_cyl_text("USB",  0.0,    +3.50, font_size=2.6)      # 3 o'clock J6 Debug USB-C
         engrave_sun_icon(41.1,           -2.10, scale=1.0)          # U9 Ambient Light Sensor (sun icon)
-        engrave_uart_icon(242.0,         -3.10, ch_dots=1, scale=1.0)   # J2 SH1.0-3P UART (bidirectional arrows + 1 dot)
-        engrave_bolt_icon(270.0,         -2.40, h=2.85)             # 6 o'clock Battery Charging Type-C lightning icon
-        engrave_uart_icon(302.0,         +5.25, ch_dots=2, scale=0.82)  # CN2 SH1.0-4P UART (bidirectional arrows + 2 dots)
+        engrave_uart_icon(242.0,         -3.10, has_power=False, scale=1.0)   # J2 SH1.0-3P UART (pure ⇄)
+        engrave_bolt_icon(270.0,         -2.40, h=2.85)                       # 6 o'clock Battery Charging Type-C lightning icon
+        engrave_uart_icon(302.0,         +5.25, has_power=True,  scale=0.85)  # CN2 SH1.0-4P powered UART (⇄+)
         engrave_reset_icon(294.5,        -2.70, scale=0.95)         # Reset pinhole left circular arrow icon
         engrave_cyl_text("LED",  322.7,  +1.80, font_size=2.0)      # D4 Status LED pinhole
 
