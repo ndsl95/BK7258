@@ -53,7 +53,7 @@ Z_BEZEL_LIP_Z = 9.55
 Z_MID_TOP = 7.35
 Z_MID_BOT = -6.00
 Z_REAR_TOP = -6.00
-Z_REAR_INNER = -7.60                      # 2.50 mm clearance below U1 (-5.10 mm) -> holds 1.2mm EVA pad!
+Z_REAR_INNER = -6.60                      # 1.50 mm clear below U1 (-5.10 mm); 1.0mm FR4 epoxy board drops flush to -7.70!
 Z_REAR_SHELL = -10.80                     # Completely flush with 4x M2.5 x 20 mm rear lug faces! Body = 22.95 mm!
 Z_MOUNT_FACE = -15.60                     # 1/4"-20 boss face: Total = 27.75 mm (2.20 mm pull-out stop wall -> 7mm stud!)
 
@@ -76,7 +76,9 @@ PCB_HOLES_ALL = [(-15.875, -13.208), (-12.827, 17.018), (19.304, -9.906)]
 QUARTER20_BOSS_OD = 21.0
 QUARTER20_CLEAR_D = 6.80
 QUARTER20_HEX_FLAT = 11.45
-QUARTER20_HEX_DEPTH = 5.80                # -7.60 down to -13.40 -> leaves 2.20 mm solid stop wall to -15.60!
+QUARTER20_HEX_DEPTH = 5.70                # -7.70 down to -13.40 -> leaves 2.20 mm solid stop wall to -15.60!
+EPOXY_POCKET_W = 15.40                    # Fits easy-to-cut 15 x 15 x 1.0 mm FR4 epoxy insulating board flush!
+EPOXY_POCKET_D = 1.10                     # 1.10 mm recessed depth (-6.60 .. -7.70)
 
 
 def make_outer_profile(radius=BODY_R, lug_r=LUG_OUTER_R):
@@ -536,15 +538,20 @@ def build_rear_cover():
         except Exception:
             pass
 
-        # PULL-OUT-PROOF Internal Captive 1/4"-20 Hex Nut Pocket (Z = -7.60 down to -13.40 -> 2.20 mm stop wall!)
+        # PULL-OUT-PROOF Internal Captive 1/4"-20 Hex Nut + Recessed 15.4x15.4x1.1mm Square Epoxy Insulator Pocket!
         with BuildSketch(Plane.XY.offset(Z_MOUNT_FACE - 0.5)):
             Circle(QUARTER20_CLEAR_D / 2.0)
         extrude(amount=(Z_REAR_INNER - Z_MOUNT_FACE) + 1.0, mode=Mode.SUBTRACT)
         with BuildSketch(Plane.XY.offset(Z_MOUNT_FACE - 0.05)):
             Circle(QUARTER20_CLEAR_D / 2.0 + 0.6)
         extrude(amount=0.65, taper=45.0, mode=Mode.SUBTRACT)
-        q20_hex_r = QUARTER20_HEX_FLAT / math.sqrt(3.0)
+        # 1) Recessed 15.4 x 15.4 x 1.10 mm square seat for easy-to-cut 15x15x1.0 mm FR4 epoxy sheet (100% flush!)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.1)):
+            RectangleRounded(EPOXY_POCKET_W, EPOXY_POCKET_W, radius=0.8)
+        extrude(amount=-(EPOXY_POCKET_D + 0.1), mode=Mode.SUBTRACT)
+        # 2) Captive 1/4"-20 hex nut pocket underneath epoxy seat (-7.70 down to -13.40 -> 2.20 mm solid stop wall!)
+        q20_hex_r = QUARTER20_HEX_FLAT / math.sqrt(3.0)
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER - EPOXY_POCKET_D + 0.1)):
             RegularPolygon(radius=q20_hex_r, side_count=6, rotation=0.0)
         extrude(amount=-(QUARTER20_HEX_DEPTH + 0.1), mode=Mode.SUBTRACT)
 

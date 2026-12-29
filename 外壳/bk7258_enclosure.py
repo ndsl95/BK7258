@@ -70,8 +70,9 @@ Z_MID_TOP = 7.35            # Middle Frame top mating face
 Z_MID_BOT = -6.00           # Middle Frame / Rear Cover split line (cleanly below SW1 black wheel!)
 Z_REAR_TOP = -6.00          # Rear Cover mating face
 Z_REAR_LUG_BOT = -10.80     # Stepped 4x outer lug rear face -> restores M2.5 x 20 mm bolts (tip at -10.55, 100% nut engage!)
-Z_REAR_INNER = -15.20       # Deep 9.20 mm battery & charger floor (fits 1.2mm EVA + 7.2mm 722439 LiPo + clearance to U1!)
-Z_REAR_SHELL = -17.80       # Rear battery cup bottom outer face (2.60 mm solid floor around boss)
+Z_REAR_INNER = -14.20       # Flat battery floor (1.0mm FR4 epoxy board drops flush into -14.20..-15.30 square pocket!)
+Z_CHG_FLOOR  = -15.20       # Dedicated 6 o'clock charger pocket floor (keeps Type-C centered at Z=-12.60 mm!)
+Z_REAR_SHELL = -17.80       # Rear battery cup bottom outer face (3.60 mm solid floor around boss)
 Z_MOUNT_FACE = -23.20       # Center 1/4"-20 boss rear face (2.20 mm pull-out stop wall -> 7mm stainless ball stud fits!)
 
 # SW1 Deep-Recessed Thumb Bay (sweeps cleanly through Middle Frame & entire Rear Cover!)
@@ -93,7 +94,9 @@ PCB_HOLES_ALL = [(-15.875, -13.208), (-12.827, 17.018), (19.304, -9.906)]  # H1,
 QUARTER20_BOSS_OD = 21.0
 QUARTER20_CLEAR_D = 6.80
 QUARTER20_HEX_FLAT = 11.45
-QUARTER20_HEX_DEPTH = 5.80  # Pocket from Z_REAR_INNER (-15.20) down to -21.00 (2.20 mm solid stop wall to -23.20!)
+QUARTER20_HEX_DEPTH = 5.70  # Pocket below 1.10 mm epoxy recess (-15.30 down to -21.00 -> 2.20 mm solid stop wall!)
+EPOXY_POCKET_W = 15.40      # Fits easy-to-cut 15 x 15 x 1.0 mm FR4 epoxy insulating board flush!
+EPOXY_POCKET_D = 1.10       # 1.10 mm recessed depth (-14.20 .. -15.30)
 
 # 722439 LiPo Battery (7.2 x 24 x 39 mm -> bay 7.8 x 25.2 x 41.6 mm) & 6 o'clock Mini Type-C Charger (10.0 x 7.5 x 5.2 mm)
 BAT_CX, BAT_CY = 1.8, 3.0           # Shifted +Y to +3.0 mm -> leaves 2.4 mm clear behind 6 o'clock charger back-stop!
@@ -554,22 +557,25 @@ def build_rear_cover():
                 Rectangle(13.0, 19.4, mode=Mode.SUBTRACT)
         extrude(amount=1.05)
 
-        # Deep 9.20 mm Battery & Charger Chamber (Z = -15.20 -> -4.50 mm, Ø53.6 mm circular, D-flats at X=-24.50 & X=+25.20!)
-        # + Open-top 6 o'clock 10.4 x 6.4 mm charger PCB seating slot (Y = -25.40 .. -19.00 -> Type-C front overhangs to -27.0!)
+        # Open flat Battery Chamber (Z = -14.20 -> -4.50 mm, Ø53.6 mm circular, D-flats at X=-24.50 & X=+25.20!)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
             Circle(26.80)
-            with Locations((0.0, -22.20)):
-                Rectangle(10.4, 6.4)                       # Y = -25.40..-19.00 -> 1.20 mm solid bridge between Type-C throat & tether bore!
             with Locations((-34.50, 0.0)):
                 Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X < -24.50 mm (>=2.00 mm wall behind SW1 recess!)
             with Locations((+35.20, 0.0)):
                 Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X > +25.20 mm (>=1.80 mm solid wall behind J6 recess!)
         extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 2.0, mode=Mode.SUBTRACT)
 
+        # Open-top 6 o'clock 10.4 x 6.4 mm charger PCB seating slot stepped to Z_CHG_FLOOR = -15.20 mm
+        with BuildSketch(Plane.XY.offset(Z_CHG_FLOOR)):
+            with Locations((0.0, -22.20)):
+                Rectangle(10.4, 6.4)
+        extrude(amount=(Z_REAR_TOP - Z_CHG_FLOOR) + 2.0, mode=Mode.SUBTRACT)
+
         # ---- Molded Charger Retention ONLY (open flat battery floor for double-sided tape & flexible LiPo sizes!) ----
         # Rear back-stop wall (Y = -19.00 .. -17.40) stops Type-C plug insertion force from pushing into battery!
         # + Left tether backing pad (X = -9.2..-5.2, Y = -27.5..-25.20) sets EXACT 4.00 mm wall thickness for Ø1.6x4.0mm barb!
-        with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
+        with BuildSketch(Plane.XY.offset(Z_CHG_FLOOR)):
             with Locations((0.0, -18.20)):
                 Rectangle(14.0, 1.60)
             with Locations((-7.20, -26.35)):
@@ -639,15 +645,20 @@ def build_rear_cover():
         except Exception:
             pass
 
-        # PULL-OUT-PROOF Internal Captive 1/4"-20 Hex Nut Pocket (drops in from INSIDE Rear Cover floor Z=-15.20!)
+        # PULL-OUT-PROOF Internal Captive 1/4"-20 Hex Nut + Recessed 15.4x15.4x1.1mm Square Epoxy Insulator Pocket!
         with BuildSketch(Plane.XY.offset(Z_MOUNT_FACE - 0.5)):
             Circle(QUARTER20_CLEAR_D / 2.0)
         extrude(amount=(Z_REAR_INNER - Z_MOUNT_FACE) + 1.0, mode=Mode.SUBTRACT)
         with BuildSketch(Plane.XY.offset(Z_MOUNT_FACE - 0.05)):
             Circle(QUARTER20_CLEAR_D / 2.0 + 0.6)
         extrude(amount=0.65, taper=45.0, mode=Mode.SUBTRACT)
-        q20_hex_r = QUARTER20_HEX_FLAT / math.sqrt(3.0)
+        # 1) Recessed 15.4 x 15.4 x 1.10 mm square seat for easy-to-cut 15x15x1.0 mm FR4 epoxy sheet (100% flush!)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.1)):
+            RectangleRounded(EPOXY_POCKET_W, EPOXY_POCKET_W, radius=0.8)
+        extrude(amount=-(EPOXY_POCKET_D + 0.1), mode=Mode.SUBTRACT)
+        # 2) Captive 1/4"-20 hex nut pocket underneath epoxy seat (-15.30 down to -21.00 -> 2.20 mm solid stop wall!)
+        q20_hex_r = QUARTER20_HEX_FLAT / math.sqrt(3.0)
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER - EPOXY_POCKET_D + 0.1)):
             RegularPolygon(radius=q20_hex_r, side_count=6, rotation=0.0)
         extrude(amount=-(QUARTER20_HEX_DEPTH + 0.1), mode=Mode.SUBTRACT)
 
@@ -792,16 +803,16 @@ def build_mock_internals():
                 Rectangle(22.0, 5.4)
         extrude(amount=2.16)
 
-    # Reference 722439 LiPo Battery (7.2 x 24.0 x 39.0 mm sitting on 1.2 mm EVA pad -> Z = -14.00 .. -6.80 mm)
-    # + 6 o'clock Mini Type-C Charger Board (10.0 x 7.5 x 5.2 mm at Y = -24.2, Z = -15.1 .. -9.9 mm)
+    # Reference 722439 LiPo Battery (7.2 x 24.0 x 39.0 mm sitting directly on flush epoxy sheet at Z_REAR_INNER=-14.20!)
+    # + 6 o'clock Mini Type-C Charger Board seated on Z_CHG_FLOOR=-15.20 (Z = -15.10 .. -9.90 mm)
     with BuildPart() as bat_chg:
-        with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 1.20)):
+        with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.05)):
             with Locations((BAT_CX, BAT_CY)):
                 RectangleRounded(24.0, 39.0, radius=1.5)
         extrude(amount=7.20)
         # 10.0 x 7.5 x 5.2 mm Mini Type-C Charger Board at 6 o'clock:
         # 10.0 x 5.7 x 5.2 mm PCB+IC (Y = -25.1 .. -19.4) + overhanging 9.0 x 3.2 x 3.2 mm Type-C metal shell (Y = -27.0 .. -23.8)
-        with BuildSketch(Plane.XY.offset(Z_REAR_INNER + 0.10)):
+        with BuildSketch(Plane.XY.offset(Z_CHG_FLOOR + 0.10)):
             with Locations((0.0, -22.25)):
                 Rectangle(10.0, 5.7)
         extrude(amount=5.20)
