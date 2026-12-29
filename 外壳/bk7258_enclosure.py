@@ -566,30 +566,15 @@ def build_rear_cover():
                 Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X > +25.20 mm (>=1.80 mm solid wall behind J6 recess!)
         extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 2.0, mode=Mode.SUBTRACT)
 
-        # ---- Molded Retention Cradles inside Rear Cover (Z = -15.20 -> -9.70 mm, >=1.6 mm thick!) ----
-        # 1) Rear back-stop wall (Y = -19.00 .. -17.40) stops Type-C plug insertion force from ever pushing into battery!
-        #    + Left tether backing pad (X = -9.2..-5.2, Y = -27.5..-25.20) sets EXACT 4.00 mm wall thickness for Ø1.6x4.0mm barb!
+        # ---- Molded Charger Retention ONLY (open flat battery floor for double-sided tape & flexible LiPo sizes!) ----
+        # Rear back-stop wall (Y = -19.00 .. -17.40) stops Type-C plug insertion force from pushing into battery!
+        # + Left tether backing pad (X = -9.2..-5.2, Y = -27.5..-25.20) sets EXACT 4.00 mm wall thickness for Ø1.6x4.0mm barb!
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
             with Locations((0.0, -18.20)):
                 Rectangle(14.0, 1.60)
             with Locations((-7.20, -26.35)):
                 Rectangle(4.00, 2.30)
         extrude(amount=5.50)
-
-        # 2) Low side guide rails for 722439 LiPo Battery (25.2 x 41.6 mm centered at BAT_CX=+1.8, BAT_CY=+2.2)
-        #    Leaves center Ø18 mm completely clear for dropping in 1/4"-20 hex nut + 1.2mm EVA insulating sheet!
-        with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
-            with Locations((BAT_CX - BAT_W / 2.0 - 1.0, BAT_CY + 10.0)):
-                Rectangle(1.80, 14.0)                      # Left-upper battery stop rail
-            with Locations((BAT_CX - BAT_W / 2.0 - 1.0, BAT_CY - 10.0)):
-                Rectangle(1.80, 14.0)                      # Left-lower battery stop rail
-            with Locations((BAT_CX + BAT_W / 2.0 + 1.0, BAT_CY + 10.0)):
-                Rectangle(1.80, 14.0)                      # Right-upper battery stop rail
-            with Locations((BAT_CX + BAT_W / 2.0 + 1.0, BAT_CY - 10.0)):
-                Rectangle(1.80, 14.0)                      # Right-lower battery stop rail
-            with Locations((BAT_CX, BAT_CY + BAT_H / 2.0 + 1.0)):
-                Rectangle(18.0, 1.80)                      # Top 12 o'clock battery stop wall
-        extrude(amount=3.50)
 
         # ---- SW1 FULL-BOTTOM DEEP THUMB RECESS ON REAR COVER (-X, 180 deg) ----
         # 1) Clear SW1 black wheel lower throat cleanly (12.8 mm wide, Z = -6.70 .. -4.80 -> clears wheel bottom -6.30!)

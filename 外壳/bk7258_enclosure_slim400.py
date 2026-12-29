@@ -532,28 +532,14 @@ def build_rear_cover():
                 Rectangle(20.0, 60.0, mode=Mode.SUBTRACT)  # clips X > +25.20 (>=1.80mm behind J6)
         extrude(amount=(Z_REAR_TOP - Z_REAR_INNER) + 2.0, mode=Mode.SUBTRACT)
 
-        # ---- Molded Retention Cradles inside Slim Rear Cover ----
-        # 1) Charger back-stop wall (Y=-19.0..-17.4) + Left tether backing pad (sets EXACT 4.00 mm wall!)
+        # ---- Molded Charger Retention ONLY (open flat battery floor for double-sided tape & flexible LiPo sizes!) ----
+        # Charger back-stop wall (Y=-19.0..-17.4) + Left tether backing pad (sets EXACT 4.00 mm wall!)
         with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
             with Locations((0.0, -18.20)):
                 Rectangle(14.0, 1.60)
             with Locations((-6.90, -26.35)):
                 Rectangle(4.60, 2.30)
         extrude(amount=4.80)                               # Z = -10.80 .. -6.00 mm (flush with Rear Cover top!)
-
-        # 2) Low guide rails for 402535 / 402540 Slim LiPo Battery (26.2 x 41.2 mm)
-        with BuildSketch(Plane.XY.offset(Z_REAR_INNER)):
-            with Locations((BAT_CX - BAT_W / 2.0 - 1.0, BAT_CY + 10.0)):
-                Rectangle(1.80, 14.0)
-            with Locations((BAT_CX - BAT_W / 2.0 - 1.0, BAT_CY - 10.0)):
-                Rectangle(1.80, 14.0)
-            with Locations((BAT_CX + BAT_W / 2.0 + 1.0, BAT_CY + 10.0)):
-                Rectangle(1.80, 14.0)
-            with Locations((BAT_CX + BAT_W / 2.0 + 1.0, BAT_CY - 10.0)):
-                Rectangle(1.80, 14.0)
-            with Locations((BAT_CX, BAT_CY + BAT_H / 2.0 + 1.0)):
-                Rectangle(18.0, 1.80)
-        extrude(amount=3.00)
 
         # ---- SW1 Closed 28° Pill Thumb Pocket (preserves 2.12 mm unbroken circular bottom rim!) ----
         with BuildSketch(Plane.YZ.offset(-22.0)):
