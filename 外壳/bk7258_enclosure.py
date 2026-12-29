@@ -206,13 +206,17 @@ def build_middle_frame():
                 Rectangle(20.0, 24.0, mode=Mode.SUBTRACT)   # keeps X <= +15.8 mm
         extrude(amount=(Z_MID_TOP - Z_LCD_BOT) + 0.5, mode=Mode.SUBTRACT)
 
-        # Bottom SH1.0 plug-in & wire-routing bay (Y < -13, Z = -0.15 -> +3.35, R = 27.50 mm)
+        # Internal J1 (SH1.0-2P battery wire) plug-in pocket ONLY (X in [-3.0,+5.2], Y < -19, Z = -0.15..+3.50, R = 27.20 mm)
+        # Keeps J2 (254°) and CN2 (289°) tether anchor walls 100% solid at R = 24.35 mm -> exact 3.8~4.1 mm grip wall!
         with BuildSketch(Plane.XY.offset(-0.15)):
-            with Locations((0.0, 0.0)):
-                Circle(27.50)
-            with Locations((0.0, 12.0)):
-                Rectangle(64.0, 50.0, mode=Mode.SUBTRACT)
-        extrude(amount=3.50, mode=Mode.SUBTRACT)
+            Circle(27.20)
+            with Locations((0.0, 6.0)):
+                Rectangle(64.0, 50.0, mode=Mode.SUBTRACT)   # keeps only Y < -19.0 mm
+            with Locations((-13.0, -24.0)):
+                Rectangle(20.0, 24.0, mode=Mode.SUBTRACT)   # keeps X >= -3.0 mm
+            with Locations((+15.2, -24.0)):
+                Rectangle(20.0, 24.0, mode=Mode.SUBTRACT)   # keeps X <= +5.2 mm
+        extrude(amount=3.65, mode=Mode.SUBTRACT)
 
         # Bottom female registration groove for Rear Cover (R = 29.20 mm -> 1.40 mm outer rim!)
         # Notched cleanly across J6 + tether zone (X > 21.5, Y in [-9.5, +9.5]) so tether bore has >=1.85 mm solid lower wall!
@@ -329,27 +333,36 @@ def build_middle_frame():
         extrude(amount=16.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 5 & 6: Bottom SH1.0 Openings for J2 (3P @ 240°) and CN2 (4P @ 302°) ----
-        # NOTE: Old 6 o'clock J1 exterior cutout CLOSED! J1 wires internally via SH1.0-2P to 722439 battery;
-        # external 6 o'clock port is now the dedicated Rear Cover Type-C charging port right below!
+        # Plan A: Both J2 & CN2 1:1 custom-fitted to share the EXACT SAME 15.3x4.5mm horizontal tethered Type-C silicone dust plug!
+        # 7.8x3.4mm throat clears SH1.0-3P (5.6x3.0) & SH1.0-4P (6.6x3.0) plugs AND snugly grips 8.0mm silicone tongue (3.5mm deep -> clears pins!)
+        # Symmetric Ø1.80mm tether bores (+6.70mm on J2, -6.70mm on CN2 toward 6 o'clock) with 3.8~4.1mm solid lock wall!
         j2_plane = Plane.YZ.rotated((0, 0, 240.0))
         with BuildSketch(j2_plane.offset(21.0)):
             with Locations((0.99, 1.60)):
-                RectangleRounded(8.6, 3.50, radius=0.8)
+                RectangleRounded(7.8, 3.40, radius=0.9)    # 1.90 mm solid bridge to Ø1.80 tether bore at +7.69!
         extrude(amount=13.0, mode=Mode.SUBTRACT)
-        with BuildSketch(j2_plane.offset(28.6)):
-            with Locations((0.99, 1.60)):
-                RectangleRounded(10.4, 3.80, radius=1.0)
-        extrude(amount=5.0, mode=Mode.SUBTRACT)
+        with BuildSketch(j2_plane.offset(27.20)):
+            with Locations((1.49, 1.60)):
+                RectangleRounded(16.6, 5.00, radius=1.6)   # 15.3x4.5mm plug sits flush; Z=-0.90..+4.10 (>=1.10mm below LCD pocket!)
+        extrude(amount=6.0, mode=Mode.SUBTRACT)
+        with BuildSketch(j2_plane.offset(21.0)):
+            with Locations((0.99 + 6.70, 1.60)):
+                Circle(0.90)                               # Ø1.80mm parallel tether bore (wall = 4.10 mm!)
+        extrude(amount=13.0, mode=Mode.SUBTRACT)
 
         cn2_plane = Plane.YZ.rotated((0, 0, 302.0))
         with BuildSketch(cn2_plane.offset(21.0)):
             with Locations((0.12, 1.60)):
-                RectangleRounded(9.6, 3.50, radius=0.8)
+                RectangleRounded(7.8, 3.40, radius=0.9)    # 1.90 mm solid bridge to Ø1.80 tether bore at -6.58!
         extrude(amount=13.0, mode=Mode.SUBTRACT)
-        with BuildSketch(cn2_plane.offset(28.6)):
-            with Locations((0.12, 1.60)):
-                RectangleRounded(11.4, 3.80, radius=1.0)
-        extrude(amount=5.0, mode=Mode.SUBTRACT)
+        with BuildSketch(cn2_plane.offset(27.20)):
+            with Locations((-0.38, 1.60)):
+                RectangleRounded(16.6, 5.00, radius=1.6)   # 15.3x4.5mm plug sits flush; symmetric with J2!
+        extrude(amount=6.0, mode=Mode.SUBTRACT)
+        with BuildSketch(cn2_plane.offset(21.0)):
+            with Locations((0.12 - 6.70, 1.60)):
+                Circle(0.90)                               # Ø1.80mm parallel tether bore (wall = 3.76 mm!)
+        extrude(amount=13.0, mode=Mode.SUBTRACT)
 
         # ---- CUTOUT 7: RST Side Reset Switch — Internal Anti-False-Trigger Recess + Ø1.5 mm Pinhole (302.9°) ----
         rst_plane = Plane.YZ.rotated((0, 0, 302.9))
