@@ -96,6 +96,23 @@ def make_outer_profile(radius=BODY_R, lug_r=LUG_OUTER_R):
     return sk.sketch
 
 
+def engrave_cyl_text(text, ang_deg, z_center, font_size=2.4, depth=0.38, radius=BODY_R):
+    """Per-character tangential deboss onto outer cylindrical wall (uniform depth, crisp bold Arial)."""
+    step_mm = font_size * 0.74
+    step_deg = math.degrees(step_mm / radius)
+    n = len(text)
+    for i, ch in enumerate(text):
+        if ch == " ":
+            continue
+        c_ang = ang_deg + (i - (n - 1) / 2.0) * step_deg
+        pl = Plane.YZ.rotated((0, 0, c_ang)).offset(radius - depth)
+        with BuildSketch(pl) as sk:
+            with Locations((0.0, z_center)):
+                Text(ch, font_size=font_size, font="Arial", font_style=FontStyle.BOLD,
+                     align=(Align.CENTER, Align.CENTER))
+        extrude(sk.sketch, amount=depth + 1.8, mode=Mode.SUBTRACT)
+
+
 # ============================================================================
 # 1) FRONT BEZEL (前压圈 — 适配 Ø55.0 mm 新盖板 + 4x M2.5x20 沉头孔)
 # ============================================================================
@@ -342,6 +359,15 @@ def build_middle_frame():
             with Locations((0.0, -22.075)):
                 Rectangle(10.4, 6.15)
         extrude(amount=0.80, mode=Mode.SUBTRACT)
+
+        # ---- DEBOSSED PORT LABELS (0.38 mm crisp engraved legends on outer wall!) ----
+        engrave_cyl_text("USB",   0.0,   +3.50, font_size=2.6)   # 3 o'clock J6 Debug USB-C
+        engrave_cyl_text("ALS",   41.1,  -2.10, font_size=2.4)   # U9 VEML7700 Ambient Light Sensor
+        engrave_cyl_text("UART1", 242.0, -3.10, font_size=2.3)   # J2 SH1.0-3P UART
+        engrave_cyl_text("CHG",   270.0, -2.40, font_size=2.5)   # 6 o'clock Battery Charging Type-C
+        engrave_cyl_text("UART2", 302.0, +5.25, font_size=2.2)   # CN2 SH1.0-4P UART+3V3
+        engrave_cyl_text("RST",   291.5, -2.70, font_size=2.2)   # Reset pinhole left label
+        engrave_cyl_text("LED",   322.7, +1.80, font_size=2.0)   # D4 Status LED pinhole
 
     return p.part
 
